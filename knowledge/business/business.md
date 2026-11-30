@@ -1,0 +1,100 @@
+---
+type: business
+project_state: pre-ai
+generated_by: kaddo-bootstrap
+template_version: 1
+consolidated_from:
+  - knowledge/sources/00-discovery/discovery-summary.md
+  - knowledge/sources/00-discovery/manual-activities.md
+  - knowledge/sources/01-process/process-as-is.md
+  - knowledge/sources/01-process/actors-and-responsibilities.md
+  - knowledge/sources/01-process/process-gap-analysis.md
+---
+
+> Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
+
+# Business Context — Compras y Suministros: Requerimiento de Insumos Médicos
+
+Consolidación de la capa Business. El detalle y la evidencia están en `knowledge/sources/` (fuentes originales, no modificadas). Convención de evidencia heredada del levantamiento: `CONFIRMADO`, `DOCUMENTADO`, `OBSERVADO`, `DB-CONFIRMED`, `DB-OBSERVED`, `DB-INFERRED`, `INFERIDO`, `PENDIENTE`, `PROPUESTO`.
+
+## What this product appears to support
+
+Modernización del proceso de **Requerimiento de Insumos Médicos** del ERP SAHISmart (FCV): desde la necesidad del servicio hasta el cierre por recepción de la orden de compra (OC), con un **REQ-ID único transversal**. Sedes: HIC, ICV, IMAP, Comercializadora. (Fuente: SRC-001, `sources/00-discovery/discovery-summary.md`.)
+
+El proyecto actual es un **prototipo de modernización** (no el sistema legado): demuestra el flujo TO-BE sobre la UI Angular existente.
+
+## Contexto institucional y sistemas involucrados
+
+| Sistema | Rol actual | Evidencia |
+|---|---|---|
+| SAHI Suministros (VB6 v1.29.2) | ERP legado: solicitudes, OC, inventario | SRC-002 (video), SRC-004 |
+| Ventas Internas (web JSF, HTTP, modo IE) | Creación/homologación de productos entre BDs | Video |
+| Zimbra (correo) | Solicitud de código, cotizaciones, envío de OC (inferido) | Video, INFERIDO |
+| Google Sheets | Maestro paralelo de códigos (> 4.000) | Video (MAN-04) |
+| Portal INVIMA | Validación sanitaria manual (captcha) | Video |
+| MSSQL multi-BD por UEN | Persistencia legado (`SAHISwOne` consultada vía DBHub, solo lectura) | SRC-004 |
+
+## Situación AS-IS (resumen)
+
+Proceso: necesidad del servicio → formato R-DCS 101-01 / solicitud SAHI tipo 45 → consulta manual de existencias → firmas CDA/Gerencia fuera de línea → cotizaciones por correo → comparativo fuera del ERP → creación de código (5 aplicaciones, ~10 min por código) → OC en SAHI `comOrden` → envío de OC por correo (INFERIDO) → recepción en bodega. Detalle de 14 pasos (AS-01..AS-14) en `sources/01-process/process-as-is.md`.
+
+**Confianza AS-IS:** solo el carril 3 (creación de códigos) fue observado en video; los carriles 1, 2 y 4 son DOCUMENTADOS por SRC-001 + DB-OBSERVED, sin observación directa (Q-002).
+
+### Problemas actuales (DOCUMENTADO / OBSERVADO)
+- Doble captura y ausencia de ID transversal.
+- Validación sanitaria manual (PDF + INVIMA con captcha).
+- Maestro paralelo en Google Sheets y homologación par a par entre BDs.
+- Aplicativo externo inseguro (Ventas Internas, HTTP/IE).
+- Proveedor no asociado bloquea la compra.
+- Sin control de OC duplicadas; cotizaciones casi no se registran en el ERP (314 filas; proveedor como texto libre).
+- Aprobación por ítem y cantidad en varios niveles (`comSolicitudDet.Can*`), sin bitácora de transiciones.
+
+### Procesos manuales
+Ver `sources/00-discovery/manual-activities.md` (MAN-01..MAN-0x).
+
+## Users or roles
+
+| Actor | Rol | Estado de la definición |
+|---|---|---|
+| ACT-01 Servicio solicitante | Origina la necesidad; aval técnico | Permisos PROPUESTOS (Q-018) |
+| ACT-02 Bodega/Almacén | Despacho y recepción | Q-020 |
+| ACT-03 Profesional Junior CDA | Visto bueno (nivel 1) | **Confirmado** (D-005) |
+| ACT-04 Gerencia | Aprobación (nivel 2) y sobrecosto | **Confirmado** (D-005) |
+| ACT-05 Compras | RFQ, cotizaciones, adjudicación, OC | — |
+| ACT-06 Analista de Códigos | Catalogación | Q-011 |
+| ACT-07 Proveedor | Externo, simulado | — |
+| ACT-08 Sistema | Automatizaciones | — |
+| ACT-09 Dirección/Presidencia/Costos | Niveles adicionales, inactivos por defecto | Q-027 |
+
+Fuente completa: `sources/01-process/actors-and-responsibilities.md`.
+
+## Objetivos y necesidades (oportunidades)
+Formulario nativo, consulta de stock en línea, workflow de firmas, RFQ y comparativo automático, catalogación única multisede, OC asistida con control de duplicidad, envío asíncrono con reintento, trazabilidad por ID. Brechas GAP-01..GAP-13 en `sources/01-process/process-gap-analysis.md` (se consolidan en la capa Product).
+
+## Alcance y exclusiones (negocio)
+- **Incluido:** solo insumos médicos (`IdProductoTipo = 3`).
+- **Excluido:** medicamentos (LBM/Vademécum y No LBM), requisiciones generales, Bienes Devolutivos (tipo 99), Activos Fijos (tipo 100), cajas menores, anticipos, traslados interbodegas ajenos a la atención por stock (D-007; `sources/09-implementation/agent-context-package.md`).
+
+## Existing business rules
+Las reglas RULE-001..031 se consolidan en `knowledge/product/rules-and-states.md` (capa Product) con su fuente.
+
+## Restricciones y riesgos de negocio
+- RISK-001: instancia MSSQL productiva compartida con el legado → **nunca escribir** en tablas legado.
+- RISK-005: el prototipo diverge del legado si se usa en paralelo.
+- RISK-006: reglas P0 pendientes (Q-004, Q-007, Q-016).
+- RISK-008: el video contiene credenciales visibles; se recomienda rotarlas (no se reproducen).
+- Dependencias organizacionales: validación funcional pendiente con Compras, Logística, Gerencia y Calidad/Regulatorio (entrevistas SRC-007 **no realizadas**).
+
+## Evidencias
+Inventario de fuentes SRC-001..SRC-007: `sources/00-discovery/source-inventory.md`. Video, hojas de contacto y flujograma: `sources/evidence/`.
+
+## Open questions
+
+- [open] Q-002: sin evidencia observada de los carriles 1, 2 y 4 del AS-IS.
+- [open] Q-004: ¿el "requerimiento de insumos médicos" es tipo 45 (Compra de Insumos), 97 (Requisición) u otro? (P0, bloquea mapeo de datos).
+- [open] Q-009: ¿el requerimiento puede asociarse a paciente? (datos sensibles).
+- [open] Q-012: ¿se mantiene la configuración de precio de venta interna entre UENs?
+- [open] Q-013 / Q-027: umbrales por monto y niveles adicionales de aprobación.
+- [open] Q-028: visibilidad de precios/cotizaciones en el expediente por rol.
+
+Lista completa de preguntas Q-001..Q-032: `sources/00-discovery/unknowns-and-questions.md`.
