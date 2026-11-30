@@ -13,6 +13,7 @@ import { getOrCreateForm, FormDefinition } from '../../form-registry';
 import { MENU_MODULES } from '../../menu-data';
 import { MenuModule, MenuItem } from '../../models/menu.model';
 import { InicioViewComponent } from '../inicio-view.component';
+import { SelectorRolComponent } from '../../../../modules/sum-mod/components/selector-rol.component';
 import { MenuNodeComponent } from '../menu-node/menu-node.component';
 import { getSlugForForm, resolveFormBySlugs } from '../../services/slug-router';
 
@@ -27,7 +28,7 @@ export interface SearchResultItem {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent],
+  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent, SelectorRolComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css'
 })
