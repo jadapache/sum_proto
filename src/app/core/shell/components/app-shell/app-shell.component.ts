@@ -1,0 +1,188 @@
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+  OnInit
+} from '@angular/core';
+import { Location, NgComponentOutlet } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { getOrCreateForm, FormDefinition } from '../../form-registry';
+import { MENU_MODULES } from '../../menu-data';
+import { MenuModule, MenuItem } from '../../models/menu.model';
+import { InicioViewComponent } from '../inicio-view.component';
+import { MenuNodeComponent } from '../menu-node/menu-node.component';
+import { getSlugForForm, resolveFormBySlugs } from '../../services/slug-router';
+
+export interface SearchResultItem {
+  id: string;
+  name: string;
+  moduleCode: string;
+  moduleName: string;
+  icon?: string;
+}
+
+@Component({
+  selector: 'app-shell',
+  standalone: true,
+  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent],
+  templateUrl: './app-shell.component.html',
+  styleUrl: './app-shell.component.css'
+})
+export class AppShellComponent implements OnInit {
+  private readonly location = inject(Location);
+  private readonly route = inject(ActivatedRoute);
+
+  readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+
+  readonly allModules: MenuModule[] = MENU_MODULES;
+  readonly selectedModuleCode = signal<string>('adm');
+  readonly sidebarCollapsed = signal<boolean>(false);
+  readonly searchQuery = signal<string>('');
+  readonly isSearchOpen = signal<boolean>(false);
+  readonly activeForm = signal<FormDefinition | null>(null);
+
+  readonly currentModule = computed<MenuModule>(() => {
+    const code = this.selectedModuleCode();
+    return this.allModules.find((m: MenuModule) => m.code === code) ?? this.allModules[0];
+  });
+
+  readonly filteredItems = computed<MenuItem[]>(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const items = this.currentModule()?.items ?? [];
+    if (!q) return items;
+    return this.filterTree(items, q);
+  });
+
+  readonly searchResults = computed<SearchResultItem[]>(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return [];
+    return this.findMatchingMenuItems(q);
+  });
+
+  ngOnInit(): void {
+    this.handleRouteDeepLink();
+  }
+
+  private handleRouteDeepLink(): void {
+    const params = this.route.snapshot.params;
+    const modSlug = params['moduleSlug'];
+    const formSlug = params['formSlug'];
+
+    if (!modSlug || !formSlug) return;
+
+    const match = resolveFormBySlugs(modSlug, formSlug);
+    if (!match) return;
+
+    this.selectedModuleCode.set(match.moduleCode);
+    this.activeForm.set(match.formDef);
+  }
+
+  toggleSidebar(): void {
+    this.sidebarCollapsed.update(v => !v);
+  }
+
+  selectModule(code: string): void {
+    this.selectedModuleCode.set(code);
+    this.searchQuery.set('');
+  }
+
+  onSearch(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchQuery.set(input.value);
+    this.isSearchOpen.set(Boolean(input.value.trim()));
+  }
+
+  onSearchFocus(): void {
+    if (this.searchQuery().trim()) {
+      this.isSearchOpen.set(true);
+    }
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
+    this.isSearchOpen.set(false);
+    const input = this.searchInputRef()?.nativeElement;
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  closeSearchDropdown(): void {
+    this.isSearchOpen.set(false);
+  }
+
+  selectSearchResult(item: SearchResultItem): void {
+    this.selectedModuleCode.set(item.moduleCode);
+    this.clearSearch();
+    this.openFormById(item.id, item.name);
+  }
+
+  openMenuItem(item: MenuItem): void {
+    this.openFormById(item.id, item.name);
+  }
+
+  openFormById(id: string, defaultTitle: string): void {
+    const formDef = getOrCreateForm(id, defaultTitle, this.currentModule().name);
+    this.activeForm.set(formDef);
+    const slugs = getSlugForForm(formDef.id, formDef.title);
+    if (slugs) {
+      this.location.replaceState(`${slugs.moduleSlug}/${slugs.formSlug}`);
+    }
+  }
+
+  private findMatchingMenuItems(query: string): SearchResultItem[] {
+    const results: SearchResultItem[] = [];
+    const limit = 20;
+
+    for (const mod of this.allModules) {
+      this.collectModuleMatches(mod.items, mod.code, mod.name, query, results, limit);
+      if (results.length >= limit) break;
+    }
+    return results;
+  }
+
+  private collectModuleMatches(
+    items: MenuItem[],
+    moduleCode: string,
+    moduleName: string,
+    query: string,
+    results: SearchResultItem[],
+    limit: number
+  ): void {
+    for (const item of items) {
+      if (results.length >= limit) return;
+      const isLeaf = !item.children || item.children.length === 0;
+      if (isLeaf && item.name.toLowerCase().includes(query)) {
+        results.push({
+          id: item.id,
+          name: item.name,
+          moduleCode,
+          moduleName,
+          icon: item.icon
+        });
+      }
+      if (item.children && item.children.length > 0) {
+        this.collectModuleMatches(item.children, moduleCode, moduleName, query, results, limit);
+      }
+    }
+  }
+
+  private filterTree(nodes: MenuItem[], query: string): MenuItem[] {
+    const result: MenuItem[] = [];
+    for (const node of nodes) {
+      const matchSelf = node.name.toLowerCase().includes(query);
+      const filteredChildren = node.children ? this.filterTree(node.children, query) : [];
+      if (matchSelf || filteredChildren.length > 0) {
+        result.push({
+          ...node,
+          children: filteredChildren.length > 0 ? filteredChildren : node.children
+        });
+      }
+    }
+    return result;
+  }
+}
