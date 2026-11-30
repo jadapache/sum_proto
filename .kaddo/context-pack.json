@@ -1,0 +1,1378 @@
+{
+  "version": "1",
+  "generatedAt": "2026-11-30T20:30:29.576Z",
+  "project": {
+    "name": "sum_prop",
+    "state": "pre-ai",
+    "mode": "standard",
+    "teamSize": "indie",
+    "structure": "monorepo",
+    "language": "Spanish"
+  },
+  "scan": {
+    "available": true,
+    "languages": [
+      "typescript"
+    ],
+    "frameworks": [
+      "express"
+    ],
+    "packageManagers": [
+      "npm"
+    ],
+    "sourceDirectories": [
+      "src"
+    ],
+    "migrationDirectories": [],
+    "contractFiles": [],
+    "infrastructureFiles": []
+  },
+  "knowledge": {
+    "summary": "> What is true about this product right now.",
+    "roadmapSummary": "> Roadmap **preservado** de `knowledge/sources/09-implementation/` (revisión 3, D-001..D-009). No es una replanificación: mismas fases F0–F11, mismo orden y mismos IDs `TASK-xxx` (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK original). Estimación original ≈ 63 puntos (1 punto = ½ día), incertidumbre concentrada en TASK-014 y TASK-016.",
+    "inventoryAvailable": true,
+    "workItems": [
+      {
+        "id": "WI-002",
+        "type": "feature",
+        "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014A",
+          "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 1 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014A bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-003",
+        "type": "feature",
+        "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014B",
+          "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 2 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014B bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-004",
+        "type": "feature",
+        "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014C",
+          "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 3 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014C bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-005",
+        "type": "feature",
+        "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-015",
+          "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+          "context": "Migrado desde el backlog SDD TASK-015 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-015 bajo RM-007.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-006",
+        "type": "feature",
+        "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-016A",
+          "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+          "context": "Migrado desde el backlog SDD TASK-016 (parte 1 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016A bajo RM-008.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-007",
+        "type": "feature",
+        "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-016B",
+          "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+          "context": "Migrado desde el backlog SDD TASK-016 (parte 2 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016B bajo RM-008.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-008",
+        "type": "feature",
+        "title": "Recepción y cierre (TASK-017)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-017",
+          "title": "Recepción y cierre (TASK-017)",
+          "context": "Migrado desde el backlog SDD TASK-017 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-017 bajo RM-009.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-009",
+        "type": "feature",
+        "title": "Informes de requisiciones (TASK-018)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-018",
+          "title": "Informes de requisiciones (TASK-018)",
+          "context": "Migrado desde el backlog SDD TASK-018 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-018 bajo RM-010.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-010",
+        "type": "feature",
+        "title": "Mensajes guía entre etapas (TASK-019, alcance reducido)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-019",
+          "title": "Botón Actualizar, autoguardado y mensajes guía (TASK-019)",
+          "context": "Migrado desde el backlog SDD TASK-019 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-019 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-011",
+        "type": "chore",
+        "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-020",
+          "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+          "context": "Migrado desde el backlog SDD TASK-020 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-020 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-012",
+        "type": "chore",
+        "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K1",
+        "domains": [],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-021",
+          "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+          "context": "Migrado desde el backlog SDD TASK-021 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-021 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-001",
+        "type": "chore",
+        "title": "Verificación visual en navegador de TASK-006..013",
+        "status": "ready",
+        "lifecycle": "ready",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-VERIF-001",
+          "title": "Verificación visual en navegador de TASK-006..013",
+          "context": "Migrado desde el backlog SDD TASK-006..013 (cierre de IN-REVIEW) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-VERIF-001 bajo RM-002.",
+          "inferred": false
+        }
+      }
+    ],
+    "activeWorkItems": [
+      {
+        "id": "WI-002",
+        "type": "feature",
+        "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014A",
+          "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 1 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014A bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-003",
+        "type": "feature",
+        "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014B",
+          "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 2 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014B bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-004",
+        "type": "feature",
+        "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014C",
+          "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 3 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014C bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-005",
+        "type": "feature",
+        "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-015",
+          "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+          "context": "Migrado desde el backlog SDD TASK-015 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-015 bajo RM-007.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-006",
+        "type": "feature",
+        "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-016A",
+          "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+          "context": "Migrado desde el backlog SDD TASK-016 (parte 1 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016A bajo RM-008.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-007",
+        "type": "feature",
+        "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-016B",
+          "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+          "context": "Migrado desde el backlog SDD TASK-016 (parte 2 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016B bajo RM-008.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-008",
+        "type": "feature",
+        "title": "Recepción y cierre (TASK-017)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-017",
+          "title": "Recepción y cierre (TASK-017)",
+          "context": "Migrado desde el backlog SDD TASK-017 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-017 bajo RM-009.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-009",
+        "type": "feature",
+        "title": "Informes de requisiciones (TASK-018)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-018",
+          "title": "Informes de requisiciones (TASK-018)",
+          "context": "Migrado desde el backlog SDD TASK-018 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-018 bajo RM-010.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-010",
+        "type": "feature",
+        "title": "Mensajes guía entre etapas (TASK-019, alcance reducido)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-019",
+          "title": "Botón Actualizar, autoguardado y mensajes guía (TASK-019)",
+          "context": "Migrado desde el backlog SDD TASK-019 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-019 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-011",
+        "type": "chore",
+        "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-020",
+          "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+          "context": "Migrado desde el backlog SDD TASK-020 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-020 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-012",
+        "type": "chore",
+        "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K1",
+        "domains": [],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-021",
+          "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+          "context": "Migrado desde el backlog SDD TASK-021 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-021 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-001",
+        "type": "chore",
+        "title": "Verificación visual en navegador de TASK-006..013",
+        "status": "ready",
+        "lifecycle": "ready",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-VERIF-001",
+          "title": "Verificación visual en navegador de TASK-006..013",
+          "context": "Migrado desde el backlog SDD TASK-006..013 (cierre de IN-REVIEW) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-VERIF-001 bajo RM-002.",
+          "inferred": false
+        }
+      }
+    ],
+    "completedWorkItems": [],
+    "archivedWorkItems": [],
+    "allWorkItems": [
+      {
+        "id": "WI-002",
+        "type": "feature",
+        "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014A",
+          "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 1 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014A bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-003",
+        "type": "feature",
+        "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014B",
+          "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 2 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014B bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-004",
+        "type": "feature",
+        "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014C",
+          "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 3 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014C bajo RM-006.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-005",
+        "type": "feature",
+        "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-015",
+          "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+          "context": "Migrado desde el backlog SDD TASK-015 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-015 bajo RM-007.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-006",
+        "type": "feature",
+        "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-016A",
+          "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+          "context": "Migrado desde el backlog SDD TASK-016 (parte 1 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016A bajo RM-008.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-007",
+        "type": "feature",
+        "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-016B",
+          "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+          "context": "Migrado desde el backlog SDD TASK-016 (parte 2 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016B bajo RM-008.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-008",
+        "type": "feature",
+        "title": "Recepción y cierre (TASK-017)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-017",
+          "title": "Recepción y cierre (TASK-017)",
+          "context": "Migrado desde el backlog SDD TASK-017 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-017 bajo RM-009.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-009",
+        "type": "feature",
+        "title": "Informes de requisiciones (TASK-018)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-018",
+          "title": "Informes de requisiciones (TASK-018)",
+          "context": "Migrado desde el backlog SDD TASK-018 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-018 bajo RM-010.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-010",
+        "type": "feature",
+        "title": "Mensajes guía entre etapas (TASK-019, alcance reducido)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-019",
+          "title": "Botón Actualizar, autoguardado y mensajes guía (TASK-019)",
+          "context": "Migrado desde el backlog SDD TASK-019 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-019 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-011",
+        "type": "chore",
+        "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-020",
+          "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+          "context": "Migrado desde el backlog SDD TASK-020 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-020 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-012",
+        "type": "chore",
+        "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+        "status": "draft",
+        "lifecycle": "draft",
+        "knowledgeLevel": "K1",
+        "domains": [],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-021",
+          "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+          "context": "Migrado desde el backlog SDD TASK-021 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-021 bajo RM-011.",
+          "inferred": false
+        }
+      },
+      {
+        "id": "WI-001",
+        "type": "chore",
+        "title": "Verificación visual en navegador de TASK-006..013",
+        "status": "ready",
+        "lifecycle": "ready",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-VERIF-001",
+          "title": "Verificación visual en navegador de TASK-006..013",
+          "context": "Migrado desde el backlog SDD TASK-006..013 (cierre de IN-REVIEW) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-VERIF-001 bajo RM-002.",
+          "inferred": false
+        }
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "WI-002",
+        "type": "feature",
+        "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+        "summary": "Compras necesita enviar una RFQ electrónica a proveedores y registrar las ofertas dentro del requerimiento aprobado (GAP-04)",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.*",
+          "src/app/modules/sum-mod/pages/cotizaciones/rfq/**",
+          "src/app/modules/sum-mod/pages/cotizaciones/ofertas/**",
+          "src/app/modules/sum-mod/services/cotizacion.service.*",
+          "src/app/modules/sum-mod/services/correo-outbox.service.*",
+          "src/app/modules/sum-mod/models/cotizacion.model.ts",
+          "src/app/modules/sum-mod/models/correo.model.ts",
+          "src/app/modules/sum-mod/data/proveedores.mock.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-003",
+        "type": "feature",
+        "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+        "summary": "Para insumos nuevos se debe validar la documentación sanitaria y obtener el aval técnico del servicio antes del comparativo (GAP-07)",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/cotizaciones/validacion-tecnica/**",
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.*",
+          "src/app/modules/sum-mod/services/validacion-tecnica.service.*",
+          "src/app/modules/sum-mod/models/validacion-tecnica.model.ts"
+        ]
+      },
+      {
+        "id": "WI-004",
+        "type": "feature",
+        "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+        "summary": "El comparativo se hace hoy fuera del ERP (GAP-05) y no hay control formal de sobrecosto (GAP-06)",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/cotizaciones/comparativo/**",
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.*",
+          "src/app/modules/sum-mod/services/comparativo.service.*",
+          "src/app/modules/sum-mod/models/comparativo.model.ts",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.html",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts",
+          "src/app/modules/req-mod/req-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-005",
+        "type": "feature",
+        "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+        "summary": "La creación de códigos usa 5 aplicaciones y ~10 min por código (GAP-08/09/10)",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/actualiza-productos/**",
+          "src/app/modules/sum-mod/services/catalogacion.service.*",
+          "src/app/modules/sum-mod/models/catalogacion.model.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-006",
+        "type": "feature",
+        "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+        "summary": "No existe control de OC duplicadas (GAP-11) y la OC se arma manualmente",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.*",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-duplicada-modal/**",
+          "src/app/modules/sum-mod/services/orden-compra.service.*",
+          "src/app/modules/sum-mod/models/orden-compra.model.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-007",
+        "type": "feature",
+        "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+        "summary": "El envío de OC es manual (GAP-12, INFERIDO)",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/orden-compra/envio/**",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.*",
+          "src/app/modules/sum-mod/services/envio-oc.service.*",
+          "src/app/modules/sum-mod/domain/pdf-oc.ts"
+        ]
+      },
+      {
+        "id": "WI-008",
+        "type": "feature",
+        "title": "Recepción y cierre (TASK-017)",
+        "summary": "El ciclo debe cerrar por recepción de la OC con control de cantidades",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/despacho-recepcion/recepcion/**",
+          "src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.ts",
+          "src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.html",
+          "src/app/modules/sum-mod/services/recepcion.service.*",
+          "src/app/modules/sum-mod/models/recepcion.model.ts"
+        ]
+      },
+      {
+        "id": "WI-009",
+        "type": "feature",
+        "title": "Informes de requisiciones (TASK-018)",
+        "summary": "El módulo Requisiciones incluye informes consolidados y listados (FEATURE-030, PROPUESTO)",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/informes-requisiciones/**",
+          "src/app/modules/sum-mod/services/informes-requisiciones.service.*",
+          "src/app/modules/sum-mod/domain/csv-export.*",
+          "src/app/modules/req-mod/req-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-010",
+        "type": "feature",
+        "title": "Mensajes guía entre etapas (TASK-019, alcance reducido)",
+        "summary": "Sin navegación programática entre pantallas (Q-032), el usuario necesita mensajes guía entre etapas",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/shared/guia-etapa/**",
+          "src/app/modules/sum-mod/domain/guia-etapa.*",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.ts",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.html"
+        ]
+      },
+      {
+        "id": "WI-011",
+        "type": "chore",
+        "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+        "summary": "El criterio de salida es 100 % de TEST P0 y un guion de demo reproducible",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/requerimiento-state-machine.spec.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.spec.ts",
+          "src/app/modules/sum-mod/services/expediente.service.spec.ts",
+          "src/app/modules/sum-mod/services/trazabilidad.service.spec.ts",
+          "src/app/modules/sum-mod/services/aprobacion-flujo.service.spec.ts",
+          "src/app/modules/sum-mod/services/despacho-tipocompra.service.spec.ts",
+          "src/app/modules/sum-mod/services/usuario.service.spec.ts",
+          "src/app/modules/sum-mod/services/aprobacion.service.spec.ts",
+          "src/app/modules/sum-mod/services/catalogo.service.spec.ts",
+          "src/app/modules/sum-mod/services/inventario.service.spec.ts",
+          "src/app/modules/sum-mod/services/demo.service.spec.ts",
+          "src/app/modules/sum-mod/services/requerimiento-context.service.spec.ts",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.spec.ts",
+          "src/app/core/storage/*.spec.ts"
+        ]
+      },
+      {
+        "id": "WI-012",
+        "type": "chore",
+        "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+        "summary": "El README no menciona sum-mod/req-mod; `@tanstack/angular-hotkeys` y `FormDefinition",
+        "codeGlobs": [
+          "README.md"
+        ]
+      },
+      {
+        "id": "WI-001",
+        "type": "chore",
+        "title": "Verificación visual en navegador de TASK-006..013",
+        "summary": "TASK-006",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/components/selector-rol.component.*",
+          "src/app/modules/sum-mod/pages/crear-solicitud/**",
+          "src/app/modules/sum-mod/pages/consulta-solicitudes/**",
+          "src/app/modules/sum-mod/pages/mis-solicitudes/**",
+          "src/app/modules/sum-mod/pages/despacho-recepcion/**",
+          "src/app/modules/sum-mod/pages/aprobaciones/**",
+          "src/app/modules/sum-mod/pages/solicitudes-devueltas/**",
+          "src/app/modules/sum-mod/pages/tipo-compra/**",
+          "src/app/modules/sum-mod/pages/devueltas-tipocompra-despacho.spec.ts",
+          "src/app/modules/sum-mod/shared/expediente/**",
+          "src/app/modules/sum-mod/shared/bandeja/**",
+          "src/app/modules/sum-mod/shared/aprobaciones/**",
+          "src/app/modules/sum-mod/shared/stock-panel/**",
+          "src/app/modules/sum-mod/shared/estilos/**"
+        ]
+      }
+    ]
+  },
+  "layers": [
+    {
+      "layer": "Business",
+      "status": "Consolidated",
+      "detected": [
+        "business.md"
+      ]
+    },
+    {
+      "layer": "Product",
+      "status": "Structured",
+      "detected": [
+        "capabilities.md",
+        "product.md",
+        "rules-and-states.md"
+      ]
+    },
+    {
+      "layer": "Tech",
+      "status": "Structured",
+      "detected": [
+        "codebase.md",
+        "contracts.md",
+        "current-state.md",
+        "decisions-log.md",
+        "domain.md",
+        "knowledge.md",
+        "legacy.md"
+      ]
+    },
+    {
+      "layer": "Delivery",
+      "status": "Traceable",
+      "detected": [
+        "WI-001-verificacion-visual-task-006-013.md",
+        "WI-002-rfq-y-registro-de-ofertas.md",
+        "WI-003-validacion-tecnica-y-aval.md",
+        "WI-004-comparativo-adjudicacion-sobrecosto.md",
+        "WI-005-actualiza-productos.md",
+        "WI-006-orden-de-compra-y-duplicidad.md",
+        "WI-007-pdf-oc-y-envio-simulado.md",
+        "WI-008-recepcion-y-cierre.md",
+        "WI-009-informes-de-requisiciones.md",
+        "WI-010-actualizar-autoguardado-mensajes-guia.md",
+        "WI-011-specs-vitest-y-guion-demo.md",
+        "WI-012-readme-y-limpieza-dependencias.md",
+        "roadmap.md",
+        "transition-report.md"
+      ]
+    }
+  ],
+  "knowledgeQuality": {
+    "business": {
+      "status": "Consolidated",
+      "artifacts": {
+        "knowledge/business/business.md": "useful"
+      }
+    },
+    "product": {
+      "status": "Structured",
+      "artifacts": {
+        "knowledge/product/product.md": "useful",
+        "knowledge/product/capabilities.md": "useful"
+      }
+    },
+    "tech": {
+      "status": "Structured",
+      "artifacts": {
+        "knowledge/tech/codebase.md": "useful",
+        "knowledge/tech/current-state.md": "useful"
+      }
+    },
+    "delivery": {
+      "status": "Traceable",
+      "artifacts": {
+        "knowledge/delivery/roadmap.md": "useful"
+      }
+    }
+  },
+  "roadmap": {
+    "present": true,
+    "initiatives": 9,
+    "work_item_candidates": 7,
+    "materialized_work_items": 12,
+    "remaining_work_item_candidates": 0,
+    "candidates": 7,
+    "materialized": 12,
+    "remaining": 0
+  },
+  "phase": {
+    "phase": "Active Delivery",
+    "reasons": [
+      "Roadmap available",
+      "12 materialized work item(s)",
+      "draft: 11, ready: 1",
+      "Ownership coverage 100%"
+    ],
+    "recommendedAgents": [
+      "implementation-agent"
+    ],
+    "nextStep": "Prepare implementation for WI-001.",
+    "llmInstructions": [
+      "Use the implementation-agent.",
+      "Suggest a branch name only.",
+      "Do not run git commands."
+    ]
+  },
+  "nextStepRecommendation": {
+    "id": "prepare-implementation",
+    "phase": "Active Delivery",
+    "label": "Prepare implementation for WI-001.",
+    "command": "kaddo adapters list",
+    "agent": "implementation-agent",
+    "skill": "implementation-planning",
+    "target": "WI-001",
+    "reason": "WI-001 is ready for implementation but no adapter is installed."
+  },
+  "deliveryState": {
+    "phase": "Active Delivery",
+    "draft_work_items": 11,
+    "refined_draft_work_items": 0,
+    "refined_draft_ids": [],
+    "ready_work_items": 1,
+    "ready_work_item_ids": [
+      "WI-001"
+    ],
+    "ready_multirepo_wi_ids": [],
+    "in_progress_work_items": 0,
+    "blocked_work_items": 0,
+    "total_work_items": 12,
+    "ownership_coverage": "12/12",
+    "remaining_work_item_candidates": 0,
+    "decision_candidates": 0,
+    "accepted_adrs": 0,
+    "adapters_installed": 0
+  },
+  "techDecisions": {
+    "status": "draft-adrs",
+    "candidates": 0,
+    "adrs": 1,
+    "draft_adrs": 1,
+    "accepted_adrs": 0,
+    "candidate_list": [],
+    "candidates_source": null,
+    "candidates_legacy_location": false,
+    "candidates_both_exist": false
+  },
+  "techKnowledge": {
+    "core": {
+      "current-state.md": true,
+      "codebase.md": true
+    },
+    "decisions": {
+      "adrs": 1,
+      "dir": true
+    },
+    "discovery": {
+      "architecture-notes.md": false,
+      "decision-candidates.md": false,
+      "legacyLocation": false
+    }
+  },
+  "roadmapQuality": {
+    "initiatives": {
+      "total": 9,
+      "grounded": 0,
+      "with_related_domain": 0,
+      "with_related_capability": 0,
+      "with_source_signals": 0,
+      "needs_refinement": true,
+      "items": [
+        {
+          "id": "RM-000",
+          "title": "P0 de negocio (TASK-000)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-001",
+          "title": "Base (TASK-001..006) — completado / en revisión",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-002",
+          "title": "Expediente, solicitud, despacho y aprobaciones (TASK-007..013) — en revisión",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-006",
+          "title": "Cotizaciones y tabulación (TASK-014, prioridad P0, 7 pts, riesgo alto, Q-016)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-007",
+          "title": "Actualiza productos (TASK-015, P0, 4 pts)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-008",
+          "title": "Orden de compra (TASK-016, P0, 6 pts, riesgo alto, Q-007)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-009",
+          "title": "Recepción y cierre (TASK-017, P0, 2 pts)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-010",
+          "title": "Informes (TASK-018, P2, 2 pts)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-011",
+          "title": "Pruebas, demo y cierre técnico (TASK-019..022)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        }
+      ]
+    },
+    "work_item_candidates": {
+      "total": 7,
+      "with_source_initiative": 7,
+      "with_related_domain": 0,
+      "with_related_capability": 0
+    }
+  },
+  "installedAssets": {
+    "version": "3.150.0",
+    "agents": {
+      "total": 21,
+      "installed": 9,
+      "outdated": 0,
+      "unknown_version": 0,
+      "modified": 0
+    },
+    "skills": {
+      "total": 12,
+      "installed": 11,
+      "outdated": 0,
+      "unknown_version": 0,
+      "modified": 0
+    }
+  },
+  "workItemSummary": {
+    "total": 12,
+    "active": 12,
+    "draft": 11,
+    "ready": 1,
+    "in_progress": 0,
+    "blocked": 0,
+    "completed": 0,
+    "archived": 0,
+    "summary": "ready"
+  },
+  "deliveryMix": {
+    "feature": 9,
+    "chore": 3
+  },
+  "external": [],
+  "graph": null,
+  "graphHints": null,
+  "skills": [
+    "adr-writing",
+    "evidence-verification",
+    "graph-metadata-review",
+    "implementation-planning",
+    "knowledge-consolidation",
+    "learning-capture",
+    "legacy-risk-assessment",
+    "module-context-refinement",
+    "ownership-suggestion",
+    "poc-report-writing",
+    "work-item-refinement"
+  ],
+  "scanSignals": {
+    "auth": [],
+    "payments": [],
+    "webhooks": [],
+    "storage": [
+      {
+        "type": "storage",
+        "label": "Storage-related paths detected",
+        "confidence": "medium",
+        "evidence": [
+          "src/app/core/storage",
+          "src/app/core/storage/documento-storage.ts",
+          "src/app/core/storage/safe-storage.ts"
+        ]
+      }
+    ],
+    "background_jobs": [],
+    "email": [],
+    "database": [],
+    "migrations": [],
+    "api_routes": [],
+    "tests": [
+      {
+        "type": "tests",
+        "label": "Vitest",
+        "confidence": "high",
+        "evidence": [
+          "package.json"
+        ]
+      }
+    ],
+    "security": [],
+    "infrastructure": [],
+    "external_integrations": [],
+    "environment": []
+  },
+  "projectRoute": {
+    "type": "pre-ai",
+    "currentStep": "prepare-implementation",
+    "completed": 13,
+    "total": 16,
+    "progressPercent": 81,
+    "steps": [
+      {
+        "id": "enable-kaddo",
+        "label": "Enable Kaddo",
+        "status": "done",
+        "evidence": [
+          ".kaddo/config.yml"
+        ]
+      },
+      {
+        "id": "scan-repository",
+        "label": "Scan repository",
+        "status": "done",
+        "evidence": [
+          ".kaddo/scan.json"
+        ]
+      },
+      {
+        "id": "bootstrap",
+        "label": "Bootstrap knowledge baseline",
+        "status": "done",
+        "evidence": [
+          "knowledge/business/business.md",
+          "knowledge/product/product.md"
+        ]
+      },
+      {
+        "id": "define-business",
+        "label": "Define business context",
+        "status": "done",
+        "evidence": [
+          "knowledge/business/business.md"
+        ]
+      },
+      {
+        "id": "define-product",
+        "label": "Define product context",
+        "status": "done",
+        "evidence": [
+          "knowledge/product/product.md"
+        ]
+      },
+      {
+        "id": "discover-capabilities",
+        "label": "Discover capabilities",
+        "status": "done",
+        "evidence": [
+          "knowledge/product/capabilities.md"
+        ]
+      },
+      {
+        "id": "describe-architecture",
+        "label": "Describe current architecture",
+        "status": "done",
+        "evidence": [
+          "knowledge/tech/current-state.md",
+          "knowledge/tech/codebase.md"
+        ]
+      },
+      {
+        "id": "capture-technical-decisions",
+        "label": "Capture technical decisions",
+        "status": "done",
+        "evidence": [
+          "knowledge/tech/decisions/"
+        ],
+        "reason": "1 ADR(s) exist."
+      },
+      {
+        "id": "create-work-source",
+        "label": "Create or connect work source",
+        "status": "done",
+        "evidence": [
+          "knowledge/delivery/roadmap.md"
+        ]
+      },
+      {
+        "id": "materialize-work-item",
+        "label": "Materialize first Work Item",
+        "status": "done",
+        "evidence": [
+          "knowledge/delivery/work-items/"
+        ]
+      },
+      {
+        "id": "refine-work-item",
+        "label": "Refine Work Item",
+        "status": "done"
+      },
+      {
+        "id": "suggest-ownership",
+        "label": "Suggest ownership",
+        "status": "done"
+      },
+      {
+        "id": "resolve-adrs",
+        "label": "Resolve ADRs if needed",
+        "status": "done"
+      },
+      {
+        "id": "prepare-implementation",
+        "label": "Prepare implementation",
+        "status": "current",
+        "reason": "Ready Work Items exist but no adapter is installed.",
+        "command": "kaddo adapters list"
+      },
+      {
+        "id": "run-guard",
+        "label": "Run guard",
+        "status": "next"
+      },
+      {
+        "id": "capture-learning",
+        "label": "Capture learning",
+        "status": "pending"
+      }
+    ]
+  },
+  "metadataHealth": {
+    "findings": [],
+    "healthy": 6,
+    "drifted": 0
+  },
+  "mappedModules": [],
+  "moduleStatuses": {},
+  "affectedModuleContexts": {},
+  "isModuleRepo": false,
+  "missing": [],
+  "handoff": {
+    "recommendedAgents": [
+      "implementation-agent"
+    ],
+    "nextSteps": [
+      "Prepare implementation for WI-001."
+    ],
+    "instructions": [
+      "Use the implementation-agent.",
+      "Suggest a branch name only.",
+      "Do not run git commands."
+    ],
+    "operatingRules": [
+      "**Never run `git commit`, `git push` or `git merge` without explicit human confirmation.**",
+      "Never push or merge automatically — ever. Suggest a Conventional Commit message and wait.",
+      "When implementing a Work Item, create a branch FIRST (per the project Git strategy, `.kaddo/git.yml`, default `feature/<id>-<slug>`). Never work directly on `main`.",
+      "After significant changes run `kaddo scan`, `kaddo owners suggest` and `kaddo guard`, and update the affected knowledge (ADR / capabilities / current-state).",
+      "Kaddo itself never calls an LLM and never runs git — every git action is the human’s."
+    ]
+  }
+}

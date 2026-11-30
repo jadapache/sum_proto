@@ -1,0 +1,26 @@
+version: 1
+project:
+  name: sum_prop
+  state: pre-ai
+  mode: standard
+  structure: monorepo
+  language: es
+  domains: []
+team:
+  size: indie
+knowledge:
+  default_level: K2
+guard:
+  silent_without_ownership: true
+telemetry:
+  consent: disabled
+  consentVersion: 1
+module_agents:
+  installed: true
+  installed_at: 2026-11-30
+modules:
+  - agents
+  - skills
+module_skills:
+  installed: true
+  installed_at: 2026-11-30

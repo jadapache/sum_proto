@@ -1,0 +1,72 @@
+{
+  "version": "1",
+  "generatedAt": "2026-11-30T16:43:16.390Z",
+  "project": {
+    "state": "pre-ai",
+    "structure": "monorepo",
+    "teamSize": "indie"
+  },
+  "detected": {
+    "languages": [
+      "typescript"
+    ],
+    "frameworks": [
+      "express"
+    ],
+    "packageManagers": [
+      "npm"
+    ],
+    "sourceDirectories": [
+      "src"
+    ],
+    "migrationDirectories": [],
+    "contractFiles": [],
+    "infrastructureFiles": [],
+    "testDirectories": []
+  },
+  "signals": {
+    "auth": [],
+    "payments": [],
+    "webhooks": [],
+    "storage": [
+      {
+        "type": "storage",
+        "label": "Storage-related paths detected",
+        "confidence": "medium",
+        "evidence": [
+          "src/app/core/storage",
+          "src/app/core/storage/documento-storage.ts",
+          "src/app/core/storage/safe-storage.ts"
+        ]
+      }
+    ],
+    "background_jobs": [],
+    "email": [],
+    "database": [],
+    "migrations": [],
+    "api_routes": [],
+    "tests": [
+      {
+        "type": "tests",
+        "label": "Vitest",
+        "confidence": "high",
+        "evidence": [
+          "package.json"
+        ]
+      }
+    ],
+    "security": [],
+    "infrastructure": [],
+    "external_integrations": [],
+    "environment": []
+  },
+  "suggestions": {
+    "possibleDomains": [
+      "app"
+    ],
+    "openQuestions": [
+      "Confirm whether the 'app' domain reflects a real bounded context.",
+      "No test directory detected — confirm how this project is tested."
+    ]
+  }
+}
