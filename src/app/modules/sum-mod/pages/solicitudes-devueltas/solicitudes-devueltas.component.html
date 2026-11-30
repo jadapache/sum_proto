@@ -1,0 +1,53 @@
+@if (corrigiendo()) {
+  <div class="back content-body">
+    <button type="button" class="sec" data-testid="btn-volver" (click)="volver()">← Volver a solicitudes devueltas</button>
+  </div>
+  <app-crear-solicitud />
+} @else {
+  <div class="page-container">
+    <div class="page-header">
+      <div class="header-left">
+        <h2 class="page-title">Actualizar Solicitudes Devueltas</h2>
+        <div class="breadcrumbs">Requisiciones / Proceso / <span class="active-crumb">Solicitudes devueltas</span></div>
+      </div>
+      <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
+    </div>
+    <div class="content-body">
+      @if (mensaje(); as m) {
+        <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
+      }
+      @if (!puedeActuar()) {
+        <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo el Servicio solicitante corrige y reenvía.</div>
+      }
+      <div class="content-card">
+        @if (filas().length) {
+          <table class="data-table" data-testid="tabla-devueltas">
+            <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Devuelto por</th><th>Motivo</th><th>Fecha</th><th></th></tr></thead>
+            <tbody>
+              @for (f of filas(); track f.req.id) {
+                <tr data-testid="fila-devuelta">
+                  <td><button type="button" class="link" (click)="abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
+                  <td>{{ f.insumo }}</td>
+                  <td>{{ f.devueltoPor }}</td>
+                  <td>{{ f.req.motivoDevolucion }}</td>
+                  <td>{{ f.fecha | date: 'yyyy-MM-dd HH:mm' }}</td>
+                  <td>
+                    @if (puedeActuar()) {
+                      <div class="fila-acc">
+                        <button type="button" class="sec" data-testid="btn-corregir" (click)="corregir(f.req.id)">Corregir</button>
+                        <button type="button" class="pri" data-testid="btn-reenviar" [disabled]="procesando()" (click)="reenviar(f.req.id)">Reenviar</button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="vacio vacio-card" data-testid="sin-devueltas">No hay solicitudes devueltas.</p>
+        }
+      </div>
+    </div>
+  </div>
+}
+<app-expediente-drawer />

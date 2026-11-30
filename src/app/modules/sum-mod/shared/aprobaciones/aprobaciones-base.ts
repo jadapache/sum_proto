@@ -1,0 +1,173 @@
+import { Directive, computed, inject, signal } from '@angular/core';
+import { ACTOR_NOMBRE } from '../../models/enums';
+import { Requerimiento } from '../../models/requerimiento.model';
+import { AccionAprobacion, AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
+import { AprobacionService } from '../../services/aprobacion.service';
+import { CatalogoService } from '../../services/catalogo.service';
+import { ExpedienteService } from '../../services/expediente.service';
+import { InventarioService } from '../../services/inventario.service';
+import { RequerimientoContextService } from '../../services/requerimiento-context.service';
+import { RequerimientoService } from '../../services/requerimiento.service';
+import { ServicioError } from '../../services/servicio-error';
+import { TrazabilidadService } from '../../services/trazabilidad.service';
+import { UsuarioService } from '../../services/usuario.service';
+
+export interface FilaAprobacion {
+  req: Requerimiento;
+  insumo: string;
+  servicio: string;
+  existencia: number;
+}
+
+interface ModalAccion {
+  accion: AccionAprobacion;
+  id: string;
+  sobrecosto: boolean;
+}
+
+const VERBO: Record<AccionAprobacion, string> = { APROBAR: 'Aprobar', RECHAZAR: 'Rechazar', DEVOLVER: 'Devolver' };
+
+/**
+ * UI-L-05 Bandeja de aprobaciones. Las variantes por menú (A23) son subclases delgadas que solo
+ * fijan `nivel`, título y migas (el outlet del shell no pasa inputs).
+ */
+@Directive()
+export abstract class AprobacionesBase {
+  private readonly flujo = inject(AprobacionFlujoService);
+  private readonly config = inject(AprobacionService);
+  private readonly reqs = inject(RequerimientoService);
+  private readonly exp = inject(ExpedienteService);
+  private readonly catalogo = inject(CatalogoService);
+  private readonly inventario = inject(InventarioService);
+  private readonly traza = inject(TrazabilidadService);
+  readonly usuarios = inject(UsuarioService);
+  readonly ctx = inject(RequerimientoContextService);
+
+  abstract readonly nivel: number;
+  abstract readonly titulo: string;
+  abstract readonly breadcrumb: string;
+
+  readonly pestana = signal<'solicitudes' | 'sobrecosto'>('solicitudes');
+  readonly seleccionId = signal<string | null>(null);
+  readonly modal = signal<ModalAccion | null>(null);
+  readonly observacion = signal('');
+  readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  readonly procesando = signal(false);
+
+  readonly cfg = computed(() => this.config.niveles().find((n) => n.nivel === this.nivel));
+  readonly activo = computed(() => !!this.cfg()?.activo);
+  readonly rolRequerido = computed(() => {
+    const rol = this.cfg()?.rol;
+    return rol ? ACTOR_NOMBRE[rol as keyof typeof ACTOR_NOMBRE] ?? rol : '';
+  });
+  readonly puedeFirmar = computed(() => this.activo() && this.cfg()!.rol === this.usuarios.actor());
+  /** Gerencia (nivel 2) también atiende la pestaña Sobrecosto. */
+  readonly tieneSobrecosto = computed(() => this.nivel === 2);
+
+  readonly pendientes = computed<FilaAprobacion[]>(() => this.filas(this.flujo.pendientes(this.nivel)));
+  readonly sobrecostos = computed<FilaAprobacion[]>(() => this.filas(this.flujo.pendientesSobrecosto()));
+  readonly lista = computed(() => (this.pestana() === 'sobrecosto' ? this.sobrecostos() : this.pendientes()));
+  readonly seleccionada = computed(() => this.lista().find((f) => f.req.id === this.seleccionId()) ?? null);
+  readonly justificacionSobrecosto = computed(() => {
+    const id = this.seleccionId();
+    if (!id) return null;
+    const e = this.traza.eventos().filter((x) => x.requerimientoId === id && x.evento === 'solicitarSobrecosto').at(-1);
+    return (e?.detalle?.['justificacion'] as string | undefined) ?? null;
+  });
+  readonly historial = computed(() => {
+    const id = this.seleccionId();
+    return id ? this.flujo.registros().filter((a) => a.requerimientoId === id) : [];
+  });
+
+  private filas(lista: Requerimiento[]): FilaAprobacion[] {
+    const actor = this.usuarios.actor();
+    return lista
+      .filter((r) => this.exp.puedeVer(r, actor))
+      .map((r) => ({
+        req: r,
+        insumo: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '',
+        servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '',
+        existencia: r.item.productoId ? this.inventario.existenciaTotal(r.item.productoId, r.sedeId) : 0
+      }));
+  }
+
+  /** Pestaña Sobrecosto: solo Gerencia decide (RULE-012). */
+  readonly puedeDecidirSobrecosto = computed(() => this.usuarios.actor() === 'ACT-04');
+  readonly puedeActuar = computed(() => (this.pestana() === 'sobrecosto' ? this.puedeDecidirSobrecosto() : this.puedeFirmar()));
+
+  setPestana(p: 'solicitudes' | 'sobrecosto'): void {
+    this.pestana.set(p);
+    this.seleccionId.set(null);
+    this.mensaje.set(null);
+  }
+
+  seleccionar(id: string): void {
+    this.seleccionId.set(id);
+    this.mensaje.set(null);
+  }
+
+  abrirExpediente(id: string): void {
+    this.ctx.abrirExpediente(id);
+  }
+
+  abrirModal(accion: AccionAprobacion): void {
+    const id = this.seleccionId();
+    if (!id) return;
+    this.observacion.set('');
+    this.mensaje.set(null);
+    this.modal.set({ accion, id, sobrecosto: this.pestana() === 'sobrecosto' });
+  }
+
+  cerrarModal(): void {
+    this.modal.set(null);
+  }
+
+  onObservacion(e: Event): void {
+    this.observacion.set((e.target as HTMLTextAreaElement).value);
+  }
+
+  get verboModal(): string {
+    return VERBO[this.modal()?.accion ?? 'APROBAR'];
+  }
+
+  get observacionObligatoria(): boolean {
+    const a = this.modal()?.accion;
+    return a === 'RECHAZAR' || a === 'DEVOLVER';
+  }
+
+  /** Confirmación modal: ejecuta la decisión en el servicio (que revalida rol/estado/nivel). */
+  async confirmar(): Promise<void> {
+    const m = this.modal();
+    if (!m) return;
+    if (this.observacionObligatoria && !this.observacion().trim()) {
+      this.mensaje.set({ tipo: 'error', texto: 'La observación es obligatoria para rechazar o devolver.' });
+      return;
+    }
+    this.procesando.set(true);
+    try {
+      const num = this.reqs.obtener(m.id).numero;
+      const r = m.sobrecosto
+        ? await this.flujo.decidirSobrecosto(m.id, m.accion as 'APROBAR' | 'RECHAZAR', this.observacion())
+        : await this.flujo.decidir(m.id, this.nivel, m.accion, this.observacion());
+      this.mensaje.set({ tipo: 'ok', texto: `${num}: ${VERBO[m.accion]} registrado. Estado: ${r.estado}.` });
+      this.seleccionId.set(null);
+      this.modal.set(null);
+    } catch (e) {
+      if (e instanceof ServicioError) {
+        this.mensaje.set({ tipo: 'error', texto: e.message });
+        if (e.code === 'ESTADO_INVALIDO') this.modal.set(null);
+      } else {
+        throw e;
+      }
+    } finally {
+      this.procesando.set(false);
+    }
+  }
+
+  /** Botón "Actualizar". */
+  actualizar(): void {
+    this.reqs.recargar();
+    this.traza.recargar();
+    this.mensaje.set(null);
+  }
+}

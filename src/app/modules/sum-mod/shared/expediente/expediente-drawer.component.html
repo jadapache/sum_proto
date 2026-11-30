@@ -1,0 +1,134 @@
+@if (id()) {
+  <div class="velo" (click)="cerrar()"></div>
+  <aside class="drawer" role="dialog" aria-label="Expediente" data-testid="expediente-drawer">
+    <header class="top">
+      <h3>Expediente {{ req()?.numero }}</h3>
+      <button type="button" class="cerrar" data-testid="cerrar-expediente" (click)="cerrar()">Cerrar</button>
+    </header>
+
+    @if (!req()) {
+      <p class="vacio" data-testid="exp-no-existe">El requerimiento no existe.</p>
+    } @else if (!permitido()) {
+      <p class="vacio" data-testid="exp-sin-acceso">No tienes acceso a este expediente (el servicio solicitante solo ve los de su ubicación).</p>
+    } @else {
+      <section class="enc" data-testid="exp-encabezado">
+        <div class="linea">
+          <strong>{{ insumo() }}</strong>
+          <span class="chip" [attr.data-estado]="req()!.estado">{{ req()!.estado }}</span>
+        </div>
+        <div class="meta">
+          <span>Servicio: {{ servicio() }}</span>
+          <span>Etapa: {{ carril() }}</span>
+          <span data-testid="exp-actor">
+            Actor pendiente:
+            @if (encabezado()!.actorPendienteNombre) { {{ encabezado()!.actorPendienteNombre }} } @else { — (terminal, solo lectura) }
+          </span>
+          <span>Tiempo en la etapa: {{ (encabezado()!.tiempoEnEtapaMs / 3600000) | number: '1.0-1' }} h</span>
+        </div>
+        <ol class="carriles">
+          @for (c of carriles(); track c.carril) {
+            <li [class]="c.estado">{{ c.carril }}</li>
+          }
+        </ol>
+      </section>
+
+      <nav class="tabs">
+        <button type="button" [class.on]="pestana() === 'timeline'" (click)="setPestana('timeline')">Línea de tiempo</button>
+        <button type="button" [class.on]="pestana() === 'documentos'" data-testid="tab-documentos" (click)="setPestana('documentos')">Documentos ({{ documentos().length }})</button>
+        <button type="button" [class.on]="pestana() === 'relacionados'" (click)="setPestana('relacionados')">Documentos relacionados</button>
+      </nav>
+
+      @if (error(); as e) { <div class="error" data-testid="exp-error">{{ e }}</div> }
+      @if (cargando()) { <p class="vacio" data-testid="exp-cargando">Cargando…</p> }
+
+      @switch (pestana()) {
+        @case ('timeline') {
+          <h4>Firmas</h4>
+          @if (firmas().length) {
+            <ul class="lista" data-testid="exp-firmas">
+              @for (f of firmas(); track f.id) {
+                <li>{{ f.evento }} — {{ f.usuario }} — {{ f.fecha | date: 'yyyy-MM-dd HH:mm' }}{{ f.detalle?.['motivo'] ? ' — ' + f.detalle?.['motivo'] : '' }}</li>
+              }
+            </ul>
+          } @else { <p class="vacio">Sin firmas registradas.</p> }
+          <h4>Eventos</h4>
+          <table data-testid="exp-eventos">
+            <thead><tr><th>Fecha</th><th>Actor</th><th>Evento</th><th>Estado</th><th>Observación</th></tr></thead>
+            <tbody>
+              @for (e of eventos(); track e.id) {
+                <tr>
+                  <td>{{ e.fecha | date: 'yyyy-MM-dd HH:mm' }}</td><td>{{ e.usuario }}</td><td>{{ e.evento }}{{ e.transicionId ? ' (' + e.transicionId + ')' : '' }}</td>
+                  <td>{{ e.estadoAnterior ?? '∅' }} → {{ e.estadoNuevo }}</td><td>{{ e.detalle?.['motivo'] ?? '' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @case ('documentos') {
+          @if (documentos().length) {
+            <table data-testid="exp-documentos">
+              <thead><tr><th>Documento</th><th>Tipo</th><th>Versión vigente</th><th>Autor</th><th>Fecha</th><th>Origen</th><th></th></tr></thead>
+              <tbody>
+                @for (x of documentos(); track x.doc.id) {
+                  <tr>
+                    <td>{{ x.doc.titulo }}</td><td>{{ x.doc.tipo }}</td><td>v{{ x.vigente.version }}</td>
+                    <td>{{ x.vigente.autor }}</td><td>{{ x.vigente.fecha | date: 'yyyy-MM-dd HH:mm' }}</td><td>{{ x.doc.origen }}</td>
+                    <td class="acc">
+                      <button type="button" data-testid="btn-ver" (click)="ver(x.vigente, x.doc.titulo)">Ver</button>
+                      <button type="button" (click)="descargar(x.vigente)">Descargar</button>
+                      <button type="button" data-testid="btn-historial" (click)="toggleHistorial(x.doc.id)">Historial ({{ x.versiones }})</button>
+                      @if (puedeCargar()) {
+                        <label class="up">Nueva versión
+                          <input type="file" accept="application/pdf,.pdf" (change)="cargarVersion(x.doc, $event)" />
+                        </label>
+                      }
+                    </td>
+                  </tr>
+                  @if (historialDe() === x.doc.id) {
+                    @for (v of historial(); track v.version) {
+                      <tr class="hist" data-testid="fila-version">
+                        <td colspan="7">
+                          v{{ v.version }} — {{ v.nombreArchivo }} — {{ v.tamano }} B — {{ v.autor }} — {{ v.fecha | date: 'yyyy-MM-dd HH:mm' }}
+                          — sha256 {{ v.hashSha256.slice(0, 12) }}…
+                          <button type="button" (click)="ver(v, x.doc.titulo)">Ver</button>
+                        </td>
+                      </tr>
+                    }
+                  }
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="vacio" data-testid="exp-vacio">Aún no hay documentos.</p>
+          }
+
+          @if (puedeCargar()) {
+            <div class="cargar" data-testid="exp-cargar">
+              <input type="text" placeholder="Título del documento" [value]="tituloNuevo()" (input)="onTitulo($event)" />
+              <input type="file" accept="application/pdf,.pdf" (change)="cargarDocumento($event)" />
+              <span class="limite">Solo PDF, máximo 10 MB por archivo.</span>
+            </div>
+          } @else if (esTerminal()) {
+            <p class="vacio">Expediente cerrado: solo lectura.</p>
+          }
+
+          @if (visor(); as v) {
+            <div class="visor" data-testid="exp-visor">
+              <div class="visor-top"><strong>{{ v.titulo }}</strong><button type="button" (click)="cerrarVisor()">Cerrar visor</button></div>
+              <iframe [src]="v.url" title="Visor PDF"></iframe>
+            </div>
+          }
+        }
+        @case ('relacionados') {
+          @if (relacionados().length) {
+            <ul class="lista">
+              @for (x of relacionados(); track x.doc.id) { <li>{{ x.doc.tipo }} — {{ x.doc.titulo }}</li> }
+            </ul>
+          } @else {
+            <p class="vacio" data-testid="exp-relacionados-vacio">Aún no hay RFQ, cotizaciones, órdenes de compra ni recepciones para este requerimiento.</p>
+          }
+        }
+      }
+    }
+  </aside>
+}

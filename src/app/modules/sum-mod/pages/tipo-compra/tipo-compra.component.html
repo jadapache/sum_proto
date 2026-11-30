@@ -1,0 +1,46 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-left">
+      <h2 class="page-title">Tipo de Compra</h2>
+      <div class="breadcrumbs">Requisiciones / Proceso / <span class="active-crumb">Tipo de compra</span></div>
+    </div>
+    <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
+  </div>
+  <div class="content-body">
+    @if (mensaje(); as m) {
+      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
+    }
+    <div class="msg aviso" data-testid="aviso-provisional">
+      Catálogo provisional de tipos de compra (pendiente Q-031): valores de demostración sin efecto en el flujo, salvo ser obligatorios antes de la RFQ.
+    </div>
+    @if (!puedeActuar()) {
+      <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Compras asigna el tipo de compra.</div>
+    }
+    <div class="content-card">
+      @if (filas().length) {
+        <table class="data-table" data-testid="tabla-tipo">
+          <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th>Tipo de compra</th><th></th></tr></thead>
+          <tbody>
+            @for (f of filas(); track f.req.id) {
+              <tr data-testid="fila-tipo">
+                <td><button type="button" class="link" (click)="abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
+                <td>{{ f.insumo }}</td>
+                <td>{{ f.servicio }}</td>
+                <td>
+                  <select data-testid="sel-tipo" [disabled]="!puedeActuar()" (change)="onElegir(f.req.id, $event)">
+                    <option value="" [selected]="!elegido()[f.req.id]">Seleccione…</option>
+                    @for (t of tipos; track t.id) { <option [value]="t.id" [selected]="elegido()[f.req.id] === t.id">{{ t.nombre }}</option> }
+                  </select>
+                </td>
+                <td>@if (puedeActuar()) { <button type="button" class="pri" data-testid="btn-guardar" (click)="guardar(f.req.id)">Guardar</button> }</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="vacio vacio-card" data-testid="sin-pendientes">No hay requerimientos aprobados pendientes de tipo de compra.</p>
+      }
+    </div>
+  </div>
+</div>
+<app-expediente-drawer />

@@ -1,0 +1,55 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-left">
+      <h2 class="page-title">{{ titulo }}</h2>
+      <div class="breadcrumbs">{{ breadcrumb }} / <span class="active-crumb">{{ titulo }}</span></div>
+    </div>
+    <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
+  </div>
+
+  <div class="content-body">
+    <div class="content-card">
+      @if (error(); as e) { <div class="error" data-testid="bandeja-error">{{ e }}</div> }
+
+      <div class="filters-row">
+        <input type="text" class="search-field" placeholder="Buscar REQ-ID o insumo" data-testid="f-q"
+          [value]="filtros.q" (input)="onInput('q', $event)" />
+        <select class="filter-select" data-testid="f-estado" (change)="onEstado($event)">
+          <option value="" [selected]="!filtros.estado">Todos los estados</option>
+          @for (e of estados; track e) { <option [value]="e" [selected]="e === filtros.estado">{{ e }}</option> }
+        </select>
+        <label class="fecha">Desde <input type="date" data-testid="f-desde" [value]="filtros.desde" (input)="onInput('desde', $event)" /></label>
+        <label class="fecha">Hasta <input type="date" data-testid="f-hasta" [value]="filtros.hasta" (input)="onInput('hasta', $event)" /></label>
+        <label class="chk"><input type="checkbox" data-testid="f-pendientes" [checked]="filtros.pendientes" (change)="onPendientes($event)" /> Pendientes de mi acción</label>
+        @if (hayFiltros()) { <button type="button" class="btn-sec" (click)="limpiar()">Limpiar filtros</button> }
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table" data-testid="bandeja-tabla">
+          <thead>
+            <tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th>Estado</th><th>Actor pendiente</th><th class="n">Días en etapa</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (x of filas(); track x.req.id) {
+              <tr [class.mia]="x.pendienteDeMi">
+                <td><button type="button" class="link" data-testid="abrir-expediente" (click)="abrir(x.req.id)">{{ x.req.numero }}</button></td>
+                <td>{{ x.insumo }}</td>
+                <td>{{ x.servicio }}</td>
+                <td><span class="chip" [attr.data-estado]="x.req.estado">{{ x.req.estado }}</span></td>
+                <td>{{ x.actorPendiente }}</td>
+                <td class="n">{{ x.dias }}</td>
+                <td>@if (x.pendienteDeMi) { <span class="tag" data-testid="tag-mia">Requiere tu acción</span> }</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (!filas().length) {
+          <p class="vacio" data-testid="bandeja-vacia">
+            No hay registros{{ hayFiltros() ? ' con los filtros aplicados.' : '.' }}
+          </p>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+<app-expediente-drawer />

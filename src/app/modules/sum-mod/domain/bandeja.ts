@@ -1,0 +1,55 @@
+import { RequerimientoStateMachine } from './requerimiento-state-machine';
+import { ActorId, EstadoRequerimiento } from '../models/enums';
+import { EventoTrazabilidad, Requerimiento } from '../models/requerimiento.model';
+
+export interface FiltrosBandeja {
+  q: string;
+  estado: EstadoRequerimiento | '';
+  /** yyyy-MM-dd (fecha de registro) */
+  desde: string;
+  hasta: string;
+  pendientes: boolean;
+}
+
+export const FILTROS_VACIOS: FiltrosBandeja = { q: '', estado: '', desde: '', hasta: '', pendientes: false };
+
+const EVENTOS_FIRMA = ['aprobar', 'rechazar', 'devolver'];
+
+/**
+ * "Pendiente de mi acción" (A22): el actor pendiente del estado/nivel incluye mi rol; el servicio
+ * solicitante solo actúa sobre solicitudes de su ubicación.
+ */
+export function pendienteDeMiAccion(r: Requerimiento, actor: ActorId, ubicacionId: number | null): boolean {
+  if (!RequerimientoStateMachine.actorPendiente(r.estado, r.nivelAprobacionActual).includes(actor)) return false;
+  return actor !== 'ACT-01' || ubicacionId === null || ubicacionId === r.ubicacionId;
+}
+
+/** Mis Solicitudes: soy el solicitante o firmé (aprobé/rechacé/devolví) el requerimiento. */
+export function esMia(r: Requerimiento, usuario: string, eventos: readonly EventoTrazabilidad[]): boolean {
+  return (
+    r.solicitanteUsuario === usuario ||
+    eventos.some((e) => e.requerimientoId === r.id && e.usuario === usuario && EVENTOS_FIRMA.includes(e.evento))
+  );
+}
+
+export function aplicarFiltros(
+  lista: readonly Requerimiento[],
+  f: FiltrosBandeja,
+  esPendiente: (r: Requerimiento) => boolean,
+  textoInsumo: (r: Requerimiento) => string
+): Requerimiento[] {
+  const q = f.q.trim().toLowerCase();
+  return lista.filter((r) => {
+    if (q && !r.numero.toLowerCase().includes(q) && !textoInsumo(r).toLowerCase().includes(q)) return false;
+    if (f.estado && r.estado !== f.estado) return false;
+    const dia = r.fechaRegistro.slice(0, 10);
+    if (f.desde && dia < f.desde) return false;
+    if (f.hasta && dia > f.hasta) return false;
+    if (f.pendientes && !esPendiente(r)) return false;
+    return true;
+  });
+}
+
+export function diasEnEtapa(desdeIso: string, ahora = Date.now()): number {
+  return Math.max(0, Math.floor((ahora - new Date(desdeIso).getTime()) / 86_400_000));
+}

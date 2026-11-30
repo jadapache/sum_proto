@@ -1,0 +1,142 @@
+<div class="page">
+  <div class="page-header">
+    <h2>Crear solicitud de insumos</h2>
+    <div class="crumbs">Suministros / Solicitudes / <span>Crear solicitud</span></div>
+  </div>
+
+  <div class="body">
+    @if (!puedeActuar()) {
+      <div class="msg aviso" data-testid="aviso-rol">
+        Solo el Servicio solicitante puede crear solicitudes. Cambia el rol demo en la barra superior.
+      </div>
+    }
+    @if (devuelto(); as d) {
+      <div class="msg aviso" data-testid="aviso-devuelto">
+        Solicitud devuelta{{ d.nivel ? ' en el nivel ' + d.nivel : '' }}: <strong>{{ d.motivo }}</strong>. Corrige y vuelve a enviar.
+      </div>
+    }
+    @if (mensaje(); as m) {
+      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
+    }
+
+    <div class="grid">
+      <form class="card" (submit)="$event.preventDefault()">
+        <fieldset [disabled]="bloqueado()">
+          <div class="row">
+            <label>Servicio / ubicación
+              <select [class.invalido]="tieneError('ubicacionId')" (change)="onNumero('ubicacionId', $event)">
+                @for (u of ubicaciones; track u.id) {
+                  <option [value]="u.id" [selected]="u.id === form().ubicacionId">{{ u.nombre }} ({{ u.sedeId }})</option>
+                }
+              </select>
+            </label>
+            <label>Prioridad
+              <select [class.invalido]="tieneError('prioridadId')" (change)="onNumero('prioridadId', $event)">
+                @for (p of prioridades; track p.id) {
+                  <option [value]="p.id" [selected]="p.id === form().prioridadId">{{ p.nombre }}</option>
+                }
+              </select>
+            </label>
+            <label>Origen
+              <select (change)="onSelect('origen', $event)">
+                <option value="NECESIDAD" [selected]="form().origen === 'NECESIDAD'">Necesidad del servicio</option>
+                <option value="ALERTA_ROTACION" [selected]="form().origen === 'ALERTA_ROTACION'">Alerta de rotación</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label class="check">
+              <input type="checkbox" data-testid="chk-nuevo" [checked]="form().esNuevo" (change)="onNuevo($event)" />
+              Insumo no codificado (nuevo)
+            </label>
+          </div>
+
+          @if (form().esNuevo) {
+            <label>Descripción del insumo nuevo
+              <input type="text" maxlength="500" data-testid="descripcion-nuevo" [class.invalido]="tieneError('insumo')"
+                [value]="form().descripcionNuevo" (input)="onTexto('descripcionNuevo', $event)" />
+            </label>
+          } @else {
+            <label class="buscador">Insumo (catálogo de insumos médicos)
+              <input type="text" placeholder="Buscar por código o nombre" data-testid="busqueda-insumo" [class.invalido]="tieneError('insumo')"
+                [value]="form().busqueda" (input)="onTexto('busqueda', $event)" />
+            </label>
+            @if (resultadosBusqueda().length) {
+              <ul class="resultados" data-testid="resultados">
+                @for (p of resultadosBusqueda(); track p.id) {
+                  <li><button type="button" (click)="elegirProducto(p.id)">{{ p.codigo }} — {{ p.nombre }}</button></li>
+                }
+              </ul>
+            } @else if (form().busqueda.trim() && !form().productoId) {
+              <p class="vacio">Sin resultados. Si el insumo no está codificado, marca "Insumo no codificado".</p>
+            }
+          }
+
+          <div class="row">
+            <label>Presentación
+              <select [class.invalido]="tieneError('presentacionId')" (change)="onNumero('presentacionId', $event)">
+                @for (p of presentaciones; track p.id) {
+                  <option [value]="p.id" [selected]="p.id === form().presentacionId">{{ p.nombre }}</option>
+                }
+              </select>
+            </label>
+            <label>Cantidad
+              <input type="number" min="1" data-testid="cantidad" [class.invalido]="tieneError('cantidad')"
+                [value]="form().cantidad ?? ''" (input)="onCantidad($event)" />
+            </label>
+            <label>Modalidad de consumo
+              <select data-testid="modalidad" [class.invalido]="tieneError('modalidadConsumo')" (change)="onSelect('modalidadConsumo', $event)">
+                <option value="" [selected]="!form().modalidadConsumo">Seleccione…</option>
+                <option value="CONSTANTE" [selected]="form().modalidadConsumo === 'CONSTANTE'">Constante</option>
+                <option value="PUNTUAL" [selected]="form().modalidadConsumo === 'PUNTUAL'">Puntual</option>
+              </select>
+            </label>
+            <label>Impacto clínico
+              <select data-testid="impacto" [class.invalido]="tieneError('impactoClinico')" (change)="onSelect('impactoClinico', $event)">
+                <option value="" [selected]="!form().impactoClinico">Seleccione…</option>
+                <option value="ALTO" [selected]="form().impactoClinico === 'ALTO'">Alto</option>
+                <option value="MEDIO" [selected]="form().impactoClinico === 'MEDIO'">Medio</option>
+                <option value="BAJO" [selected]="form().impactoClinico === 'BAJO'">Bajo</option>
+              </select>
+            </label>
+          </div>
+
+          <label>Justificación
+            <textarea rows="3" maxlength="2000" data-testid="justificacion" [class.invalido]="tieneError('justificacion')"
+              [value]="form().justificacion" (input)="onTexto('justificacion', $event)"></textarea>
+          </label>
+
+          <p class="vacio" data-testid="nota-autoguardado">Los cambios del formulario se conservan automáticamente si cambias de opción.</p>
+          <div class="acciones">
+            <button type="button" class="sec" data-testid="btn-borrador" (click)="guardarBorrador()">Guardar borrador</button>
+            <button type="button" class="pri" data-testid="btn-enviar" (click)="enviar()">Enviar</button>
+            <button type="button" class="sec" data-testid="btn-cancelar" (click)="cancelar()">Cancelar</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="lateral">
+        @if (resultado(); as r) {
+          <div class="card resultado" data-testid="resultado-envio">
+            <h3>{{ r.requerimiento.numero }}</h3>
+            <p>Estado: <strong>{{ r.requerimiento.estado }}</strong></p>
+            <p>
+              Existencia en sede: <strong>{{ r.existencia }}</strong> de {{ r.requerimiento.item.cantidad }} solicitadas →
+              @if (r.ruta === 'DESPACHO') { ruta de <strong>despacho</strong> (sin compra). }
+              @else { ruta de <strong>aprobación</strong>. }
+            </p>
+            <button type="button" class="sec" data-testid="btn-expediente" (click)="contexto.abrirExpediente(r.requerimiento.id)">Ver expediente</button>
+            <button type="button" class="sec" data-testid="btn-nueva" (click)="nueva()">Nueva solicitud</button>
+          </div>
+        }
+        @if (productoSeleccionado() || resultado()) {
+          <app-stock-panel [productoId]="form().productoId" [sedeId]="sedeId()" />
+        } @else {
+          <p class="vacio">Selecciona un insumo para ver existencias y antecedentes de compra.</p>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+<app-expediente-drawer />

@@ -1,0 +1,33 @@
+import { Injectable, inject } from '@angular/core';
+import { AprobacionFlujoService } from './aprobacion-flujo.service';
+import { AprobacionService } from './aprobacion.service';
+import { DespachoService } from './despacho.service';
+import { InventarioService } from './inventario.service';
+import { ExpedienteService } from './expediente.service';
+import { RequerimientoService } from './requerimiento.service';
+import { TrazabilidadService } from './trazabilidad.service';
+import { UsuarioService } from './usuario.service';
+
+/** "Restablecer datos de demo": limpia los datos del prototipo en este navegador (D-002). */
+@Injectable({ providedIn: 'root' })
+export class DemoService {
+  private readonly req = inject(RequerimientoService);
+  private readonly traza = inject(TrazabilidadService);
+  private readonly expediente = inject(ExpedienteService);
+  private readonly aprobacion = inject(AprobacionService);
+  private readonly usuarios = inject(UsuarioService);
+  private readonly flujo = inject(AprobacionFlujoService);
+  private readonly despacho = inject(DespachoService);
+  private readonly inventario = inject(InventarioService);
+
+  async restablecer(): Promise<void> {
+    this.req.restablecer();
+    this.traza.restablecer();
+    this.aprobacion.restablecer();
+    this.usuarios.restablecer();
+    this.flujo.restablecer();
+    this.despacho.restablecer();
+    this.inventario.restablecer();
+    await this.expediente.restablecer();
+  }
+}

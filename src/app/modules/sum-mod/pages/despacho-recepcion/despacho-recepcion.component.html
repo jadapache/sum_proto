@@ -1,0 +1,66 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-left">
+      <h2 class="page-title">Despacho y Recepción</h2>
+      <div class="breadcrumbs">Suministros / Inventario / <span class="active-crumb">Transacciones</span></div>
+    </div>
+    <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
+  </div>
+  <div class="content-body">
+    <nav class="tabs">
+      <button type="button" class="on" data-testid="tab-despacho">Despacho ({{ filas().length }})</button>
+    </nav>
+    @if (mensaje(); as m) {
+      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
+    }
+    @if (!puedeActuar()) {
+      <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Bodega/Almacén registra despachos.</div>
+    }
+    <div class="grid">
+      <div class="content-card">
+        <h3 class="card-title">Pendientes de despacho</h3>
+        @if (filas().length) {
+          <table class="data-table" data-testid="tabla-despacho">
+            <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th class="n">Cant.</th></tr></thead>
+            <tbody>
+              @for (f of filas(); track f.req.id) {
+                <tr [class.sel]="f.req.id === seleccionId()" data-testid="fila-despacho" (click)="seleccionar(f.req.id)">
+                  <td>{{ f.req.numero }}</td><td>{{ f.insumo }}</td><td>{{ f.servicio }}</td><td class="n">{{ f.req.item.cantidad }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="vacio" data-testid="sin-pendientes">No hay solicitudes pendientes de despacho.</p>
+        }
+      </div>
+      <div class="content-card">
+        @if (seleccionada(); as s) {
+          <h3 class="card-title">{{ s.req.numero }} — {{ s.insumo }}</h3>
+          <app-stock-panel [productoId]="s.req.item.productoId" [sedeId]="s.req.sedeId" />
+          @if (puedeActuar()) {
+            <div class="row-form">
+              <label class="campo">Bodega
+                <select data-testid="sel-bodega" (change)="onBodega($event)">
+                  @for (b of bodegas(); track b.bodegaId) {
+                    <option [value]="b.bodegaId" [selected]="b.bodegaId === bodegaActual()">{{ b.bodegaId }} (existencia {{ b.existencia }})</option>
+                  }
+                </select>
+              </label>
+              <label class="campo">Cantidad a despachar
+                <input type="number" min="1" data-testid="inp-cantidad" [value]="cantidadActual()" (input)="onCantidad($event)" />
+              </label>
+            </div>
+            <div class="acciones">
+              <button type="button" class="sec" (click)="abrirExpediente(s.req.id)">Expediente</button>
+              <button type="button" class="pri" data-testid="btn-despachar" [disabled]="procesando()" (click)="despachar()">Despachar</button>
+            </div>
+          }
+        } @else {
+          <p class="vacio">Selecciona una solicitud para despachar.</p>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+<app-expediente-drawer />

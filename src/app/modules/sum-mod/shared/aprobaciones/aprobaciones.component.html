@@ -1,0 +1,112 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-left">
+      <h2 class="page-title">{{ titulo }}</h2>
+      <div class="breadcrumbs">{{ breadcrumb }} / <span class="active-crumb">{{ titulo }}</span></div>
+    </div>
+    <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
+  </div>
+
+  <div class="content-body">
+    @if (mensaje(); as m) {
+      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
+    }
+
+    @if (!activo()) {
+      <div class="content-card vacio" data-testid="nivel-inactivo">Nivel no activo para insumos médicos.</div>
+    } @else {
+      @if (!puedeActuar()) {
+        <div class="msg aviso" data-testid="aviso-rol">
+          Vista de solo lectura: este nivel lo firma <strong>{{ pestana() === 'sobrecosto' ? 'Gerencia' : rolRequerido() }}</strong>.
+          Cambia el rol demo en la barra superior para decidir.
+        </div>
+      }
+
+      @if (tieneSobrecosto()) {
+        <nav class="tabs">
+          <button type="button" [class.on]="pestana() === 'solicitudes'" data-testid="tab-solicitudes" (click)="setPestana('solicitudes')">
+            Solicitudes ({{ pendientes().length }})
+          </button>
+          <button type="button" [class.on]="pestana() === 'sobrecosto'" data-testid="tab-sobrecosto" (click)="setPestana('sobrecosto')">
+            Sobrecosto ({{ sobrecostos().length }})
+          </button>
+        </nav>
+      }
+
+      <div class="grid">
+        <div class="content-card">
+          <h3 class="card-title">{{ pestana() === 'sobrecosto' ? 'Pendientes de aprobación de sobrecosto' : 'Pendientes de firma' }}</h3>
+          @if (lista().length) {
+            <table class="data-table" data-testid="tabla-pendientes">
+              <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th class="n">Cant.</th><th class="n">Existencia</th></tr></thead>
+              <tbody>
+                @for (f of lista(); track f.req.id) {
+                  <tr [class.sel]="f.req.id === seleccionId()" data-testid="fila-pendiente" (click)="seleccionar(f.req.id)">
+                    <td>{{ f.req.numero }}</td><td>{{ f.insumo }}</td><td>{{ f.servicio }}</td>
+                    <td class="n">{{ f.req.item.cantidad }}</td><td class="n">{{ f.existencia }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="vacio" data-testid="sin-pendientes">No hay solicitudes pendientes.</p>
+          }
+        </div>
+
+        <div class="content-card detalle" data-testid="detalle">
+          @if (seleccionada(); as s) {
+            <h3 class="card-title">{{ s.req.numero }}</h3>
+            <dl>
+              <dt>Insumo</dt><dd>{{ s.insumo }}{{ s.req.item.esNuevo ? ' (no codificado)' : '' }}</dd>
+              <dt>Servicio / sede</dt><dd>{{ s.servicio }} ({{ s.req.sedeId }})</dd>
+              <dt>Cantidad</dt><dd>{{ s.req.item.cantidad }} — {{ s.req.item.modalidadConsumo }}</dd>
+              <dt>Existencia en sede</dt><dd>{{ s.existencia }}</dd>
+              <dt>Impacto clínico</dt><dd>{{ s.req.impactoClinico }}</dd>
+              <dt>Justificación</dt><dd>{{ s.req.justificacion }}</dd>
+              @if (pestana() === 'sobrecosto') {
+                <dt>Justificación del sobrecosto</dt>
+                <dd data-testid="just-sobrecosto">{{ justificacionSobrecosto() ?? 'El detalle del comparativo estará disponible con el módulo de Cotizaciones (TASK-014).' }}</dd>
+              }
+            </dl>
+            @if (historial().length) {
+              <h4>Firmas anteriores</h4>
+              <ul class="lista">
+                @for (h of historial(); track h.fecha) { <li>Nivel {{ h.nivel }} — {{ h.decision }} — {{ h.usuario }}{{ h.observacion ? ' — ' + h.observacion : '' }}</li> }
+              </ul>
+            }
+            <div class="acciones">
+              <button type="button" class="sec" (click)="abrirExpediente(s.req.id)">Expediente</button>
+              @if (puedeActuar()) {
+                <button type="button" class="pri" data-testid="btn-aprobar" (click)="abrirModal('APROBAR')">Aprobar</button>
+                <button type="button" class="sec" data-testid="btn-rechazar" (click)="abrirModal('RECHAZAR')">Rechazar</button>
+                @if (pestana() === 'solicitudes') {
+                  <button type="button" class="sec" data-testid="btn-devolver" (click)="abrirModal('DEVOLVER')">Devolver</button>
+                }
+              }
+            </div>
+          } @else {
+            <p class="vacio">Selecciona una solicitud para ver el detalle.</p>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (modal()) {
+  <div class="modal-backdrop" data-testid="modal-confirmacion">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>{{ verboModal }} solicitud</h3>
+      <p>¿Confirmas la acción <strong>{{ verboModal.toLowerCase() }}</strong>?</p>
+      <label>Observación{{ observacionObligatoria ? ' (obligatoria)' : ' (opcional)' }}
+        <textarea rows="3" data-testid="modal-observacion" [value]="observacion()" (input)="onObservacion($event)"></textarea>
+      </label>
+      @if (mensaje()?.tipo === 'error') { <div class="msg error" data-testid="modal-error">{{ mensaje()?.texto }}</div> }
+      <div class="acciones">
+        <button type="button" class="sec" data-testid="modal-cancelar" (click)="cerrarModal()">Cancelar</button>
+        <button type="button" class="pri" data-testid="modal-confirmar" [disabled]="procesando()" (click)="confirmar()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+}
+<app-expediente-drawer />

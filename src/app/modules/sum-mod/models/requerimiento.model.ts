@@ -1,0 +1,113 @@
+import {
+  DecisionAprobacion,
+  EstadoRequerimiento,
+  ImpactoClinico,
+  ModalidadConsumo,
+  OrigenRequerimiento,
+  SedeId,
+  TipoAprobacion
+} from './enums';
+
+/** A19: Requerimiento / RequerimientoItem. PROPUESTO: 1 ítem por requerimiento (A29). */
+export interface RequerimientoItem {
+  productoId: number | null;
+  descripcionNuevo: string | null;
+  cantidad: number;
+  presentacionId: number;
+  modalidadConsumo: ModalidadConsumo;
+  /** Calculado: true si no hay productoId (RULE-007). */
+  esNuevo: boolean;
+}
+
+export interface Requerimiento {
+  id: string;
+  /** REQ-AAAA-NNNNN (RULE-023). */
+  numero: string;
+  ubicacionId: number;
+  sedeId: SedeId;
+  prioridadId: number;
+  origen: OrigenRequerimiento;
+  justificacion: string;
+  impactoClinico: ImpactoClinico;
+  estado: EstadoRequerimiento;
+  item: RequerimientoItem;
+  solicitanteUsuario: string;
+  fechaRegistro: string;
+  fechaModifica: string;
+  /** Marca de devolución (FEATURE-029). */
+  devuelto: boolean;
+  motivoDevolucion: string | null;
+  nivelDevolucion: number | null;
+  /** Obligatorio antes de enviar RFQ (RULE-030). */
+  tipoCompraId: number | null;
+  /** Nivel de firma vigente mientras el estado es PENDIENTE_APROBACION. */
+  nivelAprobacionActual: number | null;
+}
+
+export interface Aprobacion {
+  requerimientoId: string;
+  tipo: TipoAprobacion;
+  nivel: number;
+  rolRequerido: string;
+  decision: DecisionAprobacion | null;
+  observacion: string | null;
+  usuario: string | null;
+  fecha: string | null;
+}
+
+/** A19: NivelAprobacionConfig (RULE-029). */
+export interface NivelAprobacionConfig {
+  nivel: number;
+  nombre: string;
+  rol: string;
+  menuId: string;
+  activo: boolean;
+  condicion: Record<string, unknown> | null;
+}
+
+/** A19: EventoTrazabilidad (RULE-023). */
+export interface EventoTrazabilidad {
+  id: string;
+  requerimientoId: string;
+  estadoAnterior: EstadoRequerimiento | null;
+  estadoNuevo: EstadoRequerimiento;
+  evento: string;
+  transicionId: string | null;
+  usuario: string;
+  fecha: string;
+  detalle: Record<string, unknown> | null;
+}
+
+/** A19: Expediente documental (D-006, RULE-025..028, RULE-031). */
+export interface Expediente {
+  requerimientoId: string;
+  etapaActual: EstadoRequerimiento;
+  actorPendienteRol: string | null;
+  actorPendienteUsuario: string | null;
+  desde: string;
+}
+
+export interface DocumentoExpediente {
+  id: string;
+  expedienteId: string;
+  tipo: string;
+  titulo: string;
+  origen: 'MANUAL' | 'SISTEMA';
+  entidadOrigen: string | null;
+}
+
+export interface VersionDocumento {
+  documentoId: string;
+  version: number;
+  nombreArchivo: string;
+  mime: 'application/pdf';
+  /** Bytes; máximo 10.485.760 (RULE-031, D-008). */
+  tamano: number;
+  hashSha256: string;
+  blobRef: string;
+  autor: string;
+  fecha: string;
+  comentario: string | null;
+}
+
+export const MAX_TAMANO_PDF_BYTES = 10_485_760;
