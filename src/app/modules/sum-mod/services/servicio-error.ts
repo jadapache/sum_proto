@@ -9,7 +9,10 @@ export type CodigoServicio =
   | 'ARCHIVO_NO_PERMITIDO'
   | 'ARCHIVO_EXCEDE_TAMANO'
   | 'PROVEEDOR_NO_INVITADO'
-  | 'SIN_OFERTAS';
+  | 'SIN_OFERTAS'
+  | 'INVIMA_VENCIDO'
+  | 'UDI_REQUERIDO'
+  | 'DOCUMENTACION_INCOMPLETA';
 
 /** Error de servicio con `code` (A24/A25). */
 export class ServicioError extends Error {
