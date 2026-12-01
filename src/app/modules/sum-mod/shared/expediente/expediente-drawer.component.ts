@@ -12,6 +12,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { GuiaEtapaComponent } from '../guia-etapa/guia-etapa.component';
 
 type Pestana = 'timeline' | 'documentos' | 'relacionados';
 const ENTIDADES_RELACIONADAS = ['RFQ', 'COTIZACION', 'OC', 'RECEPCION'];
@@ -24,7 +25,7 @@ const ENTIDADES_RELACIONADAS = ['RFQ', 'COTIZACION', 'OC', 'RECEPCION'];
 @Component({
   selector: 'app-expediente-drawer',
   standalone: true,
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expediente-drawer.component.html',
   styleUrl: './expediente-drawer.component.css'
