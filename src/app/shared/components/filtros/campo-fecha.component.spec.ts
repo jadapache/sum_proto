@@ -54,13 +54,15 @@ describe('CampoFechaComponent (WI-014)', () => {
     expect(input().getAttribute('aria-invalid')).toBe('true');
   });
 
-  it('el calendario elige un día, navega entre meses y cierra con Escape', () => {
+  it('el calendario empieza el domingo, elige un día, navega entre meses y cierra con Escape', () => {
     const { f, el } = montar();
     (el.querySelector('[data-testid="fecha-toggle"]') as HTMLButtonElement).click();
     f.detectChanges();
     expect(el.querySelector('[data-testid="fecha-calendario"]')).toBeTruthy();
+    expect(el.querySelector('.fecha__dow')?.textContent).toBe('DO');
+    expect(el.querySelector('[data-testid="fecha-titulo"]')?.textContent).toContain('Marzo');
 
-    (el.querySelector('[data-testid="fecha-mes-sig"]') as HTMLButtonElement).click();
+    (el.querySelector('[data-testid="fecha-sig"]') as HTMLButtonElement).click();
     f.detectChanges();
     const dia = [...el.querySelectorAll<HTMLButtonElement>('[data-testid="fecha-dia"]')].find((b) => b.getAttribute('aria-label') === '2026-04-10')!;
     dia.click();
@@ -75,13 +77,35 @@ describe('CampoFechaComponent (WI-014)', () => {
     expect(el.querySelector('[data-testid="fecha-calendario"]')).toBeNull();
   });
 
-  it('Limpiar vacía el valor y un cambio externo actualiza el texto', () => {
+  it('el título pasa de días a meses y a años (década) y se elige año, mes y día', () => {
+    const { f, el } = montar();
+    const click = (t: string) => { (el.querySelector('[data-testid="' + t + '"]') as HTMLElement).click(); f.detectChanges(); };
+    click('fecha-toggle');
+    click('fecha-titulo'); // meses
+    expect(el.querySelectorAll('[data-testid="fecha-mes"]').length).toBe(12);
+    expect(el.querySelector('[data-testid="fecha-titulo"]')?.textContent).toContain('2026');
+    click('fecha-titulo'); // años
+    expect(el.querySelector('[data-testid="fecha-titulo"]')?.textContent).toContain('2020 – 2029');
+    const anio = [...el.querySelectorAll<HTMLElement>('[data-testid="fecha-anio"]')].find((b) => b.textContent!.trim() === '2028')!;
+    anio.click(); f.detectChanges();
+    const mes = [...el.querySelectorAll<HTMLElement>('[data-testid="fecha-mes"]')].find((b) => b.textContent!.trim() === 'Jul')!;
+    mes.click(); f.detectChanges();
+    const dia = [...el.querySelectorAll<HTMLButtonElement>('[data-testid="fecha-dia"]')].find((b) => b.getAttribute('aria-label') === '2028-07-04')!;
+    dia.click(); f.detectChanges();
+    expect(f.componentInstance.valor()).toBe('2028-07-04');
+  });
+
+  it('«Hoy» elige el día actual y el botón de limpiar vacía el valor', () => {
     const { f, el, input } = montar();
-    (el.querySelector('[data-testid="fecha-toggle"]') as HTMLButtonElement).click();
-    f.detectChanges();
-    (el.querySelector('[data-testid="fecha-limpiar"]') as HTMLButtonElement).click();
-    f.detectChanges();
+    const click = (t: string) => { (el.querySelector('[data-testid="' + t + '"]') as HTMLElement).click(); f.detectChanges(); };
+    click('fecha-toggle');
+    click('fecha-hoy');
+    const hoy = new Date();
+    const iso = [hoy.getFullYear(), String(hoy.getMonth() + 1).padStart(2, '0'), String(hoy.getDate()).padStart(2, '0')].join('-');
+    expect(f.componentInstance.valor()).toBe(iso);
+    click('fecha-limpiar');
     expect(f.componentInstance.valor()).toBe('');
+    expect(el.querySelector('[data-testid="fecha-limpiar"]')).toBeNull();
 
     f.componentInstance.valor.set('2027-01-02');
     f.detectChanges();
