@@ -40,6 +40,20 @@ Proceso: necesidad del servicio → formato R-DCS 101-01 / solicitud SAHI tipo 4
 
 **Confianza AS-IS:** solo el carril 3 (creación de códigos) fue observado en video; los carriles 1, 2 y 4 son DOCUMENTADOS por SRC-001 + DB-OBSERVED, sin observación directa (Q-002).
 
+### Flujo de negocio vigente del área y estados (D-011)
+
+Proceso actual: el **Profesional Junior** de Compras recibe la solicitud por correo → el **Auxiliar de Compras** recibe el R-DCS 101-01 firmado → valida existencias o producto homólogo con el **Coord. Planeación e Insumos Médicos** → (a) con existencias, confirma al servicio; (b) sin existencias pero con homólogo, el servicio confirma (WhatsApp, informal), se responde por correo y se envía la OC; (c) sin ninguno, cotización con proveedores → ofertas revisadas con el Coord. y el servicio (el **Especialista** valida que el producto cumple; se piden ficha técnica, INVIMA vigente y UDI si aplica) → se toma la oferta que cumple → si el producto es nuevo, creación de código → OC al proveedor → seguimiento del Auxiliar → ingreso a Bodega y fin.
+
+**Estados (D-011), sin sub-etapas:** `PENDIENTE` → `EN_REVISION` → `COTIZACION` → `ENVIADO` → `RECIBIDO`.
+
+- **Pendiente:** desde que se crea la solicitud hasta que está completamente firmada (firma electrónica: Visto bueno CDA nivel 1, Gerencia nivel 2, Dirección si está activa); no se valida nada sin las firmas.
+- **En Revisión:** el Auxiliar y el Coord. validan existencias/homólogo. Con existencias → Recibido; con homólogo y confirmación del servicio → Enviado; sin ninguno → Cotización.
+- **Cotización:** RFQ, ofertas, soportes, revisión con Coord./servicio/Especialista, comparativo (menor valor como apoyo) y sobrecosto con aprobación de Gerencia; creación de código si el producto es nuevo.
+- **Enviado:** OC enviada y seguimiento del Auxiliar; las recepciones parciales mantienen el estado.
+- **Recibido:** el producto ingresó a Bodega.
+
+No existen Borrador, Devuelta ni Rechazada: una solicitud nunca se rechaza ni se devuelve para corregir. Solo el **Servicio** puede cancelarla (marca de cierre con motivo, por tiempo o falta de ofertas).
+
 ### Problemas actuales (DOCUMENTADO / OBSERVADO)
 - Doble captura y ausencia de ID transversal.
 - Validación sanitaria manual (PDF + INVIMA con captcha).
@@ -60,11 +74,14 @@ Ver `sources/00-discovery/manual-activities.md` (MAN-01..MAN-0x).
 | ACT-02 Bodega/Almacén | Despacho y recepción | Q-020 |
 | ACT-03 Profesional Junior CDA | Visto bueno (nivel 1) | **Confirmado** (D-005) |
 | ACT-04 Gerencia | Aprobación (nivel 2) y sobrecosto | **Confirmado** (D-005) |
-| ACT-05 Compras | RFQ, cotizaciones, adjudicación, OC | — |
+| ACT-05 Auxiliar de Compras | Valida existencias/homólogo, RFQ, cotizaciones, adjudicación, OC y seguimiento | D-011 |
 | ACT-06 Analista de Códigos | Catalogación | Q-011 |
 | ACT-07 Proveedor | Externo, simulado | — |
 | ACT-08 Sistema | Automatizaciones | — |
 | ACT-09 Dirección/Presidencia/Costos | Niveles adicionales, inactivos por defecto | Q-027 |
+| ACT-10 Profesional Junior de Compras | Recibe la solicitud firmada y la asigna | D-011 (nuevo) |
+| ACT-11 Coord. Planeación e Insumos Médicos | Valida existencias/homólogo y revisa ofertas | D-011 (nuevo) |
+| ACT-12 Especialista | Valida que el producto de la oferta cumple la necesidad | D-011 (nuevo; Q por confirmar) |
 
 Fuente completa: `sources/01-process/actors-and-responsibilities.md`.
 

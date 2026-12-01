@@ -86,6 +86,19 @@ TASK-016 original se **propone dividir** (padre como referencia).
 - WI-CANDIDATE-021: README y limpieza de dependencias vestigiales — TASK-021 (P2) · confirmar con líder antes de retirar `@tanstack/angular-hotkeys`
 - TASK-022 — `ShellNavigationService` (P2). **Bloqueada por Q-032** (modifica el shell); se mantiene como candidato de roadmap, sin Work Item hasta decisión.
 
+## RM-012: Replanteamiento del flujo de compras (D-011)
+
+Reemplaza la máquina de 20 estados por 5 (Pendiente, En Revisión, Cotización, Enviado, Recibido) y alinea roles y transiciones al proceso real del área. Detalle del flujo y los estados en `knowledge/business/business.md`.
+
+| WI | Alcance |
+|---|---|
+| WI-015 | Modelo: 5 estados, transiciones, marca de cancelación, roles nuevos y migración de los datos de demo |
+| WI-016 | Pendiente: creación, edición antes de la primera firma, firmas electrónicas (sin devolver ni rechazar), cancelación por el Servicio y notificación a Compras |
+| WI-017 | En Revisión: validación de existencias/homólogo (Auxiliar + Coord.), confirmación del servicio y las tres salidas |
+| WI-018 | Cotización: RFQ, ofertas, soportes, revisión con Coord./servicio/Especialista, comparativo/sobrecosto y creación de código |
+| WI-019 | Enviado y Recibido: OC, seguimiento, ingreso a Bodega, informes y cierre |
+| WI-020 | Cierre: specs, guion de demo, README y trazabilidad |
+
 ## Dependencias entre candidatos
 014A → 014B → 014C → 015 → 016A → 016B → 017 → 018 → 020; 019 depende de las pantallas 007–018; 021 independiente.
 
