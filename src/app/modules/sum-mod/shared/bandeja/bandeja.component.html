@@ -32,16 +32,8 @@
         <label><input type="checkbox" data-testid="f-pendientes" [checked]="borrador().pendientes" (change)="onPendientes($event)" /> Pendientes de mi acción</label>
         <div class="pf-campo__pie"></div>
       </div>
-      <div class="pf-campo">
-        <label for="f-desde">Fecha inicial</label>
-        <input id="f-desde" type="date" data-testid="f-desde" [value]="borrador().desde" (input)="onInput('desde', $event)" />
-        <div class="pf-campo__pie"></div>
-      </div>
-      <div class="pf-campo">
-        <label for="f-hasta">Fecha final</label>
-        <input id="f-hasta" type="date" data-testid="f-hasta" [value]="borrador().hasta" (input)="onInput('hasta', $event)" />
-        <div class="pf-campo__pie"></div>
-      </div>
+      <app-campo-fecha etiqueta="Fecha inicial" testid="f-desde" [value]="borrador().desde" (valueChange)="editar({ desde: $event })" />
+      <app-campo-fecha etiqueta="Fecha final" testid="f-hasta" [value]="borrador().hasta" (valueChange)="editar({ hasta: $event })" />
     </app-panel-filtros>
 
     <app-tarjeta-resultados

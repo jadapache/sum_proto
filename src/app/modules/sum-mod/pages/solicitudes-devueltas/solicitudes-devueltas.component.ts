@@ -10,6 +10,9 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
+import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.component';
+import { VistaLista } from '../../shared/lista/vista-lista';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { CrearSolicitudComponent } from '../crear-solicitud/crear-solicitud.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
@@ -29,7 +32,7 @@ interface FilaDevuelta {
 @Component({
   selector: 'app-solicitudes-devueltas',
   standalone: true,
-  imports: [DatePipe, ExpedienteDrawerComponent, CrearSolicitudComponent],
+  imports: [DatePipe, ExpedienteDrawerComponent, CrearSolicitudComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './solicitudes-devueltas.component.html',
   styleUrl: '../../shared/estilos/pantalla.css'
@@ -72,6 +75,9 @@ export class SolicitudesDevueltasComponent {
         };
       });
   });
+
+  /** Filtros y paginación de la lista (patrón de appqas). */
+  readonly vista = new VistaLista(() => this.filas());
 
   corregir(id: string): void {
     this.mensaje.set(null);

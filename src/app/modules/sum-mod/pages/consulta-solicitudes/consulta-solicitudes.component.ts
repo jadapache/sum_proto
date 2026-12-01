@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, WritableSignal } from '@angular/core';
 import { FiltrosBandeja } from '../../domain/bandeja';
 import { BandejaBase } from '../../shared/bandeja/bandeja-base';
+import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
 import { PanelFiltrosComponent } from '../../../../shared/components/filtros/panel-filtros.component';
 import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
@@ -9,7 +10,7 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 @Component({
   selector: 'app-consulta-solicitudes',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent],
+  imports: [ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/bandeja/bandeja.component.html',
   styleUrl: '../../shared/bandeja/bandeja.component.css'

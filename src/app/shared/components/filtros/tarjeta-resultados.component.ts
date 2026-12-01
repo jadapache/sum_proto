@@ -27,7 +27,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input,
           <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
             <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>
           </svg>
-          <p>{{ vacio() }}</p>
+          <p [attr.data-testid]="vacioTestid() || null">{{ vacio() }}</p>
         </div>
       }
 
@@ -71,6 +71,8 @@ export class TarjetaResultadosComponent {
   readonly titulo = input('Resultados');
   readonly pista = input('');
   readonly vacio = input('No hay resultados para los filtros indicados.');
+  /** data-testid del mensaje de vacío (cada pantalla conserva el suyo). */
+  readonly vacioTestid = input('');
   readonly total = input(0);
   readonly pagina = model(1);
   readonly porPagina = model(20);

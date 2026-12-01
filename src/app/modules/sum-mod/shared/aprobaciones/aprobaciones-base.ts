@@ -5,6 +5,7 @@ import { AccionAprobacion, AprobacionFlujoService } from '../../services/aprobac
 import { AprobacionService } from '../../services/aprobacion.service';
 import { ComparativoService } from '../../services/comparativo.service';
 import { CatalogoService } from '../../services/catalogo.service';
+import { VistaLista } from '../lista/vista-lista';
 import { ExpedienteService } from '../../services/expediente.service';
 import { InventarioService } from '../../services/inventario.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
@@ -75,6 +76,8 @@ export abstract class AprobacionesBase {
   readonly pendientes = computed<FilaAprobacion[]>(() => this.filas(this.flujo.pendientes(this.nivel)));
   readonly sobrecostos = computed<FilaAprobacion[]>(() => this.filas(this.flujo.pendientesSobrecosto()));
   readonly lista = computed(() => (this.pestana() === 'sobrecosto' ? this.sobrecostos() : this.pendientes()));
+  /** Filtros y paginación de la lista (patrón de appqas). */
+  readonly vista = new VistaLista(() => this.lista());
   readonly seleccionada = computed(() => this.lista().find((f) => f.req.id === this.seleccionId()) ?? null);
   readonly justificacionSobrecosto = computed(() => {
     const id = this.seleccionId();

@@ -6,6 +6,9 @@ import {
   FILTROS_INFORME_VACIOS, FiltrosInforme, InformesRequisicionesService, TipoInforme, TITULOS_INFORME
 } from '../../services/informes-requisiciones.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
+import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
+import { PanelFiltrosComponent } from '../../../../shared/components/filtros/panel-filtros.component';
+import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 
@@ -16,7 +19,7 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
 @Component({
   selector: 'app-informes-requisiciones',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', '../cotizaciones/cotizaciones.css'],
   template: `
@@ -32,51 +35,54 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
         </div>
       </div>
       <div class="content-body">
-        <div class="content-card">
-          <div class="form-oferta" style="margin-top:0;padding-top:0;border-top:0" data-testid="filtros">
-            <label class="campo ancho2">Buscar (REQ-ID o insumo)<input data-testid="f-q" [value]="filtros().q" (input)="set('q', $event)" /></label>
-            <label class="campo">Estado
-              <select data-testid="f-estado" (change)="set('estado', $event)">
-                <option value="">Todos</option>
-                @for (e of estados; track e) { <option [value]="e" [selected]="e === filtros().estado">{{ e }}</option> }
-              </select>
-            </label>
-            <label class="campo">Sede
-              <select data-testid="f-sede" (change)="set('sedeId', $event)">
-                <option value="">Todas</option>
-                @for (s of sedes; track s) { <option [value]="s" [selected]="s === filtros().sedeId">{{ s }}</option> }
-              </select>
-            </label>
-            <label class="campo ancho2">Ubicación
-              <select data-testid="f-ubicacion" (change)="set('ubicacionId', $event)">
-                <option value="">Todas</option>
-                @for (u of ubicaciones; track u.id) { <option [value]="u.id" [selected]="u.id === filtros().ubicacionId">{{ u.nombre }}</option> }
-              </select>
-            </label>
-            <label class="campo">Desde<input data-testid="f-desde" type="date" [value]="filtros().desde" (input)="set('desde', $event)" /></label>
-            <label class="campo">Hasta<input data-testid="f-hasta" type="date" [value]="filtros().hasta" (input)="set('hasta', $event)" /></label>
-            <div class="acciones-form"><button type="button" class="btn-sec" data-testid="btn-limpiar" (click)="limpiar()">Limpiar filtros</button></div>
+        <app-panel-filtros textoBuscar="Generar informe" [activos]="activos()" (buscar)="buscar()" (limpiar)="limpiar()" data-testid="filtros">
+          <div class="pf-campo">
+            <label for="f-q">REQ-ID o insumo</label>
+            <input id="f-q" type="text" placeholder="Ej: REQ-2026-00701" maxlength="80" data-testid="f-q" [value]="borrador().q" (input)="set('q', $event)" />
+            <div class="pf-campo__pie"><span>Número de requerimiento o insumo</span><span>{{ borrador().q.length }}/80</span></div>
           </div>
-        </div>
+          <div class="pf-campo">
+            <label for="f-estado">Estado</label>
+            <select id="f-estado" data-testid="f-estado" (change)="set('estado', $event)">
+              <option value="">Todos</option>
+              @for (e of estados; track e) { <option [value]="e" [selected]="e === borrador().estado">{{ e }}</option> }
+            </select>
+            <div class="pf-campo__pie"></div>
+          </div>
+          <div class="pf-campo">
+            <label for="f-sede">Sede</label>
+            <select id="f-sede" data-testid="f-sede" (change)="set('sedeId', $event)">
+              <option value="">Todas</option>
+              @for (s of sedes; track s) { <option [value]="s" [selected]="s === borrador().sedeId">{{ s }}</option> }
+            </select>
+            <div class="pf-campo__pie"></div>
+          </div>
+          <div class="pf-campo">
+            <label for="f-ubicacion">Ubicación</label>
+            <select id="f-ubicacion" data-testid="f-ubicacion" (change)="set('ubicacionId', $event)">
+              <option value="">Todas</option>
+              @for (u of ubicaciones; track u.id) { <option [value]="u.id" [selected]="u.id === borrador().ubicacionId">{{ u.nombre }}</option> }
+            </select>
+            <div class="pf-campo__pie"></div>
+          </div>
+          <app-campo-fecha etiqueta="Fecha inicial" testid="f-desde" [value]="borrador().desde" (valueChange)="editar({ desde: $event })" />
+          <app-campo-fecha etiqueta="Fecha final" testid="f-hasta" [value]="borrador().hasta" (valueChange)="editar({ hasta: $event })" />
+        </app-panel-filtros>
 
-        <div class="content-card">
-          @if (informe().filas.length) {
-            <table class="data-table" data-testid="tabla-informe">
-              <thead><tr>@for (c of informe().columnas; track c.clave) { <th [class.n-num]="c.numerica">{{ c.titulo }}</th> }</tr></thead>
-              <tbody>
-                @for (f of informe().filas; track $index) {
-                  <tr data-testid="fila-informe">@for (c of informe().columnas; track c.clave) { <td [class.n-num]="c.numerica">{{ f[c.clave] }}</td> }</tr>
-                }
-                @if (informe().totales; as t) {
-                  <tr data-testid="fila-totales" style="font-weight:700;background:#f8fafc">@for (c of informe().columnas; track c.clave) { <td [class.n-num]="c.numerica">{{ t[c.clave] }}</td> }</tr>
-                }
-              </tbody>
-            </table>
-            <p class="vacio" data-testid="resumen">{{ informe().filas.length }} fila(s)</p>
-          } @else {
-            <p class="vacio vacio-card" data-testid="sin-datos">No hay requerimientos que coincidan con los filtros.</p>
-          }
-        </div>
+        <app-tarjeta-resultados [titulo]="titulo()" pista="Exporta el resultado en CSV" vacio="No hay requerimientos que coincidan con los filtros." vacioTestid="sin-datos"
+          [total]="informe().filas.length" [(pagina)]="pagina" [(porPagina)]="porPagina">
+          <table class="data-table" data-testid="tabla-informe">
+            <thead><tr>@for (c of informe().columnas; track c.clave) { <th [class.n-num]="c.numerica">{{ c.titulo }}</th> }</tr></thead>
+            <tbody>
+              @for (f of filasPagina(); track $index) {
+                <tr data-testid="fila-informe">@for (c of informe().columnas; track c.clave) { <td [class.n-num]="c.numerica">{{ f[c.clave] }}</td> }</tr>
+              }
+              @if (informe().totales; as t) {
+                <tr data-testid="fila-totales" style="font-weight:600;background:#f4f5f7">@for (c of informe().columnas; track c.clave) { <td [class.n-num]="c.numerica">{{ t[c.clave] }}</td> }</tr>
+              }
+            </tbody>
+          </table>
+        </app-tarjeta-resultados>
       </div>
     </div>
     <app-expediente-drawer />
@@ -96,18 +102,46 @@ export class InformesRequisicionesComponent {
   readonly estados = ESTADOS_REQUERIMIENTO;
   readonly sedes: SedeId[] = ['HIC', 'ICV', 'IMAP', 'COM'];
   readonly ubicaciones = this.catalogo.ubicaciones();
+  /** Filtros aplicados al informe; lo escrito queda en el borrador hasta pulsar «Generar informe» (o Enter). */
   readonly filtros = signal<FiltrosInforme>({ ...FILTROS_INFORME_VACIOS });
+  readonly borrador = signal<FiltrosInforme>({ ...FILTROS_INFORME_VACIOS });
+  readonly pagina = signal(1);
+  readonly porPagina = signal(20);
 
   readonly titulo = computed(() => TITULOS_INFORME[this.tipo()]);
   readonly informe = computed(() => { this.reqs.lista(); return this.svc.generar(this.tipo(), this.filtros()); });
 
+  readonly filasPagina = computed(() => {
+    const n = this.porPagina();
+    const filas = this.informe().filas;
+    const p = Math.min(this.pagina(), Math.max(1, Math.ceil(filas.length / n)));
+    return filas.slice((p - 1) * n, p * n);
+  });
+
+  readonly activos = computed(() => {
+    const f = this.filtros();
+    return [f.q, f.estado, f.sedeId, f.ubicacionId, f.desde, f.hasta].filter((v) => v !== '' && v !== null && v !== undefined).length;
+  });
+
   set(campo: keyof FiltrosInforme, e: Event): void {
     const v = (e.target as HTMLInputElement | HTMLSelectElement).value;
-    const valor = campo === 'ubicacionId' ? (v === '' ? null : Number(v)) : campo === 'estado' ? (v as EstadoRequerimiento | '') : v;
-    this.filtros.update((f) => ({ ...f, [campo]: valor }));
+    this.editar({ [campo]: campo === 'ubicacionId' ? (v === '' ? null : Number(v)) : campo === 'estado' ? (v as EstadoRequerimiento | '') : v });
   }
 
-  limpiar(): void { this.filtros.set({ ...FILTROS_INFORME_VACIOS }); }
+  editar(parcial: Partial<FiltrosInforme>): void {
+    this.borrador.update((f) => ({ ...f, ...parcial }));
+  }
+
+  buscar(): void {
+    this.filtros.set({ ...this.borrador() });
+    this.pagina.set(1);
+  }
+
+  limpiar(): void {
+    this.borrador.set({ ...FILTROS_INFORME_VACIOS });
+    this.filtros.set({ ...FILTROS_INFORME_VACIOS });
+    this.pagina.set(1);
+  }
   actualizar(): void { this.reqs.recargar(); }
 
   exportar(): void {

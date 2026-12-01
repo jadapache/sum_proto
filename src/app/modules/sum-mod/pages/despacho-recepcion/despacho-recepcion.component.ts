@@ -10,6 +10,9 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
+import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.component';
+import { VistaLista } from '../../shared/lista/vista-lista';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { StockPanelComponent } from '../../shared/stock-panel/stock-panel.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
@@ -21,7 +24,7 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
 @Component({
   selector: 'app-despacho-recepcion',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, StockPanelComponent, RecepcionTabComponent],
+  imports: [ExpedienteDrawerComponent, StockPanelComponent, RecepcionTabComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './despacho-recepcion.component.html',
   styleUrl: '../../shared/estilos/pantalla.css'
@@ -63,6 +66,9 @@ export class DespachoRecepcionComponent {
         servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? ''
       }));
   });
+
+  /** Filtros y paginación de la lista (patrón de appqas). */
+  readonly vista = new VistaLista(() => this.filas());
   readonly seleccionada = computed(() => this.filas().find((f) => f.req.id === this.seleccionId()) ?? null);
   readonly bodegas = computed(() => {
     const s = this.seleccionada();

@@ -112,6 +112,37 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     expect(el.querySelector('[data-testid="resultados-rango"]')?.textContent).toContain('Mostrando 1–1 de 1');
   });
 
+
+  it('pagina los resultados: rango, página siguiente/anterior y tamaño de página', () => {
+    const f = montar(ConsultaSolicitudesComponent);
+    const el = f.nativeElement as HTMLElement;
+    const btn = (t: string) => el.querySelector(`[data-testid="${t}"]`) as HTMLButtonElement;
+    const rango = () => el.querySelector('[data-testid="resultados-rango"]')!.textContent;
+
+    expect(rango()).toContain('Mostrando 1–2 de 2');
+    expect(btn('pag-anterior').disabled).toBe(true);
+    expect(btn('pag-siguiente').disabled).toBe(true);
+
+    f.componentInstance.porPagina.set(1); // una solicitud por página
+    f.detectChanges();
+    expect(filas(f)).toBe(1);
+    expect(rango()).toContain('Mostrando 1–1 de 2');
+    expect(btn('pag-siguiente').disabled).toBe(false);
+    btn('pag-siguiente').click();
+    f.detectChanges();
+    expect(rango()).toContain('Mostrando 2–2 de 2');
+    expect(btn('pag-siguiente').disabled).toBe(true);
+    btn('pag-anterior').click();
+    f.detectChanges();
+    expect(rango()).toContain('Mostrando 1–1 de 2');
+
+    const sel = el.querySelector('[data-testid="por-pagina"]') as HTMLSelectElement;
+    sel.value = '50';
+    sel.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    expect(filas(f)).toBe(2);
+  });
+
   it('filtro "pendientes de mi acción" depende del rol', () => {
     const f = montar(ConsultaSolicitudesComponent);
     const c = f.componentInstance;
