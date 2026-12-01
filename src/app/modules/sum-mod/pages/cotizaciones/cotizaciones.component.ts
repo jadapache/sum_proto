@@ -33,7 +33,7 @@ export const PESTANAS_COTIZACION: PestanaCotizacion[] = [
       <div class="content-body">
         <div class="tabs">
           @for (p of pestanas; track p.id) {
-            <button type="button" [attr.data-testid]="'tab-' + p.id" [class.active]="activa().id === p.id" (click)="activa.set(p)">{{ p.titulo }}</button>
+            <button type="button" [attr.data-testid]="'tab-' + p.id" [class.on]="activa().id === p.id" (click)="activa.set(p)">{{ p.titulo }}</button>
           }
         </div>
         <ng-container *ngComponentOutlet="activa().componente" />
@@ -41,7 +41,7 @@ export const PESTANAS_COTIZACION: PestanaCotizacion[] = [
     </div>
     <app-expediente-drawer />
   `,
-  styleUrl: '../../shared/estilos/pantalla.css'
+  styleUrls: ['../../shared/estilos/pantalla.css', './cotizaciones.css']
 })
 export class CotizacionesComponent {
   readonly pestanas = PESTANAS_COTIZACION;

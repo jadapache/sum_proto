@@ -19,42 +19,47 @@ import { UsuarioService } from '../../../services/usuario.service';
     }
     <div class="content-card">
       @if (enCotizacion().length) {
-        <label class="campo">Requerimiento
+        <label class="campo campo-sel">Requerimiento en cotización
           <select data-testid="sel-req" (change)="elegir($event)">
             <option value="">Seleccione…</option>
             @for (r of enCotizacion(); track r.id) { <option [value]="r.id" [selected]="r.id === reqId()">{{ r.numero }}</option> }
           </select>
         </label>
         @if (reqId(); as id) {
+          <div class="etiqueta">Ofertas recibidas ({{ ofertas().length }})</div>
           <table class="data-table" data-testid="tabla-ofertas">
-            <thead><tr><th>Proveedor</th><th>Valor unit.</th><th>IVA %</th><th>Desc. %</th><th>Pago</th><th>Entrega (d)</th><th>Garantía</th><th>Validez (d)</th></tr></thead>
+            <thead><tr><th>Proveedor</th><th class="n-num">Valor unit.</th><th class="n-num">IVA %</th><th class="n-num">Desc. %</th><th>Pago</th><th class="n-num">Entrega (d)</th><th>Garantía</th><th class="n-num">Validez (d)</th></tr></thead>
             <tbody>
               @for (o of ofertas(); track o.id) {
                 <tr data-testid="fila-oferta">
-                  <td>{{ nombreProv(o.proveedorId) }}</td><td>{{ o.valorUnitario }}</td><td>{{ o.ivaPct }}</td><td>{{ o.descuentoPct }}</td>
-                  <td>{{ o.formaPago }}</td><td>{{ o.tiempoEntregaDias }}</td><td>{{ o.garantia }}</td><td>{{ o.validezDias }}</td>
+                  <td>{{ nombreProv(o.proveedorId) }}</td><td class="n-num">{{ o.valorUnitario }}</td><td class="n-num">{{ o.ivaPct }}</td><td class="n-num">{{ o.descuentoPct }}</td>
+                  <td>{{ o.formaPago }}</td><td class="n-num">{{ o.tiempoEntregaDias }}</td><td>{{ o.garantia }}</td><td class="n-num">{{ o.validezDias }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="8" class="vacio" data-testid="sin-ofertas">Aún no hay ofertas registradas.</td></tr>
+                <tr><td colspan="8" class="vacio-fila" data-testid="sin-ofertas">Aún no hay ofertas registradas.</td></tr>
               }
             </tbody>
           </table>
           @if (puedeActuar()) {
-            <div class="row-form" data-testid="form-oferta">
-              <select data-testid="sel-proveedor" (change)="set('proveedorId', $event)">
-                <option value="">Proveedor…</option>
-                @for (p of invitados(); track p.id) { <option [value]="p.id">{{ p.nombre }}</option> }
-                <option value="999">Proveedor no invitado (prueba)</option>
-              </select>
-              <input data-testid="in-valor" type="number" placeholder="Valor unitario" (input)="set('valorUnitario', $event)" />
-              <input data-testid="in-iva" type="number" placeholder="IVA %" value="19" (input)="set('ivaPct', $event)" />
-              <input data-testid="in-desc" type="number" placeholder="Descuento %" value="0" (input)="set('descuentoPct', $event)" />
-              <input data-testid="in-pago" placeholder="Forma de pago" (input)="set('formaPago', $event)" />
-              <input data-testid="in-entrega" type="number" placeholder="Entrega (días)" (input)="set('tiempoEntregaDias', $event)" />
-              <input data-testid="in-garantia" placeholder="Garantía" (input)="set('garantia', $event)" />
-              <input data-testid="in-validez" type="number" placeholder="Validez (días)" (input)="set('validezDias', $event)" />
-              <button type="button" class="pri" data-testid="btn-registrar" (click)="registrar(id)">Registrar oferta</button>
-              <button type="button" class="btn-sec" data-testid="btn-cerrar" (click)="cerrar(id)">Cerrar ofertas</button>
+            <div class="form-oferta" data-testid="form-oferta">
+              <label class="campo ancho2">Proveedor
+                <select data-testid="sel-proveedor" (change)="set('proveedorId', $event)">
+                  <option value="">Seleccione…</option>
+                  @for (p of invitados(); track p.id) { <option [value]="p.id">{{ p.nombre }}</option> }
+                  <option value="999">Proveedor no invitado (prueba)</option>
+                </select>
+              </label>
+              <label class="campo">Valor unitario<input data-testid="in-valor" type="number" min="0" (input)="set('valorUnitario', $event)" /></label>
+              <label class="campo">Forma de pago<input data-testid="in-pago" placeholder="Ej. 30 días" (input)="set('formaPago', $event)" /></label>
+              <label class="campo">IVA (%)<input data-testid="in-iva" type="number" min="0" max="100" value="19" (input)="set('ivaPct', $event)" /></label>
+              <label class="campo">Descuento (%)<input data-testid="in-desc" type="number" min="0" max="100" value="0" (input)="set('descuentoPct', $event)" /></label>
+              <label class="campo">Entrega (días)<input data-testid="in-entrega" type="number" min="1" (input)="set('tiempoEntregaDias', $event)" /></label>
+              <label class="campo">Validez (días)<input data-testid="in-validez" type="number" min="1" (input)="set('validezDias', $event)" /></label>
+              <label class="campo ancho4">Garantía<input data-testid="in-garantia" placeholder="Ej. 12 meses" (input)="set('garantia', $event)" /></label>
+              <div class="acciones-form">
+                <button type="button" class="btn-sec" data-testid="btn-cerrar" (click)="cerrar(id)">Cerrar ofertas</button>
+                <button type="button" class="pri" data-testid="btn-registrar" (click)="registrar(id)">Registrar oferta</button>
+              </div>
             </div>
           }
         }
@@ -62,7 +67,8 @@ import { UsuarioService } from '../../../services/usuario.service';
         <p class="vacio vacio-card" data-testid="sin-cotizacion">No hay requerimientos en cotización.</p>
       }
     </div>
-  `
+  `,
+  styleUrls: ['../../../shared/estilos/pantalla.css', '../cotizaciones.css']
 })
 export class OfertasTabComponent {
   private readonly reqs = inject(RequerimientoService);

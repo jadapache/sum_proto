@@ -19,35 +19,37 @@ import { UsuarioService } from '../../../services/usuario.service';
     @if (!puedeActuar()) {
       <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Compras envía la RFQ.</div>
     }
-    <div class="content-card">
-      @if (filas().length) {
-        <table class="data-table" data-testid="tabla-rfq">
-          <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Tipo de compra</th><th>Proveedores</th><th></th></tr></thead>
-          <tbody>
-            @for (f of filas(); track f.req.id) {
-              <tr data-testid="fila-rfq">
-                <td><button type="button" class="link" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
-                <td>{{ f.insumo }}</td>
-                <td>{{ f.tipo ?? 'Sin asignar' }}</td>
-                <td>
-                  @for (p of proveedores; track p.id) {
-                    <label class="chip">
-                      <input type="checkbox" data-testid="chk-proveedor" [disabled]="!puedeActuar()"
-                        [checked]="(elegidos()[f.req.id] ?? []).includes(p.id)" (change)="alternar(f.req.id, p.id)" />
-                      {{ p.nombre }}
-                    </label>
-                  }
-                </td>
-                <td>@if (puedeActuar()) { <button type="button" class="pri" data-testid="btn-enviar-rfq" (click)="enviar(f.req.id)">Enviar RFQ</button> }</td>
-              </tr>
+    @for (f of filas(); track f.req.id) {
+      <div class="content-card tarjeta-req" data-testid="fila-rfq">
+        <div class="req-cab">
+          <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
+          <span class="meta">{{ f.insumo }} · Cant. {{ f.req.item.cantidad }}</span>
+          <span class="espacio"></span>
+          <span class="chip">{{ f.tipo ?? 'Tipo de compra sin asignar' }}</span>
+        </div>
+        <div>
+          <div class="etiqueta">Proveedores a invitar ({{ (elegidos()[f.req.id] ?? []).length }} seleccionados)</div>
+          <div class="provs">
+            @for (p of proveedores; track p.id) {
+              <label class="prov" [class.sel]="(elegidos()[f.req.id] ?? []).includes(p.id)">
+                <input type="checkbox" data-testid="chk-proveedor" [disabled]="!puedeActuar()"
+                  [checked]="(elegidos()[f.req.id] ?? []).includes(p.id)" (change)="alternar(f.req.id, p.id)" />
+                <span><span class="nom">{{ p.nombre }}</span><span class="det">NIT {{ p.nit }} · {{ p.correo }}</span></span>
+              </label>
             }
-          </tbody>
-        </table>
-      } @else {
-        <p class="vacio vacio-card" data-testid="sin-pendientes">No hay requerimientos aprobados pendientes de RFQ.</p>
-      }
-    </div>
-  `
+          </div>
+        </div>
+        @if (puedeActuar()) {
+          <div class="acciones">
+            <button type="button" class="pri" data-testid="btn-enviar-rfq" (click)="enviar(f.req.id)">Enviar RFQ</button>
+          </div>
+        }
+      </div>
+    } @empty {
+      <div class="content-card"><p class="vacio vacio-card" data-testid="sin-pendientes">No hay requerimientos aprobados pendientes de RFQ.</p></div>
+    }
+  `,
+  styleUrls: ['../../../shared/estilos/pantalla.css', '../cotizaciones.css']
 })
 export class RfqTabComponent {
   private readonly reqs = inject(RequerimientoService);
