@@ -232,9 +232,10 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
       expect(g[1].items.map((i) => i.tecla)).toEqual(['Ctrl+E', 'Ctrl+I']);
     });
 
-    it('con el catálogo abierto solo lista los transversales de cierre', () => {
+    it('con el catálogo abierto sigue mostrando todos los atajos vigentes aunque solo F1 y Esc funcionen', () => {
       svc.catalogoAbierto.set(true);
-      expect(svc.catalogo()[1].items).toEqual([]);
+      expect(svc.catalogo()[1].items.map((i) => i.tecla)).toEqual(['Ctrl+S', 'Ctrl+D', 'Ctrl+O', 'Alt+T']);
+      expect(svc.vigentes().map((c) => c.id)).toEqual(['catalogo', 'cerrar']);
     });
   });
 

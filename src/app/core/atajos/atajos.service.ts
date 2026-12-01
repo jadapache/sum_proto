@@ -38,13 +38,12 @@ export class AtajosService {
   /** Atajos de acceso a pantallas, declarados por cada módulo. */
   readonly atajosPantalla: readonly AtajoPantalla[] = inject(ATAJOS_PANTALLA, { optional: true }) ?? [];
 
-  /** Comandos vigentes ahora, en orden: transversales, módulo activo, pantalla activa. */
-  readonly vigentes = computed<ComandoVigente[]>(() => {
+  /** Comandos que aplican ahora (los del catálogo), en orden: transversales, módulo activo, pantalla activa. */
+  readonly aplicables = computed<ComandoVigente[]>(() => {
     const lista: ComandoVigente[] = [
       this.cmd('catalogo', 'transversal', 'Catálogo de atajos', 'Mostrar u ocultar el catálogo de atajos y comandos', ['F1'], () => this.alternarCatalogo()),
       this.cmd('cerrar', 'transversal', 'Cerrar', 'Cerrar el catálogo de atajos', ['Escape'], () => this.catalogoAbierto.set(false))
     ];
-    if (this.catalogoAbierto()) return lista;
 
     lista.push(
       this.cmd('buscar', 'transversal', 'Búsqueda global', 'Enfocar el buscador del encabezado', ['Control+B'], () => this.anfitrion?.enfocarBusqueda()),
@@ -68,11 +67,16 @@ export class AtajosService {
     return lista;
   });
 
+  /** Comandos activos: con el catálogo abierto solo funcionan `F1` y `Esc`. */
+  readonly vigentes = computed<ComandoVigente[]>(() =>
+    this.catalogoAbierto() ? this.aplicables().filter((c) => c.id === 'catalogo' || c.id === 'cerrar') : this.aplicables()
+  );
+
   /** Catálogo agrupado como en el mockup anterior (con «Sin atajo» cuando un grupo está vacío). */
   readonly catalogo = computed<GrupoCatalogo[]>(() => {
     const ctx = this.contexto();
     const por = (a: ComandoVigente['ambito']) =>
-      this.vigentes().filter((c) => c.ambito === a).map((c) => ({ id: c.id, titulo: c.titulo, descripcion: c.descripcion, tecla: this.etiqueta(c.teclas[0]) }));
+      this.aplicables().filter((c) => c.ambito === a).map((c) => ({ id: c.id, titulo: c.titulo, descripcion: c.descripcion, tecla: this.etiqueta(c.teclas[0]) }));
     return [
       { ambito: 'transversal', titulo: '1. Transversales', vacio: null, items: por('transversal') },
       {
