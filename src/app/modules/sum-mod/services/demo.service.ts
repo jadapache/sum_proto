@@ -3,6 +3,7 @@ import { AprobacionFlujoService } from './aprobacion-flujo.service';
 import { AprobacionService } from './aprobacion.service';
 import { CorreoOutboxService } from './correo-outbox.service';
 import { CotizacionService } from './cotizacion.service';
+import { EnvioOcService } from './envio-oc.service';
 import { OrdenCompraService } from './orden-compra.service';
 import { CatalogacionService } from './catalogacion.service';
 import { ComparativoService } from './comparativo.service';
@@ -31,6 +32,7 @@ export class DemoService {
   private readonly comparativo = inject(ComparativoService);
   private readonly catalogacion = inject(CatalogacionService);
   private readonly ordenes = inject(OrdenCompraService);
+  private readonly envios = inject(EnvioOcService);
 
   async restablecer(): Promise<void> {
     this.req.restablecer();
@@ -46,6 +48,7 @@ export class DemoService {
     this.comparativo.restablecer();
     this.catalogacion.restablecer();
     this.ordenes.restablecer();
+    this.envios.restablecer();
     await this.expediente.restablecer();
   }
 }
