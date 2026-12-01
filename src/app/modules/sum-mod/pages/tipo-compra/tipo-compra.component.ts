@@ -6,6 +6,9 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
+import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.component';
+import { VistaLista } from '../../shared/lista/vista-lista';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 
@@ -16,7 +19,7 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
 @Component({
   selector: 'app-tipo-compra',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tipo-compra.component.html',
   styleUrl: '../../shared/estilos/pantalla.css'
@@ -50,6 +53,9 @@ export class TipoCompraComponent {
         servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? ''
       }));
   });
+
+  /** Filtros y paginación de la lista (patrón de appqas). */
+  readonly vista = new VistaLista(() => this.filas());
 
   onElegir(id: string, e: Event): void {
     const v = Number((e.target as HTMLSelectElement).value);

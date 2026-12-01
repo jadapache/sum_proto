@@ -16,12 +16,13 @@
     @if (!puedeActuar()) {
       <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Compras asigna el tipo de compra.</div>
     }
-    <div class="content-card">
-      @if (filas().length) {
+    <app-filtros-lista [vista]="vista" />
+    <app-tarjeta-resultados titulo="Pendientes de tipo de compra" pista="Asigna el tipo y guarda" vacio="No hay requerimientos aprobados pendientes de tipo de compra." vacioTestid="sin-pendientes"
+      [total]="vista.filtradas().length" [(pagina)]="vista.pagina" [(porPagina)]="vista.porPagina">
         <table class="data-table" data-testid="tabla-tipo">
           <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th>Tipo de compra</th><th></th></tr></thead>
           <tbody>
-            @for (f of filas(); track f.req.id) {
+            @for (f of vista.visibles(); track f.req.id) {
               <tr data-testid="fila-tipo">
                 <td><button type="button" class="link" (click)="abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
                 <td>{{ f.insumo }}</td>
@@ -37,10 +38,7 @@
             }
           </tbody>
         </table>
-      } @else {
-        <p class="vacio vacio-card" data-testid="sin-pendientes">No hay requerimientos aprobados pendientes de tipo de compra.</p>
-      }
-    </div>
+    </app-tarjeta-resultados>
   </div>
 </div>
 <app-expediente-drawer />

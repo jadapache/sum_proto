@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { CampoFechaComponent } from '../../../../../shared/components/filtros/campo-fecha.component';
 import { OrdenCompraService } from '../../../services/orden-compra.service';
 import { RecepcionService } from '../../../services/recepcion.service';
 import { RequerimientoContextService } from '../../../services/requerimiento-context.service';
@@ -12,6 +13,7 @@ import { UsuarioService } from '../../../services/usuario.service';
 @Component({
   selector: 'app-recepcion-tab',
   standalone: true,
+  imports: [CampoFechaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../../shared/estilos/pantalla.css', '../../cotizaciones/cotizaciones.css'],
   template: `
@@ -38,7 +40,7 @@ import { UsuarioService } from '../../../services/usuario.service';
           <div class="form-oferta" style="margin-top:0;padding-top:12px">
             <label class="campo">Cantidad recibida<input data-testid="in-cant-rec" type="number" min="1" [value]="f.pendiente" (input)="set(f.req.id, 'cantidad', $event)" /></label>
             <label class="campo">Lote<input data-testid="in-lote" (input)="set(f.req.id, 'lote', $event)" /></label>
-            <label class="campo ancho2">Vencimiento<input data-testid="in-venc" type="date" (input)="set(f.req.id, 'vencimiento', $event)" /></label>
+            <app-campo-fecha class="ancho2" etiqueta="Vencimiento" testid="in-venc" [value]="form()[f.req.id]?.['vencimiento'] ?? ''" (valueChange)="setValor(f.req.id, 'vencimiento', $event)" />
             <div class="acciones-form"><button type="button" class="pri" data-testid="btn-recibir" [disabled]="procesando()" (click)="recibir(f.req.id, f.pendiente)">Registrar recepción</button></div>
           </div>
         }
@@ -84,6 +86,10 @@ export class RecepcionTabComponent {
       };
     });
   });
+
+  setValor(id: string, campo: string, v: string): void {
+    this.form.update((m) => ({ ...m, [id]: { ...m[id], [campo]: v } }));
+  }
 
   set(id: string, campo: string, e: Event): void {
     const v = (e.target as HTMLInputElement).value;

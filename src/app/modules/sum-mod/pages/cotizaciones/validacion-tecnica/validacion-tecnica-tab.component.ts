@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { CampoFechaComponent } from '../../../../../shared/components/filtros/campo-fecha.component';
 import { desdeFile } from '../../../domain/pdf';
 import { NIVELES_RIESGO, NivelRiesgo, udiObligatorio } from '../../../models/validacion-tecnica.model';
 import { RequerimientoContextService } from '../../../services/requerimiento-context.service';
@@ -15,6 +16,7 @@ import { ArchivoEntrada } from '../../../domain/pdf';
 @Component({
   selector: 'app-validacion-tecnica-tab',
   standalone: true,
+  imports: [CampoFechaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (mensaje(); as m) {
@@ -52,7 +54,7 @@ import { ArchivoEntrada } from '../../../domain/pdf';
                 </select>
               </label>
               <label class="campo">Registro INVIMA<input data-testid="in-invima" (input)="set('invimaNumero', $event)" /></label>
-              <label class="campo">Vigencia INVIMA<input data-testid="in-vigencia" type="date" (input)="set('invimaVigencia', $event)" /></label>
+              <app-campo-fecha etiqueta="Vigencia INVIMA" testid="in-vigencia" [value]="form['invimaVigencia'] ?? ''" (valueChange)="setValor('invimaVigencia', $event)" />
               <label class="campo">UDI @if (udiRequerido()) { (obligatorio) }<input data-testid="in-udi" (input)="set('udi', $event)" /></label>
               <label class="campo ancho2">Ficha técnica (PDF)<input data-testid="in-ficha" type="file" accept="application/pdf,.pdf" (change)="archivo($event)" /></label>
               <label class="prov ancho2"><input data-testid="chk-verificado" type="checkbox" (change)="verificado.set(!verificado())" />
@@ -105,6 +107,7 @@ export class ValidacionTecnicaTabComponent {
 
   elegir(e: Event): void { this.reqId.set((e.target as HTMLSelectElement).value || null); }
   set(campo: string, e: Event): void { this.form[campo] = (e.target as HTMLInputElement).value; }
+  setValor(campo: string, valor: string): void { this.form[campo] = valor; }
   setRiesgo(e: Event): void { this.riesgo.set((e.target as HTMLSelectElement).value as NivelRiesgo); }
 
   async archivo(e: Event): Promise<void> {

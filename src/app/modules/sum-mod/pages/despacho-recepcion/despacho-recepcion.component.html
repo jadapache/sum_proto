@@ -20,24 +20,21 @@
     @if (!puedeActuar()) {
       <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Bodega/Almacén registra despachos.</div>
     }
+    <app-filtros-lista [vista]="vista" />
     <div class="grid">
-      <div class="content-card">
-        <h3 class="card-title">Pendientes de despacho</h3>
-        @if (filas().length) {
+      <app-tarjeta-resultados titulo="Pendientes de despacho" pista="Selecciona una fila" vacio="No hay solicitudes pendientes de despacho." vacioTestid="sin-pendientes"
+        [total]="vista.filtradas().length" [(pagina)]="vista.pagina" [(porPagina)]="vista.porPagina">
           <table class="data-table" data-testid="tabla-despacho">
             <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th class="n">Cant.</th></tr></thead>
             <tbody>
-              @for (f of filas(); track f.req.id) {
+              @for (f of vista.visibles(); track f.req.id) {
                 <tr [class.sel]="f.req.id === seleccionId()" data-testid="fila-despacho" (click)="seleccionar(f.req.id)">
                   <td>{{ f.req.numero }}</td><td>{{ f.insumo }}</td><td>{{ f.servicio }}</td><td class="n">{{ f.req.item.cantidad }}</td>
                 </tr>
               }
             </tbody>
           </table>
-        } @else {
-          <p class="vacio" data-testid="sin-pendientes">No hay solicitudes pendientes de despacho.</p>
-        }
-      </div>
+      </app-tarjeta-resultados>
       <div class="content-card">
         @if (seleccionada(); as s) {
           <h3 class="card-title">{{ s.req.numero }} — {{ s.insumo }}</h3>

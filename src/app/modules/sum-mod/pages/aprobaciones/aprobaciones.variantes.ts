@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AprobacionesBase } from '../../shared/aprobaciones/aprobaciones-base';
+import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
+import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 
 /**
@@ -10,7 +12,7 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 @Component({
   selector: 'app-aprobaciones-nivel1',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
@@ -24,7 +26,7 @@ export class AprobacionesNivel1Component extends AprobacionesBase {
 @Component({
   selector: 'app-aprobaciones-nivel2',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
@@ -38,7 +40,7 @@ export class AprobacionesNivel2Component extends AprobacionesBase {
 @Component({
   selector: 'app-aprobaciones-req-vob',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
@@ -52,7 +54,7 @@ export class AprobacionesVistoBuenoReqComponent extends AprobacionesBase {
 @Component({
   selector: 'app-aprobaciones-req-apr',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
@@ -66,7 +68,7 @@ export class AprobacionesAprobacionReqComponent extends AprobacionesBase {
 @Component({
   selector: 'app-aprobaciones-req-pap',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
@@ -80,7 +82,7 @@ export class AprobacionesPreAprobacionComponent extends AprobacionesBase {
 @Component({
   selector: 'app-aprobaciones-req-vod',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
@@ -94,7 +96,7 @@ export class AprobacionesVbDireccionComponent extends AprobacionesBase {
 @Component({
   selector: 'app-aprobaciones-req-apd',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
@@ -108,7 +110,7 @@ export class AprobacionesPresidenciaComponent extends AprobacionesBase {
 @Component({
   selector: 'app-aprobaciones-req-vibo',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'

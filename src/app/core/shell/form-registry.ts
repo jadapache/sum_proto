@@ -1,6 +1,5 @@
 import { Type } from '@angular/core';
 import { InicioViewComponent } from './components/inicio-view.component';
-import { GenericModuleViewComponent } from '../../shared/components/generic-module-view.component';
 import { APL_MOD_FORMS } from '../../modules/apl-mod/apl-mod.registry';
 import { CON_MOD_FORMS } from '../../modules/con-mod/con-mod.registry';
 import { ADM_MOD_FORMS } from '../../modules/adm-mod/adm-mod.registry';
@@ -30,16 +29,12 @@ export const APP_FORMS: Record<string, FormDefinition> = {
   ...REQ_MOD_FORMS
 };
 
-export function getOrCreateForm(id: string, title?: string, moduleName?: string): FormDefinition {
-  if (APP_FORMS[id]) {
-    return APP_FORMS[id];
-  }
+/** Pantalla registrada para una opción del menú, o null si la opción aún no tiene componente. */
+export function getForm(id: string): FormDefinition | null {
+  return APP_FORMS[id] ?? null;
+}
 
-  return {
-    id,
-    title: title || id,
-    component: GenericModuleViewComponent,
-    width: 780,
-    height: 490
-  };
+/** ¿La opción tiene pantalla? Las que no, se muestran inhabilitadas (no hay ventana genérica de relleno). */
+export function tieneFormulario(id: string): boolean {
+  return id in APP_FORMS;
 }

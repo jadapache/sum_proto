@@ -1,3 +1,26 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/* Tokens de diseño de la app real (appqas) — WI-014 */
+:root {
+  --font-family-primary: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-blue-50: #f6faff;
+  --color-blue-100: #d7e5f2;
+  --color-blue-200: #a8c8e4;
+  --color-blue-400: #226cb6;
+  --color-blue-500: #094e95;
+  --color-blue-700: #042d58;
+  --color-neutral-50: #f4f5f7;
+  --color-neutral-100: #dee1e4;
+  --color-neutral-600: #24354e;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+body {
+  font-family: var(--font-family-primary);
+  color: var(--color-neutral-600);
+}

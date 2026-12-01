@@ -10,11 +10,11 @@ import {
 } from '@angular/core';
 import { Location, NgComponentOutlet } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { getOrCreateForm, FormDefinition } from '../../form-registry';
+import { getForm, tieneFormulario, FormDefinition } from '../../form-registry';
 import { MENU_MODULES } from '../../menu-data';
 import { MenuModule, MenuItem } from '../../models/menu.model';
 import { InicioViewComponent } from '../inicio-view.component';
-import { SelectorRolComponent } from '../../../../modules/sum-mod/components/selector-rol.component';
+import { MenuUsuarioComponent } from '../menu-usuario/menu-usuario.component';
 import { MenuNodeComponent } from '../menu-node/menu-node.component';
 import { getSlugForForm, resolveFormBySlugs } from '../../services/slug-router';
 import { AtajosService } from '../../../atajos/atajos.service';
@@ -26,12 +26,14 @@ export interface SearchResultItem {
   moduleCode: string;
   moduleName: string;
   icon?: string;
+  /** Sin pantalla en el prototipo: se muestra inhabilitada. */
+  deshabilitado?: boolean;
 }
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent, SelectorRolComponent, CatalogoAtajosComponent],
+  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent, MenuUsuarioComponent, CatalogoAtajosComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css'
 })
@@ -94,12 +96,12 @@ export class AppShellComponent implements OnInit {
 
   private handleRouteDeepLink(): void {
     const params = this.route.snapshot.params;
-    const modSlug = params['moduleSlug'];
+    const groupSlug = params['groupSlug'];
     const formSlug = params['formSlug'];
 
-    if (!modSlug || !formSlug) return;
+    if (!groupSlug || !formSlug) return;
 
-    const match = resolveFormBySlugs(modSlug, formSlug);
+    const match = resolveFormBySlugs(groupSlug, formSlug, params['moduleCode']);
     if (!match) return;
 
     this.selectedModuleCode.set(match.moduleCode);
@@ -142,6 +144,7 @@ export class AppShellComponent implements OnInit {
   }
 
   selectSearchResult(item: SearchResultItem): void {
+    if (item.deshabilitado) return;
     this.selectedModuleCode.set(item.moduleCode);
     this.clearSearch();
     this.openFormById(item.id, item.name);
@@ -152,11 +155,13 @@ export class AppShellComponent implements OnInit {
   }
 
   openFormById(id: string, defaultTitle: string): void {
-    const formDef = getOrCreateForm(id, defaultTitle, this.currentModule().name);
+    const formDef = getForm(id);
+    if (!formDef) return; // opción sin pantalla: no hay ventana genérica
     this.activeForm.set(formDef);
-    const slugs = getSlugForForm(formDef.id, formDef.title);
+    const slugs = getSlugForForm(formDef.id, formDef.title, this.selectedModuleCode());
     if (slugs) {
-      this.location.replaceState(`${slugs.moduleSlug}/${slugs.formSlug}`);
+      // /{módulo}/{grupo}/{pantalla}: el módulo seleccionado ordena la ruta, como en appqas
+      this.location.replaceState(`${slugs.moduleCode}/${slugs.groupSlug}/${slugs.formSlug}`);
     }
   }
 
@@ -188,7 +193,8 @@ export class AppShellComponent implements OnInit {
           name: item.name,
           moduleCode,
           moduleName,
-          icon: item.icon
+          icon: item.icon,
+          deshabilitado: !tieneFormulario(item.id)
         });
       }
       if (item.children && item.children.length > 0) {
