@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, effect, input, output, signal } from '@angular/core';
 import { MenuItem } from '../../models/menu.model';
 
 @Component({
@@ -44,6 +44,7 @@ import { MenuItem } from '../../models/menu.model';
               <app-menu-node
                 [item]="child"
                 [level]="level() + 1"
+                [activeId]="activeId()"
                 (itemSelect)="itemSelect.emit($event)"
               />
             }
@@ -55,7 +56,9 @@ import { MenuItem } from '../../models/menu.model';
       <button
         type="button"
         class="leaf-item-btn"
-        [style.padding-left.px]="14 + (level() * 16)"
+        [class.leaf-active]="item().id === activeId()"
+        [attr.aria-current]="item().id === activeId() ? 'page' : null"
+        [style.padding-left.px]="12 + (level() * 12)"
         (click)="itemSelect.emit(item())"
         [title]="item().name"
       >
@@ -91,7 +94,7 @@ import { MenuItem } from '../../models/menu.model';
     }
 
     .menu-group.level-0.is-open {
-      background: #f8fafc;
+      background: #f4f5f7;
       border-radius: 8px;
     }
 
@@ -102,58 +105,58 @@ import { MenuItem } from '../../models/menu.model';
       width: 100%;
       border: none;
       background: transparent;
-      padding: 9px 12px;
+      padding: 8px 12px;
       cursor: pointer;
       text-align: left;
       font-family: inherit;
       border-radius: 6px;
       transition: all 0.15s ease;
-      color: #334155;
+      color: #5e5e5e;
     }
 
     .menu-group-btn:hover {
-      background: #f1f5f9;
-      color: #0369a1;
+      background: #f4f5f7;
+      color: #094e95;
     }
 
     /* Active open level 0 card badge effect matching screenshot */
     .menu-group.level-0.is-open > .level-0-btn {
-      background: #eff6ff;
-      color: #0284c7;
-      font-weight: 700;
+      background: #f6faff;
+      color: #226cb6;
+      font-weight: 500;
       border-radius: 8px;
     }
 
     .menu-group.level-0.is-open > .level-0-btn .node-icon {
-      color: #0284c7;
+      color: #226cb6;
     }
 
     .menu-group.level-0.is-open > .level-0-btn .node-chevron {
-      color: #0284c7;
+      color: #226cb6;
     }
 
     .level-1-btn {
       padding-left: 24px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #475569;
+      font-size: 12px;
+      font-weight: 500;
+      color: #5e5e5e;
     }
 
     .level-gt1-btn {
       padding-left: 36px;
-      font-size: 12.5px;
-      color: #475569;
+      font-size: 12px;
+      color: #5e5e5e;
     }
 
     .node-icon {
       flex-shrink: 0;
-      color: #64748b;
+      color: #5e5e5e;
     }
 
     .node-label {
       flex: 1;
-      font-size: 13.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 500;
       white-space: normal;
       line-height: 1.35;
       word-break: break-word;
@@ -161,7 +164,7 @@ import { MenuItem } from '../../models/menu.model';
 
     .node-chevron {
       flex-shrink: 0;
-      color: #64748b;
+      color: #5e5e5e;
       transition: transform 0.2s;
     }
 
@@ -188,24 +191,36 @@ import { MenuItem } from '../../models/menu.model';
       font-family: inherit;
       border-radius: 6px;
       transition: all 0.12s ease;
-      color: #475569;
+      color: #5e5e5e;
     }
 
     .leaf-item-btn:hover {
-      background: #f0fdf4;
-      color: #0369a1;
+      background: #f6faff;
+      color: #094e95;
       font-weight: 500;
     }
 
     .leaf-item-btn:hover .node-icon {
-      color: #0284c7;
+      color: #226cb6;
+    }
+
+    /* Opción abierta en el área de trabajo (como «Impresión de Manillas» en appqas) */
+    .leaf-item-btn.leaf-active {
+      background: #d7e5f2;
+      color: #094e95;
+      font-weight: 500;
+    }
+
+    .leaf-item-btn.leaf-active .node-icon {
+      color: #226cb6;
     }
 
     .leaf-label {
       flex: 1;
-      font-size: 13px;
+      font-size: 12px;
       line-height: 1.35;
-      word-break: break-word;
+      min-width: 0;
+      overflow-wrap: break-word;
     }
 
     .leaf-shortcut {
@@ -213,21 +228,36 @@ import { MenuItem } from '../../models/menu.model';
       margin-left: auto;
       font-size: 11px;
       font-weight: 600;
-      color: #64748b;
-      background: #f1f5f9;
-      padding: 1px 6px;
+      color: #5e5e5e;
+      background: #f4f5f7;
+      padding: 0 5px;
+      white-space: nowrap;
+      font-size: 10px;
       border-radius: 4px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #dee1e4;
     }
   `]
 })
 export class MenuNodeComponent {
   item = input.required<MenuItem>();
   level = input<number>(0);
+  /** Id de la pantalla abierta: se resalta y sus grupos ancestros se abren. */
+  activeId = input<string | null>(null);
 
   itemSelect = output<MenuItem>();
 
   isOpen = signal<boolean>(false);
+
+  constructor() {
+    effect(() => {
+      const id = this.activeId();
+      if (id && this.contiene(this.item(), id)) this.isOpen.set(true);
+    });
+  }
+
+  private contiene(nodo: MenuItem, id: string): boolean {
+    return (nodo.children ?? []).some((h) => h.id === id || this.contiene(h, id));
+  }
 
   toggleOpen(): void {
     this.isOpen.update(v => !v);

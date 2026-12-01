@@ -80,24 +80,29 @@ function traverseMenuItems(
   });
 }
 
-export function getSlugForForm(formId: string, title?: string): { moduleSlug: string; formSlug: string } | null {
+export interface SlugsForm {
+  /** Código del módulo (`sum`, `adm`…): primer segmento de la URL, como en appqas. */
+  moduleCode: string;
+  /** Grupo del menú (`procesos`, `configuracion`…): segundo segmento. */
+  groupSlug: string;
+  formSlug: string;
+}
+
+/** Ruta ordenada por módulo: `/{módulo}/{grupo}/{pantalla}` (ej. `/adm/procesos/impresion-de-manillas`). */
+export function getSlugForForm(formId: string, title?: string, fallbackModuleCode = 'general'): SlugsForm | null {
   buildSlugRegistry();
 
   const match = slugRegistry.find(r => r.formId === formId || (title && r.title === title));
   if (match) {
-    // Si tiene groupSlug preferir el groupSlug (ej. "entorno" o "configuracion") como prefijo amigable
-    const modSegment = match.groupSlug || match.moduleSlug;
     return {
-      moduleSlug: modSegment,
+      moduleCode: match.moduleCode,
+      groupSlug: match.groupSlug || match.moduleSlug,
       formSlug: match.formSlug
     };
   }
 
   if (title) {
-    return {
-      moduleSlug: 'general',
-      formSlug: toSlug(title)
-    };
+    return { moduleCode: fallbackModuleCode, groupSlug: 'general', formSlug: toSlug(title) };
   }
 
   return null;
@@ -109,14 +114,21 @@ export function getModuleCodeForForm(formId: string, title?: string): string | n
   return match ? match.moduleCode : null;
 }
 
-export function resolveFormBySlugs(moduleSlugParam: string, formSlugParam: string): RouteMatchResult | null {
+/**
+ * Resuelve la pantalla de una URL. Con 3 segmentos se filtra por el código del módulo; los enlaces antiguos
+ * de 2 segmentos (`/{grupo}/{pantalla}`) se siguen resolviendo.
+ */
+export function resolveFormBySlugs(moduleSlugParam: string, formSlugParam: string, moduleCodeParam?: string): RouteMatchResult | null {
   buildSlugRegistry();
 
   const modParam = toSlug(moduleSlugParam);
   const formParam = toSlug(formSlugParam);
+  const codeParam = moduleCodeParam ? toSlug(moduleCodeParam) : null;
+  const enModulo = (r: FormSlugMeta) => !codeParam || toSlug(r.moduleCode) === codeParam;
 
   // 1. Buscar coincidencia exacta por formSlug y (groupSlug o moduleSlug o moduleCode)
   const match = slugRegistry.find(r =>
+    enModulo(r) &&
     r.formSlug === formParam &&
     (r.groupSlug === modParam || r.moduleSlug === modParam || toSlug(r.moduleCode) === modParam)
   );
@@ -130,7 +142,7 @@ export function resolveFormBySlugs(moduleSlugParam: string, formSlugParam: strin
   }
 
   // 2. Buscar solo por formSlug
-  const looseMatch = slugRegistry.find(r => r.formSlug === formParam);
+  const looseMatch = slugRegistry.find(r => enModulo(r) && r.formSlug === formParam);
   if (looseMatch) {
     const formDef = getOrCreateForm(looseMatch.formId, looseMatch.title);
     return {

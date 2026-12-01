@@ -14,10 +14,21 @@ describe('slug-router', () => {
     expect(result?.moduleCode).toBe('apl');
   });
 
-  it('should generate slug for a given formId', () => {
+  it('should generate module-ordered path parts for a given formId', () => {
     const slugs = getSlugForForm('mnu_apl_ento_dipo', 'División Política Internacional');
-    expect(slugs).toBeTruthy();
-    expect(slugs?.moduleSlug).toBe('entorno');
-    expect(slugs?.formSlug).toBe('division-politica-internacional');
+    expect(slugs).toEqual({ moduleCode: 'apl', groupSlug: 'entorno', formSlug: 'division-politica-internacional' });
+  });
+
+  it('should order the path by module like appqas (/adm/procesos/...)', () => {
+    const slugs = getSlugForForm('mnu_Adm_Proc_Cita');
+    expect(slugs?.moduleCode).toBe('adm');
+    expect(slugs?.groupSlug).toBe('procesos');
+  });
+
+  it('should resolve a 3-segment path filtering by module code and keep legacy 2-segment links', () => {
+    const nuevo = resolveFormBySlugs('entorno', 'division-politica-internacional', 'apl');
+    expect(nuevo?.formDef.id).toBe('mnu_apl_ento_dipo');
+    expect(resolveFormBySlugs('entorno', 'division-politica-internacional', 'sum')?.moduleCode).toBe('apl'); // cae al fallback sin romper
+    expect(resolveFormBySlugs('entorno', 'division-politica-internacional')?.formDef.id).toBe('mnu_apl_ento_dipo');
   });
 });

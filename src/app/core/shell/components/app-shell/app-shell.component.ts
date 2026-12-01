@@ -14,7 +14,7 @@ import { getOrCreateForm, FormDefinition } from '../../form-registry';
 import { MENU_MODULES } from '../../menu-data';
 import { MenuModule, MenuItem } from '../../models/menu.model';
 import { InicioViewComponent } from '../inicio-view.component';
-import { SelectorRolComponent } from '../../../../modules/sum-mod/components/selector-rol.component';
+import { MenuUsuarioComponent } from '../menu-usuario/menu-usuario.component';
 import { MenuNodeComponent } from '../menu-node/menu-node.component';
 import { getSlugForForm, resolveFormBySlugs } from '../../services/slug-router';
 import { AtajosService } from '../../../atajos/atajos.service';
@@ -31,7 +31,7 @@ export interface SearchResultItem {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent, SelectorRolComponent, CatalogoAtajosComponent],
+  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent, MenuUsuarioComponent, CatalogoAtajosComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css'
 })
@@ -94,12 +94,12 @@ export class AppShellComponent implements OnInit {
 
   private handleRouteDeepLink(): void {
     const params = this.route.snapshot.params;
-    const modSlug = params['moduleSlug'];
+    const groupSlug = params['groupSlug'];
     const formSlug = params['formSlug'];
 
-    if (!modSlug || !formSlug) return;
+    if (!groupSlug || !formSlug) return;
 
-    const match = resolveFormBySlugs(modSlug, formSlug);
+    const match = resolveFormBySlugs(groupSlug, formSlug, params['moduleCode']);
     if (!match) return;
 
     this.selectedModuleCode.set(match.moduleCode);
@@ -154,9 +154,10 @@ export class AppShellComponent implements OnInit {
   openFormById(id: string, defaultTitle: string): void {
     const formDef = getOrCreateForm(id, defaultTitle, this.currentModule().name);
     this.activeForm.set(formDef);
-    const slugs = getSlugForForm(formDef.id, formDef.title);
+    const slugs = getSlugForForm(formDef.id, formDef.title, this.selectedModuleCode());
     if (slugs) {
-      this.location.replaceState(`${slugs.moduleSlug}/${slugs.formSlug}`);
+      // /{módulo}/{grupo}/{pantalla}: el módulo seleccionado ordena la ruta, como en appqas
+      this.location.replaceState(`${slugs.moduleCode}/${slugs.groupSlug}/${slugs.formSlug}`);
     }
   }
 

@@ -1,188 +1,167 @@
 <div class="mdi-shell-layout">
-  <!-- Top App Header matching exact stylesRef and media screenshot -->
-  <header class="top-navbar">
-    <div class="header-rail-spacer">
+  <!-- Riel de módulos (64 px, azul oscuro) con el logo en la parte superior, como la app real -->
+  <aside class="primary-rail">
+    <div class="rail-logo">
       <img src="logo_sahi.svg" alt="SAHI Smart" class="sahi-brand-img" />
     </div>
-
-    <div class="header-divider"></div>
-
-    <div class="context-module-wrapper">
-      <span class="context-module-name" [title]="currentModule().name">{{ currentModule().name }}</span>
-      <div class="context-module-actions">
+    <div class="rail-scroll-container">
+      @for (mod of allModules; track mod.code) {
         <button
           type="button"
-          class="collapse-chevron-btn"
-          (click)="toggleSidebar()"
-          title="Ocultar o mostrar menú"
+          class="rail-item"
+          [class.active]="selectedModuleCode() === mod.code"
+          (click)="selectModule(mod.code)"
+          [title]="mod.name + ' (' + mod.items.length + ' opciones)'"
         >
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-            @if (sidebarCollapsed()) {
-              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-            } @else {
-              <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
-            }
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="header-system-title">SAHISmart</div>
-
-    <div class="header-search-wrap">
-      <div class="search-input-pill" [class.has-query]="searchQuery().length > 0">
-        <svg class="search-glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor">
-          <circle cx="11" cy="11" r="7" stroke-width="2"/>
-          <line x1="16.5" y1="16.5" x2="21" y2="21" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <input
-          #searchInput
-          type="text"
-          [value]="searchQuery()"
-          (input)="onSearch($event)"
-          (focus)="onSearchFocus()"
-          placeholder="Buscar en el sistema... (Ctrl+B)"
-        />
-        @if (searchQuery().length > 0) {
-          <button
-            type="button"
-            class="search-clear-btn"
-            (click)="clearSearch()"
-            title="Limpiar búsqueda"
-          >
-            <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          @if (mod.code === 'con') {
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
             </svg>
-          </button>
-        }
-      </div>
-
-      @if (isSearchOpen() && searchQuery().trim().length > 0) {
-        <div class="search-dropdown-menu">
-          @if (searchResults().length > 0) {
-            @for (item of searchResults(); track item.id) {
-              <button
-                type="button"
-                class="search-dropdown-item"
-                (click)="selectSearchResult(item)"
-              >
-                <div class="search-item-main">
-                  @if (item.icon === 'globe') {
-                    <svg class="search-item-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <circle cx="12" cy="12" r="10"/>
-                      <line x1="2" y1="12" x2="22" y2="12"/>
-                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                    </svg>
-                  } @else {
-                    <svg class="search-item-icon" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-                      <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-                    </svg>
-                  }
-                  <span class="search-item-title">{{ item.name }}</span>
-                </div>
-                <span class="search-item-module">{{ item.moduleName }}</span>
-              </button>
-            }
+          } @else if (mod.code === 'adm') {
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 7.65l.77.78L12 20.73l7.65-7.72.77-.78a5.4 5.4 0 0 0 0-7.65z"/>
+              <path d="M3.5 12h3.5l2-3.5 3 7 2-4.5 2 2 2-1h4"/>
+            </svg>
+          } @else if (mod.code === 'apl') {
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
           } @else {
-            <div class="search-dropdown-empty">
-              Sin resultados para "{{ searchQuery().trim() }}"
-            </div>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/>
+            </svg>
           }
-        </div>
+        </button>
       }
     </div>
+  </aside>
 
-    <div class="header-right-actions">
-      <button type="button" class="atajos-btn" title="Atajos de teclado y comandos (F1)" data-testid="btn-atajos" (click)="atajos.alternarCatalogo()"
-        style="display:inline-flex;align-items:center;gap:6px;border:1px solid #bae6fd;background:#f0f9ff;color:#0369a1;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer">
-        <kbd style="font-family:inherit;font-size:11px;border:1px solid #7dd3fc;border-radius:5px;padding:1px 5px;background:#fff">F1</kbd> Atajos
-      </button>
-      <app-selector-rol />
-      <button type="button" class="notif-btn" title="Notificaciones">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  <!-- Panel del módulo (240 px): se oculta deslizándose bajo el riel; el contenido se ensancha -->
+  <aside
+    class="secondary-sidebar"
+    [class.secondary-sidebar--colapsado]="sidebarCollapsed()"
+    [attr.aria-hidden]="sidebarCollapsed()"
+  >
+    <div class="sidebar-head">
+      <span class="sidebar-title" [title]="currentModule().name">{{ currentModule().name }}</span>
+    </div>
+    <div class="options-scroll-container">
+      @for (item of filteredItems(); track item.id) {
+        <app-menu-node
+          [item]="item"
+          [level]="0"
+          [activeId]="activeForm()?.id ?? null"
+          (itemSelect)="openMenuItem($event)"
+        />
+      } @empty {
+        <div class="no-items">No se encontraron opciones</div>
+      }
+    </div>
+  </aside>
+
+  <div class="app-column">
+    <header class="top-navbar">
+      <!-- Botón de colapsar/ampliar el menú del módulo: siempre visible, con F1 a su derecha -->
+      <button
+        type="button"
+        class="collapse-chevron-btn"
+        data-testid="btn-colapsar-menu"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="sidebarCollapsed() ? 'Expandir panel de opciones' : 'Colapsar panel de opciones'"
+        [attr.aria-expanded]="!sidebarCollapsed()"
+        [title]="sidebarCollapsed() ? 'Expandir panel de opciones' : 'Colapsar panel de opciones'"
+      >
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+          @if (sidebarCollapsed()) {
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+          } @else {
+            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          }
         </svg>
       </button>
+      <button type="button" class="atajos-btn" title="Atajos de teclado y comandos (F1)" data-testid="btn-atajos" (click)="atajos.alternarCatalogo()">
+        <kbd>F1</kbd> Atajos
+      </button>
 
-      <div class="user-profile-badge">
-        <div class="user-circle">U</div>
-        <div class="user-details">
-          <div class="user-row-name">
-            <span class="user-id-text">usuario2039</span>
-            <svg class="user-chevron" viewBox="0 0 20 20" width="14" height="14" fill="currentColor">
-              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
-            </svg>
-          </div>
-          <div class="user-row-hospital">
-            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" class="globe-icon">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="2" y1="12" x2="22" y2="12"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
-            <span class="user-hospital-text">HOSPITAL INTERNACION</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
+      <div class="header-system-title">SAHISmart</div>
 
-  <!-- Body Content: Sidebar + Workspace + Taskbar -->
-  <div class="shell-body">
-    <!-- Slim Primary Icon Bar (Dark Blue) with Custom Visible Scrollbar -->
-    <aside class="primary-rail">
-      <div class="rail-scroll-container">
-        @for (mod of allModules; track mod.code) {
-          <button
-            type="button"
-            class="rail-item"
-            [class.active]="selectedModuleCode() === mod.code"
-            (click)="selectModule(mod.code)"
-            [title]="mod.name + ' (' + mod.items.length + ' opciones)'"
-          >
-            @if (mod.code === 'con') {
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+      <div class="header-search-wrap">
+        <div class="search-input-pill" [class.has-query]="searchQuery().length > 0">
+          <svg class="search-glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor">
+            <circle cx="11" cy="11" r="7" stroke-width="2"/>
+            <line x1="16.5" y1="16.5" x2="21" y2="21" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input
+            #searchInput
+            type="text"
+            [value]="searchQuery()"
+            (input)="onSearch($event)"
+            (focus)="onSearchFocus()"
+            placeholder="Buscar en el sistema... (Ctrl+B)"
+          />
+          @if (searchQuery().length > 0) {
+            <button
+              type="button"
+              class="search-clear-btn"
+              (click)="clearSearch()"
+              title="Limpiar búsqueda"
+            >
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor">
+                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
               </svg>
-            } @else if (mod.code === 'adm') {
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 7.65l.77.78L12 20.73l7.65-7.72.77-.78a5.4 5.4 0 0 0 0-7.65z"/>
-                <path d="M3.5 12h3.5l2-3.5 3 7 2-4.5 2 2 2-1h4"/>
-              </svg>
-            } @else if (mod.code === 'apl') {
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-              </svg>
-            } @else {
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                <path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/>
-              </svg>
-            }
-          </button>
-        }
-      </div>
-    </aside>
-
-    <!-- Secondary Nav Sidebar with Hierarchical Options -->
-    @if (!sidebarCollapsed()) {
-      <aside class="secondary-sidebar">
-        <div class="options-scroll-container">
-          @for (item of filteredItems(); track item.id) {
-            <app-menu-node
-              [item]="item"
-              [level]="0"
-              (itemSelect)="openMenuItem($event)"
-            />
-          } @empty {
-            <div class="no-items">No se encontraron opciones</div>
+            </button>
           }
         </div>
-      </aside>
-    }
 
-    <!-- Main Workspace Area -->
+        @if (isSearchOpen() && searchQuery().trim().length > 0) {
+          <div class="search-dropdown-menu">
+            @if (searchResults().length > 0) {
+              @for (item of searchResults(); track item.id) {
+                <button
+                  type="button"
+                  class="search-dropdown-item"
+                  (click)="selectSearchResult(item)"
+                >
+                  <div class="search-item-main">
+                    @if (item.icon === 'globe') {
+                      <svg class="search-item-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="2" y1="12" x2="22" y2="12"/>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                      </svg>
+                    } @else {
+                      <svg class="search-item-icon" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                        <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                      </svg>
+                    }
+                    <span class="search-item-title">{{ item.name }}</span>
+                  </div>
+                  <span class="search-item-module">{{ item.moduleName }}</span>
+                </button>
+              }
+            } @else {
+              <div class="search-dropdown-empty">
+                Sin resultados para "{{ searchQuery().trim() }}"
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="header-right-actions">
+        <button type="button" class="notif-btn" title="Notificaciones" aria-label="Notificaciones">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </button>
+        <app-menu-usuario />
+      </div>
+    </header>
+
+    <!-- Área de trabajo -->
     <section class="workspace-wrapper">
       <main class="mdi-workspace">
         @if (activeForm(); as form) {

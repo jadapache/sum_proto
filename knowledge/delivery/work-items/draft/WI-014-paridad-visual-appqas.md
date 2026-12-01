@@ -1,0 +1,70 @@
+---
+type: feature
+id: WI-014
+title: "Paridad visual con la app real (appqas) y combobox de rol"
+knowledge_level: K1
+status: draft
+phase: now
+initiative: RM-011
+domains:
+  - sum-mod
+code:
+  - "src/styles.css"
+  - "src/index.html"
+  - "src/app/core/shell/components/app-shell/**"
+  - "src/app/core/shell/components/menu-usuario/**"
+  - "src/app/core/shell/components/menu-node/menu-node.component.ts"
+  - "src/app/core/shell/services/slug-router.ts"
+  - "src/app/core/shell/services/slug-router.spec.ts"
+  - "src/app/app.routes.ts"
+  - "src/app/app.routes.server.ts"
+  - "src/app/modules/sum-mod/components/selector-rol.component.ts"
+  - "src/app/modules/sum-mod/components/selector-rol.component.spec.ts"
+  - "src/app/modules/sum-mod/shared/estilos/pantalla.css"
+  - "src/app/modules/sum-mod/shared/bandeja/bandeja.component.css"
+  - "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.css"
+  - "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.css"
+  - "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css"
+  - "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.css"
+created_at: 2026-12-01
+source: user
+source_title: "Validar la UI real (appqas) y dejar el mockup igual; menú de usuario con combobox de rol"
+source_context: "El mockup se basó en la app real del proyecto de migración. Rama aparte, apilada sobre WI-013 (conserva el botón F1)."
+dependencies:
+  - "WI-013"
+summary: "Igualar el shell y las pantallas de Suministros a la UI de appqas y reemplazar el selector de rol por un combobox en el menú del usuario"
+---
+
+# Paridad visual con la app real y combobox de rol
+
+> Type: feature · Level: K1 · Estado: draft
+
+## Contexto
+La app real (`appqas`) se validó en el navegador (Admisiones: Impresión de Manilla y Gestión de Citas, y el menú del usuario). Solo se compara la UI; la app real no tiene atajos ni vistas de Suministros.
+
+## Alcance
+- **Tokens**: Poppins, azul `#226cb6`, riel `#042d58`, radios 12/16/20, borde `#dee1e4`, sombra sm (`styles.css`).
+- **Shell**: riel de 64 px con el logo arriba; panel del módulo de 240 px con el nombre del módulo; encabezado de 56 px con buscador centrado de 460 px; panel que se desliza al colapsar y contenido que se ensancha.
+- **Botón colapsar/ampliar**: fijo en el encabezado (siempre visible) y `F1 Atajos` a su derecha.
+- **Menú del usuario**: panel de 320 px (usuario, sesión activa, sede actual, cuenta). «Cambiar de sede» se reemplaza por un **combobox de rol** (lista con iniciales, nombre y actor; teclado: flechas, Enter y Esc).
+- **Combobox de rol con confirmación**: como «Cambiar de sede» de appqas, elegir un rol lo deja pendiente y se aplica con **Cambiarse**; **Cancelar** lo descarta.
+- **Opción activa del menú**: la pantalla abierta se resalta y sus grupos quedan abiertos; persiste al colapsar y ampliar el panel.
+- **Ruta ordenada por módulo**: `/{módulo}/{grupo}/{pantalla}` (ej. `/sum/procesos/solicitudes`), como `/adm/procesos/impresion-manilla`; los enlaces antiguos de 2 segmentos siguen funcionando.
+- **Suministros**: `pantalla.css` y los CSS de bandeja, aprobaciones, expediente, crear solicitud y cotizaciones con los tokens reales (inputs/botones 12 px, tarjetas 20 px, botón primario relleno).
+
+## Fuera de alcance
+- Módulos Admisiones, Aplicación y Contratos (ya tienen estilos propios).
+- Funcionalidad de «Ver mi cuenta», «Preferencias», «Cambiar contraseña» y «Cerrar sesión» (botones inertes).
+
+## Criterios de aceptación
+- [x] El menú del usuario abre un panel con el combobox de rol y cambiar de rol actualiza el actor actual.
+- [x] El combobox se maneja con teclado y se cierra con Esc o clic fuera.
+- [x] El botón de colapsar/ampliar nunca se oculta; F1 queda a su derecha.
+- [x] Colapsar desliza el panel y el contenido ocupa todo el ancho (como appqas).
+- [x] Cambiarse aplica el rol y Cancelar lo descarta.
+- [x] La opción activa del menú se mantiene al colapsar y ampliar.
+- [x] La URL queda ordenada por módulo (`/sum/procesos/…`).
+- [x] 294 tests pasan y `ng build` compila.
+
+## Estado de implementación
+Implementado en la rama `feat/wi-014-paridad-visual-appqas` (apilada sobre `docs/wi-013-atajos-comandos`). Pendiente: revisar pantallas restantes de Suministros frente a la app real y el aviso de presupuesto de CSS del shell.
