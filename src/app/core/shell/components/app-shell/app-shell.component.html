@@ -41,7 +41,7 @@
           [value]="searchQuery()"
           (input)="onSearch($event)"
           (focus)="onSearchFocus()"
-          placeholder="Buscar en el sistema..."
+          placeholder="Buscar en el sistema... (Ctrl+B)"
         />
         @if (searchQuery().length > 0) {
           <button
@@ -93,6 +93,10 @@
     </div>
 
     <div class="header-right-actions">
+      <button type="button" class="atajos-btn" title="Atajos de teclado y comandos (F1)" data-testid="btn-atajos" (click)="atajos.alternarCatalogo()"
+        style="display:inline-flex;align-items:center;gap:6px;border:1px solid #bae6fd;background:#f0f9ff;color:#0369a1;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer">
+        <kbd style="font-family:inherit;font-size:11px;border:1px solid #7dd3fc;border-radius:5px;padding:1px 5px;background:#fff">F1</kbd> Atajos
+      </button>
       <app-selector-rol />
       <button type="button" class="notif-btn" title="Notificaciones">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -194,3 +198,5 @@
     </section>
   </div>
 </div>
+
+<app-catalogo-atajos />

@@ -9,6 +9,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { RequerimientoService } from '../../services/requerimiento.service';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 
 export interface FilaBandeja {
   req: Requerimiento;
@@ -25,6 +26,11 @@ export interface FilaBandeja {
  */
 @Directive()
 export abstract class BandejaBase {
+  constructor() {
+    // F5 ejecuta Actualizar mientras esta pantalla está activa (WI-013).
+    injectAccionActualizar(() => this.actualizar());
+  }
+
   protected readonly reqs = inject(RequerimientoService);
   protected readonly traza = inject(TrazabilidadService);
   protected readonly exp = inject(ExpedienteService);

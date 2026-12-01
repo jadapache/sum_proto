@@ -7,6 +7,7 @@ import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
+import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 
 /**
  * FEATURE-028 Tipo de compra (mnu_req_proc_tic). Lista APROBADO sin tipo; Compras asigna uno del
@@ -21,6 +22,11 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
   styleUrl: '../../shared/estilos/pantalla.css'
 })
 export class TipoCompraComponent {
+  constructor() {
+    // F5 ejecuta Actualizar mientras esta pantalla está activa (WI-013).
+    injectAccionActualizar(() => this.actualizar());
+  }
+
   private readonly reqs = inject(RequerimientoService);
   private readonly traza = inject(TrazabilidadService);
   private readonly exp = inject(ExpedienteService);

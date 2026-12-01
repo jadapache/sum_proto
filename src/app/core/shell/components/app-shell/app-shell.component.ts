@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -16,6 +17,8 @@ import { InicioViewComponent } from '../inicio-view.component';
 import { SelectorRolComponent } from '../../../../modules/sum-mod/components/selector-rol.component';
 import { MenuNodeComponent } from '../menu-node/menu-node.component';
 import { getSlugForForm, resolveFormBySlugs } from '../../services/slug-router';
+import { AtajosService } from '../../../atajos/atajos.service';
+import { CatalogoAtajosComponent } from '../../../atajos/catalogo-atajos.component';
 
 export interface SearchResultItem {
   id: string;
@@ -28,17 +31,19 @@ export interface SearchResultItem {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent, SelectorRolComponent],
+  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent, SelectorRolComponent, CatalogoAtajosComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css'
 })
 export class AppShellComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly route = inject(ActivatedRoute);
+  readonly atajos = inject(AtajosService);
 
   readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
-  readonly allModules: MenuModule[] = MENU_MODULES;
+  /** Menú con el atajo de cada opción (los atajos se declaran en los registros de cada módulo). */
+  readonly allModules: MenuModule[] = this.atajos.decorarMenu(MENU_MODULES);
   readonly selectedModuleCode = signal<string>('adm');
   readonly sidebarCollapsed = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
@@ -62,6 +67,26 @@ export class AppShellComponent implements OnInit {
     if (!q) return [];
     return this.findMatchingMenuItems(q);
   });
+
+  constructor() {
+    this.atajos.conectar({
+      abrirPantalla: (id, titulo) => this.openFormById(id, titulo),
+      enfocarBusqueda: () => {
+        const input = this.searchInputRef()?.nativeElement;
+        input?.focus();
+        input?.select();
+      }
+    });
+    effect(() => {
+      const form = this.activeForm();
+      this.atajos.contexto.set({
+        modulo: this.selectedModuleCode(),
+        moduloNombre: this.currentModule().name,
+        pantalla: form?.id ?? null,
+        pantallaTitulo: form?.title ?? ''
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.handleRouteDeepLink();

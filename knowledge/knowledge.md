@@ -23,7 +23,7 @@ Requerimiento y despacho · Aprobaciones y Requisiciones · Gestión documental 
 
 - Solo insumos médicos (tipo 3); tipos 99/100 excluidos (D-007).
 - Nunca escribir en la BD legado; DBHub solo lectura (`tech/legacy.md`).
-- Sin MDI, comandos ni atajos (D-009); adjuntos solo PDF ≤ 10 MB (D-008).
+- Sin MDI (D-009); atajos de teclado y comandos sí, con ámbitos y catálogo `F1` (D-010); adjuntos solo PDF ≤ 10 MB (D-008).
 - Valores PROPUESTO deben validarse antes de tratarse como requisito.
 
 ## Mapa de la base de conocimiento

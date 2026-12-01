@@ -7,6 +7,7 @@ import {
 } from '../../services/informes-requisiciones.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
+import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 
 /**
  * FEATURE-030 Informes de Requisiciones (mnu_req_info_*): consolidado por producto y por ubicación,
@@ -82,6 +83,11 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
   `
 })
 export class InformesRequisicionesComponent {
+  constructor() {
+    // F5 ejecuta Actualizar mientras esta pantalla está activa (WI-013).
+    injectAccionActualizar(() => this.actualizar());
+  }
+
   private readonly svc = inject(InformesRequisicionesService);
   private readonly reqs = inject(RequerimientoService);
   private readonly catalogo = inject(CatalogoService);
