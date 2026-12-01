@@ -1,6 +1,6 @@
 import { MENU_MODULES } from '../menu-data';
 import { MenuItem } from '../models/menu.model';
-import { APP_FORMS, FormDefinition, getOrCreateForm } from '../form-registry';
+import { APP_FORMS, FormDefinition, getForm } from '../form-registry';
 
 export interface RouteMatchResult {
   moduleCode: string;
@@ -129,12 +129,13 @@ export function resolveFormBySlugs(moduleSlugParam: string, formSlugParam: strin
   // 1. Buscar coincidencia exacta por formSlug y (groupSlug o moduleSlug o moduleCode)
   const match = slugRegistry.find(r =>
     enModulo(r) &&
+    getForm(r.formId) &&
     r.formSlug === formParam &&
     (r.groupSlug === modParam || r.moduleSlug === modParam || toSlug(r.moduleCode) === modParam)
   );
 
-  if (match) {
-    const formDef = getOrCreateForm(match.formId, match.title);
+  const formDef = match ? getForm(match.formId) : null;
+  if (match && formDef) {
     return {
       moduleCode: match.moduleCode,
       formDef
@@ -142,12 +143,12 @@ export function resolveFormBySlugs(moduleSlugParam: string, formSlugParam: strin
   }
 
   // 2. Buscar solo por formSlug
-  const looseMatch = slugRegistry.find(r => enModulo(r) && r.formSlug === formParam);
-  if (looseMatch) {
-    const formDef = getOrCreateForm(looseMatch.formId, looseMatch.title);
+  const looseMatch = slugRegistry.find(r => enModulo(r) && r.formSlug === formParam && getForm(r.formId));
+  const looseForm = looseMatch ? getForm(looseMatch.formId) : null;
+  if (looseMatch && looseForm) {
     return {
       moduleCode: looseMatch.moduleCode,
-      formDef
+      formDef: looseForm
     };
   }
 

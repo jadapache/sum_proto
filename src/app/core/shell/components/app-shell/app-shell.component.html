@@ -122,6 +122,9 @@
                 <button
                   type="button"
                   class="search-dropdown-item"
+                  [class.search-dropdown-item--off]="item.deshabilitado"
+                  [disabled]="item.deshabilitado"
+                  [attr.title]="item.deshabilitado ? 'Sin pantalla en el prototipo' : null"
                   (click)="selectSearchResult(item)"
                 >
                   <div class="search-item-main">

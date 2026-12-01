@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { Location, NgComponentOutlet } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { getOrCreateForm, FormDefinition } from '../../form-registry';
+import { getForm, tieneFormulario, FormDefinition } from '../../form-registry';
 import { MENU_MODULES } from '../../menu-data';
 import { MenuModule, MenuItem } from '../../models/menu.model';
 import { InicioViewComponent } from '../inicio-view.component';
@@ -26,6 +26,8 @@ export interface SearchResultItem {
   moduleCode: string;
   moduleName: string;
   icon?: string;
+  /** Sin pantalla en el prototipo: se muestra inhabilitada. */
+  deshabilitado?: boolean;
 }
 
 @Component({
@@ -142,6 +144,7 @@ export class AppShellComponent implements OnInit {
   }
 
   selectSearchResult(item: SearchResultItem): void {
+    if (item.deshabilitado) return;
     this.selectedModuleCode.set(item.moduleCode);
     this.clearSearch();
     this.openFormById(item.id, item.name);
@@ -152,7 +155,8 @@ export class AppShellComponent implements OnInit {
   }
 
   openFormById(id: string, defaultTitle: string): void {
-    const formDef = getOrCreateForm(id, defaultTitle, this.currentModule().name);
+    const formDef = getForm(id);
+    if (!formDef) return; // opción sin pantalla: no hay ventana genérica
     this.activeForm.set(formDef);
     const slugs = getSlugForForm(formDef.id, formDef.title, this.selectedModuleCode());
     if (slugs) {
@@ -189,7 +193,8 @@ export class AppShellComponent implements OnInit {
           name: item.name,
           moduleCode,
           moduleName,
-          icon: item.icon
+          icon: item.icon,
+          deshabilitado: !tieneFormulario(item.id)
         });
       }
       if (item.children && item.children.length > 0) {

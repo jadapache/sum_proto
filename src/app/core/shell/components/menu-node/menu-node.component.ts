@@ -1,5 +1,6 @@
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 import { MenuItem } from '../../models/menu.model';
+import { tieneFormulario } from '../../form-registry';
 
 @Component({
   selector: 'app-menu-node',
@@ -13,8 +14,9 @@ import { MenuItem } from '../../models/menu.model';
           [class.level-0-btn]="level() === 0"
           [class.level-1-btn]="level() === 1"
           [class.level-gt1-btn]="level() > 1"
+          [class.group-off]="!conPantalla()"
           (click)="toggleOpen()"
-          [title]="item().name"
+          [title]="conPantalla() ? item().name : item().name + ' (sin pantallas en el prototipo)'"
         >
           @if (level() === 0 && (item().name.toLowerCase().includes('configuraci') || item().id.toLowerCase().includes('conf'))) {
             <!-- Gear Icon for Configuration Group -->
@@ -56,11 +58,13 @@ import { MenuItem } from '../../models/menu.model';
       <button
         type="button"
         class="leaf-item-btn"
+        [class.leaf-off]="!habilitado()"
+        [disabled]="!habilitado()"
         [class.leaf-active]="item().id === activeId()"
         [attr.aria-current]="item().id === activeId() ? 'page' : null"
         [style.padding-left.px]="12 + (level() * 12)"
         (click)="itemSelect.emit(item())"
-        [title]="item().name"
+        [title]="habilitado() ? item().name : item().name + ' (sin pantalla en el prototipo)'"
       >
         @if (item().icon === 'globe') {
           <svg class="node-icon globe-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -91,11 +95,6 @@ import { MenuItem } from '../../models/menu.model';
       flex-direction: column;
       width: 100%;
       margin: 2px 0;
-    }
-
-    .menu-group.level-0.is-open {
-      background: #f4f5f7;
-      border-radius: 8px;
     }
 
     .menu-group-btn {
@@ -133,6 +132,25 @@ import { MenuItem } from '../../models/menu.model';
 
     .menu-group.level-0.is-open > .level-0-btn .node-chevron {
       color: #226cb6;
+    }
+
+    /* Grupo sin ninguna opción con pantalla: texto tenue, pero se puede abrir para ver lo que contiene */
+    .menu-group-btn.group-off,
+    .menu-group-btn.group-off:hover,
+    .menu-group.level-0.is-open > .level-0-btn.group-off {
+      color: #97a0b0;
+      font-weight: inherit;
+    }
+
+    .menu-group.level-0.is-open > .level-0-btn.group-off {
+      background: transparent;
+    }
+
+    .group-off .node-icon,
+    .group-off .node-chevron,
+    .menu-group.level-0.is-open > .level-0-btn.group-off .node-icon,
+    .menu-group.level-0.is-open > .level-0-btn.group-off .node-chevron {
+      color: #c3c8d0;
     }
 
     .level-1-btn {
@@ -215,6 +233,22 @@ import { MenuItem } from '../../models/menu.model';
       color: #226cb6;
     }
 
+    /* Opción sin pantalla en el prototipo: texto tenue e inhabilitado */
+    .leaf-item-btn.leaf-off {
+      color: #97a0b0;
+      cursor: not-allowed;
+    }
+
+    .leaf-item-btn.leaf-off:hover {
+      background: transparent;
+      font-weight: inherit;
+    }
+
+    .leaf-item-btn.leaf-off .node-icon,
+    .leaf-item-btn.leaf-off:hover .node-icon {
+      color: #c3c8d0;
+    }
+
     .leaf-label {
       flex: 1;
       font-size: 12px;
@@ -247,12 +281,20 @@ export class MenuNodeComponent {
   itemSelect = output<MenuItem>();
 
   isOpen = signal<boolean>(false);
+  /** Solo las opciones con pantalla registrada se pueden abrir. */
+  readonly habilitado = computed(() => tieneFormulario(this.item().id));
+  /** Un grupo solo se ve normal si al menos una opción descendiente tiene pantalla. */
+  readonly conPantalla = computed(() => this.hayPantalla(this.item()));
 
   constructor() {
     effect(() => {
       const id = this.activeId();
       if (id && this.contiene(this.item(), id)) this.isOpen.set(true);
     });
+  }
+
+  private hayPantalla(nodo: MenuItem): boolean {
+    return nodo.children?.length ? nodo.children.some((h) => this.hayPantalla(h)) : tieneFormulario(nodo.id);
   }
 
   private contiene(nodo: MenuItem, id: string): boolean {

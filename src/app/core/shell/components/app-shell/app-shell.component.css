@@ -315,6 +315,8 @@
 }
 
 .search-dropdown-item:hover { background-color: #f4f5f7; }
+.search-dropdown-item--off { opacity: 0.45; cursor: not-allowed; }
+.search-dropdown-item--off:hover { background-color: transparent; }
 .search-item-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .search-item-icon { color: #226cb6; flex-shrink: 0; }
 .search-item-title { font-size: 12px; font-weight: 500; color: #24354e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
