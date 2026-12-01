@@ -1,0 +1,38 @@
+/** Proveedor de demostración (semillas en `data/proveedores.mock.ts`; Q-003 pendiente). */
+export interface Proveedor {
+  id: number;
+  nombre: string;
+  nit: string;
+  correo: string;
+}
+
+/** API-009: RFQ enviada a uno o más proveedores para un requerimiento. */
+export interface Rfq {
+  id: string;
+  requerimientoId: string;
+  proveedorIds: number[];
+  fechaEnvio: string;
+  usuario: string;
+  /** Fecha en que Compras cerró la recepción de ofertas (API-011). */
+  fechaCierre: string | null;
+}
+
+/** API-010: cotización de un proveedor invitado. */
+export interface Oferta {
+  id: string;
+  requerimientoId: string;
+  proveedorId: number;
+  valorUnitario: number;
+  /** IVA en porcentaje (0–100). */
+  ivaPct: number;
+  /** Descuento en porcentaje (0–100). */
+  descuentoPct: number;
+  formaPago: string;
+  tiempoEntregaDias: number;
+  garantia: string;
+  validezDias: number;
+  fecha: string;
+  usuario: string;
+}
+
+export type DatosOferta = Omit<Oferta, 'id' | 'requerimientoId' | 'fecha' | 'usuario'>;
