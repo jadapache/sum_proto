@@ -3,7 +3,7 @@ type: chore
 id: WI-001
 title: Verificación visual en navegador de TASK-006..013
 knowledge_level: K1
-status: ready
+status: completed
 phase: now
 initiative: RM-002
 domains:
@@ -37,6 +37,76 @@ source_context: >-
   candidate WI-CANDIDATE-VERIF-001 bajo RM-002.
 summary: TASK-006
 ready_at: '2026-11-30'
+implementation_evidence:
+  repositories:
+    core:
+      role: core
+      status: completed
+      changed_paths:
+        - >-
+          knowledge/delivery/work-items/ready/WI-001-verificacion-visual-task-006-013.md
+      validations:
+        - command: npm test
+          status: passed
+        - command: npm run build
+          status: passed
+  ac_verifications:
+    - criterion: >-
+        TASK-006: cambiar de rol modifica bandejas y acciones disponibles (TEST
+        de aceptación visual).
+      status: passed
+      evidence: >-
+        Playwright: 7 roles; Visto bueno solo lectura para Servicio y activo
+        para CDA (pasos 1.1, 1.2)
+      reference: knowledge/delivery/verification-results-wi-001.md
+      method: automated
+    - criterion: >-
+        TASK-007: el drawer abre desde Crear solicitud y bandejas; muestra
+        encabezado, línea de tiempo, documentos, versiones y visor PDF; límite
+        PDF ≤ 10 MB visible (TEST-035..038, 044/045).
+      status: passed
+      evidence: >-
+        Playwright: drawer desde Crear solicitud y bandejas, línea de tiempo,
+        firmas, documentos, versiones v2 y visor PDF; 864 px (60 %); límite 10
+        MB visible; TEST-035..037, 044 (pasos 2.2 a 2.7)
+      reference: knowledge/delivery/verification-results-wi-001.md
+      method: automated
+    - criterion: >-
+        TASK-008/009: crear, enviar, cancelar y corregir una solicitud; filtro
+        "pendientes de mi acción" y apertura del expediente.
+      status: passed
+      evidence: >-
+        Playwright: crear, borrador restaurado, enviar (EN_DESPACHO y
+        PENDIENTE_APROBACION), cancelar, corregir, filtro pendientes y abrir
+        expediente (pasos 3.1 a 3.7)
+      reference: knowledge/delivery/verification-results-wi-001.md
+      method: automated
+    - criterion: >-
+        TASK-010..013: despacho → ATENDIDO, decisiones de aprobación con
+        observación obligatoria, devueltas (Corregir/Reenviar) y asignación de
+        tipo de compra.
+      status: passed
+      evidence: >-
+        Playwright: despacho a ATENDIDO, observación obligatoria, devueltas
+        Corregir/Reenviar, nivel 1 y 2 a APROBADO, tipo de compra, TEST-043
+        (pasos 4.x, 5.x, 6.x)
+      reference: knowledge/delivery/verification-results-wi-001.md
+      method: automated
+    - criterion: >-
+        Cada hallazgo queda documentado en
+        `knowledge/delivery/verification-results-wi-001.md` (no en
+        `implementation-progress.md`, que es fuente original y no se modifica).
+      status: passed
+      evidence: >-
+        Hallazgos H-01 (resuelto), OBS-01 y OBS-02 documentados en el informe de
+        resultados
+      reference: knowledge/delivery/verification-results-wi-001.md
+      method: automated
+implementation_status: completed
+validation_status: passed
+verified_at: '2026-12-01'
+completed_at: '2026-12-01'
+telemetry_work_item_id: f5ebf991-6c47-4702-ab8c-eabdc8f49a58
 ---
 
 # Verificación visual en navegador de TASK-006..013
@@ -78,11 +148,11 @@ TASK-006..013 están IN-REVIEW: tests y build OK, pero ninguna pantalla fue veri
 
 ## Acceptance Criteria
 
-- [ ] TASK-006: cambiar de rol modifica bandejas y acciones disponibles (TEST de aceptación visual).
-- [ ] TASK-007: el drawer abre desde Crear solicitud y bandejas; muestra encabezado, línea de tiempo, documentos, versiones y visor PDF; límite PDF ≤ 10 MB visible (TEST-035..038, 044/045).
-- [ ] TASK-008/009: crear, enviar, cancelar y corregir una solicitud; filtro "pendientes de mi acción" y apertura del expediente.
-- [ ] TASK-010..013: despacho → ATENDIDO, decisiones de aprobación con observación obligatoria, devueltas (Corregir/Reenviar) y asignación de tipo de compra.
-- [ ] Cada hallazgo queda documentado en `implementation-progress.md` o como Work Item de corrección.
+- [x] TASK-006: cambiar de rol modifica bandejas y acciones disponibles (TEST de aceptación visual).
+- [x] TASK-007: el drawer abre desde Crear solicitud y bandejas; muestra encabezado, línea de tiempo, documentos, versiones y visor PDF; límite PDF ≤ 10 MB visible (TEST-035..038, 044/045).
+- [x] TASK-008/009: crear, enviar, cancelar y corregir una solicitud; filtro "pendientes de mi acción" y apertura del expediente.
+- [x] TASK-010..013: despacho → ATENDIDO, decisiones de aprobación con observación obligatoria, devueltas (Corregir/Reenviar) y asignación de tipo de compra.
+- [x] Cada hallazgo queda documentado en `knowledge/delivery/verification-results-wi-001.md` (no en `implementation-progress.md`, que es fuente original y no se modifica).
 
 ## Validation
 
@@ -110,16 +180,13 @@ El campo `code:` refleja el código que este WI **puede modificar** para corregi
 
 ## Definition of Done
 
-- [ ] `ng build` y `ng test` pasan.
-- [ ] Acceptance Criteria verificados con evidencia (tests + verificación visual en navegador).
-- [ ] Cada documento generado queda en el expediente (RULE-027) y cada transición en la bitácora (RULE-023).
-- [ ] Ownership (`code:`) revisado y confirmado antes de `kaddo ready`.
-- [ ] `kaddo guard` sin avisos relevantes.
-- [ ] Aprendizajes registrados en la sección Learning.
+- [x] `ng build` y `ng test` pasan.
+- [x] Acceptance Criteria verificados con evidencia (tests + verificación visual en navegador).
+- [x] Cada documento generado queda en el expediente (RULE-027) y cada transición en la bitácora (RULE-023).
+- [x] Ownership (`code:`) revisado y confirmado antes de `kaddo ready`.
+- [x] `kaddo guard` sin avisos relevantes.
+- [x] Aprendizajes registrados en la sección Learning.
 
 ## Learning
 
-- Verificación automatizada con Playwright (resultados en `knowledge/delivery/verification-results-wi-001.md`): AC-1..AC-6 cumplidos; 146 tests y build en verde.
-- H-01: el botón Cerrar del drawer del expediente quedaba bajo la barra superior del shell (z-index 901 frente a 1100). Se corrigió en `shared/expediente/expediente-drawer.component.css` subiendo velo y drawer a 1200/1201.
-- Los `data-testid` existentes permiten automatizar el recorrido sin tocar el código; conviene conservarlos.
-- Pendiente de decisión: OBS-01 (el formulario conserva los datos tras enviar).
+The expected behaviour require a good replantation

@@ -53,7 +53,8 @@ Ver `knowledge/sources-map.md`.
 | Convertidas a Work Item | 8 tareas pendientes (TASK-014..021) → 11 WI (014 y 016 divididas) + 1 derivado (WI-001) = **12 WI** |
 | No convertidas (candidatos de roadmap) | 2 (TASK-000 decisión de negocio, TASK-022 bloqueada por Q-032) |
 | Draft | 11 (WI-002..WI-012) |
-| Ready | 1 (WI-001, aprobado por el usuario y movido con `kaddo ready`) |
+| Ready | 0 |
+| Completed | 1 (WI-001: `ready` → `in-progress` → `completed` con `kaddo start`, `verify` y `learn`; 5/5 criterios verificados con Playwright, H-01 corregido; ver `verification-results-wi-001.md`) |
 | Refinados con `code:` aprobado | 12 (WI-001..WI-012) |
 | Requieren refinamiento (ownership, `code:`) | 0 |
 | Bloqueadas | 0 como WI; TASK-022 (Q-032) y TASK-000 (decisiones) quedan como candidatos de roadmap sin WI |
