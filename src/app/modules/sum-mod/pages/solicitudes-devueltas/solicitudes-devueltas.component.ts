@@ -12,6 +12,7 @@ import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { CrearSolicitudComponent } from '../crear-solicitud/crear-solicitud.component';
+import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 
 interface FilaDevuelta {
   req: Requerimiento;
@@ -34,6 +35,11 @@ interface FilaDevuelta {
   styleUrl: '../../shared/estilos/pantalla.css'
 })
 export class SolicitudesDevueltasComponent {
+  constructor() {
+    // F5 ejecuta Actualizar mientras esta pantalla está activa (WI-013).
+    injectAccionActualizar(() => this.actualizar());
+  }
+
   private readonly reqs = inject(RequerimientoService);
   private readonly traza = inject(TrazabilidadService);
   private readonly exp = inject(ExpedienteService);

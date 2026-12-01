@@ -12,6 +12,7 @@ import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { StockPanelComponent } from '../../shared/stock-panel/stock-panel.component';
+import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 
 /**
  * UI-L-04 Despacho (mnu_sum_proc_inve_tran, pestaña Despacho). La pestaña Recepción se agrega en
@@ -26,6 +27,11 @@ import { StockPanelComponent } from '../../shared/stock-panel/stock-panel.compon
   styleUrl: '../../shared/estilos/pantalla.css'
 })
 export class DespachoRecepcionComponent {
+  constructor() {
+    // F5 ejecuta Actualizar mientras esta pantalla está activa (WI-013).
+    injectAccionActualizar(() => this.actualizar());
+  }
+
   private readonly reqs = inject(RequerimientoService);
   private readonly traza = inject(TrazabilidadService);
   private readonly despacho = inject(DespachoService);

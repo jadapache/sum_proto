@@ -1,4 +1,8 @@
+import { inject } from '@angular/core';
+import { AtajoPantalla } from '../../core/atajos/atajos.model';
 import { FormDefinition } from '../../core/shell/form-registry';
+import { FILTROS_VACIOS } from './domain/bandeja';
+import { RequerimientoContextService } from './services/requerimiento-context.service';
 import { ConsultaSolicitudesComponent } from './pages/consulta-solicitudes/consulta-solicitudes.component';
 import { AprobacionesNivel1Component, AprobacionesNivel2Component } from './pages/aprobaciones/aprobaciones.variantes';
 import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-recepcion.component';
@@ -72,3 +76,30 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
     height: 640
   }
 };
+
+/**
+ * Atajos de acceso a pantallas de Suministros, tomados del legado (menú Procesos). Solo están vigentes con el
+ * módulo Suministros activo. `Ctrl+T` solo existe en la aplicación instalada (PWA): en una pestaña el navegador
+ * lo reserva, así que ahí se usa `Alt+T`. Inventario físico (`Ctrl+F`) e Impresión de etiquetas (`Ctrl+E`) del
+ * legado no tienen pantalla en el prototipo.
+ */
+export const SUM_MOD_ATAJOS: AtajoPantalla[] = [
+  {
+    id: 'sum.crear-solicitud', modulo: 'sum', formId: 'mnu_sum_proc_soli_soli', titulo: 'Crear solicitud',
+    descripcion: 'Abrir Crear solicitud de insumos', teclas: [{ tecla: 'Control+S' }]
+  },
+  {
+    id: 'sum.solicitudes-pendientes', modulo: 'sum', formId: 'mnu_sum_proc_soli_cons_soli', titulo: 'Solicitudes pendientes',
+    descripcion: 'Abrir la consulta de solicitudes con «Pendientes de mi acción»', teclas: [{ tecla: 'Control+D' }],
+    preparar: () => inject(RequerimientoContextService).filtrosConsulta.set({ ...FILTROS_VACIOS, pendientes: true })
+  },
+  {
+    id: 'sum.orden-compra', modulo: 'sum', formId: 'mnu_sum_proc_comp_orde', titulo: 'Orden de compra',
+    descripcion: 'Abrir Orden de compra', teclas: [{ tecla: 'Control+O' }]
+  },
+  {
+    id: 'sum.transacciones-inventario', modulo: 'sum', formId: 'mnu_sum_proc_inve_tran', titulo: 'Transacciones de inventario',
+    descripcion: 'Abrir Transacciones de inventario (despacho y recepción)',
+    teclas: [{ tecla: 'Control+T', soloPwa: true }, { tecla: 'Alt+T' }]
+  }
+];

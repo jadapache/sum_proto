@@ -12,6 +12,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 
 export interface FilaAprobacion {
   req: Requerimiento;
@@ -34,6 +35,11 @@ const VERBO: Record<AccionAprobacion, string> = { APROBAR: 'Aprobar', RECHAZAR: 
  */
 @Directive()
 export abstract class AprobacionesBase {
+  constructor() {
+    // F5 ejecuta Actualizar mientras esta pantalla está activa (WI-013).
+    injectAccionActualizar(() => this.actualizar());
+  }
+
   private readonly flujo = inject(AprobacionFlujoService);
   private readonly config = inject(AprobacionService);
   private readonly reqs = inject(RequerimientoService);
