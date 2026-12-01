@@ -1,4 +1,4 @@
-import { Directive, WritableSignal, computed, inject, signal } from '@angular/core';
+import { Directive, WritableSignal, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FILTROS_VACIOS, FiltrosBandeja, aplicarFiltros, diasEnEtapa, esMia, pendienteDeMiAccion } from '../../domain/bandeja';
 import { RequerimientoStateMachine } from '../../domain/requerimiento-state-machine';
 import { ACTOR_NOMBRE, ESTADOS_REQUERIMIENTO, EstadoRequerimiento } from '../../models/enums';
@@ -87,24 +87,55 @@ export abstract class BandejaBase {
     return r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '';
   }
 
+  /** Filtros en edición: se aplican a la lista al pulsar Buscar (o Enter), como en appqas. Siguen a los aplicados. */
+  readonly borrador = linkedSignal<FiltrosBandeja>(() => this.filtrosSignal()());
+  readonly pagina = signal(1);
+  readonly porPagina = signal(20);
+
+  readonly filasPagina = computed<FilaBandeja[]>(() => {
+    const n = this.porPagina();
+    const total = this.filas().length;
+    const p = Math.min(this.pagina(), Math.max(1, Math.ceil(total / n)));
+    return this.filas().slice((p - 1) * n, p * n);
+  });
+
+  /** Cantidad de filtros aplicados (se muestra con el panel plegado). */
+  readonly activos = computed(() => {
+    const f = this.filtrosSignal()();
+    return [f.q, f.estado, f.desde, f.hasta, f.pendientes].filter(Boolean).length;
+  });
+
+  /** Aplica de inmediato (uso programático: atajos, pruebas). */
   setFiltro(parcial: Partial<FiltrosBandeja>): void {
     this.filtrosSignal().update((f) => ({ ...f, ...parcial }));
+    this.pagina.set(1);
+  }
+
+  editar(parcial: Partial<FiltrosBandeja>): void {
+    this.borrador.update((f) => ({ ...f, ...parcial }));
   }
 
   onInput(campo: 'q' | 'desde' | 'hasta', e: Event): void {
-    this.setFiltro({ [campo]: (e.target as HTMLInputElement).value });
+    this.editar({ [campo]: (e.target as HTMLInputElement).value });
   }
 
   onEstado(e: Event): void {
-    this.setFiltro({ estado: (e.target as HTMLSelectElement).value as EstadoRequerimiento | '' });
+    this.editar({ estado: (e.target as HTMLSelectElement).value as EstadoRequerimiento | '' });
   }
 
   onPendientes(e: Event): void {
-    this.setFiltro({ pendientes: (e.target as HTMLInputElement).checked });
+    this.editar({ pendientes: (e.target as HTMLInputElement).checked });
+  }
+
+  /** Botón «Buscar» / Enter: aplica los filtros editados. */
+  buscar(): void {
+    this.filtrosSignal().set({ ...this.borrador() });
+    this.pagina.set(1);
   }
 
   limpiar(): void {
     this.filtrosSignal().set({ ...FILTROS_VACIOS });
+    this.pagina.set(1);
   }
 
   /** Botón "Actualizar" (reemplaza F5). */

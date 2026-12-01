@@ -14,6 +14,10 @@ code:
   - "src/app/core/shell/components/app-shell/**"
   - "src/app/core/shell/components/menu-usuario/**"
   - "src/app/core/shell/components/menu-node/menu-node.component.ts"
+  - "src/app/shared/components/filtros/**"
+  - "src/app/modules/sum-mod/shared/bandeja/**"
+  - "src/app/modules/sum-mod/pages/consulta-solicitudes/**"
+  - "src/app/modules/sum-mod/pages/mis-solicitudes/mis-solicitudes.component.ts"
   - "src/app/core/shell/services/slug-router.ts"
   - "src/app/core/shell/services/slug-router.spec.ts"
   - "src/app/app.routes.ts"
@@ -50,6 +54,7 @@ La app real (`appqas`) se validó en el navegador (Admisiones: Impresión de Man
 - **Combobox de rol con confirmación**: como «Cambiar de sede» de appqas, elegir un rol lo deja pendiente y se aplica con **Cambiarse**; **Cancelar** lo descarta.
 - **Opción activa del menú**: la pantalla abierta se resalta y sus grupos quedan abiertos; persiste al colapsar y ampliar el panel.
 - **Ruta ordenada por módulo**: `/{módulo}/{grupo}/{pantalla}` (ej. `/sum/procesos/solicitudes`), como `/adm/procesos/impresion-manilla`; los enlaces antiguos de 2 segmentos siguen funcionando.
+- **Filtros y resultados (patrón de Citas de appqas)**: `app-panel-filtros` (tarjeta plegable «Filtros de búsqueda», rejilla de 3 columnas, campos con etiqueta arriba y pie de ayuda/contador, **Limpiar filtros** + **Buscar …**, Enter busca) y `app-tarjeta-resultados` (conteo, pista, estado vacío con ícono, «Mostrando a–b de n» y paginación 10/20/50/100). Los filtros se editan en un borrador y se aplican al buscar. Primer uso: Consulta de solicitudes y Mis Solicitudes.
 - **Suministros**: `pantalla.css` y los CSS de bandeja, aprobaciones, expediente, crear solicitud y cotizaciones con los tokens reales (inputs/botones 12 px, tarjetas 20 px, botón primario relleno).
 
 ## Fuera de alcance
@@ -64,7 +69,8 @@ La app real (`appqas`) se validó en el navegador (Admisiones: Impresión de Man
 - [x] Cambiarse aplica el rol y Cancelar lo descarta.
 - [x] La opción activa del menú se mantiene al colapsar y ampliar.
 - [x] La URL queda ordenada por módulo (`/sum/procesos/…`).
-- [x] 294 tests pasan y `ng build` compila.
+- [x] Los filtros de Solicitudes se aplican con Buscar o Enter; Limpiar los reinicia; el panel se pliega.
+- [x] 296 tests pasan y `ng build` compila.
 
 ## Estado de implementación
-Implementado en la rama `feat/wi-014-paridad-visual-appqas` (apilada sobre `docs/wi-013-atajos-comandos`). Pendiente: revisar pantallas restantes de Suministros frente a la app real y el aviso de presupuesto de CSS del shell.
+Implementado en la rama `feat/wi-014-paridad-visual-appqas` (apilada sobre `docs/wi-013-atajos-comandos`). Pendiente: extender el panel de filtros y la tarjeta de resultados a las demás pantallas con filtros (Aprobaciones, Devueltas, Informes…) y revisar pantallas restantes de Suministros frente a la app real y el aviso de presupuesto de CSS del shell.

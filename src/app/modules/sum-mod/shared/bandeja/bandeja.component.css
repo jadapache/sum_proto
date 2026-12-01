@@ -3,17 +3,12 @@
 .page-title { font-size: 20px; font-weight: 600; color: #24354e; margin: 0; }
 .breadcrumbs { font-size: 12px; color: #5e5e5e; }
 .active-crumb { color: #226cb6; font-weight: 600; }
-.content-body { padding: 16px 24px; }
-.content-card { background: #fff; border: 1px solid #dee1e4; border-radius: 20px; padding: 16px; }
-.filters-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-.search-field, .filter-select, input[type='date'] { border: 1px solid #dee1e4; border-radius: 12px; padding: 8px 12px; font-size: 12px; background: #fff; }
-.search-field { min-width: 220px; }
-.fecha, .chk { font-size: 12px; color: #24354e; display: flex; align-items: center; gap: 4px; }
-.btn-sec { height: 37px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-.table-responsive { overflow-x: auto; }
+.content-body { padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.btn-sec { display: inline-flex; align-items: center; gap: 8px; height: 37px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; color: #5e5e5e; font: inherit; font-size: 14px; cursor: pointer; }
+.btn-sec:hover { background: #f4f5f7; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .data-table th, .data-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #dee1e4; }
-.data-table th { color: #5e5e5e; font-size: 12px; }
+.data-table th { color: #5e5e5e; font-size: 12px; font-weight: 500; background: #f4f5f7; }
 .n { text-align: right !important; }
 tr.mia { background: #fffbeb; }
 .link { border: 0; background: none; color: #226cb6; font-weight: 600; cursor: pointer; padding: 0; font-size: 12px; }
@@ -22,5 +17,4 @@ tr.mia { background: #fffbeb; }
 .chip[data-estado='RECHAZADO'], .chip[data-estado='CANCELADO'], .chip[data-estado='ERROR_ENVIO'] { background: #fee2e2; color: #991b1b; }
 .chip[data-estado^='PENDIENTE'] { background: #fef3c7; color: #92400e; }
 .tag { font-size: 11px; color: #92400e; font-weight: 600; }
-.vacio { color: #5e5e5e; font-size: 12px; padding: 12px 4px; margin: 0; }
 .error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 12px; margin-bottom: 10px; font-size: 12px; }

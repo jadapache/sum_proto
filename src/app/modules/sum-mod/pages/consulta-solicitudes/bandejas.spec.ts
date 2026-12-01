@@ -65,9 +65,51 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     expect(filas(f)).toBe(1);
     c.setFiltro({ estado: '', desde: '2999-01-01' }); f.detectChanges();
     expect(filas(f)).toBe(0);
-    expect(f.nativeElement.querySelector('[data-testid="bandeja-vacia"]').textContent).toContain('filtros');
+    expect(f.nativeElement.querySelector('[data-testid="resultados-vacio"]').textContent).toContain('filtros');
     c.limpiar(); f.detectChanges();
     expect(filas(f)).toBe(2);
+  });
+
+
+  it('los filtros escritos se aplican al pulsar Buscar o Enter, y Limpiar los reinicia (patrón appqas)', () => {
+    const f = montar(ConsultaSolicitudesComponent);
+    const el = f.nativeElement as HTMLElement;
+    const q = el.querySelector('[data-testid="f-q"]') as HTMLInputElement;
+    q.value = 'guantes';
+    q.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    expect(filas(f)).toBe(2); // aún no aplicado
+
+    (el.querySelector('[data-testid="filtros-buscar"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(filas(f)).toBe(1);
+
+    q.value = '';
+    q.dispatchEvent(new Event('input'));
+    q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    f.detectChanges();
+    expect(filas(f)).toBe(2); // Enter aplica
+
+    (el.querySelector('[data-testid="f-estado"]') as HTMLSelectElement).value = 'PENDIENTE_APROBACION';
+    (el.querySelector('[data-testid="f-estado"]') as HTMLSelectElement).dispatchEvent(new Event('change'));
+    (el.querySelector('[data-testid="filtros-buscar"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(filas(f)).toBe(1);
+    (el.querySelector('[data-testid="filtros-limpiar"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(filas(f)).toBe(2);
+  });
+
+  it('el panel de filtros se pliega mostrando cuántos hay activos, y el pie muestra el rango', () => {
+    const f = montar(ConsultaSolicitudesComponent);
+    const el = f.nativeElement as HTMLElement;
+    f.componentInstance.setFiltro({ q: 'guantes' });
+    f.detectChanges();
+    (el.querySelector('[data-testid="panel-filtros-toggle"]') as HTMLElement).click();
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="f-q"]')).toBeNull();
+    expect(el.querySelector('[data-testid="filtros-activos"]')?.textContent).toContain('1');
+    expect(el.querySelector('[data-testid="resultados-rango"]')?.textContent).toContain('Mostrando 1–1 de 1');
   });
 
   it('filtro "pendientes de mi acción" depende del rol', () => {
