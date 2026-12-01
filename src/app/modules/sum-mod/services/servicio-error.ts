@@ -15,14 +15,18 @@ export type CodigoServicio =
   | 'DOCUMENTACION_INCOMPLETA'
   | 'JUSTIFICACION_REQUERIDA'
   | 'CODIGO_DUPLICADO'
-  | 'PRECONDICION_NO_CUMPLIDA';
+  | 'PRECONDICION_NO_CUMPLIDA'
+  | 'CODIGO_INACTIVO'
+  | 'PROVEEDOR_NO_ASOCIADO'
+  | 'OC_DUPLICADA';
 
 /** Error de servicio con `code` (A24/A25). */
 export class ServicioError extends Error {
   constructor(
     readonly code: CodigoServicio,
     message: string,
-    readonly campos?: string[]
+    readonly campos?: string[],
+    readonly detalle?: unknown
   ) {
     super(message);
     this.name = 'ServicioError';
