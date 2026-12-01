@@ -1,0 +1,163 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { PROVEEDORES } from '../data/proveedores.mock';
+import { DatosOferta, Oferta, Proveedor, Rfq } from '../models/cotizacion.model';
+import { Requerimiento } from '../models/requerimiento.model';
+import { CorreoOutboxService } from './correo-outbox.service';
+import { ExpedienteService } from './expediente.service';
+import { RequerimientoService } from './requerimiento.service';
+import { ServicioError } from './servicio-error';
+import { TrazabilidadService } from './trazabilidad.service';
+import { UsuarioService } from './usuario.service';
+
+const CLAVE_RFQ = 'sum.rfq.v1';
+const CLAVE_OFERTAS = 'sum.ofertas.v1';
+
+/**
+ * RFQ y ofertas (A24 API-009..011; TR-10, TR-11, TR-12). Mínimo de proveedores = 1 (RULE-006;
+ * mínimo exacto pendiente Q-015). Correo simulado (D-002).
+ */
+@Injectable({ providedIn: 'root' })
+export class CotizacionService {
+  private readonly reqs = inject(RequerimientoService);
+  private readonly expediente = inject(ExpedienteService);
+  private readonly outbox = inject(CorreoOutboxService);
+  private readonly traza = inject(TrazabilidadService);
+  private readonly usuarios = inject(UsuarioService);
+
+  private readonly _rfqs = signal<Rfq[]>(leerJson<Rfq[]>(CLAVE_RFQ, []));
+  private readonly _ofertas = signal<Oferta[]>(leerJson<Oferta[]>(CLAVE_OFERTAS, []));
+  readonly rfqs = this._rfqs.asReadonly();
+  readonly ofertas = this._ofertas.asReadonly();
+
+  proveedores(): Proveedor[] { return PROVEEDORES; }
+  proveedor(id: number): Proveedor | undefined { return PROVEEDORES.find((p) => p.id === id); }
+  rfqDe(requerimientoId: string): Rfq | undefined { return this._rfqs().find((r) => r.requerimientoId === requerimientoId); }
+  ofertasDe(requerimientoId: string): Oferta[] { return this._ofertas().filter((o) => o.requerimientoId === requerimientoId); }
+
+  /** API-009: APROBADO + tipo de compra + ≥ 1 proveedor (RULE-005/006/030) → TR-10. */
+  async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
+    this.exigirCompras();
+    const r = this.reqs.obtener(requerimientoId);
+    if (r.estado !== 'APROBADO') {
+      throw new ServicioError('ESTADO_INVALIDO', `La RFQ solo se envía con el requerimiento APROBADO (actual: ${r.estado}).`);
+    }
+    if (r.tipoCompraId == null) {
+      throw new ServicioError('TIPO_COMPRA_REQUERIDO', 'Asigna el tipo de compra antes de enviar la RFQ (RULE-030).');
+    }
+    const ids = [...new Set(proveedorIds)];
+    if (ids.length < 1) {
+      throw new ServicioError('VALIDACION', 'Selecciona al menos un proveedor (RULE-006).', ['proveedorIds']);
+    }
+    if (ids.some((id) => !this.proveedor(id))) {
+      throw new ServicioError('VALIDACION', 'Proveedor inválido.', ['proveedorIds']);
+    }
+    const usuario = this.usuarios.actual().usuario;
+    this.reqs.aplicar(requerimientoId, 'enviarRFQ', { rfqValida: true, tipoCompraId: r.tipoCompraId }, usuario, { proveedorIds: ids });
+    const rfq: Rfq = {
+      id: crypto.randomUUID(), requerimientoId, proveedorIds: ids,
+      fechaEnvio: new Date().toISOString(), usuario, fechaCierre: null
+    };
+    this._rfqs.update((l) => [...l, rfq]);
+    escribirJson(CLAVE_RFQ, this._rfqs());
+    for (const id of ids) {
+      const p = this.proveedor(id)!;
+      this.outbox.encolar({
+        requerimientoId, destinatario: p.correo, asunto: `Solicitud de cotización ${r.numero}`,
+        cuerpo: `Cotice ${r.item.cantidad} unidades de ${this.descripcion(r)} (${r.numero}).`
+      });
+    }
+    await this.expediente.registrarDocumentoSistema(
+      requerimientoId,
+      { tipo: 'RFQ', titulo: `RFQ ${r.numero}`, entidadOrigen: rfq.id },
+      [`REQ-ID: ${r.numero}`, `Insumo: ${this.descripcion(r)}`, `Cantidad: ${r.item.cantidad}`,
+        `Proveedores invitados: ${ids.map((i) => this.proveedor(i)!.nombre).join('; ')}`,
+        `Enviada por: ${usuario}`, `Fecha: ${rfq.fechaEnvio}`]
+    );
+    return rfq;
+  }
+
+  /** API-010: cotización de un proveedor invitado, mientras el requerimiento está EN_COTIZACION. */
+  async registrarOferta(requerimientoId: string, datos: DatosOferta): Promise<Oferta> {
+    this.exigirCompras();
+    const r = this.reqs.obtener(requerimientoId);
+    if (r.estado !== 'EN_COTIZACION') {
+      throw new ServicioError('ESTADO_INVALIDO', `Solo se registran ofertas en EN_COTIZACION (actual: ${r.estado}).`);
+    }
+    const rfq = this.rfqDe(requerimientoId);
+    if (!rfq || !rfq.proveedorIds.includes(datos.proveedorId)) {
+      throw new ServicioError('PROVEEDOR_NO_INVITADO', 'El proveedor no fue invitado en la RFQ.', ['proveedorId']);
+    }
+    if (this._ofertas().some((o) => o.requerimientoId === requerimientoId && o.proveedorId === datos.proveedorId)) {
+      throw new ServicioError('VALIDACION', 'El proveedor ya registró una oferta.', ['proveedorId']);
+    }
+    this.validarOferta(datos);
+    const usuario = this.usuarios.actual().usuario;
+    const oferta: Oferta = {
+      ...datos, formaPago: datos.formaPago.trim(), garantia: datos.garantia.trim(),
+      id: crypto.randomUUID(), requerimientoId, fecha: new Date().toISOString(), usuario
+    };
+    this._ofertas.update((l) => [...l, oferta]);
+    escribirJson(CLAVE_OFERTAS, this._ofertas());
+    const prov = this.proveedor(datos.proveedorId)!;
+    this.traza.registrar({
+      requerimientoId, estadoAnterior: r.estado, estadoNuevo: r.estado, evento: 'registrarOferta', usuario,
+      detalle: { proveedorId: prov.id, valorUnitario: datos.valorUnitario }
+    });
+    await this.expediente.registrarDocumentoSistema(
+      requerimientoId,
+      { tipo: 'COTIZACION', titulo: `Cotización ${prov.nombre} - ${r.numero}`, entidadOrigen: oferta.id },
+      [`REQ-ID: ${r.numero}`, `Proveedor: ${prov.nombre}`, `Valor unitario: ${datos.valorUnitario}`,
+        `IVA: ${datos.ivaPct}%`, `Descuento: ${datos.descuentoPct}%`, `Forma de pago: ${oferta.formaPago}`,
+        `Tiempo de entrega (dias): ${datos.tiempoEntregaDias}`, `Garantia: ${oferta.garantia}`,
+        `Validez (dias): ${datos.validezDias}`, `Registrada por: ${usuario}`]
+    );
+    return oferta;
+  }
+
+  /** API-011: cierra la recepción; TR-11 (insumo nuevo) o TR-12. Sin ofertas → SIN_OFERTAS. */
+  cerrarOfertas(requerimientoId: string): Requerimiento {
+    this.exigirCompras();
+    const r = this.reqs.obtener(requerimientoId);
+    if (r.estado !== 'EN_COTIZACION') {
+      throw new ServicioError('ESTADO_INVALIDO', `Solo se cierran ofertas en EN_COTIZACION (actual: ${r.estado}).`);
+    }
+    const n = this.ofertasDe(requerimientoId).length;
+    if (n < 1) throw new ServicioError('SIN_OFERTAS', 'No hay ofertas registradas para cerrar.');
+    const nuevo = this.reqs.aplicar(requerimientoId, 'cerrarRecepcionOfertas', {
+      cantidadOfertas: n, esInsumoNuevo: r.item.esNuevo
+    }, undefined, { cantidadOfertas: n });
+    this._rfqs.update((l) => l.map((x) => (x.requerimientoId === requerimientoId ? { ...x, fechaCierre: new Date().toISOString() } : x)));
+    escribirJson(CLAVE_RFQ, this._rfqs());
+    return nuevo;
+  }
+
+  restablecer(): void {
+    this._rfqs.set([]);
+    this._ofertas.set([]);
+    borrarClave(CLAVE_RFQ);
+    borrarClave(CLAVE_OFERTAS);
+  }
+
+  private descripcion(r: Requerimiento): string {
+    return r.item.descripcionNuevo ?? `producto ${r.item.productoId}`;
+  }
+
+  private exigirCompras(): void {
+    if (this.usuarios.actor() !== 'ACT-05') {
+      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Compras puede realizar esta acción.');
+    }
+  }
+
+  private validarOferta(d: DatosOferta): void {
+    const mal: string[] = [];
+    if (!(d.valorUnitario > 0)) mal.push('valorUnitario');
+    if (!(d.ivaPct >= 0 && d.ivaPct <= 100)) mal.push('ivaPct');
+    if (!(d.descuentoPct >= 0 && d.descuentoPct <= 100)) mal.push('descuentoPct');
+    if (!d.formaPago?.trim()) mal.push('formaPago');
+    if (!(d.tiempoEntregaDias > 0)) mal.push('tiempoEntregaDias');
+    if (!d.garantia?.trim()) mal.push('garantia');
+    if (!(d.validezDias > 0)) mal.push('validezDias');
+    if (mal.length) throw new ServicioError('VALIDACION', `Datos de la oferta inválidos: ${mal.join(', ')}.`, mal);
+  }
+}

@@ -1,0 +1,109 @@
+import 'fake-indexeddb/auto';
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { AprobacionFlujoService } from './aprobacion-flujo.service';
+import { CorreoOutboxService } from './correo-outbox.service';
+import { CotizacionService } from './cotizacion.service';
+import { DemoService } from './demo.service';
+import { ExpedienteService } from './expediente.service';
+import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
+import { ServicioError } from './servicio-error';
+import { TrazabilidadService } from './trazabilidad.service';
+import { UsuarioService } from './usuario.service';
+import { DatosOferta } from '../models/cotizacion.model';
+
+const datos = (productoId: number | null, cantidad: number): DatosRequerimiento => ({
+  sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
+  item: productoId
+    ? { productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' }
+    : { productoId: null, descripcionNuevo: 'Insumo nuevo', presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' }
+});
+const oferta = (proveedorId: number): DatosOferta => ({
+  proveedorId, valorUnitario: 100, ivaPct: 19, descuentoPct: 0, formaPago: '30 días', tiempoEntregaDias: 5,
+  garantia: '12 meses', validezDias: 30
+});
+async function code(f: () => unknown): Promise<string> {
+  try { await f(); } catch (e) { return (e as ServicioError).code; }
+  return 'NO_ERROR';
+}
+
+describe('CotizacionService (TEST-009, TEST-010)', () => {
+  let reqs: RequerimientoService, cot: CotizacionService, u: UsuarioService;
+
+  async function aprobado(productoId: number | null): Promise<string> {
+    u.cambiar('solicitante');
+    const id = reqs.crear(datos(productoId, 2)).id;
+    reqs.enviar(id);
+    const flujo = TestBed.inject(AprobacionFlujoService);
+    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
+    u.cambiar('compras');
+    return id;
+  }
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({});
+    await TestBed.inject(DemoService).restablecer();
+    reqs = TestBed.inject(RequerimientoService); cot = TestBed.inject(CotizacionService); u = TestBed.inject(UsuarioService);
+  });
+
+  it('bloquea la RFQ si el requerimiento no está APROBADO (TEST-009)', async () => {
+    u.cambiar('solicitante');
+    const id = reqs.crear(datos(1003, 2)).id;
+    u.cambiar('compras');
+    expect(await code(() => cot.enviarRfq(id, [1]))).toBe('ESTADO_INVALIDO');
+  });
+
+  it('sin tipo de compra → TIPO_COMPRA_REQUERIDO; sin proveedores → VALIDACION (TEST-010)', async () => {
+    const id = await aprobado(1003);
+    expect(await code(() => cot.enviarRfq(id, [1]))).toBe('TIPO_COMPRA_REQUERIDO');
+    reqs.asignarTipoCompra(id, 2);
+    expect(await code(() => cot.enviarRfq(id, []))).toBe('VALIDACION');
+  });
+
+  it('solo Compras envía la RFQ', async () => {
+    const id = await aprobado(1003);
+    reqs.asignarTipoCompra(id, 2);
+    u.cambiar('solicitante');
+    expect(await code(() => cot.enviarRfq(id, [1]))).toBe('ROL_NO_AUTORIZADO');
+  });
+
+  it('envía RFQ: EN_COTIZACION, outbox, documento RFQ en expediente y bitácora', async () => {
+    const id = await aprobado(1003);
+    reqs.asignarTipoCompra(id, 2);
+    await cot.enviarRfq(id, [1, 2]);
+    expect(reqs.obtener(id).estado).toBe('EN_COTIZACION');
+    expect(TestBed.inject(CorreoOutboxService).porRequerimiento(id)).toHaveLength(2);
+    expect(TestBed.inject(ExpedienteService).documentosDe(id).some((d) => d.tipo === 'RFQ')).toBe(true);
+    expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((e) => e.evento === 'enviarRFQ')).toBe(true);
+  });
+
+  it('oferta de proveedor no invitado → PROVEEDOR_NO_INVITADO; invitada queda en expediente', async () => {
+    const id = await aprobado(1003);
+    reqs.asignarTipoCompra(id, 2);
+    await cot.enviarRfq(id, [1]);
+    expect(await code(() => cot.registrarOferta(id, oferta(2)))).toBe('PROVEEDOR_NO_INVITADO');
+    await cot.registrarOferta(id, oferta(1));
+    expect(cot.ofertasDe(id)).toHaveLength(1);
+    expect(TestBed.inject(ExpedienteService).documentosDe(id).some((d) => d.tipo === 'COTIZACION')).toBe(true);
+    expect(await code(() => cot.registrarOferta(id, { ...oferta(1), valorUnitario: 0 }))).toBe('VALIDACION');
+  });
+
+  it('cerrar sin ofertas → SIN_OFERTAS; con ofertas e insumo existente → EN_COMPARATIVO (TR-12)', async () => {
+    const id = await aprobado(1003);
+    reqs.asignarTipoCompra(id, 2);
+    await cot.enviarRfq(id, [1]);
+    expect(await code(() => cot.cerrarOfertas(id))).toBe('SIN_OFERTAS');
+    await cot.registrarOferta(id, oferta(1));
+    expect(cot.cerrarOfertas(id).estado).toBe('EN_COMPARATIVO');
+    expect(cot.rfqDe(id)?.fechaCierre).not.toBeNull();
+  });
+
+  it('insumo nuevo → EN_VALIDACION_TECNICA (TR-11)', async () => {
+    const id = await aprobado(null);
+    reqs.asignarTipoCompra(id, 2);
+    await cot.enviarRfq(id, [1]);
+    await cot.registrarOferta(id, oferta(1));
+    expect(cot.cerrarOfertas(id).estado).toBe('EN_VALIDACION_TECNICA');
+  });
+});

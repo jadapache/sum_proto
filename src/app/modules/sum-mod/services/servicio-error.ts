@@ -7,7 +7,9 @@ export type CodigoServicio =
   | 'TIPO_COMPRA_REQUERIDO'
   | 'OBSERVACION_REQUERIDA'
   | 'ARCHIVO_NO_PERMITIDO'
-  | 'ARCHIVO_EXCEDE_TAMANO';
+  | 'ARCHIVO_EXCEDE_TAMANO'
+  | 'PROVEEDOR_NO_INVITADO'
+  | 'SIN_OFERTAS';
 
 /** Error de servicio con `code` (A24/A25). */
 export class ServicioError extends Error {
