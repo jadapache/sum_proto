@@ -125,6 +125,11 @@ export class OrdenCompraService {
     return emitida;
   }
 
+  /** WI-008: acumulado recibido de la OC; con saldo 0 deja de contar como abierta para la duplicidad (RULE-019). */
+  registrarRecibido(requerimientoId: string, acumulado: number): void {
+    this.guardar(this._ordenes().map((o) => (o.requerimientoId === requerimientoId ? { ...o, cantidadRecibida: acumulado } : o)));
+  }
+
   restablecer(): void {
     this._ordenes.set([]);
     borrarClave(CLAVE);
