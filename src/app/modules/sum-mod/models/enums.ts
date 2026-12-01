@@ -41,7 +41,10 @@ export const ACTORES = [
   'ACT-05',
   'ACT-06',
   'ACT-08',
-  'ACT-09'
+  'ACT-09',
+  'ACT-10',
+  'ACT-11',
+  'ACT-12'
 ] as const;
 export type ActorId = (typeof ACTORES)[number];
 
@@ -50,10 +53,13 @@ export const ACTOR_NOMBRE: Record<ActorId, string> = {
   'ACT-02': 'Bodega/Almacén',
   'ACT-03': 'Profesional Junior CDA',
   'ACT-04': 'Gerencia',
-  'ACT-05': 'Compras',
+  'ACT-05': 'Auxiliar de Compras',
   'ACT-06': 'Analista de Códigos',
   'ACT-08': 'Sistema',
-  'ACT-09': 'Dirección / Presidencia / Costos y Presupuesto'
+  'ACT-09': 'Dirección / Presidencia / Costos y Presupuesto',
+  'ACT-10': 'Profesional Junior de Compras',
+  'ACT-11': 'Coord. Planeación e Insumos Médicos',
+  'ACT-12': 'Especialista'
 };
 
 export type SedeId = 'HIC' | 'ICV' | 'IMAP' | 'COM';
