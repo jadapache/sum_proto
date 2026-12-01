@@ -2,6 +2,7 @@ import { FormDefinition } from '../../core/shell/form-registry';
 import { ConsultaSolicitudesComponent } from './pages/consulta-solicitudes/consulta-solicitudes.component';
 import { AprobacionesNivel1Component, AprobacionesNivel2Component } from './pages/aprobaciones/aprobaciones.variantes';
 import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-recepcion.component';
+import { ActualizaProductosComponent } from './pages/actualiza-productos/actualiza-productos.component';
 import { CotizacionesComponent } from './pages/cotizaciones/cotizaciones.component';
 import { CrearSolicitudComponent } from './pages/crear-solicitud/crear-solicitud.component';
 
@@ -45,6 +46,13 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
     id: 'mnu_sum_proc_inve_tran',
     title: 'Despacho y Recepción',
     component: DespachoRecepcionComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_sum_conf_actp: {
+    id: 'mnu_sum_conf_actp',
+    title: 'Actualiza productos',
+    component: ActualizaProductosComponent,
     width: 1100,
     height: 640
   },
