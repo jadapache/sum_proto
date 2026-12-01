@@ -7,6 +7,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
+import { EnvioOcComponent } from './envio/envio-oc.component';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 
 /**
@@ -17,7 +18,7 @@ import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-dupl
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, OrdenDuplicadaModalComponent],
+  imports: [ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, EnvioOcComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', '../cotizaciones/cotizaciones.css'],
   template: `
@@ -92,6 +93,7 @@ import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-dupl
             </table>
           </div>
         }
+        <app-envio-oc />
       </div>
     </div>
     @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" (cerrar)="duplicada.set(null)" /> }

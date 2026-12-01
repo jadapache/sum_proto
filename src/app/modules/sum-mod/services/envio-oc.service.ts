@@ -1,0 +1,160 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { generarPdfOc } from '../domain/pdf-oc';
+import { SEDES_ENTREGA } from '../models/orden-compra.model';
+import { Requerimiento } from '../models/requerimiento.model';
+import { CorreoOutboxService } from './correo-outbox.service';
+import { CotizacionService } from './cotizacion.service';
+import { ExpedienteService } from './expediente.service';
+import { OrdenCompraService } from './orden-compra.service';
+import { RequerimientoService } from './requerimiento.service';
+import { ServicioError } from './servicio-error';
+import { TrazabilidadService } from './trazabilidad.service';
+import { UsuarioService } from './usuario.service';
+
+const CLAVE = 'sum.envios.v1';
+
+/** Máximo de intentos de envío: PROPUESTO (RULE-021, Q-019 abierta). */
+export const MAX_INTENTOS_ENVIO = 3;
+
+/** A19 EnvioOC: resultado del envío de una OC. */
+export interface EnvioOC {
+  id: string;
+  requerimientoId: string;
+  ocNumero: string;
+  intentos: number;
+  estado: 'ENVIADO' | 'ERROR';
+  ultimoError: string | null;
+  correoId: string | null;
+  fecha: string;
+}
+
+/**
+ * Envío asíncrono simulado de la OC (A24 API-020/021; RULE-021; TR-22/23/24). Genera el PDF (documento del
+ * sistema, RULE-027/031), encola el correo en el outbox mock y reintenta hasta 3 veces; si se agotan,
+ * ERROR_ENVIO con reenvío manual. El fallo se inyecta para demostración y pruebas.
+ */
+@Injectable({ providedIn: 'root' })
+export class EnvioOcService {
+  private readonly reqs = inject(RequerimientoService);
+  private readonly ordenes = inject(OrdenCompraService);
+  private readonly cot = inject(CotizacionService);
+  private readonly expediente = inject(ExpedienteService);
+  private readonly outbox = inject(CorreoOutboxService);
+  private readonly traza = inject(TrazabilidadService);
+  private readonly usuarios = inject(UsuarioService);
+
+  private readonly _envios = signal<EnvioOC[]>(leerJson<EnvioOC[]>(CLAVE, []));
+  private readonly _fallos = signal(0);
+  readonly envios = this._envios.asReadonly();
+  /** Intentos que fallarán antes de poder tener éxito (Infinity = falla siempre). */
+  readonly fallosInyectados = this._fallos.asReadonly();
+  /** Espera simulada entre intentos (ms). */
+  retardoMs = 250;
+  readonly maxIntentos = MAX_INTENTOS_ENVIO;
+
+  envioDe(requerimientoId: string): EnvioOC | undefined { return this._envios().filter((e) => e.requerimientoId === requerimientoId).at(-1); }
+  /** OC emitidas, enviadas o con error de envío. */
+  seguimiento(): Requerimiento[] {
+    return this.reqs.lista().filter((r) => r.estado === 'OC_EMITIDA' || r.estado === 'OC_ENVIADA' || r.estado === 'ERROR_ENVIO');
+  }
+
+  /** Inyección de fallo del proveedor/correo: n intentos fallidos (Infinity = siempre; 0 = ninguno). */
+  inyectarFallos(n: number): void { this._fallos.set(n); }
+
+  /** API-020: PDF + envío con reintentos desde OC_EMITIDA → OC_ENVIADA | ERROR_ENVIO. */
+  async enviar(requerimientoId: string): Promise<EnvioOC> {
+    this.exigirCompras();
+    const r = this.reqs.obtener(requerimientoId);
+    if (r.estado !== 'OC_EMITIDA') {
+      throw new ServicioError('ESTADO_INVALIDO', `El envío se hace desde OC_EMITIDA (actual: ${r.estado}).`);
+    }
+    const oc = this.ordenes.ordenDe(requerimientoId);
+    if (!oc || oc.estado !== 'EMITIDA' || !oc.numero) throw new ServicioError('NO_ENCONTRADO', 'No hay una OC emitida para este requerimiento.');
+    const prov = this.cot.proveedor(oc.proveedorId);
+    if (!prov) throw new ServicioError('NO_ENCONTRADO', 'Proveedor de la OC no encontrado.');
+    await this.asegurarPdf(requerimientoId, oc.numero);
+
+    let intentos = 0;
+    let ultimoError: string | null = null;
+    while (intentos < MAX_INTENTOS_ENVIO) {
+      intentos++;
+      if (this.retardoMs > 0) await new Promise((res) => setTimeout(res, this.retardoMs));
+      if (this.consumirFallo()) {
+        ultimoError = `Fallo simulado del servidor de correo (intento ${intentos})`;
+        this.traza.registrar({
+          requerimientoId, estadoAnterior: 'OC_EMITIDA', estadoNuevo: 'OC_EMITIDA', evento: 'envioIntentoFallido',
+          usuario: 'sistema', detalle: { intento: intentos, error: ultimoError }
+        });
+        continue;
+      }
+      const correo = this.outbox.encolar({
+        requerimientoId, destinatario: prov.correo, asunto: `Orden de compra ${oc.numero}`,
+        cuerpo: `Adjunto la orden de compra ${oc.numero} (${r.numero}). PDF en el expediente.`
+      });
+      this.reqs.aplicar(requerimientoId, 'envioExitoso', {}, 'sistema', { ocNumero: oc.numero, intentos });
+      return this.registrar({ requerimientoId, ocNumero: oc.numero, intentos, estado: 'ENVIADO', ultimoError: null, correoId: correo.id });
+    }
+    this.reqs.aplicar(requerimientoId, 'envioFallido', { intentos, maxIntentos: MAX_INTENTOS_ENVIO }, 'sistema', { ocNumero: oc.numero, intentos, error: ultimoError });
+    return this.registrar({ requerimientoId, ocNumero: oc.numero, intentos, estado: 'ERROR', ultimoError, correoId: null });
+  }
+
+  /** API-021: reenvío manual desde ERROR_ENVIO (TR-24 → OC_EMITIDA) y nuevo ciclo de intentos. */
+  async reenviar(requerimientoId: string): Promise<EnvioOC> {
+    this.exigirCompras();
+    const r = this.reqs.obtener(requerimientoId);
+    if (r.estado !== 'ERROR_ENVIO') {
+      throw new ServicioError('ESTADO_INVALIDO', `Solo se reenvía desde ERROR_ENVIO (actual: ${r.estado}).`);
+    }
+    this.reqs.aplicar(requerimientoId, 'reenviar', {}, undefined, { manual: true });
+    return this.enviar(requerimientoId);
+  }
+
+  restablecer(): void {
+    this._envios.set([]);
+    this._fallos.set(0);
+    borrarClave(CLAVE);
+  }
+
+  /** RULE-027/031: el PDF de la OC queda en el expediente (una sola vez; el reenvío reutiliza el documento). */
+  private async asegurarPdf(requerimientoId: string, ocNumero: string): Promise<void> {
+    if (this.expediente.documentosDe(requerimientoId).some((d) => d.tipo === 'ORDEN_COMPRA')) return;
+    const oc = this.ordenes.ordenDe(requerimientoId)!;
+    const prov = this.cot.proveedor(oc.proveedorId)!;
+    const sede = SEDES_ENTREGA[oc.sedeEntregaId!];
+    const usuario = this.usuarios.actual();
+    const bytes = generarPdfOc({
+      ocNumero, fecha: oc.fecha, requerimientoNumero: oc.requerimientoNumero,
+      proveedor: { nombre: prov.nombre, nit: prov.nit, correo: prov.correo },
+      insumo: oc.insumo, cantidad: oc.cantidad, valorUnitario: oc.valorUnitario, ivaPct: oc.ivaPct, valorTotal: oc.valorTotal,
+      modalidadPago: oc.modalidadPago ?? '', entrega: { sede: oc.sedeEntregaId!, direccion: oc.direccionEntrega ?? sede.direccion, horario: sede.horario },
+      firma: { usuario: oc.usuario, rol: 'Compras', fecha: oc.fecha }
+    });
+    await this.expediente.agregarDocumento(
+      requerimientoId,
+      { tipo: 'ORDEN_COMPRA', titulo: `Orden de compra ${ocNumero}`, origen: 'SISTEMA', entidadOrigen: oc.id },
+      { nombre: `${ocNumero}.pdf`, mime: 'application/pdf', bytes },
+      `Generado por ${usuario.usuario}`
+    );
+  }
+
+  private consumirFallo(): boolean {
+    const n = this._fallos();
+    if (n <= 0) return false;
+    if (Number.isFinite(n)) this._fallos.set(n - 1);
+    return true;
+  }
+
+  private registrar(e: Omit<EnvioOC, 'id' | 'fecha'>): EnvioOC {
+    const envio: EnvioOC = { ...e, id: crypto.randomUUID(), fecha: new Date().toISOString() };
+    this._envios.update((l) => [...l, envio]);
+    escribirJson(CLAVE, this._envios());
+    return envio;
+  }
+
+  private exigirCompras(): void {
+    if (this.usuarios.actor() !== 'ACT-05') {
+      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Compras puede enviar o reenviar la OC.');
+    }
+  }
+}
