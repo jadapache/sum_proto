@@ -1,5 +1,9 @@
 import { FormDefinition } from '../../core/shell/form-registry';
 import { ComparativoPantallaComponent } from '../sum-mod/pages/cotizaciones/comparativo/comparativo-pantalla.component';
+import {
+  InformeConsolidadoProductoComponent, InformeConsolidadoUbicacionComponent, InformeRequisicionesAmpliadoComponent,
+  InformeRequisicionesListadoComponent
+} from '../sum-mod/pages/informes-requisiciones/informes.variantes';
 import { CrearSolicitudComponent } from '../sum-mod/pages/crear-solicitud/crear-solicitud.component';
 import {
   AprobacionesAprobacionReqComponent, AprobacionesPreAprobacionComponent, AprobacionesPresidenciaComponent,
@@ -84,6 +88,34 @@ export const REQ_MOD_FORMS: Record<string, FormDefinition> = {
     id: 'mnu_req_proc_tab',
     title: 'Tabulaciones',
     component: ComparativoPantallaComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_req_info_cop: {
+    id: 'mnu_req_info_cop',
+    title: 'Consolidado por Producto',
+    component: InformeConsolidadoProductoComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_req_info_cou: {
+    id: 'mnu_req_info_cou',
+    title: 'Consolidado por Ubicacion',
+    component: InformeConsolidadoUbicacionComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_req_info_req: {
+    id: 'mnu_req_info_req',
+    title: 'Requisiciones',
+    component: InformeRequisicionesListadoComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_req_info_ret: {
+    id: 'mnu_req_info_ret',
+    title: 'Requisiciones Ampliado',
+    component: InformeRequisicionesAmpliadoComponent,
     width: 1100,
     height: 640
   },
