@@ -17,6 +17,12 @@ code:
   - "src/app/core/shell/components/menu-node/menu-node.component.ts"
   - "src/app/modules/sum-mod/sum-mod.registry.ts"
   - "src/app/modules/adm-mod/adm-mod.registry.ts"
+  - "src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.ts"
+  - "src/app/modules/sum-mod/pages/informes-requisiciones/informes-requisiciones.component.ts"
+  - "src/app/modules/sum-mod/pages/solicitudes-devueltas/solicitudes-devueltas.component.ts"
+  - "src/app/modules/sum-mod/pages/tipo-compra/tipo-compra.component.ts"
+  - "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts"
+  - "src/app/modules/sum-mod/shared/bandeja/bandeja-base.ts"
   - "src/index.html"
   - "public/manifest.webmanifest"
   - "public/icons/**"
@@ -92,6 +98,12 @@ El WI se ejecuta en **una rama y varias fases con un commit por fase**; cada fas
 5. **Contextuales** (fase final, ver Corte): atajos de acción por pantalla de Suministros con su texto en el botón (guardar/enviar, aprobar/rechazar, despachar, recibir, emitir OC…), `Enter`/`Esc` en modales y los de Administración de Aplicación.
 
 **Corte entregable:** las fases 1 a 4 forman un incremento completo («acceso directo a las ventanas»); la fase 5 puede entregarse en el mismo PR o en uno posterior sin cambiar el WI.
+
+## Estado de implementación (2026-12-01)
+
+- **Hecho (fases 1 a 4):** infraestructura (`core/atajos`, `provideHotkeys`, integración mínima en el shell), catálogo `F1` y botón «F1 Atajos», señalización en menú y buscador, transversales (`Ctrl+B`, `F5`, `F1`, `Esc`), acceso a pantallas (`Ctrl+S`, `Ctrl+D`, `Ctrl+O`, Transacciones con `Ctrl+T`/`Alt+T`, `Ctrl+E`/`Ctrl+I` en Admisiones) y PWA instalable. `F5` está conectado a las 6 pantallas que ya tenían botón Actualizar (se añadieron al `code:`).
+- **Pendiente (fase 5):** atajos de acción por pantalla (guardar, enviar, aprobar, despachar…), `Enter`/`Esc` en modales y los de Administración de Aplicación. El mecanismo (`registrarComandos`) ya existe.
+- **Pendiente de verificar:** que `Ctrl+T` llegue a la página en la ventana de la PWA instalada (Chrome y Edge).
 
 ## Out of scope
 

@@ -7,7 +7,7 @@ consolidated_from:
   - knowledge/sources/00-discovery/decisions-log.md
 ---
 
-# Decisiones vigentes (D-001..D-009)
+# Decisiones vigentes (D-001..D-010)
 
 Todas decididas el 2026-11-30 por Daniel (FCV). Fuente: `knowledge/sources/00-discovery/decisions-log.md`. Estado de cada una: **confirmada** (decisión humana explícita).
 
@@ -21,6 +21,7 @@ Todas decididas el 2026-11-30 por Daniel (FCV). Fuente: `knowledge/sources/00-di
 | D-006 | Gestión documental: expediente por requerimiento visible a todos los actores | FEATURE-026, RULE-025..028 |
 | D-007 | Requisiciones aplica solo a insumos médicos; tipos 99/100 y requisiciones generales excluidos | Alcance |
 | D-008 | Adjuntos solo PDF ≤ 10 MB | RULE-031 |
-| D-009 | Base oficial `sum_proto` (commit 069e0ef): pantalla única, sin MDI/comandos/atajos; `SumPrototype` descartado | UI, tasks |
+| D-009 | Base oficial `sum_proto` (commit 069e0ef): pantalla única, sin MDI; `SumPrototype` descartado. **Enmendada por D-010:** ya no excluye comandos y atajos | UI, tasks |
+| D-010 | 2026-12-01 (Daniel, FCV): se reimplementan **atajos de teclado y comandos** para el piloto (`@tanstack/angular-hotkeys`), con tres ámbitos (transversal, módulo activo, pantalla activa) y catálogo `F1`. Sigue sin MDI (`Alt+W`/`Alt+T` de ventanas no aplican). Q-032 aprobada para modificar el shell (cambio mínimo). `Ctrl+T` (Transacciones de inventario) solo en la aplicación instalada (PWA); en pestaña, `Alt+T`. Ver WI-013 y `knowledge/sources/Rev Comandos/RevComandos.md` | UI, shell, PWA |
 
-Decisiones pendientes: Q-004, Q-007, Q-016 (P0), Q-027, Q-028, Q-031, Q-032. Ver `knowledge/business/business.md` y `knowledge/delivery/roadmap.md`.
+Decisiones pendientes: Q-004, Q-007, Q-016 (P0), Q-027, Q-028, Q-031 (Q-032 aprobada con D-010). Ver `knowledge/business/business.md` y `knowledge/delivery/roadmap.md`.
