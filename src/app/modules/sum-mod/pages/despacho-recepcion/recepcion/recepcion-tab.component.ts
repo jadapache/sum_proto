@@ -1,0 +1,115 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { OrdenCompraService } from '../../../services/orden-compra.service';
+import { RecepcionService } from '../../../services/recepcion.service';
+import { RequerimientoContextService } from '../../../services/requerimiento-context.service';
+import { ServicioError } from '../../../services/servicio-error';
+import { UsuarioService } from '../../../services/usuario.service';
+
+/**
+ * Pestaña Recepción (FEATURE-023/024): Bodega registra cantidad, lote y vencimiento contra la OC enviada.
+ * Total → CERRADO; parcial → RECEPCION_PARCIAL (Q-020 PROPUESTO) y se admiten recepciones posteriores.
+ */
+@Component({
+  selector: 'app-recepcion-tab',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['../../../shared/estilos/pantalla.css', '../../cotizaciones/cotizaciones.css'],
+  template: `
+    @if (mensaje(); as m) {
+      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje-recepcion">{{ m.texto }}</div>
+    }
+    <div class="msg aviso" data-testid="aviso-q020">Una recepción parcial deja el requerimiento en RECEPCION_PARCIAL (propuesto, Q-020 abierta); el movimiento de inventario es simulado.</div>
+    @if (!puedeActuar()) { <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Bodega/Almacén registra recepciones.</div> }
+
+    @for (f of filas(); track f.req.id) {
+      <div class="content-card tarjeta-req" data-testid="fila-recepcion">
+        <div class="req-cab">
+          <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
+          <span class="meta">{{ f.ocNumero }} · {{ f.insumo }}</span>
+          <span class="espacio"></span>
+          <span class="chip" data-testid="estado-recepcion">{{ f.req.estado }}</span>
+        </div>
+        <dl>
+          <dt>Ordenado</dt><dd data-testid="ordenado">{{ f.ordenado }}</dd>
+          <dt>Recibido</dt><dd data-testid="recibido">{{ f.recibido }}</dd>
+          <dt>Pendiente</dt><dd data-testid="pendiente">{{ f.pendiente }}</dd>
+        </dl>
+        @if (puedeActuar()) {
+          <div class="form-oferta" style="margin-top:0;padding-top:12px">
+            <label class="campo">Cantidad recibida<input data-testid="in-cant-rec" type="number" min="1" [value]="f.pendiente" (input)="set(f.req.id, 'cantidad', $event)" /></label>
+            <label class="campo">Lote<input data-testid="in-lote" (input)="set(f.req.id, 'lote', $event)" /></label>
+            <label class="campo ancho2">Vencimiento<input data-testid="in-venc" type="date" (input)="set(f.req.id, 'vencimiento', $event)" /></label>
+            <div class="acciones-form"><button type="button" class="pri" data-testid="btn-recibir" [disabled]="procesando()" (click)="recibir(f.req.id, f.pendiente)">Registrar recepción</button></div>
+          </div>
+        }
+      </div>
+    } @empty {
+      <div class="content-card"><p class="vacio vacio-card" data-testid="sin-recepcion">No hay órdenes de compra pendientes de recepción.</p></div>
+    }
+
+    @if (historial().length) {
+      <div class="content-card">
+        <h3 class="card-title">Recepciones registradas</h3>
+        <table class="data-table" data-testid="tabla-recepciones">
+          <thead><tr><th>OC</th><th class="n-num">Cantidad</th><th>Lote</th><th>Vencimiento</th><th class="n-num">Acumulado</th></tr></thead>
+          <tbody>
+            @for (h of historial(); track h.id) {
+              <tr data-testid="fila-historial"><td>{{ h.ocNumero }}</td><td class="n-num">{{ h.cantidad }}</td><td>{{ h.lote }}</td><td>{{ h.vencimiento }}</td><td class="n-num">{{ h.acumulado }} / {{ h.cantidadOC }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  `
+})
+export class RecepcionTabComponent {
+  readonly svc = inject(RecepcionService);
+  private readonly ordenes = inject(OrdenCompraService);
+  private readonly usuarios = inject(UsuarioService);
+  readonly ctx = inject(RequerimientoContextService);
+
+  readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  readonly procesando = signal(false);
+  private readonly form = signal<Record<string, Record<string, string>>>({});
+
+  readonly puedeActuar = computed(() => this.usuarios.actor() === 'ACT-02');
+  readonly historial = computed(() => this.svc.recepciones());
+  readonly filas = computed(() => {
+    this.svc.recepciones(); this.ordenes.ordenes();
+    return this.svc.pendientes().map((req) => {
+      const oc = this.ordenes.ordenDe(req.id);
+      return {
+        req, ocNumero: oc?.numero ?? '—', insumo: oc?.insumo ?? '', ordenado: oc?.cantidad ?? 0,
+        recibido: this.svc.recibido(req.id), pendiente: this.svc.pendiente(req.id)
+      };
+    });
+  });
+
+  set(id: string, campo: string, e: Event): void {
+    const v = (e.target as HTMLInputElement).value;
+    this.form.update((m) => ({ ...m, [id]: { ...m[id], [campo]: v } }));
+  }
+
+  async recibir(id: string, pendiente: number): Promise<void> {
+    this.mensaje.set(null);
+    const f = this.form()[id] ?? {};
+    this.procesando.set(true);
+    try {
+      const r = await this.svc.recibir(id, {
+        cantidad: f['cantidad'] === undefined ? pendiente : Number(f['cantidad']), lote: f['lote'] ?? '', vencimiento: f['vencimiento'] ?? ''
+      });
+      this.mensaje.set({
+        tipo: 'ok',
+        texto: r.requerimiento.estado === 'CERRADO'
+          ? `Recepción total: ${r.requerimiento.numero} queda CERRADO.`
+          : `Recepción parcial registrada: ${r.recepcion.acumulado} de ${r.recepcion.cantidadOC}. Estado: ${r.requerimiento.estado}.`
+      });
+      this.form.update((m) => { const { [id]: _quitar, ...resto } = m; return resto; });
+    } catch (e) {
+      if (!(e instanceof ServicioError)) throw e;
+      this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
+    } finally {
+      this.procesando.set(false);
+    }
+  }
+}

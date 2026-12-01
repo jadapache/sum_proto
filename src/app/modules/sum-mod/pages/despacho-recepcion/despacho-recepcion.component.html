@@ -8,8 +8,12 @@
   </div>
   <div class="content-body">
     <nav class="tabs">
-      <button type="button" class="on" data-testid="tab-despacho">Despacho ({{ filas().length }})</button>
+      <button type="button" [class.on]="pestana() === 'despacho'" data-testid="tab-despacho" (click)="pestana.set('despacho')">Despacho ({{ filas().length }})</button>
+      <button type="button" [class.on]="pestana() === 'recepcion'" data-testid="tab-recepcion" (click)="pestana.set('recepcion')">Recepción ({{ porRecibir() }})</button>
     </nav>
+    @if (pestana() === 'recepcion') {
+      <app-recepcion-tab />
+    } @else {
     @if (mensaje(); as m) {
       <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
     }
@@ -61,6 +65,7 @@
         }
       </div>
     </div>
+    }
   </div>
 </div>
 <app-expediente-drawer />

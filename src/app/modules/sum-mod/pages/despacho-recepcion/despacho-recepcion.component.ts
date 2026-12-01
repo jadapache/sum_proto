@@ -3,6 +3,8 @@ import { CatalogoService } from '../../services/catalogo.service';
 import { DespachoService } from '../../services/despacho.service';
 import { ExpedienteService } from '../../services/expediente.service';
 import { InventarioService } from '../../services/inventario.service';
+import { RecepcionTabComponent } from './recepcion/recepcion-tab.component';
+import { RecepcionService } from '../../services/recepcion.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
@@ -18,7 +20,7 @@ import { StockPanelComponent } from '../../shared/stock-panel/stock-panel.compon
 @Component({
   selector: 'app-despacho-recepcion',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, StockPanelComponent],
+  imports: [ExpedienteDrawerComponent, StockPanelComponent, RecepcionTabComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './despacho-recepcion.component.html',
   styleUrl: '../../shared/estilos/pantalla.css'
@@ -30,10 +32,12 @@ export class DespachoRecepcionComponent {
   private readonly inventario = inject(InventarioService);
   private readonly exp = inject(ExpedienteService);
   private readonly catalogo = inject(CatalogoService);
+  private readonly recepcion = inject(RecepcionService);
   readonly usuarios = inject(UsuarioService);
   readonly ctx = inject(RequerimientoContextService);
 
-  readonly pestana = signal<'despacho'>('despacho');
+  readonly pestana = signal<'despacho' | 'recepcion'>('despacho');
+  readonly porRecibir = computed(() => this.recepcion.pendientes().length);
   readonly seleccionId = signal<string | null>(null);
   readonly bodegaElegida = signal<string | null>(null);
   readonly cantidad = signal<number | null>(null);

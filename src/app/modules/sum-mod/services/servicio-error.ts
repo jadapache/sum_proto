@@ -18,7 +18,8 @@ export type CodigoServicio =
   | 'PRECONDICION_NO_CUMPLIDA'
   | 'CODIGO_INACTIVO'
   | 'PROVEEDOR_NO_ASOCIADO'
-  | 'OC_DUPLICADA';
+  | 'OC_DUPLICADA'
+  | 'CANTIDAD_EXCEDE';
 
 /** Error de servicio con `code` (A24/A25). */
 export class ServicioError extends Error {
