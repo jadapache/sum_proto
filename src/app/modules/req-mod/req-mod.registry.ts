@@ -1,4 +1,5 @@
 import { FormDefinition } from '../../core/shell/form-registry';
+import { ComparativoPantallaComponent } from '../sum-mod/pages/cotizaciones/comparativo/comparativo-pantalla.component';
 import { CrearSolicitudComponent } from '../sum-mod/pages/crear-solicitud/crear-solicitud.component';
 import {
   AprobacionesAprobacionReqComponent, AprobacionesPreAprobacionComponent, AprobacionesPresidenciaComponent,
@@ -76,6 +77,13 @@ export const REQ_MOD_FORMS: Record<string, FormDefinition> = {
     id: 'mnu_req_proc_dev',
     title: 'Actualizar Solicitudes Devueltas',
     component: SolicitudesDevueltasComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_req_proc_tab: {
+    id: 'mnu_req_proc_tab',
+    title: 'Tabulaciones',
+    component: ComparativoPantallaComponent,
     width: 1100,
     height: 640
   },

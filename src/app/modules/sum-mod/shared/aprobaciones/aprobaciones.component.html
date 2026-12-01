@@ -65,9 +65,26 @@
               <dt>Justificación</dt><dd>{{ s.req.justificacion }}</dd>
               @if (pestana() === 'sobrecosto') {
                 <dt>Justificación del sobrecosto</dt>
-                <dd data-testid="just-sobrecosto">{{ justificacionSobrecosto() ?? 'El detalle del comparativo estará disponible con el módulo de Cotizaciones (TASK-014).' }}</dd>
+                <dd data-testid="just-sobrecosto">{{ justificacionSobrecosto() ?? 'Sin justificación registrada.' }}</dd>
               }
             </dl>
+            @if (detalleComparativo(); as c) {
+              <h4>Comparativo</h4>
+              <table class="data-table" data-testid="comparativo-detalle">
+                <thead><tr><th>Proveedor</th><th class="n">Valor comparable</th><th></th></tr></thead>
+                <tbody>
+                  @for (f of c.filas; track f.ofertaId) {
+                    <tr [class.sel]="f.ofertaId === c.seleccion?.ofertaId">
+                      <td>{{ f.proveedor }}</td><td class="n">{{ f.valorComparable }}</td>
+                      <td>@if (f.esMenor) { <span class="chip">Menor valor</span> } @if (f.ofertaId === c.seleccion?.ofertaId) { <span class="chip">Seleccionada</span> }</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              @if (c.seleccion; as s2) {
+                <p class="vacio" data-testid="sobrecosto-diferencia">Sobrecosto frente al menor valor: {{ s2.valorSeleccionado - s2.valorMenor }}</p>
+              }
+            }
             @if (historial().length) {
               <h4>Firmas anteriores</h4>
               <ul class="lista">

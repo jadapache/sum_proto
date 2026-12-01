@@ -3,6 +3,7 @@ import { ACTOR_NOMBRE } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { AccionAprobacion, AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
 import { AprobacionService } from '../../services/aprobacion.service';
+import { ComparativoService } from '../../services/comparativo.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { ExpedienteService } from '../../services/expediente.service';
 import { InventarioService } from '../../services/inventario.service';
@@ -40,6 +41,7 @@ export abstract class AprobacionesBase {
   private readonly catalogo = inject(CatalogoService);
   private readonly inventario = inject(InventarioService);
   private readonly traza = inject(TrazabilidadService);
+  private readonly comparativo = inject(ComparativoService);
   readonly usuarios = inject(UsuarioService);
   readonly ctx = inject(RequerimientoContextService);
 
@@ -73,6 +75,14 @@ export abstract class AprobacionesBase {
     if (!id) return null;
     const e = this.traza.eventos().filter((x) => x.requerimientoId === id && x.evento === 'solicitarSobrecosto').at(-1);
     return (e?.detalle?.['justificacion'] as string | undefined) ?? null;
+  });
+  /** Comparativo real del requerimiento seleccionado (WI-004): ofertas y la selección de Compras. */
+  readonly detalleComparativo = computed(() => {
+    const id = this.seleccionId();
+    if (!id || this.pestana() !== 'sobrecosto') return null;
+    this.comparativo.selecciones();
+    const filas = this.comparativo.filas(id);
+    return filas.length ? { filas, seleccion: this.comparativo.seleccionDe(id) ?? null } : null;
   });
   readonly historial = computed(() => {
     const id = this.seleccionId();
