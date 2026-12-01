@@ -3,6 +3,7 @@ import { ConsultaSolicitudesComponent } from './pages/consulta-solicitudes/consu
 import { AprobacionesNivel1Component, AprobacionesNivel2Component } from './pages/aprobaciones/aprobaciones.variantes';
 import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-recepcion.component';
 import { ActualizaProductosComponent } from './pages/actualiza-productos/actualiza-productos.component';
+import { OrdenCompraComponent } from './pages/orden-compra/orden-compra.component';
 import { CotizacionesComponent } from './pages/cotizaciones/cotizaciones.component';
 import { CrearSolicitudComponent } from './pages/crear-solicitud/crear-solicitud.component';
 
@@ -53,6 +54,13 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
     id: 'mnu_sum_conf_actp',
     title: 'Actualiza productos',
     component: ActualizaProductosComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_sum_proc_comp_orde: {
+    id: 'mnu_sum_proc_comp_orde',
+    title: 'Orden de compra',
+    component: OrdenCompraComponent,
     width: 1100,
     height: 640
   },
