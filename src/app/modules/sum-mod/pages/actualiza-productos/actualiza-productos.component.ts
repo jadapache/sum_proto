@@ -1,0 +1,148 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { SEDES_ACTIVACION } from '../../models/catalogacion.model';
+import { CatalogacionService } from '../../services/catalogacion.service';
+import { CatalogoService } from '../../services/catalogo.service';
+import { ComparativoService } from '../../services/comparativo.service';
+import { CotizacionService } from '../../services/cotizacion.service';
+import { RequerimientoContextService } from '../../services/requerimiento-context.service';
+import { ServicioError } from '../../services/servicio-error';
+import { UsuarioService } from '../../services/usuario.service';
+import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
+
+/**
+ * FEATURE-015..017 Actualiza productos (mnu_sum_conf_actp): desde ADJUDICADO se continúa (catalogación o
+ * asociación de proveedor) y el Analista de Códigos crea el código activándolo en todas las sedes.
+ * Regla de codificación manual con validación de unicidad (Q-011 abierta).
+ */
+@Component({
+  selector: 'app-actualiza-productos',
+  standalone: true,
+  imports: [ExpedienteDrawerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['../../shared/estilos/pantalla.css', '../cotizaciones/cotizaciones.css'],
+  template: `
+    <div class="page-container">
+      <div class="page-header">
+        <div class="header-left">
+          <h2 class="page-title">Actualiza productos</h2>
+          <div class="breadcrumbs">Suministros / Configuración / <span class="active-crumb">Actualiza productos</span></div>
+        </div>
+      </div>
+      <div class="content-body">
+        @if (mensaje(); as m) {
+          <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje-cat">{{ m.texto }}</div>
+        }
+        <div class="msg aviso" data-testid="aviso-q011">Regla de codificación pendiente (Q-011): el código se digita y se valida su unicidad.</div>
+
+        <div class="content-card">
+          <h3 class="card-title">Adjudicados por continuar ({{ adjudicados().length }})</h3>
+          @for (f of adjudicados(); track f.req.id) {
+            <div class="req-cab" data-testid="fila-adjudicado">
+              <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
+              <span class="meta">{{ f.insumo }} · {{ f.proveedor }}</span>
+              <span class="espacio"></span>
+              <span class="chip">{{ f.req.item.productoId ? 'Insumo codificado: asociar proveedor' : 'Insumo nuevo: crear código' }}</span>
+              @if (puedeContinuar()) { <button type="button" class="pri" data-testid="btn-continuar" (click)="continuar(f.req.id)">Continuar</button> }
+            </div>
+          } @empty { <p class="vacio" data-testid="sin-adjudicados">No hay requerimientos adjudicados.</p> }
+        </div>
+
+        <div class="content-card">
+          <h3 class="card-title">En catalogación ({{ enCatalogacion().length }})</h3>
+          @if (!esAnalista()) { <div class="msg aviso" data-testid="aviso-rol">Solo el Analista de Códigos crea códigos.</div> }
+          @for (f of enCatalogacion(); track f.req.id) {
+            <div class="tarjeta-req" data-testid="fila-catalogacion">
+              <div class="req-cab">
+                <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
+                <span class="meta">{{ f.insumo }} · proveedor adjudicado: {{ f.proveedor }}</span>
+              </div>
+              @if (esAnalista()) {
+                <div class="form-oferta" style="margin-top:0;padding-top:0;border-top:0">
+                  <label class="campo">Código<input data-testid="in-codigo" (input)="set('codigo', $event)" /></label>
+                  <label class="campo">Código de barras<input data-testid="in-barras" (input)="set('codigoBarras', $event)" /></label>
+                  <label class="campo ancho2">Nombre<input data-testid="in-nombre" [value]="f.insumo" (input)="set('nombre', $event)" /></label>
+                  <p class="vacio ancho4">Se activará en {{ sedes }} y se asociará al proveedor adjudicado en una sola operación.</p>
+                  <div class="acciones-form"><button type="button" class="pri" data-testid="btn-crear-codigo" (click)="crear(f.req.id, f.insumo, f.req.item.presentacionId)">Crear código</button></div>
+                </div>
+              }
+            </div>
+          } @empty { <p class="vacio" data-testid="sin-catalogacion">No hay requerimientos en catalogación.</p> }
+        </div>
+
+        <div class="content-card">
+          <h3 class="card-title">Códigos creados ({{ svc.productos().length }})</h3>
+          @if (svc.productos().length) {
+            <table class="data-table" data-testid="tabla-codigos">
+              <thead><tr><th>Código</th><th>Código de barras</th><th>Nombre</th><th>Riesgo</th><th>Sedes</th><th>Proveedor</th></tr></thead>
+              <tbody>
+                @for (p of svc.productos(); track p.id) {
+                  <tr data-testid="fila-codigo">
+                    <td>{{ p.codigo }}</td><td>{{ p.codigoBarras ?? '—' }}</td><td>{{ p.nombre }}</td><td>{{ p.nivelRiesgo ?? '—' }}</td>
+                    <td>{{ sedesTexto(p.id) }}</td><td>{{ proveedorTexto(p.id) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else { <p class="vacio" data-testid="sin-codigos">Aún no se han creado códigos.</p> }
+        </div>
+      </div>
+    </div>
+    <app-expediente-drawer />
+  `
+})
+export class ActualizaProductosComponent {
+  readonly svc = inject(CatalogacionService);
+  private readonly comparativo = inject(ComparativoService);
+  private readonly cot = inject(CotizacionService);
+  private readonly catalogo = inject(CatalogoService);
+  private readonly usuarios = inject(UsuarioService);
+  readonly ctx = inject(RequerimientoContextService);
+
+  readonly sedes = SEDES_ACTIVACION.join(', ');
+  readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  private form: Record<string, string> = {};
+
+  readonly esAnalista = computed(() => this.usuarios.actor() === 'ACT-06');
+  readonly puedeContinuar = computed(() => this.usuarios.actor() === 'ACT-05' || this.usuarios.actor() === 'ACT-06');
+  readonly adjudicados = computed(() => this.svc.adjudicados().map((r) => this.fila(r)));
+  readonly enCatalogacion = computed(() => this.svc.enCatalogacion().map((r) => this.fila(r)));
+
+  private fila(r: import('../../models/requerimiento.model').Requerimiento) {
+    const provId = this.comparativo.seleccionDe(r.id)?.proveedorId;
+    return {
+      req: r,
+      insumo: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '',
+      proveedor: provId ? this.cot.proveedor(provId)?.nombre ?? String(provId) : 'Sin adjudicar'
+    };
+  }
+
+  sedesTexto(id: number): string { return this.svc.sedesDe(id).map((s) => s.sedeId).join(', '); }
+  proveedorTexto(id: number): string {
+    return this.svc.proveedoresDe(id).map((p) => this.cot.proveedor(p.proveedorId)?.nombre ?? String(p.proveedorId)).join(', ');
+  }
+  set(campo: string, e: Event): void { this.form[campo] = (e.target as HTMLInputElement).value; }
+
+  continuar(id: string): void {
+    this.mensaje.set(null);
+    try {
+      const r = this.svc.continuar(id);
+      this.mensaje.set({ tipo: 'ok', texto: `${r.numero} pasa a ${r.estado}.` });
+    } catch (e) { this.error(e); }
+  }
+
+  async crear(id: string, nombreDefecto: string, presentacionId: number): Promise<void> {
+    this.mensaje.set(null);
+    try {
+      const p = await this.svc.crearCodigo(id, {
+        codigo: this.form['codigo'] ?? '', codigoBarras: this.form['codigoBarras'] ?? null,
+        nombre: this.form['nombre'] ?? nombreDefecto, presentacionId
+      });
+      this.mensaje.set({ tipo: 'ok', texto: `Código ${p.codigo} creado y activado en ${this.sedes}. El requerimiento pasa a EN_ORDEN_COMPRA.` });
+    } catch (e) { this.error(e); }
+  }
+
+  private error(e: unknown): void {
+    if (!(e instanceof ServicioError)) throw e;
+    this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
+  }
+}
