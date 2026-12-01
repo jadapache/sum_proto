@@ -119,4 +119,7 @@ El campo `code:` refleja el código que este WI **puede modificar** para corregi
 
 ## Learning
 
-_Registrar tras completar el Work Item._
+- Verificación automatizada con Playwright (resultados en `knowledge/delivery/verification-results-wi-001.md`): AC-1..AC-6 cumplidos; 146 tests y build en verde.
+- H-01: el botón Cerrar del drawer del expediente quedaba bajo la barra superior del shell (z-index 901 frente a 1100). Se corrigió en `shared/expediente/expediente-drawer.component.css` subiendo velo y drawer a 1200/1201.
+- Los `data-testid` existentes permiten automatizar el recorrido sin tocar el código; conviene conservarlos.
+- Pendiente de decisión: OBS-01 (el formulario conserva los datos tras enviar).
