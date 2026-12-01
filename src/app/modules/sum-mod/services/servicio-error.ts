@@ -12,7 +12,8 @@ export type CodigoServicio =
   | 'SIN_OFERTAS'
   | 'INVIMA_VENCIDO'
   | 'UDI_REQUERIDO'
-  | 'DOCUMENTACION_INCOMPLETA';
+  | 'DOCUMENTACION_INCOMPLETA'
+  | 'JUSTIFICACION_REQUERIDA';
 
 /** Error de servicio con `code` (A24/A25). */
 export class ServicioError extends Error {
