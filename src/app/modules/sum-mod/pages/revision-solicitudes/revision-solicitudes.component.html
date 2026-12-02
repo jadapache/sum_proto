@@ -24,7 +24,7 @@
               <td><button type="button" class="link" (click)="abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
               <td>{{ f.insumo }}</td>
               <td>{{ f.servicio }}</td>
-              <td>{{ f.req.item.cantidad }}</td>
+              <td>{{ cantidadSolicitada(f.req) }}</td>
             </tr>
           }
         </tbody>
@@ -34,7 +34,8 @@
     @if (seleccion(); as r) {
       @if (detalle(); as d) {
         <div class="content-card" data-testid="detalle-revision">
-          <h3 class="card-title">{{ r.numero }} — existencia en sede: {{ d.existenciaSede }} de {{ r.item.cantidad }}</h3>
+          <h3 class="card-title">{{ r.numero }} — existencia en sede: {{ d.existenciaSede }} de {{ cantidadSolicitada(r) }}</h3>
+          <app-items-solicitud [req]="r" [conExistencia]="true" />
 
           @for (bloque of [{ tipo: 'EXISTENCIA', titulo: 'Existencias', e: d.existencia }, { tipo: 'HOMOLOGO', titulo: 'Homólogo', e: d.homologo }]; track bloque.tipo) {
             <div class="campo" [attr.data-testid]="'bloque-' + bloque.tipo">

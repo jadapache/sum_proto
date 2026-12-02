@@ -5,6 +5,7 @@ import { Requerimiento } from '../models/requerimiento.model';
 import { RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
+import { esMultiItem } from '../domain/items-requerimiento';
 
 const CLAVE = 'sum.revision.v1';
 
@@ -120,6 +121,9 @@ export class RevisionService {
         undefined,
         { camino }
       );
+    }
+    if (camino === 'HOMOLOGO' && esMultiItem(this.reqs.obtener(id))) {
+      throw new ServicioError('ESTADO_INVALIDO', 'La OC por homólogo de solicitudes con varios insumos se habilita en el WI-023.');
     }
     const tipo: TipoValidacion = camino;
     const reg = this.registroDe(id);

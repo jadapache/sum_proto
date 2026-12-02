@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId } from '../../models/enums';
-import { FormSolicitud as FormState } from '../../models/form-solicitud';
+import { FormSolicitud as FormState, LineaForm } from '../../models/form-solicitud';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { StockPanelComponent } from '../../shared/stock-panel/stock-panel.component';
 import { CatalogoService } from '../../services/catalogo.service';
-import { DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
+import { DatosItem, DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
@@ -15,13 +15,14 @@ import { UsuarioService } from '../../services/usuario.service';
  * y mnu_req_proc_csl (D-003): un solo formulario. Modo corrección (FEATURE-029) vía
  * `RequerimientoContextService.edicionId`. Las reglas se validan también en el servicio.
  */
+import { ItemsSolicitudComponent } from '../../shared/items-solicitud/items-solicitud.component';
 import { EstadoFlujoPipe } from '../../shared/estado-flujo.pipe';
 import { etiquetaEstado } from '../../domain/migracion-estados';
 
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [StockPanelComponent, ExpedienteDrawerComponent, EstadoFlujoPipe],
+  imports: [StockPanelComponent, ExpedienteDrawerComponent, EstadoFlujoPipe, ItemsSolicitudComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'
@@ -115,6 +116,47 @@ export class CrearSolicitudComponent {
     this.set({ productoId: p.id, busqueda: `${p.codigo} — ${p.nombre}`, presentacionId: p.presentacionId });
   }
 
+  /** ¿La línea en edición tiene algún dato? */
+  private lineaEnEdicionConDatos(f: FormState): boolean {
+    return !!(f.productoId || f.descripcionNuevo.trim() || f.cantidad != null || f.modalidadConsumo);
+  }
+
+  /** Pasa la línea en edición al grid de insumos solicitados (R-DCS 101-01) y deja el editor listo para otra. */
+  agregarLinea(): void {
+    this.errores.set([]);
+    this.mensaje.set(null);
+    const f = this.form();
+    const faltan: string[] = [];
+    if (!f.esNuevo && !f.productoId) faltan.push('insumo');
+    if (f.esNuevo && !f.descripcionNuevo.trim()) faltan.push('insumo');
+    if (!(f.cantidad && f.cantidad > 0)) faltan.push('cantidad');
+    if (!f.modalidadConsumo) faltan.push('modalidadConsumo');
+    if (faltan.length) {
+      this.errores.set(faltan);
+      this.mensaje.set({ tipo: 'error', texto: `Completa el insumo para agregarlo: ${faltan.join(', ')}.` });
+      return;
+    }
+    if (!f.esNuevo && f.lineas.some((l) => l.productoId === f.productoId)) {
+      this.errores.set(['insumo']);
+      this.mensaje.set({ tipo: 'error', texto: 'Ese insumo ya está en la lista: quítalo para cambiar su cantidad.' });
+      return;
+    }
+    const linea: LineaForm = {
+      texto: f.esNuevo ? f.descripcionNuevo.trim() : f.busqueda,
+      productoId: f.esNuevo ? null : f.productoId, esNuevo: f.esNuevo, descripcionNuevo: f.esNuevo ? f.descripcionNuevo.trim() : '',
+      presentacionId: f.presentacionId, cantidad: f.cantidad!, modalidadConsumo: f.modalidadConsumo as ModalidadConsumo
+    };
+    this.set({ lineas: [...f.lineas, linea], busqueda: '', productoId: null, descripcionNuevo: '', cantidad: null });
+  }
+
+  nombrePresentacion(id: number): string {
+    return this.presentaciones.find((p) => p.id === id)?.nombre ?? '';
+  }
+
+  quitarLinea(indice: number): void {
+    this.set({ lineas: this.form().lineas.filter((_, i) => i !== indice) });
+  }
+
   tieneError(campo: string): boolean {
     return this.errores().includes(campo);
   }
@@ -195,13 +237,22 @@ export class CrearSolicitudComponent {
       origen: f.origen,
       justificacion: f.justificacion,
       impactoClinico: f.impactoClinico as ImpactoClinico,
-      item: {
-        productoId: f.esNuevo ? null : f.productoId,
-        descripcionNuevo: f.esNuevo ? f.descripcionNuevo : null,
-        presentacionId: f.presentacionId,
-        cantidad: f.cantidad ?? 0,
-        modalidadConsumo: f.modalidadConsumo as ModalidadConsumo
-      }
+      // El grid más la línea en edición (si tiene datos). Sin líneas, la edición se valida siempre.
+      items: [
+        ...f.lineas.map((l): DatosItem => ({
+          productoId: l.productoId, descripcionNuevo: l.esNuevo ? l.descripcionNuevo : null,
+          presentacionId: l.presentacionId, cantidad: l.cantidad, modalidadConsumo: l.modalidadConsumo
+        })),
+        ...(f.lineas.length === 0 || this.lineaEnEdicionConDatos(f)
+          ? [{
+              productoId: f.esNuevo ? null : f.productoId,
+              descripcionNuevo: f.esNuevo ? f.descripcionNuevo : null,
+              presentacionId: f.presentacionId,
+              cantidad: f.cantidad ?? 0,
+              modalidadConsumo: f.modalidadConsumo as ModalidadConsumo
+            } satisfies DatosItem]
+          : [])
+      ]
     };
   }
 
@@ -221,12 +272,20 @@ export class CrearSolicitudComponent {
       this.borradorId.set(r.id);
       this.resultado.set(null);
       const guardado = this.contexto.borradorFormulario();
+      // Con una sola línea se carga en el editor; con varias, todas pasan al grid.
+      const unica = r.items.length === 1 ? r.items[0] : null;
+      const aLinea = (i: Requerimiento['items'][number]): LineaForm => ({
+        texto: i.productoId ? this.catalogo.producto(i.productoId)?.nombre ?? '' : i.descripcionNuevo ?? '',
+        productoId: i.productoId, esNuevo: i.esNuevo, descripcionNuevo: i.descripcionNuevo ?? '',
+        presentacionId: i.presentacionId, cantidad: i.cantidad, modalidadConsumo: i.modalidadConsumo
+      });
       this.form.set(guardado?.borradorId === r.id ? guardado.form : {
         ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
-        busqueda: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : '',
-        productoId: r.item.productoId, esNuevo: r.item.esNuevo, descripcionNuevo: r.item.descripcionNuevo ?? '',
-        presentacionId: r.item.presentacionId, cantidad: r.item.cantidad, modalidadConsumo: r.item.modalidadConsumo,
-        justificacion: r.justificacion, impactoClinico: r.impactoClinico
+        busqueda: unica?.productoId ? this.catalogo.producto(unica.productoId)?.nombre ?? '' : '',
+        productoId: unica?.productoId ?? null, esNuevo: unica?.esNuevo ?? false, descripcionNuevo: unica?.descripcionNuevo ?? '',
+        presentacionId: unica?.presentacionId ?? 1, cantidad: unica?.cantidad ?? null, modalidadConsumo: unica?.modalidadConsumo ?? '',
+        justificacion: r.justificacion, impactoClinico: r.impactoClinico,
+        lineas: unica ? [] : r.items.map(aLinea)
       });
     } catch {
       this.mensaje.set({ tipo: 'error', texto: 'No se encontró el requerimiento a corregir.' });
@@ -249,7 +308,8 @@ export class CrearSolicitudComponent {
     return {
       ubicacionId: this.usuarios?.actual().ubicacionId ?? 1,
       prioridadId: 2, origen: 'NECESIDAD', busqueda: '', productoId: null, esNuevo: false,
-      descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', justificacion: '', impactoClinico: ''
+      descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', justificacion: '', impactoClinico: '',
+      lineas: []
     };
   }
 

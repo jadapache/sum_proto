@@ -31,6 +31,7 @@
           }
         </ol>
         <app-guia-etapa [req]="req()!" />
+        <app-items-solicitud [req]="req()!" />
         @if (puedeCancelar()) {
           <div class="cancelar" data-testid="exp-cancelar">
             <input data-testid="exp-motivo-cancelar" placeholder="Motivo de la cancelación" [value]="motivoCancelacion()" (input)="motivoCancelacion.set($any($event.target).value)" />

@@ -10,6 +10,7 @@ import { RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
+import { cantidadTotal, esMultiItem } from '../domain/items-requerimiento';
 
 const CLAVE_RFQ = 'sum.rfq.v1';
 const CLAVE_OFERTAS = 'sum.ofertas.v1';
@@ -40,6 +41,9 @@ export class CotizacionService {
   async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
+    if (esMultiItem(r)) {
+      throw new ServicioError('ESTADO_INVALIDO', 'La cotización de solicitudes con varios insumos se habilita en el WI-023 (precios por línea).');
+    }
     if (r.etapa === 'APROBADO' && r.tipoCompraId == null && !r.cancelacion) {
       throw new ServicioError('TIPO_COMPRA_REQUERIDO', 'Asigna el tipo de compra antes de verificar y cotizar (RULE-030).');
     }
@@ -68,13 +72,13 @@ export class CotizacionService {
       const p = this.proveedor(id)!;
       this.outbox.encolar({
         requerimientoId, destinatario: p.correo, asunto: `Solicitud de cotización ${r.numero}`,
-        cuerpo: `Cotice ${r.item.cantidad} unidades de ${this.descripcion(r)} (${r.numero}).`
+        cuerpo: `Cotice los insumos de la solicitud ${r.numero}: ${this.descripcion(r)}.`
       });
     }
     await this.expediente.registrarDocumentoSistema(
       requerimientoId,
       { tipo: 'RFQ', titulo: `RFQ ${r.numero}`, entidadOrigen: rfq.id },
-      [`REQ-ID: ${r.numero}`, `Insumo: ${this.descripcion(r)}`, `Cantidad: ${r.item.cantidad}`,
+      [`REQ-ID: ${r.numero}`, `Insumos: ${this.descripcion(r)}`, `Cantidad total: ${cantidadTotal(r)}`,
         `Proveedores invitados: ${ids.map((i) => this.proveedor(i)!.nombre).join('; ')}`,
         `Enviada por: ${usuario}`, `Fecha: ${rfq.fechaEnvio}`]
     );
@@ -129,7 +133,7 @@ export class CotizacionService {
     const n = this.ofertasDe(requerimientoId).length;
     if (n < 1) throw new ServicioError('SIN_OFERTAS', 'No hay ofertas registradas para cerrar.');
     const nuevo = this.reqs.aplicar(requerimientoId, 'cerrarRecepcionOfertas', {
-      cantidadOfertas: n, esInsumoNuevo: r.item.esNuevo
+      cantidadOfertas: n, esInsumoNuevo: r.items.some((i) => i.esNuevo)
     }, undefined, { cantidadOfertas: n });
     this._rfqs.update((l) => l.map((x) => (x.requerimientoId === requerimientoId ? { ...x, fechaCierre: new Date().toISOString() } : x)));
     escribirJson(CLAVE_RFQ, this._rfqs());
@@ -144,7 +148,7 @@ export class CotizacionService {
   }
 
   private descripcion(r: Requerimiento): string {
-    return r.item.descripcionNuevo ?? `producto ${r.item.productoId}`;
+    return r.items.map((i) => `${i.descripcionNuevo ?? 'producto ' + i.productoId} x ${i.cantidad}`).join('; ');
   }
 
   private exigirCompras(): void {

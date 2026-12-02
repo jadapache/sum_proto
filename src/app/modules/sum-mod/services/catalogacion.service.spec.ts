@@ -19,9 +19,9 @@ const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncod
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const req = (productoId: number | null): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  item: productoId
+  items: [productoId
     ? { productoId, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
-    : { productoId: null, descripcionNuevo: 'Insumo nuevo', presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
+    : { productoId: null, descripcionNuevo: 'Insumo nuevo', presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }]
 });
 const oferta = { proveedorId: 2, valorUnitario: 10, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 };
 async function code(f: () => unknown): Promise<string> {

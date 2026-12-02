@@ -26,7 +26,7 @@ const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncod
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const nuevo: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Insumo nuevo para cirugía', impactoClinico: 'ALTO',
-  item: { productoId: null, descripcionNuevo: 'Cateter de prueba', presentacionId: 1, cantidad: 10, modalidadConsumo: 'PUNTUAL' }
+  items: [{ productoId: null, descripcionNuevo: 'Cateter de prueba', presentacionId: 1, cantidad: 10, modalidadConsumo: 'PUNTUAL' }]
 };
 const ofertaDe = (proveedorId: number, valorUnitario: number) => ({
   proveedorId, valorUnitario, ivaPct: 19, descuentoPct: 0, formaPago: 'Contado', tiempoEntregaDias: 5, garantia: '12 meses', validezDias: 30
@@ -139,7 +139,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
   it('insumo existente: al cerrar ofertas va directo a comparativo (TEST-012)', async () => {
     const cot = TestBed.inject(CotizacionService), flujo = TestBed.inject(AprobacionFlujoService);
     u.cambiar('solicitante');
-    const id = reqs.crear({ ...nuevo, item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' } }).id;
+    const id = reqs.crear({ ...nuevo, items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }] }).id;
     reqs.enviar(id);
     await firmarTodas(id);
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);

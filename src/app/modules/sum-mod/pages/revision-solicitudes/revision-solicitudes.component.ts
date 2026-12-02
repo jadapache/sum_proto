@@ -13,6 +13,8 @@ import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.component';
 import { VistaLista } from '../../shared/lista/vista-lista';
+import { ItemsSolicitudComponent } from '../../shared/items-solicitud/items-solicitud.component';
+import { cantidadTotal, resumenItems } from '../../domain/items-requerimiento';
 
 /**
  * Solicitudes por verificar (D-014, mnu_sum_proc_soli_spen). El Auxiliar/Profesional Junior y la Coord. de
@@ -22,7 +24,7 @@ import { VistaLista } from '../../shared/lista/vista-lista';
 @Component({
   selector: 'app-revision-solicitudes',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent, ItemsSolicitudComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './revision-solicitudes.component.html',
   styleUrl: '../../shared/estilos/pantalla.css'
@@ -53,11 +55,12 @@ export class RevisionSolicitudesComponent {
     this.revision.registros();
     return this.revision.enRevision().map((r) => ({
       req: r,
-      insumo: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '',
+      insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre),
       servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? ''
     }));
   });
   readonly vista = new VistaLista(() => this.filas());
+  readonly cantidadSolicitada = cantidadTotal;
 
   readonly seleccion = computed<Requerimiento | null>(() => this.filas().find((f) => f.req.id === this.seleccionId())?.req ?? null);
 
@@ -67,7 +70,7 @@ export class RevisionSolicitudesComponent {
     if (!r) return null;
     const reg = this.revision.registroDe(r.id);
     return {
-      existenciaSede: r.item.productoId ? this.inventario.existenciaTotal(r.item.productoId, r.sedeId) : 0,
+      existenciaSede: r.items.reduce((a, i) => a + (i.productoId ? this.inventario.existenciaTotal(i.productoId, r.sedeId) : 0), 0),
       existencia: this.revision.estado(r.id, 'EXISTENCIA'),
       homologo: this.revision.estado(r.id, 'HOMOLOGO'),
       confirmacion: reg.confirmacionServicio

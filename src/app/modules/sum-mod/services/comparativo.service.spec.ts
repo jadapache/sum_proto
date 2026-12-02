@@ -15,7 +15,7 @@ import { firmarTodas } from '../testing/firmas';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  item: { productoId: 1003, presentacionId: 1, cantidad: 10, modalidadConsumo: 'PUNTUAL' }
+  items: [{ productoId: 1003, presentacionId: 1, cantidad: 10, modalidadConsumo: 'PUNTUAL' }]
 };
 const of = (proveedorId: number, valorUnitario: number, ivaPct = 19, descuentoPct = 0) => ({
   proveedorId, valorUnitario, ivaPct, descuentoPct, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5

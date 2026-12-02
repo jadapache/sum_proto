@@ -12,6 +12,7 @@ import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.componen
 import { VistaLista } from '../../shared/lista/vista-lista';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
+import { resumenItems } from '../../domain/items-requerimiento';
 
 /**
  * FEATURE-028 Tipo de compra (mnu_req_proc_tic). Lista APROBADO sin tipo; Compras asigna uno del
@@ -50,7 +51,7 @@ export class TipoCompraComponent {
       .filter((r) => r.etapa === 'APROBADO' && r.tipoCompraId == null && this.exp.puedeVer(r, actor))
       .map((r) => ({
         req: r,
-        insumo: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '',
+        insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre),
         servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? ''
       }));
   });

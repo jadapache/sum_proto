@@ -7,6 +7,7 @@ import { RequerimientoContextService } from '../../../services/requerimiento-con
 import { RequerimientoService } from '../../../services/requerimiento.service';
 import { ServicioError } from '../../../services/servicio-error';
 import { UsuarioService } from '../../../services/usuario.service';
+import { resumenItems } from '../../../domain/items-requerimiento';
 
 /** Pestaña RFQ (API-009): Compras selecciona proveedores y envía la RFQ de un requerimiento APROBADO. */
 @Component({
@@ -24,7 +25,7 @@ import { UsuarioService } from '../../../services/usuario.service';
       <div class="content-card tarjeta-req" data-testid="fila-rfq">
         <div class="req-cab">
           <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
-          <span class="meta">{{ f.insumo }} · Cant. {{ f.req.item.cantidad }}</span>
+          <span class="meta">{{ f.insumo }} · Cant. {{ f.req.items[0].cantidad }}</span>
           <span class="espacio"></span>
           <span class="chip">{{ f.tipo ?? 'Tipo de compra sin asignar' }}</span>
         </div>
@@ -72,7 +73,7 @@ export class RfqTabComponent {
       .filter((r) => r.etapa === 'VERIFICADO' && this.exp.puedeVer(r, actor))
       .map((r) => ({
         req: r,
-        insumo: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '',
+        insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre),
         tipo: this.catalogo.tiposCompra().find((t) => t.id === r.tipoCompraId)?.nombre ?? null
       }));
   });

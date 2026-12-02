@@ -2,17 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AprobacionService } from './aprobacion.service';
 import { CatalogoService } from './catalogo.service';
-import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
+import { DatosItem, DatosRequerimiento, RequerimientoService, migrarRequerimientos } from './requerimiento.service';
+import { cantidadTotal } from '../domain/items-requerimiento';
 import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { DemoService } from './demo.service';
 
-function datos(over: Partial<DatosRequerimiento['item']> = {}, extra: Partial<DatosRequerimiento> = {}): DatosRequerimiento {
+function datos(over: Partial<DatosItem> = {}, extra: Partial<DatosRequerimiento> = {}): DatosRequerimiento {
   return {
     sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Necesidad del servicio',
     impactoClinico: 'ALTO',
-    item: { productoId: 1001, presentacionId: 3, cantidad: 10, modalidadConsumo: 'CONSTANTE', ...over },
+    items: [{ productoId: 1001, presentacionId: 3, cantidad: 10, modalidadConsumo: 'CONSTANTE', ...over }],
     ...extra
   };
 }
@@ -54,12 +55,12 @@ describe('RequerimientoService', () => {
 
   it('insumo nuevo se marca esNuevo (RULE-007)', () => {
     const r = svc.crear(datos({ productoId: null, descripcionNuevo: 'Insumo nuevo X' }));
-    expect(r.item.esNuevo).toBe(true);
+    expect(r.items[0].esNuevo).toBe(true);
   });
 
   it('se edita en BORRADOR y deja de editarse con la primera firma', () => {
     const r = svc.crear(datos());
-    expect(svc.editar(r.id, datos({ cantidad: 3 })).item.cantidad).toBe(3);
+    expect(svc.editar(r.id, datos({ cantidad: 3 })).items[0].cantidad).toBe(3);
     svc.enviar(r.id);
     svc.aplicar(r.id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
     expect(code(() => svc.editar(r.id, datos()))).toBe('ESTADO_INVALIDO');
@@ -79,7 +80,7 @@ describe('RequerimientoService', () => {
       svc.enviar(r.id);
       expect(svc.obtener(r.id).etapa).toBe('PENDIENTE_APROBACION');
       expect(svc.editable(svc.obtener(r.id))).toBe(true);
-      expect(svc.editar(r.id, datos({ productoId: 1002, cantidad: 80 })).item.cantidad).toBe(80);
+      expect(svc.editar(r.id, datos({ productoId: 1002, cantidad: 80 })).items[0].cantidad).toBe(80);
       expect(svc.obtener(r.id).etapa).toBe('PENDIENTE_APROBACION');
     });
 
@@ -141,5 +142,37 @@ describe('RequerimientoService', () => {
     const c = TestBed.inject(CatalogoService);
     expect(c.insumos().every((p) => p.tipoProducto === 3)).toBe(true);
     expect(c.insumos('paracetamol')).toHaveLength(0);
+  });
+
+  describe('solicitud con varios insumos (R-DCS 101-01, WI-022)', () => {
+    const dos = (): DatosRequerimiento => datos({}, { items: [
+      { productoId: 1001, presentacionId: 3, cantidad: 10, modalidadConsumo: 'CONSTANTE' },
+      { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
+    ] });
+
+    it('guarda todas las líneas, las evalúa por separado al enviar y suma la cantidad', () => {
+      const svc = TestBed.inject(RequerimientoService);
+      TestBed.inject(UsuarioService).cambiar('solicitante');
+      const r = svc.crear(dos());
+      expect(r.items).toHaveLength(2);
+      const env = svc.enviar(r.id);
+      expect(env.existencias).toHaveLength(2);
+      expect(cantidadTotal(env.requerimiento)).toBe(12);
+    });
+
+    it('rechaza un insumo repetido, una línea inválida y una lista vacía', () => {
+      const svc = TestBed.inject(RequerimientoService);
+      TestBed.inject(UsuarioService).cambiar('solicitante');
+      const repetido = datos({}, { items: [dos().items[0], { ...dos().items[0], cantidad: 3 }] });
+      expect(() => svc.crear(repetido)).toThrow(/no puede repetirse/);
+      expect(() => svc.crear(datos({}, { items: [dos().items[0], { ...dos().items[1], cantidad: 0 }] }))).toThrow();
+      expect(() => svc.crear(datos({}, { items: [] }))).toThrow();
+    });
+
+    it('una solicitud guardada con un solo insumo (item) pasa a la lista de insumos', () => {
+      const [r] = migrarRequerimientos([{ id: 'x', etapa: 'BORRADOR', estado: 'SOLICITADO', item: { productoId: 1001, cantidad: 4 } }]);
+      expect(r.items).toEqual([{ productoId: 1001, cantidad: 4 }]);
+      expect(r).not.toHaveProperty('item');
+    });
   });
 });

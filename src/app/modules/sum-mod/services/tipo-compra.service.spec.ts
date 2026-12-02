@@ -12,7 +12,7 @@ import { firmarTodas } from '../testing/firmas';
 
 const datos = (productoId: number, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  item: { productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' }
+  items: [{ productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' }]
 });
 async function code(p: Promise<unknown> | (() => unknown)): Promise<string> {
   try { await (typeof p === 'function' ? p() : p); } catch (e) { return (e as ServicioError).code; }

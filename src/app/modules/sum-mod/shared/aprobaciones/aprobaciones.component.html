@@ -43,7 +43,7 @@
                 @for (f of vista.visibles(); track f.req.id) {
                   <tr [class.sel]="f.req.id === seleccionId()" data-testid="fila-pendiente" (click)="seleccionar(f.req.id)">
                     <td>{{ f.req.numero }}</td><td>{{ f.insumo }}</td><td>{{ f.servicio }}</td>
-                    <td class="n">{{ f.req.item.cantidad }}</td><td class="n">{{ f.existencia }}</td>
+                    <td class="n">{{ f.cantidad }}</td><td class="n">{{ f.existencia }}</td>
                   </tr>
                 }
               </tbody>
@@ -54,10 +54,8 @@
           @if (seleccionada(); as s) {
             <h3 class="card-title">{{ s.req.numero }}</h3>
             <dl>
-              <dt>Insumo</dt><dd>{{ s.insumo }}{{ s.req.item.esNuevo ? ' (no codificado)' : '' }}</dd>
+              <dt>Insumos</dt><dd>{{ s.req.items.length }} {{ s.req.items.length === 1 ? 'línea' : 'líneas' }}</dd>
               <dt>Servicio / sede</dt><dd>{{ s.servicio }} ({{ s.req.sedeId }})</dd>
-              <dt>Cantidad</dt><dd>{{ s.req.item.cantidad }} — {{ s.req.item.modalidadConsumo }}</dd>
-              <dt>Existencia en sede</dt><dd>{{ s.existencia }}</dd>
               <dt>Impacto clínico</dt><dd>{{ s.req.impactoClinico }}</dd>
               <dt>Justificación</dt><dd>{{ s.req.justificacion }}</dd>
               @if (pestana() === 'sobrecosto') {
@@ -65,6 +63,7 @@
                 <dd data-testid="just-sobrecosto">{{ justificacionSobrecosto() ?? 'Sin justificación registrada.' }}</dd>
               }
             </dl>
+            <app-items-solicitud [req]="s.req" [conExistencia]="true" />
             @if (detalleComparativo(); as c) {
               <h4>Comparativo</h4>
               <table class="data-table" data-testid="comparativo-detalle">

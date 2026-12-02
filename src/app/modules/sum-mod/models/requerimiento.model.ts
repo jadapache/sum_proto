@@ -9,7 +9,7 @@ import {
 } from './enums';
 import { EstadoFlujo, MarcaCancelacion } from '../domain/flujo-compras';
 
-/** A19: Requerimiento / RequerimientoItem. PROPUESTO: 1 ítem por requerimiento (A29). */
+/** A19: línea del requerimiento (formato R-DCS 101-01: una solicitud trae uno o varios insumos, D-014). */
 export interface RequerimientoItem {
   productoId: number | null;
   descripcionNuevo: string | null;
@@ -36,7 +36,8 @@ export interface Requerimiento {
   etapa: Etapa;
   /** Marca de cierre por cancelación (solo el Servicio); no cambia el estado. */
   cancelacion: MarcaCancelacion | null;
-  item: RequerimientoItem;
+  /** Insumos solicitados (grid del formato R-DCS 101-01); siempre al menos uno. */
+  items: RequerimientoItem[];
   solicitanteUsuario: string;
   fechaRegistro: string;
   fechaModifica: string;

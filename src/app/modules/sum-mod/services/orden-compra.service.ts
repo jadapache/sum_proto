@@ -14,6 +14,7 @@ import { RequerimientoService } from './requerimiento.service';
 import { RevisionService } from './revision.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
+import { cantidadTotal } from '../domain/items-requerimiento';
 
 const CLAVE = 'sum.oc.v1';
 const CLAVE_SEQ = 'sum.oc.seq.v1';
@@ -41,9 +42,10 @@ export class OrdenCompraService {
 
   /** Producto codificado del requerimiento: el existente o el creado por catalogación (WI-005). */
   productoDe(r: Requerimiento): { id: number; nombre: string } | null {
-    if (r.item.productoId != null) {
-      const p = PRODUCTOS.find((x) => x.id === r.item.productoId);
-      return { id: r.item.productoId, nombre: p?.nombre ?? String(r.item.productoId) };
+    const linea = r.items[0]; // hasta el WI-023 la OC cubre una sola línea
+    if (linea?.productoId != null) {
+      const p = PRODUCTOS.find((x) => x.id === linea.productoId);
+      return { id: linea.productoId, nombre: p?.nombre ?? String(linea.productoId) };
     }
     const c = this.catalogacion.codigoDe(r.id);
     return c ? { id: c.id, nombre: c.nombre } : null;
@@ -76,7 +78,7 @@ export class OrdenCompraService {
       }
       this.exigirCodigoActivoYAsociado(prod.id, sede, d.proveedorId, true);
       ({ proveedorId, valorUnitario, ivaPct } = d);
-      valorTotal = Math.round(valorUnitario * r.item.cantidad * (1 + ivaPct / 100));
+      valorTotal = Math.round(valorUnitario * cantidadTotal(r) * (1 + ivaPct / 100));
     } else {
       const sel = this.comparativo.seleccionDe(requerimientoId);
       if (!sel || !prod) throw new ServicioError('PRECONDICION_NO_CUMPLIDA', 'Falta adjudicación o código del insumo (RULE-016).');
@@ -84,13 +86,13 @@ export class OrdenCompraService {
       const oferta = this.cot.ofertasDe(requerimientoId).find((o) => o.id === sel.ofertaId);
       if (!oferta) throw new ServicioError('NO_ENCONTRADO', 'No se encontró la oferta adjudicada.');
       proveedorId = sel.proveedorId; valorUnitario = oferta.valorUnitario; ivaPct = oferta.ivaPct;
-      valorTotal = this.comparativo.valorComparable(oferta, r.item.cantidad, 'TOTAL_IVA_DESCUENTO');
+      valorTotal = this.comparativo.valorComparable(oferta, cantidadTotal(r), 'TOTAL_IVA_DESCUENTO');
     }
     const previa = this.ordenDe(requerimientoId);
     if (previa?.estado === 'EMITIDA') throw new ServicioError('ESTADO_INVALIDO', 'La OC ya fue emitida.');
     const oc: OrdenCompra = {
       id: previa?.id ?? crypto.randomUUID(), numero: null, requerimientoId, requerimientoNumero: r.numero,
-      productoId: prod.id, insumo: prod.nombre, cantidad: r.item.cantidad, cantidadRecibida: 0, proveedorId,
+      productoId: prod.id, insumo: prod.nombre, cantidad: cantidadTotal(r), cantidadRecibida: 0, proveedorId,
       valorUnitario, ivaPct, valorTotal, origen,
       estado: 'BORRADOR', sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: null,
       usuario: this.usuarios.actual().usuario, fecha: new Date().toISOString()

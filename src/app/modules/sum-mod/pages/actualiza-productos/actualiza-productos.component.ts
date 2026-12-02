@@ -10,6 +10,7 @@ import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { etiquetaEstado } from '../../domain/migracion-estados';
+import { resumenItems } from '../../domain/items-requerimiento';
 
 /**
  * FEATURE-015..017 Actualiza productos (mnu_sum_conf_actp): desde ADJUDICADO se continúa (catalogación o
@@ -43,7 +44,7 @@ import { etiquetaEstado } from '../../domain/migracion-estados';
               <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
               <span class="meta">{{ f.insumo }} · {{ f.proveedor }}</span>
               <span class="espacio"></span>
-              <span class="chip">{{ f.req.item.productoId ? 'Insumo codificado: asociar proveedor' : 'Insumo nuevo: crear código' }}</span>
+              <span class="chip">{{ f.req.items[0].productoId ? 'Insumo codificado: asociar proveedor' : 'Insumo nuevo: crear código' }}</span>
               @if (puedeContinuar()) { <button type="button" class="pri" data-testid="btn-continuar" (click)="continuar(f.req.id)">Continuar</button> }
             </div>
           } @empty { <p class="vacio" data-testid="sin-adjudicados">No hay requerimientos adjudicados.</p> }
@@ -64,7 +65,7 @@ import { etiquetaEstado } from '../../domain/migracion-estados';
                   <label class="campo">Código de barras<input data-testid="in-barras" (input)="set('codigoBarras', $event)" /></label>
                   <label class="campo ancho2">Nombre<input data-testid="in-nombre" [value]="f.insumo" (input)="set('nombre', $event)" /></label>
                   <p class="vacio ancho4">Se activará en {{ sedes }} y se asociará al proveedor adjudicado en una sola operación.</p>
-                  <div class="acciones-form"><button type="button" class="pri" data-testid="btn-crear-codigo" (click)="crear(f.req.id, f.insumo, f.req.item.presentacionId)">Crear código</button></div>
+                  <div class="acciones-form"><button type="button" class="pri" data-testid="btn-crear-codigo" (click)="crear(f.req.id, f.insumo, f.req.items[0].presentacionId)">Crear código</button></div>
                 </div>
               }
             </div>
@@ -113,7 +114,7 @@ export class ActualizaProductosComponent {
     const provId = this.comparativo.seleccionDe(r.id)?.proveedorId;
     return {
       req: r,
-      insumo: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '',
+      insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre),
       proveedor: provId ? this.cot.proveedor(provId)?.nombre ?? String(provId) : 'Sin adjudicar'
     };
   }

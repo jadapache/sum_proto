@@ -11,7 +11,7 @@ describe('InformesRequisicionesComponent (panel de filtros y paginación, WI-014
     await TestBed.inject(DemoService).restablecer();
     TestBed.inject(RequerimientoService).crear({
       sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-      item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
+      items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }]
     });
   });
 

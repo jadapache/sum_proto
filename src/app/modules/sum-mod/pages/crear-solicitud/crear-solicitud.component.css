@@ -31,3 +31,12 @@ button.sec { background: #fff; color: #24354e; border: 1px solid #dee1e4; }
 .lateral { display: flex; flex-direction: column; gap: 12px; }
 .resultado h3 { margin: 0 0 6px; font-size: 15px; }
 .resultado p { margin: 4px 0; font-size: 12px; }
+
+.etiqueta { font-size: 12px; font-weight: 600; color: #24354e; margin-bottom: 4px; }
+.grid-items { width: 100%; border-collapse: collapse; font-size: 12px; }
+.grid-items th, .grid-items td { border: 1px solid #dee1e4; padding: 6px 8px; text-align: left; }
+.grid-items th { background: #f1f5f9; color: #24354e; }
+.grid-items .n { text-align: right; }
+.chip { margin-left: 6px; padding: 1px 6px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 10px; }
+.acciones.izq { justify-content: flex-start; }
+button.peq { height: 26px; padding: 0 10px; }

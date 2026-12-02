@@ -40,6 +40,27 @@
             </label>
           </div>
 
+          @if (form().lineas.length) {
+            <div data-testid="grid-lineas">
+              <div class="etiqueta">Insumos solicitados ({{ form().lineas.length }}) · Formato R-DCS 101-01</div>
+              <table class="grid-items">
+                <thead><tr><th>#</th><th>Insumo</th><th>Presentación</th><th class="n">Cantidad</th><th>Modalidad</th><th></th></tr></thead>
+                <tbody>
+                  @for (l of form().lineas; track $index) {
+                    <tr data-testid="linea">
+                      <td>{{ $index + 1 }}</td>
+                      <td>{{ l.texto }}@if (l.esNuevo) { <span class="chip">no codificado</span> }</td>
+                      <td>{{ nombrePresentacion(l.presentacionId) }}</td>
+                      <td class="n">{{ l.cantidad }}</td>
+                      <td>{{ l.modalidadConsumo === 'CONSTANTE' ? 'Constante' : 'Puntual' }}</td>
+                      <td><button type="button" class="sec peq" data-testid="quitar-linea" (click)="quitarLinea($index)">Quitar</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
           <div class="row">
             <label class="check">
               <input type="checkbox" data-testid="chk-nuevo" [checked]="form().esNuevo" (change)="onNuevo($event)" />
@@ -97,6 +118,10 @@
             </label>
           </div>
 
+          <div class="acciones izq">
+            <button type="button" class="sec" data-testid="btn-agregar-linea" (click)="agregarLinea()">Agregar insumo a la lista</button>
+          </div>
+
           <label>Justificación
             <textarea rows="3" maxlength="2000" data-testid="justificacion" [class.invalido]="tieneError('justificacion')"
               [value]="form().justificacion" (input)="onTexto('justificacion', $event)"></textarea>
@@ -116,9 +141,9 @@
           <div class="card resultado" data-testid="resultado-envio">
             <h3>{{ r.requerimiento.numero }}</h3>
             <p>Estado: <strong>{{ r.requerimiento | estadoFlujo }}</strong></p>
+            <app-items-solicitud [req]="r.requerimiento" [conExistencia]="true" />
             <p>
-              Existencia en sede: <strong>{{ r.existencia }}</strong> de {{ r.requerimiento.item.cantidad }} solicitadas (informativo).
-              La solicitud queda <strong>Pendiente</strong> de firmas; Compras valida las existencias en la revisión.
+              La solicitud queda <strong>Solicitada</strong> a la espera de las cuatro firmas; Compras valida las existencias cuando esté aprobada.
             </p>
             <button type="button" class="sec" data-testid="btn-expediente" (click)="contexto.abrirExpediente(r.requerimiento.id)">Ver expediente</button>
             <button type="button" class="sec" data-testid="btn-nueva" (click)="nueva()">Nueva solicitud</button>
