@@ -36,12 +36,15 @@ export class CotizacionService {
   rfqDe(requerimientoId: string): Rfq | undefined { return this._rfqs().find((r) => r.requerimientoId === requerimientoId); }
   ofertasDe(requerimientoId: string): Oferta[] { return this._ofertas().filter((o) => o.requerimientoId === requerimientoId); }
 
-  /** API-009: APROBADO + tipo de compra + ≥ 1 proveedor (RULE-005/006/030) → TR-10. */
+  /** API-009: VERIFICADO + tipo de compra + ≥ 1 proveedor (RULE-005/006/030) → TR-10. */
   async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (r.etapa !== 'APROBADO' || r.cancelacion) {
-      throw new ServicioError('ESTADO_INVALIDO', `La RFQ solo se envía con el requerimiento APROBADO (actual: ${r.estado}).`);
+    if (r.etapa === 'APROBADO' && r.tipoCompraId == null && !r.cancelacion) {
+      throw new ServicioError('TIPO_COMPRA_REQUERIDO', 'Asigna el tipo de compra antes de verificar y cotizar (RULE-030).');
+    }
+    if (r.etapa !== 'VERIFICADO' || r.cancelacion) {
+      throw new ServicioError('ESTADO_INVALIDO', `La RFQ solo se envía con el requerimiento VERIFICADO (actual: ${r.etapa}).`);
     }
     if (r.tipoCompraId == null) {
       throw new ServicioError('TIPO_COMPRA_REQUERIDO', 'Asigna el tipo de compra antes de enviar la RFQ (RULE-030).');

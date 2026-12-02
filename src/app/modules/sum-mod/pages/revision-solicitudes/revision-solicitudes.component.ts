@@ -15,7 +15,7 @@ import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.componen
 import { VistaLista } from '../../shared/lista/vista-lista';
 
 /**
- * Solicitudes En Revisión (D-011, mnu_sum_proc_soli_spen). El Auxiliar/Profesional Junior y la Coord. de
+ * Solicitudes por verificar (D-014, mnu_sum_proc_soli_spen). El Auxiliar/Profesional Junior y la Coord. de
  * Planeación e Insumos Médicos validan existencias u homólogo; Compras registra la confirmación del servicio y
  * decide la salida: existencias (Recibido), homólogo (Enviado) o cotización.
  */
@@ -98,7 +98,7 @@ export class RevisionSolicitudesComponent {
     this.ejecutar((r) => {
       const n = this.revision.cerrar(r.id, camino);
       if (camino === 'COTIZACION') {
-        return `${r.numero}: continúa por cotización. Asigna el tipo de compra y envía la RFQ.`;
+        return `${r.numero}: queda Verificada. Envía la RFQ en Cotizaciones.`;
       }
       this.seleccionId.set(null);
       return `${n.numero}: revisión cerrada por ${camino === 'EXISTENCIA' ? 'existencias' : 'homólogo'}.`;

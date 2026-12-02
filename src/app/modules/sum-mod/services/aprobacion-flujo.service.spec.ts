@@ -64,7 +64,7 @@ describe('AprobacionFlujoService', () => {
     await flujo.decidir(id, 2, 'APROBAR');
     const correos = outbox.porRequerimiento(id);
     expect(correos).toHaveLength(1);
-    expect(correos[0].asunto).toContain('En Revisión');
+    expect(correos[0].asunto).toContain('queda Aprobada');
   });
 
   it('TEST-008: un rol incorrecto no puede firmar (ROL_NO_AUTORIZADO) y nada cambia', async () => {
@@ -95,6 +95,7 @@ describe('AprobacionFlujoService', () => {
       u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
       u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
       reqs.aplicar(id, 'asignarTipoCompra', { tipoCompraId: 1 });
+      reqs.aplicar(id, 'verificar', { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: 1 });
       reqs.aplicar(id, 'enviarRFQ', { rfqValida: true, tipoCompraId: 1 });
       reqs.aplicar(id, 'cerrarRecepcionOfertas', { cantidadOfertas: 2, esInsumoNuevo: false });
       reqs.aplicar(id, 'solicitarSobrecosto', { seleccionEsMenorValor: false, justificacion: 'Calidad' });

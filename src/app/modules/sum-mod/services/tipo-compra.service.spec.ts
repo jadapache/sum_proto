@@ -30,13 +30,14 @@ describe('Tipo de compra (TEST-040, RULE-030)', () => {
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
   });
 
-  it('RFQ sin tipo de compra → TIPO_COMPRA_REQUERIDO; con tipo asignado por Compras → EN_COTIZACION', async () => {
+  it('Verificar sin tipo de compra → VALIDACION; con tipo asignado por Compras → EN_COTIZACION', async () => {
     u.cambiar('compras');
     expect(reqs.obtener(id).etapa).toBe('APROBADO');
-    expect(await code(() => reqs.aplicar(id, 'enviarRFQ', { rfqValida: true, tipoCompraId: reqs.obtener(id).tipoCompraId }))).toBe('TIPO_COMPRA_REQUERIDO');
+    expect(await code(() => reqs.aplicar(id, 'verificar', { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: reqs.obtener(id).tipoCompraId }))).toBe('VALIDACION');
     const a = reqs.asignarTipoCompra(id, 2);
     expect(a.tipoCompraId).toBe(2);
     expect(a.etapa).toBe('APROBADO');
+    reqs.aplicar(id, 'verificar', { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: a.tipoCompraId });
     expect(reqs.aplicar(id, 'enviarRFQ', { rfqValida: true, tipoCompraId: a.tipoCompraId }).etapa).toBe('EN_COTIZACION');
   });
 

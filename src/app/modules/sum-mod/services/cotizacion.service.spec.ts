@@ -11,6 +11,7 @@ import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { DatosOferta } from '../models/cotizacion.model';
+import { verificar } from '../testing/verificacion';
 
 const datos = (productoId: number | null, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -58,6 +59,8 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     const id = await aprobado(1003);
     expect(await code(() => cot.enviarRfq(id, [1]))).toBe('TIPO_COMPRA_REQUERIDO');
     reqs.asignarTipoCompra(id, 2);
+    expect(await code(() => cot.enviarRfq(id, [1]))).toBe('ESTADO_INVALIDO'); // falta verificar la solicitud
+    verificar(id);
     expect(await code(() => cot.enviarRfq(id, []))).toBe('VALIDACION');
   });
 
@@ -71,6 +74,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
   it('envía RFQ: EN_COTIZACION, outbox, documento RFQ en expediente y bitácora', async () => {
     const id = await aprobado(1003);
     reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [1, 2]);
     expect(reqs.obtener(id).etapa).toBe('EN_COTIZACION');
     expect(TestBed.inject(CorreoOutboxService).porRequerimiento(id).filter((c) => !c.asunto.includes('firmada'))).toHaveLength(2);
@@ -81,6 +85,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
   it('oferta de proveedor no invitado → PROVEEDOR_NO_INVITADO; invitada queda en expediente', async () => {
     const id = await aprobado(1003);
     reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [1]);
     expect(await code(() => cot.registrarOferta(id, oferta(2)))).toBe('PROVEEDOR_NO_INVITADO');
     await cot.registrarOferta(id, oferta(1));
@@ -92,6 +97,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
   it('cerrar sin ofertas → SIN_OFERTAS; con ofertas e insumo existente → EN_COMPARATIVO (TR-12)', async () => {
     const id = await aprobado(1003);
     reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [1]);
     expect(await code(() => cot.cerrarOfertas(id))).toBe('SIN_OFERTAS');
     await cot.registrarOferta(id, oferta(1));
@@ -102,6 +108,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
   it('insumo nuevo → EN_VALIDACION_TECNICA (TR-11)', async () => {
     const id = await aprobado(null);
     reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [1]);
     await cot.registrarOferta(id, oferta(1));
     expect(cot.cerrarOfertas(id).etapa).toBe('EN_VALIDACION_TECNICA');

@@ -55,8 +55,10 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
     }
     case 'APROBADO':
       return ctx.tipoCompraId == null
-        ? g('Compras debe asignar el tipo de compra antes de enviar la RFQ.', 'Tipo de compra', { ruta: `${REQ} › Tipo de Compra` })
-        : g('Compras puede enviar la solicitud de cotización (RFQ) a los proveedores.', 'Envío de la RFQ', { ruta: `${SUM} › Cotizaciones`, pestana: 'RFQ' });
+        ? g('Compras debe asignar el tipo de compra y, con la Coord. de Planeación, verificar la solicitud.', 'Tipo de compra', { ruta: `${REQ} › Tipo de Compra` })
+        : g('Compras y la Coord. de Planeación e Insumos Médicos deben verificar la solicitud (existencias y homólogo).', 'Verificación', { ruta: `${SUM} › Revisión de solicitudes` });
+    case 'VERIFICADO':
+      return g('Verificada: Compras puede enviar la solicitud de cotización (RFQ) a los proveedores.', 'Envío de la RFQ', { ruta: `${SUM} › Cotizaciones`, pestana: 'RFQ' });
     case 'EN_COTIZACION':
       return g('Registra las ofertas de los proveedores invitados y cierra la recepción.', 'Registro de ofertas', { ruta: `${SUM} › Cotizaciones`, pestana: 'Ofertas' });
     case 'EN_VALIDACION_TECNICA':

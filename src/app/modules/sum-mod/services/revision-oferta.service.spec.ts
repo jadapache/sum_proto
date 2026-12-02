@@ -10,6 +10,7 @@ import { DatosRequerimiento, RequerimientoService } from './requerimiento.servic
 import { RevisionOfertaService } from './revision-oferta.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
+import { verificar } from '../testing/verificacion';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -38,6 +39,7 @@ describe('RevisionOfertaService (Cotización, D-011)', () => {
     u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('junior'); reqs.asignarTipoCompra(id, 2); // el Profesional Junior también opera la cotización
+    verificar(id);
     await cot.enviarRfq(id, [1, 2]);
     ofertaIds = [];
     for (const o of [oferta(1, 120), oferta(2, 100)]) {

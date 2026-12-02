@@ -99,6 +99,20 @@ Reemplaza la máquina de 20 estados por 5 (Pendiente, En Revisión, Cotización,
 | WI-019 | Enviado y Recibido: OC, seguimiento, ingreso a Bodega, informes y cierre |
 | WI-020 | Cierre: specs, guion de demo, README y trazabilidad |
 
+## RM-013: Cambio funcional y UX (D-014)
+
+Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orden de Compra, Recibido) y rediseño de Crear solicitud, bandeja, aprobación y Expediente según `cambioFuncional.md`.
+
+| WI | Alcance |
+|---|---|
+| WI-021 | Modelo: siete estados, etapa Verificado y migración |
+| WI-022 | Crear solicitud: formulario en la card, tipo de producto y buscador con existencias y antecedentes |
+| WI-023 | Atención del paciente (cirugía) y datos del solicitante |
+| WI-024 | Bandeja: prioridad, orden y filtro por tipo de producto |
+| WI-025 | Aprobación masiva, roles aprobadores y homólogo en pendientes |
+| WI-026 | Expediente con etapas y badge de estado siempre visibles |
+| WI-027 | Formularios sin desplazamientos |
+
 ## Dependencias entre candidatos
 014A → 014B → 014C → 015 → 016A → 016B → 017 → 018 → 020; 019 depende de las pantallas 007–018; 021 independiente.
 

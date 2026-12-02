@@ -42,9 +42,9 @@ Recorrido reproducible del prototipo de punta a punta. Todo corre en el navegado
 
 ## Recorrido C — Existencias o homólogo (sin cotización)
 
-1. **Servicio solicitante**: solicitar un insumo (p. ej. *Guantes de nitrilo talla M*) y completar las firmas (Profesional Junior de Compras y Gerencia) → En Revisión.
-2. **Compras** y **Coord. de Planeación e Insumos Médicos**: validar existencias; Compras registra la confirmación del servicio (puede ser por WhatsApp, con nota) → cierra por existencias (Recibido).
-3. Si no hay existencia pero hay homólogo: validarlo igual y cerrar por homólogo → Orden de compra, con proveedor y valor definidos por Compras (sin cotización ni adjudicación) → Enviado.
+1. **Servicio solicitante**: solicitar un insumo (p. ej. *Guantes de nitrilo talla M*) y completar las firmas (Profesional Junior de Compras y Gerencia) → Aprobado.
+2. **Compras** y **Coord. de Planeación e Insumos Médicos**: validar existencias; Compras registra la confirmación del servicio (puede ser por WhatsApp, con nota) → cierra por existencias (Recibido). Para cotizar, además asigna el tipo de compra (Requisiciones) y elige «Cotizar»: la solicitud queda Verificada y solo entonces se envía la RFQ.
+3. Si no hay existencia pero hay homólogo: validarlo igual y cerrar por homólogo → Orden de compra, con proveedor y valor definidos por Compras (sin cotización ni adjudicación) → Orden de Compra.
 
 ## Recorrido D — Cancelación (opcional)
 

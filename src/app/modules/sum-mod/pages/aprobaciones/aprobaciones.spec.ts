@@ -123,6 +123,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
   it('TEST-019 (UI): Gerencia rechaza el sobrecosto desde la pestaña y vuelve a EN_COMPARATIVO', async () => {
     reqs.aplicar(id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
     reqs.aplicar(id, 'aprobar', { nivelActual: 2, nivelesActivos: [1, 2] });
+    reqs.aplicar(id, 'verificar', { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: 1 });
     reqs.aplicar(id, 'enviarRFQ', { rfqValida: true, tipoCompraId: 1 });
     reqs.aplicar(id, 'cerrarRecepcionOfertas', { cantidadOfertas: 2, esInsumoNuevo: false });
     reqs.aplicar(id, 'solicitarSobrecosto', { seleccionEsMenorValor: false, justificacion: 'Calidad' }, undefined, { justificacion: 'Calidad superior' });

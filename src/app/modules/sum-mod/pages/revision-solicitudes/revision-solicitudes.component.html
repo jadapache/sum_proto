@@ -14,7 +14,7 @@
       <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: validan el Auxiliar o Profesional Junior de Compras y la Coord. de Planeación e Insumos Médicos.</div>
     }
     <app-filtros-lista [vista]="vista" />
-    <app-tarjeta-resultados titulo="Solicitudes En Revisión" pista="Selecciona una para validar" vacio="No hay solicitudes en revisión." vacioTestid="sin-revision"
+    <app-tarjeta-resultados titulo="Solicitudes por verificar" pista="Selecciona una para validar" vacio="No hay solicitudes en revisión." vacioTestid="sin-revision"
       [total]="vista.filtradas().length" [(pagina)]="vista.pagina" [(porPagina)]="vista.porPagina">
       <table class="data-table" data-testid="tabla-revision">
         <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th>Cantidad</th></tr></thead>

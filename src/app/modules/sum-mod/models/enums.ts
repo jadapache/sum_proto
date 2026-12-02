@@ -1,7 +1,7 @@
 /** Enums del dominio (A16 state-machine, A19 data-dictionary, A14 actores). */
 
 /**
- * Etapas internas del requerimiento: pasos dentro de los cinco estados oficiales (D-011, ver `flujo-compras.ts`).
+ * Etapas internas del requerimiento: pasos dentro de los siete estados oficiales (D-014, ver `flujo-compras.ts`).
  * El estado vigente es siempre uno de los cinco; la etapa solo indica el paso en curso (p. ej. comparativo, OC emitida).
  */
 export const ETAPAS = [
@@ -9,6 +9,7 @@ export const ETAPAS = [
   'ENVIADO',
   'PENDIENTE_APROBACION',
   'APROBADO',
+  'VERIFICADO',
   'ATENDIDO',
   'EN_COTIZACION',
   'EN_VALIDACION_TECNICA',

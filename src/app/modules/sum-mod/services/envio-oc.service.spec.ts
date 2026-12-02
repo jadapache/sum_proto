@@ -16,6 +16,7 @@ import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { validarPdf } from '../domain/pdf';
 import { revisarOferta } from '../testing/revision-oferta';
+import { verificar } from '../testing/verificacion';
 
 async function codigo(f: () => unknown): Promise<string> {
   try { await f(); } catch (e) { return (e as ServicioError).code; }
@@ -42,6 +43,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, { proveedorId: 2, valorUnitario: 100, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });
     cot.cerrarOfertas(id);

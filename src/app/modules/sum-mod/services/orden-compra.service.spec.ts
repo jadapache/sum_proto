@@ -13,6 +13,7 @@ import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { DetalleOcDuplicada, ParametrosOC } from '../models/orden-compra.model';
 import { revisarOferta } from '../testing/revision-oferta';
+import { verificar } from '../testing/verificacion';
 
 const req = (productoId: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -39,6 +40,7 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, oferta);
     cot.cerrarOfertas(id);

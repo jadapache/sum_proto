@@ -10,6 +10,7 @@ import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { DatosDocumentacion, ValidacionTecnicaService } from './validacion-tecnica.service';
+import { verificar } from '../testing/verificacion';
 
 const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
@@ -38,6 +39,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
     u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [1]);
     await cot.registrarOferta(id, { proveedorId: 1, valorUnitario: 10, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });
     cot.cerrarOfertas(id);

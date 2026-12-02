@@ -4,7 +4,7 @@ import {
   ContextoTransicion, EventoRequerimiento, EtapasRequerimiento, ResultadoTransicion, TransicionError
 } from '../domain/etapas-requerimiento';
 import { estadoDeEtapa, EstadoAnterior, migrarEstado } from '../domain/migracion-estados';
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS } from '../models/enums';
+import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS, Etapa } from '../models/enums';
 import { Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
 import { CatalogoService } from './catalogo.service';
@@ -47,7 +47,8 @@ export interface ResultadoEnvio {
 export function migrarRequerimientos(datos: unknown[]): Requerimiento[] {
   return datos.map((d) => {
     const { devuelto: _d, motivoDevolucion: _m, nivelDevolucion: _n, ...r } = d as Record<string, unknown>;
-    if (typeof r['etapa'] === 'string') return r as unknown as Requerimiento;
+    // Datos del modelo de etapas: el estado oficial se recalcula de la etapa (D-014 cambió el vocabulario).
+    if (typeof r['etapa'] === 'string') return { ...r, estado: estadoDeEtapa(r['etapa'] as Etapa) } as unknown as Requerimiento;
     const m = migrarEstado(r['estado'] as EstadoAnterior);
     return {
       ...r,
@@ -95,7 +96,7 @@ export class RequerimientoService {
       origen: datos.origen,
       justificacion: datos.justificacion.trim(),
       impactoClinico: datos.impactoClinico,
-      estado: 'PENDIENTE',
+      estado: 'SOLICITADO',
       etapa: 'BORRADOR',
       cancelacion: null,
       item: this.armarItem(datos),
@@ -205,8 +206,7 @@ export class RequerimientoService {
     const ahora = new Date().toISOString();
     const nuevo: Requerimiento = {
       ...actual,
-      // Homólogo confirmado: la OC se prepara ya en Enviado (flujo-compras). Los estados solo avanzan.
-      estado: evento === 'confirmarHomologo' ? 'ENVIADO' : estadoDeEtapa(res.destino),
+      estado: estadoDeEtapa(res.destino),
       etapa: res.destino,
       cancelacion: res.cancelacion
         ? { fecha: ahora, motivo: (ctx.motivo ?? '').trim(), actor: this.usuarios.actor(), usuario }

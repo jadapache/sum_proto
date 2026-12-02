@@ -28,20 +28,22 @@ El prototipo admite navegación para cualquiera de los submenús de los módulos
 - **Contratos (`con-mod`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
 - **Administración de Aplicación (`apl-mod`)**: División política internacional, Documentos y valores de pago, Numeración.
 
-### Proceso de compra (cinco estados, D-011)
+### Proceso de compra (siete estados, D-014)
 
 ```
-Pendiente → En Revisión → Cotización → Enviado → Recibido
- (firmas)    (existencias,   (RFQ, ofertas,   (OC emitida  (ingreso en
-              homólogo o      revisión,         y enviada)   Bodega)
-              cotización)     adjudicación)
+Solicitado → Aprobado → Verificado → Cotizado → Producto Creado → Orden de Compra → Recibido
+ (firmas)    (existencias,  (Compras y    (RFQ, ofertas,  (código de un    (OC emitida y    (ingreso en
+              homólogo,      Coordinación  revisión,        insumo nuevo)    enviada)         Bodega)
+              tipo compra)   validan)      adjudicación)
 ```
 
-- **Pendiente**: la solicitud recibe las firmas (Profesional Junior de Compras y Gerencia); la última la pasa a En Revisión.
-- **En Revisión**: Compras valida existencias o homólogo con la Coord. de Planeación e Insumos Médicos y confirma con el servicio. Salidas: existencias (Recibido), homólogo (OC, Enviado) o cotización.
-- **Cotización**: la oferta no se selecciona sin concepto favorable de la Coord. y del Especialista y confirmación del servicio.
+- **Solicitado**: el Servicio registra y envía; la solicitud recibe las firmas (Profesional Junior de Compras y Gerencia).
+- **Aprobado**: Compras valida existencias o homólogo con la Coord. de Planeación e Insumos Médicos, confirma con el servicio y asigna el tipo de compra. Salidas: existencias (Recibido), homólogo (OC) o verificación para cotizar.
+- **Verificado**: Compras y la Coordinación validaron y hay tipo de compra; solo así se envía la RFQ.
+- **Cotizado**: la oferta no se selecciona sin concepto favorable de la Coord. y del Especialista y confirmación del servicio.
+- **Producto Creado**: solo para insumos nuevos (catalogación del código).
 - No hay devolución ni rechazo. Solo el Servicio solicitante cancela, antes de emitir la OC, y la cancelación es una marca de cierre, no un estado.
-- Las pantallas muestran estos cinco nombres; internamente el sistema conserva el estado detallado (visible al pasar el cursor sobre la etiqueta). `Requerimiento.estado` es siempre uno de los cinco (`domain/flujo-compras.ts`); `etapa` guarda el paso interno dentro del estado (`domain/etapas-requerimiento.ts`) y `domain/migracion-estados.ts` los relaciona y migra los datos guardados con el modelo anterior de 20 estados. Son lógica pura; los servicios persisten el resultado y registran la trazabilidad.
+- Las pantallas muestran estos siete nombres; internamente el sistema conserva el estado detallado (visible al pasar el cursor sobre la etiqueta). `Requerimiento.estado` es siempre uno de los siete (`domain/flujo-compras.ts`); `etapa` guarda el paso interno dentro del estado (`domain/etapas-requerimiento.ts`) y `domain/migracion-estados.ts` los relaciona y migra los datos guardados con el modelo anterior de 20 estados. Son lógica pura; los servicios persisten el resultado y registran la trazabilidad.
 
 ### Roles (demo)
 

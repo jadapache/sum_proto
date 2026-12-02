@@ -73,7 +73,7 @@ export class AprobacionFlujoService {
       { nivel, observacion: obs || null, motivo: obs || null }
     );
     await this.registrar(r, 'REQUERIMIENTO', nivel, cfg.rol, accion, obs, nuevo.estado);
-    // La última firma pasa la solicitud a En Revisión y avisa a Compras (D-011).
+    // La última firma pasa la solicitud a Aprobado y avisa a Compras (D-011).
     if (nuevo.etapa === 'APROBADO') this.notificarCompras(nuevo);
     return nuevo;
   }
@@ -104,7 +104,7 @@ export class AprobacionFlujoService {
     this.outbox.encolar({
       requerimientoId: r.id,
       destinatario: 'compras@fcv.org',
-      asunto: `Solicitud ${r.numero} firmada: pasa a En Revisión`,
+      asunto: `Solicitud ${r.numero} firmada: queda Aprobada`,
       cuerpo: `La solicitud ${r.numero} completó las firmas electrónicas y está lista para validar existencias u homólogo.`
     });
   }
