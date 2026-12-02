@@ -69,11 +69,7 @@ export const USUARIOS: UsuarioMock[] = [
 export const NIVELES_APROBACION: NivelAprobacionConfig[] = [
   { nivel: 1, nombre: 'Visto bueno CDA', rol: 'ACT-10', menuId: 'mnu_sum_proc_soli_vsol', activo: true, condicion: null },
   { nivel: 2, nombre: 'Aprobar solicitud (Gerencia)', rol: 'ACT-04', menuId: 'mnu_sum_proc_soli_asol', activo: true, condicion: null },
-  // Niveles adicionales de Requisiciones (RULE-029, Q-027): inactivos por defecto. El ORDEN 3..6 es PROPUESTO.
-  { nivel: 3, nombre: 'PreAprobación', rol: 'ACT-09', menuId: 'mnu_req_proc_pap', activo: false, condicion: null },
-  { nivel: 4, nombre: 'V.B. Dirección/Gerencia', rol: 'ACT-09', menuId: 'mnu_req_proc_vod', activo: false, condicion: null },
-  { nivel: 5, nombre: 'Aprobación Presidencia', rol: 'ACT-09', menuId: 'mnu_req_proc_apd', activo: false, condicion: null },
-  { nivel: 6, nombre: 'V.B. Costos y Presupuesto', rol: 'ACT-09', menuId: 'mnu_req_proc_vibo', activo: false, condicion: null }
+  // D-012: se retiraron los niveles adicionales 3..6 de Requisiciones (Presidencia, PreAprobación, V.B. Dirección y Costos).
 ];
 
 /**

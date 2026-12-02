@@ -44,7 +44,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
   });
 
   it('insumo nuevo queda EN_VALIDACION_TECNICA (TEST-011)', () => {
-    expect(reqs.obtener(id).estado).toBe('EN_VALIDACION_TECNICA');
+    expect(reqs.obtener(id).etapa).toBe('EN_VALIDACION_TECNICA');
     expect(vt.pendientes().map((r) => r.id)).toEqual([id]);
   });
 
@@ -70,7 +70,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
   it('aval con documentación incompleta → DOCUMENTACION_INCOMPLETA (TEST-013)', async () => {
     u.cambiar('solicitante');
     expect(await code(() => vt.decidirAval(id, 'OTORGAR', 'ok'))).toBe('DOCUMENTACION_INCOMPLETA');
-    expect(reqs.obtener(id).estado).toBe('EN_VALIDACION_TECNICA');
+    expect(reqs.obtener(id).etapa).toBe('EN_VALIDACION_TECNICA');
   });
 
   it('aval exige observación y rol; negar mantiene el estado', async () => {
@@ -80,7 +80,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
     u.cambiar('solicitante');
     expect(await code(() => vt.decidirAval(id, 'OTORGAR', ' '))).toBe('OBSERVACION_REQUERIDA');
     await vt.decidirAval(id, 'NEGAR', 'No cumple');
-    expect(reqs.obtener(id).estado).toBe('EN_VALIDACION_TECNICA');
+    expect(reqs.obtener(id).etapa).toBe('EN_VALIDACION_TECNICA');
     expect(vt.avalesDe(id)[0].decision).toBe('NEGADO');
   });
 
@@ -89,7 +89,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
     expect(vt.estaCompleta(id)).toBe(true);
     u.cambiar('solicitante');
     const r = await vt.decidirAval(id, 'OTORGAR', 'Conforme');
-    expect(r.estado).toBe('EN_COMPARATIVO');
+    expect(r.etapa).toBe('EN_COMPARATIVO');
     const tipos = TestBed.inject(ExpedienteService).documentosDe(id).map((d) => d.tipo);
     expect(tipos).toEqual(expect.arrayContaining(['FICHA_TECNICA', 'REGISTRO_INVIMA', 'AVAL_TECNICO']));
     expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((e) => e.evento === 'otorgarAval')).toBe(true);

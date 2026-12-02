@@ -28,7 +28,6 @@ describe('DemoService (Restablecer datos de demo, D-002)', () => {
     await exp.registrarDocumentoSistema(r.id, { tipo: 'PRUEBA', titulo: 'Doc' }, ['linea']);
     inv.registrarMovimiento({ productoId: 1001, bodegaId: 'CSH-ALM', delta: -1, motivo: 'DESPACHO', requerimientoId: r.id, usuario: 'u' });
     outbox.encolar({ requerimientoId: r.id, destinatario: 'a@b.c', asunto: 's', cuerpo: 'c' });
-    apr.setActivo(3, true);
     u.cambiar('compras');
     expect(reqs.lista()).toHaveLength(1);
 

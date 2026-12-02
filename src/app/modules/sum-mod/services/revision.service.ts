@@ -54,7 +54,7 @@ export class RevisionService {
 
   /** Solicitudes en En Revisión (equivale a APROBADO sin tipo de compra ni RFQ). */
   enRevision(): Requerimiento[] {
-    return this.reqs.lista().filter((r) => r.estado === 'APROBADO');
+    return this.reqs.activas().filter((r) => r.etapa === 'APROBADO');
   }
 
   registroDe(id: string): RevisionRegistro {
@@ -143,7 +143,7 @@ export class RevisionService {
   }
 
   private exigirEnRevision(id: string): void {
-    if (this.reqs.obtener(id).estado !== 'APROBADO') {
+    if (this.reqs.obtener(id).etapa !== 'APROBADO' || this.reqs.obtener(id).cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', 'La solicitud no está En Revisión.');
     }
   }

@@ -53,4 +53,4 @@ consolidated_from:
 
 Terminales: ATENDIDO, RECHAZADO, CERRADO, CANCELADO. Atributo `devuelto` en BORRADOR (alimenta "Solicitudes Devueltas"). Cancelación posterior a APROBADO: **PENDIENTE** (no especificada). Diagrama, acciones permitidas/prohibidas y actor por estado: `sources/02-rules/state-machine.md`; transiciones TR-01..26: `sources/02-rules/workflow-transitions.md`.
 
-La implementación actual (`RequerimientoStateMachine`, 27 transiciones, TASK-003) está en `src/app/modules/sum-mod/domain/`.
+La implementación vigente (D-013): el estado oficial son los cinco de `flujo-compras.ts`; los pasos internos (etapas) y sus transiciones están en `etapas-requerimiento.ts` (`EtapasRequerimiento`, 26 transiciones) y `migracion-estados.ts` relaciona ambos. Los 20 estados de esta tabla ya no existen como estados: son etapas dentro de los cinco.

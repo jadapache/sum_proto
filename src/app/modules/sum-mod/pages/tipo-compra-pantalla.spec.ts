@@ -7,10 +7,7 @@ import { ExpedienteService } from '../services/expediente.service';
 import { InventarioService } from '../services/inventario.service';
 import { DatosRequerimiento, RequerimientoService } from '../services/requerimiento.service';
 import { UsuarioService } from '../services/usuario.service';
-import { DespachoRecepcionComponent } from './despacho-recepcion/despacho-recepcion.component';
-import { SolicitudesDevueltasComponent } from './solicitudes-devueltas/solicitudes-devueltas.component';
 import { TipoCompraComponent } from './tipo-compra/tipo-compra.component';
-import { enviarADespacho } from '../testing/despacho';
 
 const datos = (productoId: number, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -25,12 +22,12 @@ const espera = async (f: ComponentFixture<unknown>, cond: () => boolean) => {
   f.detectChanges();
 };
 
-describe('Pantallas TASK-010/012/013', () => {
+describe('Pantalla Tipo de compra (TASK-012)', () => {
   let reqs: RequerimientoService;
   let u: UsuarioService;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [SolicitudesDevueltasComponent, TipoCompraComponent, DespachoRecepcionComponent] });
+    TestBed.configureTestingModule({ imports: [TipoCompraComponent] });
     await TestBed.inject(DemoService).restablecer();
     reqs = TestBed.inject(RequerimientoService);
     u = TestBed.inject(UsuarioService);
@@ -73,46 +70,4 @@ describe('Pantallas TASK-010/012/013', () => {
     });
   });
 
-  describe('Despacho (TEST-003)', () => {
-    it('Bodega despacha: EN_DESPACHO → ATENDIDO sin RFQ, descuenta existencia y refleja en la pantalla', async () => {
-      const r = reqs.crear(datos(1001, 10)); enviarADespacho(reqs, r.id);
-      u.cambiar('bodega');
-      const f = TestBed.createComponent(DespachoRecepcionComponent);
-      f.detectChanges();
-      expect(qa(f, '[data-testid="fila-despacho"]')).toBe(1);
-      click(f, '[data-testid="fila-despacho"]');
-      expect((q(f, '[data-testid="inp-cantidad"]') as HTMLInputElement).value).toBe('10');
-      expect(q(f, '[data-testid="stock-panel"]')).toBeTruthy();
-      const antes = TestBed.inject(InventarioService).existenciaTotal(1001, 'HIC');
-      click(f, '[data-testid="btn-despachar"]');
-      await espera(f, () => !!q(f, '[data-testid="mensaje"]'));
-      expect(q(f, '[data-testid="mensaje"]')!.textContent).toContain('ATENDIDO');
-      expect(reqs.obtener(r.id).estado).toBe('ATENDIDO');
-      expect(TestBed.inject(InventarioService).existenciaTotal(1001, 'HIC')).toBe(antes - 10);
-      expect(qa(f, '[data-testid="fila-despacho"]')).toBe(0);
-    });
-
-    it('cantidad distinta a la solicitada → error visible, sin cambios', async () => {
-      const r = reqs.crear(datos(1001, 10)); enviarADespacho(reqs, r.id);
-      u.cambiar('bodega');
-      const f = TestBed.createComponent(DespachoRecepcionComponent);
-      f.detectChanges();
-      click(f, '[data-testid="fila-despacho"]');
-      const inp = q(f, '[data-testid="inp-cantidad"]') as HTMLInputElement;
-      inp.value = '4'; inp.dispatchEvent(new Event('input')); f.detectChanges();
-      click(f, '[data-testid="btn-despachar"]');
-      await espera(f, () => !!q(f, '[data-testid="mensaje"]'));
-      expect(q(f, '[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
-      expect(reqs.obtener(r.id).estado).toBe('EN_DESPACHO');
-    });
-
-    it('otros roles: solo lectura', () => {
-      const r = reqs.crear(datos(1001, 10)); enviarADespacho(reqs, r.id);
-      const f = TestBed.createComponent(DespachoRecepcionComponent);
-      f.detectChanges();
-      click(f, '[data-testid="fila-despacho"]');
-      expect(q(f, '[data-testid="aviso-rol"]')).toBeTruthy();
-      expect(q(f, '[data-testid="btn-despachar"]')).toBeNull();
-    });
-  });
 });

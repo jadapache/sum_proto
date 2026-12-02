@@ -31,7 +31,7 @@ import { EstadoFlujoPipe } from '../../../shared/estado-flujo.pipe';
           <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
           <span class="meta">{{ f.ocNumero }} · {{ f.insumo }}</span>
           <span class="espacio"></span>
-          <span class="chip" data-testid="estado-recepcion">[title]="f.req.estado">{{ f.req.estado | estadoFlujo }}</span>
+          <span class="chip" data-testid="estado-recepcion" [title]="f.req.etapa">{{ f.req | estadoFlujo }}</span>
         </div>
         <dl>
           <dt>Ordenado</dt><dd data-testid="ordenado">{{ f.ordenado }}</dd>
@@ -108,7 +108,7 @@ export class RecepcionTabComponent {
       });
       this.mensaje.set({
         tipo: 'ok',
-        texto: r.requerimiento.estado === 'CERRADO'
+        texto: r.requerimiento.etapa === 'CERRADO'
           ? `Recepción total: ${r.requerimiento.numero} queda CERRADO.`
           : `Recepción parcial registrada: ${r.recepcion.acumulado} de ${r.recepcion.cantidadOC}. Estado: ${r.requerimiento.estado}.`
       });

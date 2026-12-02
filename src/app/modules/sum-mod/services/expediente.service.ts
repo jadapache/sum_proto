@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { DocumentoStorage } from '../../../core/storage/documento-storage';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { ArchivoEntrada, generarPdfSimple, validarPdf } from '../domain/pdf';
-import { RequerimientoStateMachine } from '../domain/requerimiento-state-machine';
+import { EtapasRequerimiento } from '../domain/etapas-requerimiento';
 import { ACTOR_NOMBRE, ActorId } from '../models/enums';
 import { DocumentoExpediente, Expediente, Requerimiento, VersionDocumento } from '../models/requerimiento.model';
 import { ServicioError } from './servicio-error';
@@ -63,10 +63,10 @@ export class ExpedienteService {
   encabezado(req: Requerimiento, ahora = Date.now()): EncabezadoExpediente {
     const eventos = this.traza.porRequerimiento(req.id);
     const desde = eventos.at(-1)?.fecha ?? req.fechaRegistro;
-    const actores = RequerimientoStateMachine.actorPendiente(req.estado, req.nivelAprobacionActual);
+    const actores = req.cancelacion ? [] : EtapasRequerimiento.actorPendiente(req.etapa, req.nivelAprobacionActual);
     return {
       requerimientoId: req.id,
-      etapaActual: req.estado,
+      etapaActual: req.etapa,
       actorPendienteRol: actores.length ? actores.join(' / ') : null,
       actorPendienteNombre: actores.length ? actores.map((a) => ACTOR_NOMBRE[a]).join(' / ') : null,
       actorPendienteUsuario: null,

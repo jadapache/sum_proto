@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ESTADOS_REQUERIMIENTO } from '../models/enums';
+import { ETAPAS } from '../models/enums';
 import { carrilDe, progresoCarriles } from './carril';
 
 describe('carriles del expediente', () => {
   it('todo estado tiene carril', () => {
-    for (const e of ESTADOS_REQUERIMIENTO) expect(carrilDe(e)).toBeTruthy();
+    for (const e of ETAPAS) expect(carrilDe(e)).toBeTruthy();
   });
   it('marca hecho/actual/pendiente', () => {
     expect(progresoCarriles('EN_CATALOGACION').map((c) => c.estado)).toEqual(['hecho', 'hecho', 'actual', 'pendiente', 'pendiente']);

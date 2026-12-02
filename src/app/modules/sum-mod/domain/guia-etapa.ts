@@ -1,5 +1,5 @@
-import { ActorId, EstadoRequerimiento } from '../models/enums';
-import { RequerimientoStateMachine } from './requerimiento-state-machine';
+import { ActorId, Etapa } from '../models/enums';
+import { EtapasRequerimiento } from './etapas-requerimiento';
 
 /** Opción del menú donde continuar con el requerimiento (solo informativa: no abre pantallas, Q-032). */
 export interface OpcionMenu {
@@ -25,7 +25,7 @@ export interface GuiaEtapa {
 export interface ContextoGuia {
   tipoCompraId: number | null;
   nivelAprobacionActual: number | null;
-  devuelto: boolean;
+  cancelada?: boolean;
 }
 
 const SUM = 'Suministros';
@@ -35,25 +35,22 @@ const REQ = 'Requisiciones';
  * Mensaje guía según el estado del requerimiento (A16): indica la siguiente etapa y la opción del menú
  * donde continuar. Función pura; la navegación programática entre pantallas queda fuera (Q-032).
  */
-export function guiaEtapa(estado: EstadoRequerimiento, ctx: ContextoGuia): GuiaEtapa {
-  const actores = RequerimientoStateMachine.actorPendiente(estado, ctx.nivelAprobacionActual);
+export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
+  const actores = EtapasRequerimiento.actorPendiente(estado, ctx.nivelAprobacionActual);
   const g = (mensaje: string, siguiente: string, opcion: OpcionMenu | null, cierre = false): GuiaEtapa => ({
     mensaje, siguiente, actores, opcion, cierre
   });
 
+  if (ctx.cancelada) return g('La solicitud fue cancelada por el Servicio; no tiene más etapas.', 'Cancelada', null, true);
+
   switch (estado) {
     case 'BORRADOR':
-      return ctx.devuelto
-        ? g('La solicitud fue devuelta: corrígela y vuelve a enviarla.', 'Corrección y reenvío', { ruta: `${REQ} › Actualizar Solicitudes Devueltas` })
-        : g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${SUM} › Crear solicitud` });
+      return g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${SUM} › Crear solicitud` });
     case 'ENVIADO':
-      return g('El sistema está evaluando la existencia; pasará solo a despacho o a aprobación.', 'Evaluación de existencia', null);
-    case 'EN_DESPACHO':
-      return g('Hay existencia: Bodega debe despachar la solicitud.', 'Despacho', { ruta: `${SUM} › Transacciones de inventario`, pestana: 'Despacho' });
+      return g('El sistema está registrando la solicitud; pasará solo a firmas.', 'Evaluación de existencia', null);
     case 'PENDIENTE_APROBACION': {
       const n = ctx.nivelAprobacionActual;
       if (n === 2) return g('Espera la aprobación de Gerencia.', 'Aprobación (nivel 2)', { ruta: `${SUM} › Aprobar solicitud` });
-      if (n != null && n > 2) return g(`Espera la firma del nivel ${n}.`, `Aprobación (nivel ${n})`, { ruta: `${REQ} › opciones de aprobación del nivel ${n}` });
       return g('Espera el visto bueno del Profesional Junior de Compras.', 'Visto bueno (nivel 1)', { ruta: `${SUM} › Visto bueno solicitudes` });
     }
     case 'APROBADO':
@@ -85,10 +82,6 @@ export function guiaEtapa(estado: EstadoRequerimiento, ctx: ContextoGuia): GuiaE
     case 'CERRADO':
       return g('Ciclo completo: el requerimiento se cerró por recepción total.', 'Cerrado', null, true);
     case 'ATENDIDO':
-      return g('Atendido por despacho de bodega; no requiere compra.', 'Atendido', null, true);
-    case 'RECHAZADO':
-      return g('El requerimiento fue rechazado; no tiene más etapas.', 'Rechazado', null, true);
-    case 'CANCELADO':
-      return g('El requerimiento fue cancelado; no tiene más etapas.', 'Cancelado', null, true);
+      return g('Existencias confirmadas con el servicio; no requiere compra.', 'Recibido', null, true);
   }
 }

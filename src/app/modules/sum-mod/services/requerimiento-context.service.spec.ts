@@ -35,9 +35,9 @@ describe('RequerimientoContextService (estado compartido entre pantallas, TEST-0
   });
 
   it('los filtros de cada bandeja son independientes y se conservan', () => {
-    ctx.filtrosConsulta.set({ ...FILTROS_VACIOS, estado: 'APROBADO', q: 'guantes' });
+    ctx.filtrosConsulta.set({ ...FILTROS_VACIOS, estado: 'EN_REVISION', q: 'guantes' });
     expect(ctx.filtrosMis()).toEqual(FILTROS_VACIOS);
-    expect(ctx.filtrosConsulta()).toMatchObject({ estado: 'APROBADO', q: 'guantes' });
+    expect(ctx.filtrosConsulta()).toMatchObject({ estado: 'EN_REVISION', q: 'guantes' });
   });
 
   it('es un singleton: otra inyección ve el mismo estado', () => {

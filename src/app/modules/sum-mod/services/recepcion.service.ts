@@ -32,7 +32,7 @@ export class RecepcionService {
 
   /** OC enviadas o con recepción parcial, esperando mercancía. */
   pendientes(): Requerimiento[] {
-    return this.reqs.lista().filter((r) => r.estado === 'OC_ENVIADA' || r.estado === 'RECEPCION_PARCIAL');
+    return this.reqs.activas().filter((r) => r.etapa === 'OC_ENVIADA' || r.etapa === 'RECEPCION_PARCIAL');
   }
 
   /** Cantidad pendiente de recibir de la OC del requerimiento. */
@@ -47,7 +47,7 @@ export class RecepcionService {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Bodega/Almacén registra recepciones.');
     }
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'OC_ENVIADA' && r.estado !== 'RECEPCION_PARCIAL') {
+    if ((r.etapa !== 'OC_ENVIADA' && r.etapa !== 'RECEPCION_PARCIAL') || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `La recepción se registra en OC_ENVIADA o RECEPCION_PARCIAL (actual: ${r.estado}).`);
     }
     const oc = this.ordenes.ordenDe(requerimientoId);

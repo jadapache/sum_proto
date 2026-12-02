@@ -31,11 +31,11 @@ export class AprobacionFlujoService {
 
   /** Requerimientos esperando la firma del nivel indicado (API-007). */
   pendientes(nivel: number): Requerimiento[] {
-    return this.reqs.lista().filter((r) => r.estado === 'PENDIENTE_APROBACION' && r.nivelAprobacionActual === nivel);
+    return this.reqs.activas().filter((r) => r.etapa === 'PENDIENTE_APROBACION' && r.nivelAprobacionActual === nivel);
   }
 
   pendientesSobrecosto(): Requerimiento[] {
-    return this.reqs.lista().filter((r) => r.estado === 'PENDIENTE_APROB_SOBRECOSTO');
+    return this.reqs.activas().filter((r) => r.etapa === 'PENDIENTE_APROB_SOBRECOSTO');
   }
 
   historial(requerimientoId: string): Aprobacion[] {
@@ -61,7 +61,7 @@ export class AprobacionFlujoService {
       throw new ServicioError('ROL_NO_AUTORIZADO', `Solo ${ACTOR_NOMBRE[cfg.rol as keyof typeof ACTOR_NOMBRE] ?? cfg.rol} puede firmar el nivel ${nivel}.`);
     }
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'PENDIENTE_APROBACION' || r.nivelAprobacionActual !== nivel) {
+    if (r.etapa !== 'PENDIENTE_APROBACION' || r.nivelAprobacionActual !== nivel) {
       throw new ServicioError('ESTADO_INVALIDO', 'La solicitud ya no está pendiente de este nivel (puede haberse decidido en otra bandeja).');
     }
     const obs = observacion.trim();
@@ -74,7 +74,7 @@ export class AprobacionFlujoService {
     );
     await this.registrar(r, 'REQUERIMIENTO', nivel, cfg.rol, accion, obs, nuevo.estado);
     // La última firma pasa la solicitud a En Revisión y avisa a Compras (D-011).
-    if (nuevo.estado === 'APROBADO') this.notificarCompras(nuevo);
+    if (nuevo.etapa === 'APROBADO') this.notificarCompras(nuevo);
     return nuevo;
   }
 
@@ -84,7 +84,7 @@ export class AprobacionFlujoService {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Gerencia puede decidir el sobrecosto.');
     }
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'PENDIENTE_APROB_SOBRECOSTO') {
+    if (r.etapa !== 'PENDIENTE_APROB_SOBRECOSTO' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', 'La solicitud no está pendiente de aprobación de sobrecosto.');
     }
     const obs = observacion.trim();

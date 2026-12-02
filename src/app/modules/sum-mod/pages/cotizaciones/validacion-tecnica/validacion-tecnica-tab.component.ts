@@ -102,7 +102,7 @@ export class ValidacionTecnicaTabComponent {
   readonly esAnalista = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   readonly esSolicitante = computed(() => this.usuarios.actor() === 'ACT-01');
   readonly udiRequerido = computed(() => udiObligatorio(this.riesgo()));
-  readonly pendientes = computed(() => this.reqs.lista().filter((r) => r.estado === 'EN_VALIDACION_TECNICA'));
+  readonly pendientes = computed(() => this.reqs.activas().filter((r) => r.etapa === 'EN_VALIDACION_TECNICA'));
   readonly doc = computed(() => { const id = this.reqId(); return id ? this.vt.documentaciones().find((d) => d.requerimientoId === id) : undefined; });
   readonly completa = computed(() => { this.vt.documentaciones(); const id = this.reqId(); return !!id && this.vt.estaCompleta(id); });
 

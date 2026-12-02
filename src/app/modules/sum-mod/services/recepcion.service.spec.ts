@@ -59,14 +59,14 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
   });
 
   it('recepción parcial deja RECEPCION_PARCIAL y la total posterior cierra (TEST-030/031)', async () => {
-    expect(reqs.obtener(id).estado).toBe('OC_ENVIADA');
+    expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
     expect(rcp.pendientes().map((r) => r.id)).toEqual([id]);
     const a = await rcp.recibir(id, rec(4));
-    expect(a.requerimiento.estado).toBe('RECEPCION_PARCIAL');
+    expect(a.requerimiento.etapa).toBe('RECEPCION_PARCIAL');
     expect(rcp.pendiente(id)).toBe(6);
     expect(rcp.pendientes().map((r) => r.id)).toEqual([id]);
     const b = await rcp.recibir(id, rec(6, { lote: 'L-002' }));
-    expect(b.requerimiento.estado).toBe('CERRADO');
+    expect(b.requerimiento.etapa).toBe('CERRADO');
     expect(b.recepcion).toMatchObject({ acumulado: 10, cantidadOC: 10 });
     expect(rcp.pendientes()).toHaveLength(0);
     expect(rcp.recepcionesDe(id).map((r) => r.lote)).toEqual(['L-001', 'L-002']);
@@ -76,7 +76,7 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
     expect(await codigo(() => rcp.recibir(id, rec(11)))).toBe('CANTIDAD_EXCEDE');
     await rcp.recibir(id, rec(4));
     expect(await codigo(() => rcp.recibir(id, rec(7)))).toBe('CANTIDAD_EXCEDE');
-    expect(reqs.obtener(id).estado).toBe('RECEPCION_PARCIAL');
+    expect(reqs.obtener(id).etapa).toBe('RECEPCION_PARCIAL');
     expect(rcp.recibido(id)).toBe(4);
   });
 
@@ -87,7 +87,7 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
     expect(await codigo(() => rcp.recibir(id, rec(2, { vencimiento: pasado })))).toBe('VALIDACION');
     expect(await codigo(() => rcp.recibir(id, rec(2, { vencimiento: '' })))).toBe('VALIDACION');
     expect(rcp.recepciones()).toHaveLength(0);
-    expect(reqs.obtener(id).estado).toBe('OC_ENVIADA');
+    expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
   });
 
   it('movimiento de inventario simulado, documento por recepción y bitácora', async () => {
@@ -118,7 +118,7 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
     expect(await codigo(() => rcp.recibir(id, rec(1)))).toBe('ROL_NO_AUTORIZADO');
     u.cambiar('bodega');
     await rcp.recibir(id, rec(10));
-    expect(reqs.obtener(id).estado).toBe('CERRADO');
+    expect(reqs.obtener(id).etapa).toBe('CERRADO');
     expect(await codigo(() => rcp.recibir(id, rec(1)))).toBe('ESTADO_INVALIDO');
   });
 });

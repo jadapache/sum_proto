@@ -14,7 +14,7 @@
       <section class="enc" data-testid="exp-encabezado">
         <div class="linea">
           <strong>{{ insumo() }}</strong>
-          <span class="chip" [attr.data-estado]="req()!.estado">[title]="req()!.estado">{{ req()!.estado | estadoFlujo }}</span>
+          <span class="chip" [attr.data-estado]="req()!.etapa" [title]="req()!.etapa">{{ req()! | estadoFlujo }}</span>
         </div>
         <div class="meta">
           <span>Servicio: {{ servicio() }}</span>

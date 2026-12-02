@@ -38,7 +38,7 @@ export class GuiaEtapaComponent {
   readonly req = input.required<Requerimiento>();
   readonly guia = computed(() => {
     const r = this.req();
-    return guiaEtapa(r.estado, { tipoCompraId: r.tipoCompraId, nivelAprobacionActual: r.nivelAprobacionActual, devuelto: r.devuelto });
+    return guiaEtapa(r.etapa, { tipoCompraId: r.tipoCompraId, nivelAprobacionActual: r.nivelAprobacionActual, cancelada: !!r.cancelacion });
   });
   readonly esMiTurno = computed(() => this.guia().actores.includes(this.usuarios.actor()));
   readonly actoresTexto = computed(() => this.guia().actores.map((a) => ACTOR_NOMBRE[a]).join(' / '));

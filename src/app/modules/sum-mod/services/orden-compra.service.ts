@@ -37,7 +37,7 @@ export class OrdenCompraService {
   readonly modalidades = MODALIDADES_PAGO;
 
   ordenDe(requerimientoId: string): OrdenCompra | undefined { return this._ordenes().find((o) => o.requerimientoId === requerimientoId); }
-  pendientes(): Requerimiento[] { return this.reqs.lista().filter((r) => r.estado === 'EN_ORDEN_COMPRA'); }
+  pendientes(): Requerimiento[] { return this.reqs.activas().filter((r) => r.etapa === 'EN_ORDEN_COMPRA'); }
 
   /** Producto codificado del requerimiento: el existente o el creado por catalogación (WI-005). */
   productoDe(r: Requerimiento): { id: number; nombre: string } | null {
@@ -61,7 +61,7 @@ export class OrdenCompraService {
   generarBorrador(requerimientoId: string, sedeEntregaId?: SedeId, homologo?: DatosHomologoOC): OrdenCompra {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'EN_ORDEN_COMPRA') {
+    if (r.etapa !== 'EN_ORDEN_COMPRA' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `La OC se prepara en EN_ORDEN_COMPRA (actual: ${r.estado}).`);
     }
     const prod = this.productoDe(r);

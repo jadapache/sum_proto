@@ -41,12 +41,12 @@ import { EstadoFlujoPipe } from '../../../shared/estado-flujo.pipe';
               <tr data-testid="fila-envio">
                 <td>{{ f.numero }}</td>
                 <td><button type="button" class="link" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
-                <td><span class="chip" data-testid="estado-envio">[title]="f.req.estado">{{ f.req.estado | estadoFlujo }}</span></td>
+                <td><span class="chip" data-testid="estado-envio" [title]="f.req.etapa">{{ f.req | estadoFlujo }}</span></td>
                 <td class="n-num">{{ f.intentos ?? '—' }}</td>
                 <td>{{ f.detalle }}</td>
                 <td>
-                  @if (puedeActuar() && f.req.estado === 'OC_EMITIDA') { <button type="button" class="pri" data-testid="btn-enviar" [disabled]="enviando()" (click)="enviar(f.req.id)">Enviar</button> }
-                  @if (puedeActuar() && f.req.estado === 'ERROR_ENVIO') { <button type="button" class="pri" data-testid="btn-reenviar" [disabled]="enviando()" (click)="reenviar(f.req.id)">Reenviar</button> }
+                  @if (puedeActuar() && f.req.etapa === 'OC_EMITIDA') { <button type="button" class="pri" data-testid="btn-enviar" [disabled]="enviando()" (click)="enviar(f.req.id)">Enviar</button> }
+                  @if (puedeActuar() && f.req.etapa === 'ERROR_ENVIO') { <button type="button" class="pri" data-testid="btn-reenviar" [disabled]="enviando()" (click)="reenviar(f.req.id)">Reenviar</button> }
                 </td>
               </tr>
             }
@@ -77,7 +77,7 @@ export class EnvioOcComponent {
       const envio = this.svc.envioDe(req.id);
       return {
         req, numero: this.ordenes.ordenDe(req.id)?.numero ?? '—', intentos: envio?.intentos,
-        detalle: req.estado === 'ERROR_ENVIO' ? envio?.ultimoError ?? '' : req.estado === 'OC_ENVIADA' ? 'Enviada al proveedor (simulado)' : 'Pendiente de envío'
+        detalle: req.etapa === 'ERROR_ENVIO' ? envio?.ultimoError ?? '' : req.etapa === 'OC_ENVIADA' ? 'Enviada al proveedor (simulado)' : 'Pendiente de envío'
       };
     });
   });

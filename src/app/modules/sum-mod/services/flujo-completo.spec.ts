@@ -66,46 +66,46 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     expect(await codigo(() => cot.enviarRfq(id, [1]))).toBe('ESTADO_INVALIDO');
     u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
-    expect(reqs.obtener(id).estado).toBe('APROBADO');
+    expect(reqs.obtener(id).etapa).toBe('APROBADO');
 
     // TEST-040 / TEST-010: tipo de compra y RFQ a 3 proveedores
     u.cambiar('compras');
     expect(await codigo(() => cot.enviarRfq(id, [1, 2, 3]))).toBe('TIPO_COMPRA_REQUERIDO');
     reqs.asignarTipoCompra(id, 2);
     await cot.enviarRfq(id, [1, 2, 3]);
-    expect(reqs.obtener(id).estado).toBe('EN_COTIZACION');
+    expect(reqs.obtener(id).etapa).toBe('EN_COTIZACION');
     expect(TestBed.inject(CorreoOutboxService).porRequerimiento(id).filter((c) => c.asunto.startsWith('Solicitud de cotización'))).toHaveLength(3);
 
     // Ofertas; insumo nuevo → validación técnica (TEST-011)
     const ofertas = [];
     for (const o of [ofertaDe(1, 120), ofertaDe(2, 100), ofertaDe(3, 110)]) ofertas.push(await cot.registrarOferta(id, o));
-    expect(cot.cerrarOfertas(id).estado).toBe('EN_VALIDACION_TECNICA');
+    expect(cot.cerrarOfertas(id).etapa).toBe('EN_VALIDACION_TECNICA');
     u.cambiar('compras');
     await vt.cargarDocumentacion(id, { nivelRiesgo: 'IIB', invimaNumero: 'INV-77', invimaVigencia: futuro, invimaVerificado: true, udi: 'UDI-1', fichaTecnica: pdf });
     u.cambiar('solicitante');
-    expect((await vt.decidirAval(id, 'OTORGAR', 'Conforme')).estado).toBe('EN_COMPARATIVO');
+    expect((await vt.decidirAval(id, 'OTORGAR', 'Conforme')).etapa).toBe('EN_COMPARATIVO');
 
     // TEST-017/019: sobrecosto; no se puede crear OC mientras está pendiente; Gerencia aprueba
     u.cambiar('compras');
     revisarOferta(id, ofertas[0].id);
-    expect((await comp.seleccionar(id, ofertas[0].id, 'Mejor garantía')).estado).toBe('PENDIENTE_APROB_SOBRECOSTO');
+    expect((await comp.seleccionar(id, ofertas[0].id, 'Mejor garantía')).etapa).toBe('PENDIENTE_APROB_SOBRECOSTO');
     expect(await codigo(() => oc.generarBorrador(id))).toBe('ESTADO_INVALIDO');
     u.cambiar('gerencia');
-    expect((await flujo.decidirSobrecosto(id, 'APROBAR', 'Autorizado')).estado).toBe('ADJUDICADO');
+    expect((await flujo.decidirSobrecosto(id, 'APROBAR', 'Autorizado')).etapa).toBe('ADJUDICADO');
 
     // Catalogación, OC, envío y recepción
     u.cambiar('compras');
-    expect(cat.continuar(id).estado).toBe('EN_CATALOGACION');
+    expect(cat.continuar(id).etapa).toBe('EN_CATALOGACION');
     u.cambiar('compras');
     await cat.crearCodigo(id, { codigo: 'INS-9900', codigoBarras: '7700000009900', nombre: 'Cateter de prueba', presentacionId: 1 });
-    expect(reqs.obtener(id).estado).toBe('EN_ORDEN_COMPRA');
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     u.cambiar('compras');
     oc.generarBorrador(id);
     await oc.emitir(id, { sedeEntregaId: 'HIC', direccionEntrega: 'Calle 155A # 23-58', modalidadPago: 'Contado' });
     expect((await envio.enviar(id)).estado).toBe('ENVIADO');
     u.cambiar('bodega');
-    expect((await rcp.recibir(id, { cantidad: 4, lote: 'L-1', vencimiento: futuro })).requerimiento.estado).toBe('RECEPCION_PARCIAL');
-    expect((await rcp.recibir(id, { cantidad: 6, lote: 'L-2', vencimiento: futuro })).requerimiento.estado).toBe('CERRADO');
+    expect((await rcp.recibir(id, { cantidad: 4, lote: 'L-1', vencimiento: futuro })).requerimiento.etapa).toBe('RECEPCION_PARCIAL');
+    expect((await rcp.recibir(id, { cantidad: 6, lote: 'L-2', vencimiento: futuro })).requerimiento.etapa).toBe('CERRADO');
 
     // TEST-032: la línea de tiempo contiene todas las transiciones, en orden
     const eventos = TestBed.inject(TrazabilidadService).porRequerimiento(id);
@@ -144,7 +144,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     await cot.enviarRfq(id, [2]);
     await cot.registrarOferta(id, ofertaDe(2, 50));
-    expect(cot.cerrarOfertas(id).estado).toBe('EN_COMPARATIVO');
+    expect(cot.cerrarOfertas(id).etapa).toBe('EN_COMPARATIVO');
   });
 
   it('deep link: el slug de Crear solicitud abre el formulario (TEST-046)', () => {

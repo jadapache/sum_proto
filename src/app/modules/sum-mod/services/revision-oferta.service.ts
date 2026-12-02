@@ -109,7 +109,7 @@ export class RevisionOfertaService {
 
   // ---- internos ----
   private exigirComparativo(requerimientoId: string): void {
-    const estado = this.reqs.obtener(requerimientoId).estado;
+    const estado = this.reqs.obtener(requerimientoId).etapa;
     if (estado !== 'EN_COMPARATIVO') {
       throw new ServicioError('ESTADO_INVALIDO', `La revisión de ofertas se hace con las ofertas cerradas (actual: ${estado}).`);
     }
@@ -124,7 +124,7 @@ export class RevisionOfertaService {
   }
 
   private bitacora(requerimientoId: string, evento: string, detalle: Record<string, unknown>): void {
-    const estado = this.reqs.obtener(requerimientoId).estado;
+    const estado = this.reqs.obtener(requerimientoId).etapa;
     this.traza.registrar({
       requerimientoId, estadoAnterior: estado, estadoNuevo: estado, evento,
       usuario: this.usuarios.actual().usuario, detalle

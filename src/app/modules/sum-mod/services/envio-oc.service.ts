@@ -56,7 +56,7 @@ export class EnvioOcService {
   envioDe(requerimientoId: string): EnvioOC | undefined { return this._envios().filter((e) => e.requerimientoId === requerimientoId).at(-1); }
   /** OC emitidas, enviadas o con error de envío. */
   seguimiento(): Requerimiento[] {
-    return this.reqs.lista().filter((r) => r.estado === 'OC_EMITIDA' || r.estado === 'OC_ENVIADA' || r.estado === 'ERROR_ENVIO');
+    return this.reqs.activas().filter((r) => r.etapa === 'OC_EMITIDA' || r.etapa === 'OC_ENVIADA' || r.etapa === 'ERROR_ENVIO');
   }
 
   /** Inyección de fallo del proveedor/correo: n intentos fallidos (Infinity = siempre; 0 = ninguno). */
@@ -66,7 +66,7 @@ export class EnvioOcService {
   async enviar(requerimientoId: string): Promise<EnvioOC> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'OC_EMITIDA') {
+    if (r.etapa !== 'OC_EMITIDA' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `El envío se hace desde OC_EMITIDA (actual: ${r.estado}).`);
     }
     const oc = this.ordenes.ordenDe(requerimientoId);
@@ -103,7 +103,7 @@ export class EnvioOcService {
   async reenviar(requerimientoId: string): Promise<EnvioOC> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'ERROR_ENVIO') {
+    if (r.etapa !== 'ERROR_ENVIO' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `Solo se reenvía desde ERROR_ENVIO (actual: ${r.estado}).`);
     }
     this.reqs.aplicar(requerimientoId, 'reenviar', {}, undefined, { manual: true });

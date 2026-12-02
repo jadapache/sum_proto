@@ -36,7 +36,7 @@ describe('OrdenCompraService: ruta por homólogo (D-011)', () => {
   });
 
   it('la solicitud queda en orden de compra sin adjudicación y se reconoce como homólogo', () => {
-    expect(reqs.obtener(id).estado).toBe('EN_ORDEN_COMPRA');
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     expect(oc.esHomologo(id)).toBe(true);
     expect(oc.pendientes().map((r) => r.id)).toContain(id);
   });
@@ -53,7 +53,7 @@ describe('OrdenCompraService: ruta por homólogo (D-011)', () => {
     expect(b.valorTotal).toBe(1190);
     const e = await oc.emitir(id, { sedeEntregaId: 'HIC', direccionEntrega: 'Dir', modalidadPago: 'Contado' });
     expect(e.numero).toMatch(/^OC-/);
-    expect(reqs.obtener(id).estado).toBe('OC_EMITIDA');
+    expect(reqs.obtener(id).etapa).toBe('OC_EMITIDA');
   });
 
   it('solo Compras prepara la OC', async () => {

@@ -1,7 +1,7 @@
 import { Directive, WritableSignal, computed, inject, linkedSignal, signal } from '@angular/core';
-import { FILTROS_VACIOS, FiltrosBandeja, aplicarFiltros, diasEnEtapa, esMia, pendienteDeMiAccion } from '../../domain/bandeja';
-import { RequerimientoStateMachine } from '../../domain/requerimiento-state-machine';
-import { ACTOR_NOMBRE, ESTADOS_REQUERIMIENTO, EstadoRequerimiento } from '../../models/enums';
+import { FILTROS_VACIOS, FiltroEstado, FiltrosBandeja, OPCIONES_ESTADO, aplicarFiltros, diasEnEtapa, esMia, pendienteDeMiAccion } from '../../domain/bandeja';
+import { EtapasRequerimiento } from '../../domain/etapas-requerimiento';
+import { ACTOR_NOMBRE } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { CatalogoService } from '../../services/catalogo.service';
 import { ExpedienteService } from '../../services/expediente.service';
@@ -44,7 +44,7 @@ export abstract class BandejaBase {
   protected readonly soloMias: boolean = false;
   protected abstract filtrosSignal(): WritableSignal<FiltrosBandeja>;
 
-  readonly estados: readonly EstadoRequerimiento[] = ESTADOS_REQUERIMIENTO;
+  readonly estados = OPCIONES_ESTADO;
   readonly error = signal<string | null>(null);
   private readonly ahora = signal(Date.now());
 
@@ -65,7 +65,7 @@ export abstract class BandejaBase {
     return aplicarFiltros(visibles, f, pendiente, (r) => this.nombreInsumo(r))
       .map((r) => {
         const enc = this.exp.encabezado(r, ahora);
-        const actores = RequerimientoStateMachine.actorPendiente(r.estado, r.nivelAprobacionActual);
+        const actores = EtapasRequerimiento.actorPendiente(r.etapa, r.nivelAprobacionActual);
         return {
           req: r,
           insumo: this.nombreInsumo(r),
@@ -120,7 +120,7 @@ export abstract class BandejaBase {
   }
 
   onEstado(e: Event): void {
-    this.editar({ estado: (e.target as HTMLSelectElement).value as EstadoRequerimiento | '' });
+    this.editar({ estado: (e.target as HTMLSelectElement).value as FiltroEstado });
   }
 
   onPendientes(e: Event): void {

@@ -49,7 +49,7 @@ export class ValidacionTecnicaService {
 
   /** Requerimientos esperando validación técnica (RULE-007: insumo nuevo). */
   pendientes(): Requerimiento[] {
-    return this.reqs.lista().filter((r) => r.estado === 'EN_VALIDACION_TECNICA');
+    return this.reqs.activas().filter((r) => r.etapa === 'EN_VALIDACION_TECNICA');
   }
 
   /** RULE-008: ficha técnica (PDF) + INVIMA vigente + UDI si IIB/III. Reemplaza la carga previa (nueva versión). */
@@ -58,7 +58,7 @@ export class ValidacionTecnicaService {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Auxiliar de Compras carga la documentación sanitaria.');
     }
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'EN_VALIDACION_TECNICA') {
+    if (r.etapa !== 'EN_VALIDACION_TECNICA' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `La documentación se carga en EN_VALIDACION_TECNICA (actual: ${r.estado}).`);
     }
     this.validar(datos, hoy);
@@ -84,7 +84,7 @@ export class ValidacionTecnicaService {
     this._docs.set([...this._docs().filter((d) => d.requerimientoId !== requerimientoId), doc]);
     escribirJson(CLAVE_DOCS, this._docs());
     this.traza.registrar({
-      requerimientoId, estadoAnterior: r.estado, estadoNuevo: r.estado, evento: 'cargarDocumentacionSanitaria', usuario,
+      requerimientoId, estadoAnterior: r.etapa, estadoNuevo: r.etapa, evento: 'cargarDocumentacionSanitaria', usuario,
       detalle: { nivelRiesgo: doc.nivelRiesgo, invimaNumero: doc.invimaNumero }
     });
     await this.expediente.registrarDocumentoSistema(
@@ -111,7 +111,7 @@ export class ValidacionTecnicaService {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Servicio solicitante otorga o niega el aval técnico.');
     }
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'EN_VALIDACION_TECNICA') {
+    if (r.etapa !== 'EN_VALIDACION_TECNICA' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `El aval se decide en EN_VALIDACION_TECNICA (actual: ${r.estado}).`);
     }
     if (!observacion?.trim()) {
@@ -131,7 +131,7 @@ export class ValidacionTecnicaService {
       nuevo = this.reqs.aplicar(requerimientoId, 'otorgarAval', { documentosSanitariosCompletos: true }, usuario, { observacion: aval.observacion });
     } else {
       this.traza.registrar({
-        requerimientoId, estadoAnterior: r.estado, estadoNuevo: r.estado, evento: 'negarAval', usuario,
+        requerimientoId, estadoAnterior: r.etapa, estadoNuevo: r.etapa, evento: 'negarAval', usuario,
         detalle: { observacion: aval.observacion }
       });
     }

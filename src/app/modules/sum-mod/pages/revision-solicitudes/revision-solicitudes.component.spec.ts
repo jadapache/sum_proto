@@ -68,7 +68,7 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     click(f, '[data-testid="btn-confirmar-servicio"]');
     expect(q(f, '[data-testid="confirmacion"]')!.textContent).toContain('Confirmó por WhatsApp');
     click(f, '[data-testid="btn-cerrar-existencia"]');
-    expect(reqs.obtener(id).estado).toBe('ATENDIDO');
+    expect(reqs.obtener(id).etapa).toBe('ATENDIDO');
     expect(f.nativeElement.querySelectorAll('[data-testid="fila-revision"]').length).toBe(0);
   });
 

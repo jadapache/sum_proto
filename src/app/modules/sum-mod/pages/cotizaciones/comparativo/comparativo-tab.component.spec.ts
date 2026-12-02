@@ -77,7 +77,7 @@ describe('ComparativoTabComponent (revisión de la oferta, D-011)', () => {
     expect(q(f, '[data-testid="confirmacion-oferta"]')!.textContent).toContain('Confirmó por WhatsApp');
     click(f, '[data-testid="btn-seleccionar"]');
     await f.whenStable(); f.detectChanges();
-    expect(reqs.obtener(id).estado).toBe('ADJUDICADO');
+    expect(reqs.obtener(id).etapa).toBe('ADJUDICADO');
   });
 
   it('otros roles ven solo lectura', () => {

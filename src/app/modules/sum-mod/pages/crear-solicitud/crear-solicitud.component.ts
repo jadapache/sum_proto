@@ -40,7 +40,6 @@ export class CrearSolicitudComponent {
   readonly mensaje = signal<{ tipo: 'error' | 'ok'; texto: string } | null>(null);
   readonly borradorId = signal<string | null>(null);
   readonly resultado = signal<ResultadoEnvio | null>(null);
-  readonly devuelto = signal<{ motivo: string; nivel: number | null } | null>(null);
 
   readonly puedeActuar = computed(() => this.usuarios.actor() === 'ACT-01');
   readonly sedeId = computed<SedeId>(
@@ -135,7 +134,6 @@ export class CrearSolicitudComponent {
     if (!res) return;
     const r: ResultadoEnvio = res;
     this.resultado.set(r);
-    this.devuelto.set(null);
     this.contexto.edicionId.set(null);
     this.contexto.borradorFormulario.set(null);
     this.mensaje.set({
@@ -210,7 +208,7 @@ export class CrearSolicitudComponent {
   private restaurar(): void {
     const g = this.contexto.borradorFormulario();
     if (!g || this.contexto.edicionId()) return;
-    const vigente = g.borradorId && this.svc.lista().some((x) => x.id === g.borradorId && x.estado === 'BORRADOR');
+    const vigente = g.borradorId && this.svc.lista().some((x) => x.id === g.borradorId && x.etapa === 'BORRADOR' && !x.cancelacion);
     this.form.set(g.form);
     this.borradorId.set(vigente ? g.borradorId : null);
   }
@@ -218,7 +216,7 @@ export class CrearSolicitudComponent {
   private cargar(id: string): void {
     try {
       const r = this.svc.obtener(id);
-      if (r.estado !== 'BORRADOR') return;
+      if (r.etapa !== 'BORRADOR' || r.cancelacion) return;
       this.borradorId.set(r.id);
       this.resultado.set(null);
       const guardado = this.contexto.borradorFormulario();
@@ -229,7 +227,6 @@ export class CrearSolicitudComponent {
         presentacionId: r.item.presentacionId, cantidad: r.item.cantidad, modalidadConsumo: r.item.modalidadConsumo,
         justificacion: r.justificacion, impactoClinico: r.impactoClinico
       });
-      this.devuelto.set(r.devuelto ? { motivo: r.motivoDevolucion ?? '', nivel: r.nivelDevolucion } : null);
     } catch {
       this.mensaje.set({ tipo: 'error', texto: 'No se encontró el requerimiento a corregir.' });
     }
@@ -239,7 +236,6 @@ export class CrearSolicitudComponent {
     this.form.set(this.formInicial());
     this.borradorId.set(null);
     this.resultado.set(null);
-    this.devuelto.set(null);
     this.errores.set([]);
     this.contexto.edicionId.set(null);
     this.contexto.borradorFormulario.set(null);

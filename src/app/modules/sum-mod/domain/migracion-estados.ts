@@ -1,18 +1,47 @@
-import { EstadoRequerimiento } from '../models/enums';
+import { Etapa } from '../models/enums';
 import { ESTADO_FLUJO_ETIQUETA, EstadoFlujo } from './flujo-compras';
 
 /**
- * Migración de los 20 estados anteriores (A16) a los 5 del flujo vigente (D-011).
- * Pura: la usan los datos de demo y la lectura de IndexedDB creada con el modelo anterior.
+ * Estados del modelo anterior (A16, 20 estados). Solo existen como entrada de la migración de datos
+ * guardados antes de D-011 (demo e IndexedDB); el sistema ya no los usa.
  */
+export type EstadoAnterior =
+  | 'BORRADOR' | 'ENVIADO' | 'EN_DESPACHO' | 'ATENDIDO' | 'PENDIENTE_APROBACION' | 'APROBADO' | 'RECHAZADO'
+  | 'EN_COTIZACION' | 'EN_VALIDACION_TECNICA' | 'EN_COMPARATIVO' | 'PENDIENTE_APROB_SOBRECOSTO' | 'ADJUDICADO'
+  | 'EN_CATALOGACION' | 'EN_ORDEN_COMPRA' | 'OC_EMITIDA' | 'OC_ENVIADA' | 'ERROR_ENVIO' | 'RECEPCION_PARCIAL'
+  | 'CERRADO' | 'CANCELADO';
 
-const ESTADO_NUEVO: Record<EstadoRequerimiento, EstadoFlujo> = {
+/** Etapa interna vigente equivalente a cada estado anterior. */
+const ETAPA_NUEVA: Record<EstadoAnterior, Etapa> = {
+  BORRADOR: 'BORRADOR',
+  ENVIADO: 'PENDIENTE_APROBACION',
+  PENDIENTE_APROBACION: 'PENDIENTE_APROBACION',
+  APROBADO: 'APROBADO',
+  EN_DESPACHO: 'APROBADO',
+  ATENDIDO: 'ATENDIDO',
+  EN_COTIZACION: 'EN_COTIZACION',
+  EN_VALIDACION_TECNICA: 'EN_VALIDACION_TECNICA',
+  EN_COMPARATIVO: 'EN_COMPARATIVO',
+  PENDIENTE_APROB_SOBRECOSTO: 'PENDIENTE_APROB_SOBRECOSTO',
+  ADJUDICADO: 'ADJUDICADO',
+  EN_CATALOGACION: 'EN_CATALOGACION',
+  EN_ORDEN_COMPRA: 'EN_ORDEN_COMPRA',
+  OC_EMITIDA: 'OC_EMITIDA',
+  OC_ENVIADA: 'OC_ENVIADA',
+  ERROR_ENVIO: 'ERROR_ENVIO',
+  RECEPCION_PARCIAL: 'RECEPCION_PARCIAL',
+  CERRADO: 'CERRADO',
+  // Terminales sin equivalente: pasan a ser una marca de cierre sobre la última etapa conocida.
+  RECHAZADO: 'PENDIENTE_APROBACION',
+  CANCELADO: 'PENDIENTE_APROBACION'
+};
+
+/** Estado oficial (uno de los cinco) al que pertenece cada etapa. */
+const ESTADO_DE_ETAPA: Record<Etapa, EstadoFlujo> = {
   BORRADOR: 'PENDIENTE',
   ENVIADO: 'PENDIENTE',
   PENDIENTE_APROBACION: 'PENDIENTE',
   APROBADO: 'EN_REVISION',
-  EN_DESPACHO: 'EN_REVISION',
-  // Se resolvió con existencias: equivale al camino «existencias confirmadas» (Recibido).
   ATENDIDO: 'RECIBIDO',
   EN_COTIZACION: 'COTIZACION',
   EN_VALIDACION_TECNICA: 'COTIZACION',
@@ -25,39 +54,40 @@ const ESTADO_NUEVO: Record<EstadoRequerimiento, EstadoFlujo> = {
   OC_ENVIADA: 'ENVIADO',
   ERROR_ENVIO: 'ENVIADO',
   RECEPCION_PARCIAL: 'ENVIADO',
-  CERRADO: 'RECIBIDO',
-  // Terminales sin equivalente: pasan a ser una marca de cierre sobre el último estado.
-  RECHAZADO: 'PENDIENTE',
-  CANCELADO: 'PENDIENTE'
+  CERRADO: 'RECIBIDO'
 };
 
-/** Estados anteriores que dejan de ser estado y pasan a ser marca de cancelación (ya no hay rechazo). */
-const ESTADOS_CANCELADOS: readonly EstadoRequerimiento[] = ['RECHAZADO', 'CANCELADO'];
+const ESTADOS_CANCELADOS: readonly EstadoAnterior[] = ['RECHAZADO', 'CANCELADO'];
+
+/** Estado oficial de una etapa. */
+export function estadoDeEtapa(etapa: Etapa): EstadoFlujo {
+  return ESTADO_DE_ETAPA[etapa];
+}
+
+/** Estado nuevo equivalente a uno anterior (sin considerar cancelación). */
+export function estadoFlujoDe(anterior: EstadoAnterior): EstadoFlujo {
+  return ESTADO_DE_ETAPA[ETAPA_NUEVA[anterior]];
+}
 
 export interface EstadoMigrado {
   estado: EstadoFlujo;
+  etapa: Etapa;
   cancelada: boolean;
 }
 
 /**
- * @param anterior estado en el modelo anterior
- * @param ultimoEstado último estado previo a la cancelación (de la trazabilidad), ya en el modelo nuevo;
- *   si se omite, una solicitud cancelada/rechazada queda en `PENDIENTE`.
+ * Migra un estado del modelo anterior al vigente (D-011). Pura: la usan los datos de demo y la lectura de
+ * IndexedDB/localStorage creada con el modelo anterior.
+ * @param ultimaEtapa etapa previa a la cancelación (de la trazabilidad); si se omite, una solicitud
+ *   cancelada/rechazada queda en Pendiente.
  */
-export function migrarEstado(anterior: EstadoRequerimiento, ultimoEstado?: EstadoFlujo): EstadoMigrado {
+export function migrarEstado(anterior: EstadoAnterior, ultimaEtapa?: Etapa): EstadoMigrado {
   const cancelada = ESTADOS_CANCELADOS.includes(anterior);
-  return {
-    estado: cancelada && ultimoEstado ? ultimoEstado : ESTADO_NUEVO[anterior],
-    cancelada
-  };
+  const etapa = cancelada && ultimaEtapa ? ultimaEtapa : ETAPA_NUEVA[anterior];
+  return { estado: ESTADO_DE_ETAPA[etapa], etapa, cancelada };
 }
 
-/** Estado del modelo nuevo equivalente a uno anterior (sin considerar cancelación). */
-export function estadoFlujoDe(anterior: EstadoRequerimiento): EstadoFlujo {
-  return ESTADO_NUEVO[anterior];
-}
-
-/** Etiqueta del estado del flujo vigente (5 estados) para mostrar en pantalla; cancelada/rechazada se muestra «Cancelada». */
-export function etiquetaEstado(anterior: EstadoRequerimiento): string {
-  return ESTADOS_CANCELADOS.includes(anterior) ? 'Cancelada' : ESTADO_FLUJO_ETIQUETA[ESTADO_NUEVO[anterior]];
+/** Etiqueta del estado oficial para mostrar en pantalla; una solicitud cancelada se muestra «Cancelada». */
+export function etiquetaEstado(estado: EstadoFlujo, cancelada = false): string {
+  return cancelada ? 'Cancelada' : ESTADO_FLUJO_ETIQUETA[estado];
 }

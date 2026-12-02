@@ -6,7 +6,7 @@ import { DemoService } from '../../services/demo.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { DatosRequerimiento, RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
-import { enviarADespacho } from '../../testing/despacho';
+import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
 import { MisSolicitudesComponent } from '../mis-solicitudes/mis-solicitudes.component';
 import { ConsultaSolicitudesComponent } from './consulta-solicitudes.component';
 
@@ -19,7 +19,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
   let reqs: RequerimientoService;
   let usuarios: UsuarioService;
   let ctx: RequerimientoContextService;
-  let ids: { despacho: string; cda: string; otra: string };
+  let ids: { revision: string; cda: string; otra: string };
 
   beforeEach(async () => {
     TestBed.configureTestingModule({ imports: [ConsultaSolicitudesComponent, MisSolicitudesComponent] });
@@ -29,10 +29,14 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     ctx = TestBed.inject(RequerimientoContextService);
     ctx.filtrosConsulta.set({ ...FILTROS_VACIOS });
     ctx.filtrosMis.set({ ...FILTROS_VACIOS });
-    const a = reqs.crear(datos(1001)); enviarADespacho(reqs, a.id);  // EN_DESPACHO
+    const a = reqs.crear(datos(1001)); reqs.enviar(a.id);            // En Revisión tras las dos firmas
+    const flujo = TestBed.inject(AprobacionFlujoService);
+    usuarios.cambiar('junior'); await flujo.decidir(a.id, 1, 'APROBAR');
+    usuarios.cambiar('gerencia'); await flujo.decidir(a.id, 2, 'APROBAR');
+    usuarios.cambiar('solicitante');
     const b = reqs.crear(datos(1003)); reqs.enviar(b.id);            // PENDIENTE (CDA, nivel 1)
     const c = reqs.crear(datos(1003, 3)); reqs.enviar(c.id);         // otra ubicación (UCI)
-    ids = { despacho: a.id, cda: b.id, otra: c.id };
+    ids = { revision: a.id, cda: b.id, otra: c.id };
   });
 
   function montar<T>(tipo: new (...a: never[]) => T): ComponentFixture<T> {
@@ -54,7 +58,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     const f = montar(ConsultaSolicitudesComponent);
     const txt = (f.nativeElement as HTMLElement).textContent!;
     expect(txt).toContain('Profesional Junior de Compras');
-    expect(txt).toContain('Bodega/Almacén');
+    expect(txt).toContain('Auxiliar de Compras');
   });
 
   it('filtros por texto, estado y fechas; el empty state aparece sin coincidencias', () => {
@@ -62,7 +66,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     const c = f.componentInstance;
     c.setFiltro({ q: 'guantes' }); f.detectChanges();
     expect(filas(f)).toBe(1);
-    c.setFiltro({ q: '', estado: 'PENDIENTE_APROBACION' }); f.detectChanges();
+    c.setFiltro({ q: '', estado: 'PENDIENTE' }); f.detectChanges();
     expect(filas(f)).toBe(1);
     c.setFiltro({ estado: '', desde: '2999-01-01' }); f.detectChanges();
     expect(filas(f)).toBe(0);
@@ -91,7 +95,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     f.detectChanges();
     expect(filas(f)).toBe(2); // Enter aplica
 
-    (el.querySelector('[data-testid="f-estado"]') as HTMLSelectElement).value = 'PENDIENTE_APROBACION';
+    (el.querySelector('[data-testid="f-estado"]') as HTMLSelectElement).value = 'PENDIENTE';
     (el.querySelector('[data-testid="f-estado"]') as HTMLSelectElement).dispatchEvent(new Event('change'));
     (el.querySelector('[data-testid="filtros-buscar"]') as HTMLButtonElement).click();
     f.detectChanges();
@@ -149,10 +153,10 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     const c = f.componentInstance;
     c.setFiltro({ pendientes: true });
     usuarios.cambiar('junior'); f.detectChanges();
-    expect(filas(f)).toBe(2); // CDA: b y c pendientes de nivel 1
-    expect(f.nativeElement.querySelectorAll('[data-testid="tag-mia"]').length).toBe(2);
+    expect(filas(f)).toBe(3); // Profesional Junior: b y c (nivel 1) y la solicitud En Revisión
+    expect(f.nativeElement.querySelectorAll('[data-testid="tag-mia"]').length).toBe(3);
     usuarios.cambiar('bodega'); f.detectChanges();
-    expect(filas(f)).toBe(1); // solo el EN_DESPACHO
+    expect(filas(f)).toBe(0); // Bodega ya no despacha: solo recibe mercancía de OC enviada
     usuarios.cambiar('gerencia'); f.detectChanges();
     expect(filas(f)).toBe(0);
   });
@@ -184,10 +188,10 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
   it('Mis Solicitudes: propias como solicitante y como firmante', () => {
     usuarios.cambiar('junior');
     let f = montar(MisSolicitudesComponent);
-    expect(filas(f)).toBe(0); // CDA aún no firmó nada
+    expect(filas(f)).toBe(1); // firmó solo la solicitud de la preparación (a)
     reqs.aplicar(ids.cda, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] }); // firma del usuario 'junior'
     f.componentInstance.actualizar(); f.detectChanges();
-    expect(filas(f)).toBe(1);
+    expect(filas(f)).toBe(2);
     usuarios.cambiar('solicitante'); f.detectChanges();
     expect(filas(f)).toBe(2); // 2 propias (a y b) visibles por ubicación
     expect(f.nativeElement.querySelector('h2').textContent).toBe('Mis Solicitudes');
@@ -196,7 +200,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
 
 describe('domain/bandeja', () => {
   it('pendienteDeMiAccion: ACT-01 solo en su ubicación', () => {
-    const r = { estado: 'BORRADOR', ubicacionId: 1, nivelAprobacionActual: null } as never;
+    const r = { estado: 'PENDIENTE', etapa: 'BORRADOR', cancelacion: null, ubicacionId: 1, nivelAprobacionActual: null } as never;
     expect(pendienteDeMiAccion(r, 'ACT-01', 1)).toBe(true);
     expect(pendienteDeMiAccion(r, 'ACT-01', 3)).toBe(false);
     expect(pendienteDeMiAccion(r, 'ACT-05', null)).toBe(false);
@@ -207,8 +211,8 @@ describe('domain/bandeja', () => {
     expect(esMia(r, 'b', [{ requerimientoId: 'x', usuario: 'b', evento: 'enviar' } as never])).toBe(false);
   });
   it('aplicarFiltros combina criterios', () => {
-    const l = [{ numero: 'REQ-1', estado: 'BORRADOR', fechaRegistro: '2026-01-05T00:00:00Z' }] as never[];
+    const l = [{ numero: 'REQ-1', estado: 'PENDIENTE', etapa: 'BORRADOR', cancelacion: null, fechaRegistro: '2026-01-05T00:00:00Z' }] as never[];
     expect(aplicarFiltros(l, { ...FILTROS_VACIOS, desde: '2026-01-06' }, () => true, () => '')).toHaveLength(0);
-    expect(aplicarFiltros(l, { ...FILTROS_VACIOS, q: 'req-1', estado: 'BORRADOR' }, () => true, () => '')).toHaveLength(1);
+    expect(aplicarFiltros(l, { ...FILTROS_VACIOS, q: 'req-1', estado: 'PENDIENTE' }, () => true, () => '')).toHaveLength(1);
   });
 });

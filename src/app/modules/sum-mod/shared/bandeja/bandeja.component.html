@@ -24,7 +24,7 @@
         <label for="f-estado">Estado</label>
         <select id="f-estado" data-testid="f-estado" (change)="onEstado($event)">
           <option value="" [selected]="!borrador().estado">Todos</option>
-          @for (e of estados; track e) { <option [value]="e" [selected]="e === borrador().estado">{{ e }}</option> }
+          @for (e of estados; track e.valor) { <option [value]="e.valor" [selected]="e.valor === borrador().estado">{{ e.etiqueta }}</option> }
         </select>
         <div class="pf-campo__pie"></div>
       </div>
@@ -53,7 +53,7 @@
               <td><button type="button" class="link" data-testid="abrir-expediente" (click)="abrir(x.req.id)">{{ x.req.numero }}</button></td>
               <td>{{ x.insumo }}</td>
               <td>{{ x.servicio }}</td>
-              <td><span class="chip" [attr.data-estado]="x.req.estado">[title]="x.req.estado">{{ x.req.estado | estadoFlujo }}</span></td>
+              <td><span class="chip" [attr.data-estado]="x.req.etapa" [title]="x.req.etapa">{{ x.req | estadoFlujo }}</span></td>
               <td>{{ x.actorPendiente }}</td>
               <td class="n">{{ x.dias }}</td>
               <td>@if (x.pendienteDeMi) { <span class="tag" data-testid="tag-mia">Requiere tu acción</span> }</td>

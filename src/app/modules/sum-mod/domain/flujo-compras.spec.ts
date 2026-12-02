@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ESTADOS_REQUERIMIENTO } from '../models/enums';
+import { ETAPAS } from '../models/enums';
 import {
   ESTADOS_FLUJO,
   FlujoError,
@@ -126,11 +126,11 @@ describe('flujo de compras: cinco estados (D-011)', () => {
 
 describe('migración de los 20 estados anteriores', () => {
   it('todo estado anterior tiene equivalente entre los cinco', () => {
-    for (const e of ESTADOS_REQUERIMIENTO) expect(ESTADOS_FLUJO).toContain(estadoFlujoDe(e));
+    for (const e of ETAPAS) expect(ESTADOS_FLUJO).toContain(estadoFlujoDe(e));
   });
 
   it('agrupa por etapa del flujo', () => {
-    expect(migrarEstado('BORRADOR')).toEqual({ estado: 'PENDIENTE', cancelada: false });
+    expect(migrarEstado('BORRADOR')).toEqual({ estado: 'PENDIENTE', etapa: 'BORRADOR', cancelada: false });
     expect(migrarEstado('PENDIENTE_APROBACION').estado).toBe('PENDIENTE');
     expect(migrarEstado('APROBADO').estado).toBe('EN_REVISION');
     expect(migrarEstado('EN_COMPARATIVO').estado).toBe('COTIZACION');
@@ -141,7 +141,7 @@ describe('migración de los 20 estados anteriores', () => {
   });
 
   it('rechazadas y canceladas pasan a marca de cancelación sobre el último estado', () => {
-    expect(migrarEstado('RECHAZADO')).toEqual({ estado: 'PENDIENTE', cancelada: true });
-    expect(migrarEstado('CANCELADO', 'COTIZACION')).toEqual({ estado: 'COTIZACION', cancelada: true });
+    expect(migrarEstado('RECHAZADO')).toEqual({ estado: 'PENDIENTE', etapa: 'PENDIENTE_APROBACION', cancelada: true });
+    expect(migrarEstado('CANCELADO', 'EN_COMPARATIVO')).toEqual({ estado: 'COTIZACION', etapa: 'EN_COMPARATIVO', cancelada: true });
   });
 });

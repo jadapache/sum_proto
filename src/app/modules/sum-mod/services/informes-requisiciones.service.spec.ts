@@ -53,11 +53,11 @@ describe('InformesRequisicionesService (TEST-042)', () => {
     expect(amp.filas).toHaveLength(lista.filas.length);
     expect(amp.columnas.length).toBeGreaterThan(lista.columnas.length);
     expect(amp.filas[0]).toHaveProperty('solicitante', 'solicitante');
-    expect(amp.filas[0]).toHaveProperty('devuelto', 'No');
+    expect(amp.filas[0]).toHaveProperty('cancelada', 'No');
   });
 
   it('filtros: estado, sede, ubicación y texto', () => {
-    expect(inf.generar('listado', { ...FILTROS_INFORME_VACIOS, estado: 'CANCELADO' }).filas).toHaveLength(1);
+    expect(inf.generar('listado', { ...FILTROS_INFORME_VACIOS, estado: 'CANCELADA' }).filas).toHaveLength(1);
     expect(inf.generar('listado', { ...FILTROS_INFORME_VACIOS, sedeId: 'ICV' }).filas).toHaveLength(1);
     expect(inf.generar('listado', { ...FILTROS_INFORME_VACIOS, ubicacionId: 1 }).filas).toHaveLength(2);
     expect(inf.generar('listado', { ...FILTROS_INFORME_VACIOS, q: 'jeringa' }).filas).toHaveLength(1);
@@ -65,7 +65,7 @@ describe('InformesRequisicionesService (TEST-042)', () => {
   });
 
   it('sin datos: informe vacío, sin fila de totales', () => {
-    const i = inf.generar('consolidado-ubicacion', { ...FILTROS_INFORME_VACIOS, estado: 'CERRADO' });
+    const i = inf.generar('consolidado-ubicacion', { ...FILTROS_INFORME_VACIOS, estado: 'RECIBIDO' });
     expect(i.filas).toEqual([]);
     expect(i.totales).toBeNull();
     expect(inf.csv(i).split('\r\n')).toHaveLength(1);

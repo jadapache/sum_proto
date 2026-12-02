@@ -53,10 +53,10 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
   });
 
   it('envío exitoso: PDF válido en el expediente, correo en outbox y OC_ENVIADA (TEST-028)', async () => {
-    expect(reqs.obtener(id).estado).toBe('OC_EMITIDA');
+    expect(reqs.obtener(id).etapa).toBe('OC_EMITIDA');
     const e = await envio.enviar(id);
     expect(e).toMatchObject({ estado: 'ENVIADO', intentos: 1 });
-    expect(reqs.obtener(id).estado).toBe('OC_ENVIADA');
+    expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
     const correos = TestBed.inject(CorreoOutboxService).porRequerimiento(id).filter((c) => c.asunto.startsWith('Orden de compra'));
     expect(correos).toHaveLength(1);
     expect(correos[0].destinatario).toBe('cotiza@clinicasvalle.example');
@@ -75,7 +75,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     envio.inyectarFallos(Infinity);
     const e = await envio.enviar(id);
     expect(e).toMatchObject({ estado: 'ERROR', intentos: 3 });
-    expect(reqs.obtener(id).estado).toBe('ERROR_ENVIO');
+    expect(reqs.obtener(id).etapa).toBe('ERROR_ENVIO');
     expect(TestBed.inject(CorreoOutboxService).porRequerimiento(id).some((c) => c.asunto.startsWith('Orden de compra'))).toBe(false);
     const traza = TestBed.inject(TrazabilidadService).porRequerimiento(id);
     expect(traza.filter((t) => t.evento === 'envioIntentoFallido')).toHaveLength(3);
@@ -88,7 +88,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     envio.inyectarFallos(0);
     const e = await envio.reenviar(id);
     expect(e).toMatchObject({ estado: 'ENVIADO', intentos: 1 });
-    expect(reqs.obtener(id).estado).toBe('OC_ENVIADA');
+    expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
     // El PDF se reutiliza: sigue habiendo un solo documento de OC con una sola versión
     const exp = TestBed.inject(ExpedienteService);
     const docs = exp.documentosDe(id).filter((d) => d.tipo === 'ORDEN_COMPRA');
@@ -100,7 +100,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     envio.inyectarFallos(2);
     const e = await envio.enviar(id);
     expect(e).toMatchObject({ estado: 'ENVIADO', intentos: 3 });
-    expect(reqs.obtener(id).estado).toBe('OC_ENVIADA');
+    expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
     expect(envio.fallosInyectados()).toBe(0);
   });
 

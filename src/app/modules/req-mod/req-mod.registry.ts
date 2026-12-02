@@ -6,10 +6,8 @@ import {
 } from '../sum-mod/pages/informes-requisiciones/informes.variantes';
 import { CrearSolicitudComponent } from '../sum-mod/pages/crear-solicitud/crear-solicitud.component';
 import {
-  AprobacionesAprobacionReqComponent, AprobacionesPreAprobacionComponent, AprobacionesPresidenciaComponent,
-  AprobacionesVbCostosComponent, AprobacionesVbDireccionComponent, AprobacionesVistoBuenoReqComponent
+  AprobacionesAprobacionReqComponent, AprobacionesVistoBuenoReqComponent
 } from '../sum-mod/pages/aprobaciones/aprobaciones.variantes';
-import { SolicitudesDevueltasComponent } from '../sum-mod/pages/solicitudes-devueltas/solicitudes-devueltas.component';
 import { TipoCompraComponent } from '../sum-mod/pages/tipo-compra/tipo-compra.component';
 import { MisSolicitudesComponent } from '../sum-mod/pages/mis-solicitudes/mis-solicitudes.component';
 
@@ -45,42 +43,6 @@ export const REQ_MOD_FORMS: Record<string, FormDefinition> = {
     id: 'mnu_req_proc_apr',
     title: 'Aprobación',
     component: AprobacionesAprobacionReqComponent,
-    width: 1100,
-    height: 640
-  },
-  mnu_req_proc_pap: {
-    id: 'mnu_req_proc_pap',
-    title: 'PreAprobación',
-    component: AprobacionesPreAprobacionComponent,
-    width: 1100,
-    height: 640
-  },
-  mnu_req_proc_vod: {
-    id: 'mnu_req_proc_vod',
-    title: 'V.B Dirección/Gerencia',
-    component: AprobacionesVbDireccionComponent,
-    width: 1100,
-    height: 640
-  },
-  mnu_req_proc_apd: {
-    id: 'mnu_req_proc_apd',
-    title: 'Aprobación Presidencia',
-    component: AprobacionesPresidenciaComponent,
-    width: 1100,
-    height: 640
-  },
-  mnu_req_proc_vibo: {
-    id: 'mnu_req_proc_vibo',
-    title: 'Visto Bueno Costos y Presupuesto',
-    component: AprobacionesVbCostosComponent,
-    width: 1100,
-    height: 640
-  }
-,
-  mnu_req_proc_dev: {
-    id: 'mnu_req_proc_dev',
-    title: 'Actualizar Solicitudes Devueltas',
-    component: SolicitudesDevueltasComponent,
     width: 1100,
     height: 640
   },
