@@ -3,7 +3,6 @@ import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId } from '.
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { StockPanelComponent } from '../../shared/stock-panel/stock-panel.component';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
 import { DatosItem, DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
@@ -16,8 +15,6 @@ import { UsuarioService } from '../../services/usuario.service';
  * y mnu_req_proc_csl (D-003): un solo formulario. Modo corrección (FEATURE-029) vía
  * `RequerimientoContextService.edicionId`. Las reglas se validan también en el servicio.
  */
-import { ItemsSolicitudComponent } from '../../shared/items-solicitud/items-solicitud.component';
-import { EstadoFlujoPipe } from '../../shared/estado-flujo.pipe';
 import { etiquetaEstado } from '../../domain/migracion-estados';
 
 const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones'];
@@ -25,7 +22,7 @@ const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [StockPanelComponent, ExpedienteDrawerComponent, EstadoFlujoPipe, ItemsSolicitudComponent],
+  imports: [ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'
@@ -72,7 +69,7 @@ export class CrearSolicitudComponent {
   });
   readonly enModoCorreccion = computed(() => !!this.contexto.edicionId());
   /** Bloquea el formulario tras enviar o si el estado ya no es BORRADOR. */
-  readonly bloqueado = computed(() => !this.puedeActuar() || !!this.resultado());
+  readonly bloqueado = computed(() => !this.puedeActuar());
 
   constructor() {
     this.restaurar();
@@ -131,7 +128,6 @@ export class CrearSolicitudComponent {
 
   /** Guarda el estado del formulario en el servicio de contexto para restaurarlo al volver. */
   private autoguardar(): void {
-    if (this.resultado()) return;
     this.contexto.borradorFormulario.set({ form: this.form(), borradorId: this.borradorId() });
   }
 
@@ -235,13 +231,14 @@ export class CrearSolicitudComponent {
     if (!res) return;
     const r: ResultadoEnvio = res;
     this.resultado.set(r);
-    this.contexto.edicionId.set(null);
-    this.contexto.borradorFormulario.set(null);
+    this.reiniciar(false);
     this.mensaje.set({
       tipo: 'ok',
       texto: `${r.requerimiento.numero} enviado. Estado: ${etiquetaEstado(r.requerimiento.estado, !!r.requerimiento.cancelacion)}.`
     });
     await this.documentarEnvio(r.requerimiento, r.existencia);
+    // El formulario queda limpio y se muestra el expediente de la solicitud enviada.
+    this.contexto.abrirExpediente(r.requerimiento.id);
   }
 
   cancelar(): void {
@@ -253,10 +250,6 @@ export class CrearSolicitudComponent {
       }
       this.reiniciar(false);
     });
-  }
-
-  nueva(): void {
-    this.reiniciar(true);
   }
 
   // ---- internos ----
@@ -323,7 +316,6 @@ export class CrearSolicitudComponent {
       const r = this.svc.obtener(id);
       if (r.etapa !== 'BORRADOR' || r.cancelacion) return;
       this.borradorId.set(r.id);
-      this.resultado.set(null);
       const guardado = this.contexto.borradorFormulario();
       const aLinea = (i: Requerimiento['items'][number]): LineaForm => {
         const p = i.productoId ? this.catalogo.producto(i.productoId) : undefined;
@@ -348,7 +340,6 @@ export class CrearSolicitudComponent {
   private reiniciar(limpiarMensaje: boolean): void {
     this.form.set(this.formInicial());
     this.borradorId.set(null);
-    this.resultado.set(null);
     this.errores.set([]);
     this.contexto.edicionId.set(null);
     this.contexto.borradorFormulario.set(null);

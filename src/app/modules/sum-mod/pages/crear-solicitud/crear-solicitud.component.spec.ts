@@ -34,11 +34,18 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     llenar(1001, 10);
     await c.enviar();
     f.detectChanges();
-    const res = q('[data-testid="resultado-envio"]')!;
-    expect(res.textContent).toMatch(/REQ-\d{4}-00001/);
-    expect(res.textContent).toContain('Solicitado');
-    expect(q('[data-testid="items-solicitud"]')).toBeTruthy();
-    expect(q('app-stock-panel')).toBeTruthy();
+    const msg = q('[data-testid="mensaje"]')!.textContent!;
+    expect(msg).toMatch(/REQ-\d{4}-00001/);
+    expect(msg).toContain('Solicitado');
+    // el formulario queda limpio, sin cards de resultado, y se abre el expediente de la solicitud
+    expect(q('[data-testid="resultado-envio"]')).toBeNull();
+    expect(q('app-stock-panel')).toBeNull();
+    expect(c.form().lineas).toHaveLength(1);
+    expect(c.form().lineas[0].productoId).toBeNull();
+    expect(c.form().justificacion).toBe('');
+    expect(TestBed.inject(RequerimientoContextService).expedienteAbiertoId()).toBe(c.resultado()!.requerimiento.id);
+    expect(q('[data-testid="expediente-drawer"]')).toBeTruthy();
+    expect(q('[data-testid="exp-estado"]')!.textContent).toContain('Solicitado');
     // RULE-027: el formulario quedó en el expediente
     const reqId = TestBed.inject(RequerimientoService).lista()[0].id;
     const exp = (await import('../../services/expediente.service')).ExpedienteService;
@@ -68,7 +75,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     await c.enviar();
     f.detectChanges();
     expect(c.resultado()!.requerimiento.etapa).toBe('PENDIENTE_APROBACION');
-    expect(q('[data-testid="resultado-envio"]')!.textContent).toContain('40');
+    expect(c.resultado()!.existencia).toBe(40);
   });
 
   it('grilla editable: cada insumo se llena en su fila, aparece una fila nueva y se envían todos en una sola solicitud', async () => {

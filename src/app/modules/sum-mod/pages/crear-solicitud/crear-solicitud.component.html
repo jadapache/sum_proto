@@ -14,7 +14,7 @@
       <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
     }
 
-    <div class="grid" [class.sin-lado]="!resultado()">
+    <div class="grid sin-lado">
       <form class="card" (submit)="$event.preventDefault()">
         <fieldset [disabled]="bloqueado()">
           <div class="row">
@@ -134,23 +134,6 @@
         </fieldset>
       </form>
 
-      <div class="lateral">
-        @if (resultado(); as r) {
-          <div class="card resultado" data-testid="resultado-envio">
-            <h3>{{ r.requerimiento.numero }}</h3>
-            <p>Estado: <strong>{{ r.requerimiento | estadoFlujo }}</strong></p>
-            <app-items-solicitud [req]="r.requerimiento" [conExistencia]="true" />
-            <p>
-              La solicitud queda <strong>Solicitada</strong> a la espera de las cuatro firmas; Compras valida las existencias cuando esté aprobada.
-            </p>
-            <button type="button" class="sec" data-testid="btn-expediente" (click)="contexto.abrirExpediente(r.requerimiento.id)">Ver expediente</button>
-            <button type="button" class="sec" data-testid="btn-nueva" (click)="nueva()">Nueva solicitud</button>
-          </div>
-        }
-        @if (resultado()) {
-          <app-stock-panel [productoId]="productoActivoId()" [sedeId]="sedeId()" />
-        }
-      </div>
     </div>
   </div>
 </div>

@@ -2,7 +2,9 @@
   <div class="velo" (click)="cerrar()"></div>
   <aside class="drawer" role="dialog" aria-label="Expediente" data-testid="expediente-drawer">
     <header class="top">
-      <h3>Expediente {{ req()?.numero }}</h3>
+      <h3 class="titulo">Expediente {{ req()?.numero }}
+        @if (req(); as r) { <span class="chip" data-testid="exp-estado" [attr.data-estado]="r.etapa" [title]="r.etapa">{{ r | estadoFlujo }}</span> }
+      </h3>
       <button type="button" class="cerrar" data-testid="cerrar-expediente" (click)="cerrar()">Cerrar</button>
     </header>
 
@@ -12,10 +14,6 @@
       <p class="vacio" data-testid="exp-sin-acceso">No tienes acceso a este expediente (el servicio solicitante solo ve los de su ubicación).</p>
     } @else {
       <section class="enc" data-testid="exp-encabezado">
-        <div class="linea">
-          <strong>{{ insumo() }}</strong>
-          <span class="chip" [attr.data-estado]="req()!.etapa" [title]="req()!.etapa">{{ req()! | estadoFlujo }}</span>
-        </div>
         <div class="meta">
           <span>Servicio: {{ servicio() }}</span>
           <span>Etapa: {{ carril() }}</span>
@@ -30,7 +28,6 @@
             <li [class]="c.estado">{{ c.carril }}</li>
           }
         </ol>
-        <app-guia-etapa [req]="req()!" />
         <app-items-solicitud [req]="req()!" />
         @if (puedeCancelar()) {
           <div class="cancelar" data-testid="exp-cancelar">
@@ -38,6 +35,7 @@
             <button type="button" class="sec" data-testid="exp-btn-cancelar" (click)="cancelarSolicitud()">Cancelar solicitud</button>
           </div>
         }
+        <app-guia-etapa [req]="req()!" />
       </section>
 
       <nav class="tabs">
