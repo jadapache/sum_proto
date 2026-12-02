@@ -62,6 +62,15 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
     expect(filas(f)).toBe(0);
   });
 
+  it('D-011: en las firmas de solicitudes no hay Rechazar ni Devolver, solo Aprobar', () => {
+    u.cambiar('cda');
+    const f = montar(AprobacionesNivel1Component);
+    click(f, '[data-testid="fila-pendiente"]');
+    expect(q(f, '[data-testid="btn-aprobar"]')).toBeTruthy();
+    expect(q(f, '[data-testid="btn-rechazar"]')).toBeNull();
+    expect(q(f, '[data-testid="btn-devolver"]')).toBeNull();
+  });
+
   it('cancelar el modal no cambia nada', () => {
     u.cambiar('cda');
     const f = montar(AprobacionesNivel1Component);
@@ -70,33 +79,6 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
     click(f, '[data-testid="modal-cancelar"]');
     expect(q(f, '[data-testid="modal-confirmacion"]')).toBeNull();
     expect(reqs.obtener(id).nivelAprobacionActual).toBe(1);
-  });
-
-  it('TEST-007: rechazar sin motivo muestra el error y no decide; con motivo → RECHAZADO', async () => {
-    u.cambiar('cda');
-    const f = montar(AprobacionesNivel1Component);
-    click(f, '[data-testid="fila-pendiente"]');
-    click(f, '[data-testid="btn-rechazar"]');
-    click(f, '[data-testid="modal-confirmar"]');
-    expect(q(f, '[data-testid="modal-error"]')!.textContent).toContain('obligatoria');
-    expect(reqs.obtener(id).estado).toBe('PENDIENTE_APROBACION');
-    const ta = q(f, '[data-testid="modal-observacion"]') as HTMLTextAreaElement;
-    ta.value = 'No procede'; ta.dispatchEvent(new Event('input')); f.detectChanges();
-    click(f, '[data-testid="modal-confirmar"]');
-    await settle(f);
-    expect(reqs.obtener(id).estado).toBe('RECHAZADO');
-  });
-
-  it('devolver deja la solicitud en BORRADOR devuelta', async () => {
-    u.cambiar('cda');
-    const f = montar(AprobacionesNivel1Component);
-    click(f, '[data-testid="fila-pendiente"]');
-    click(f, '[data-testid="btn-devolver"]');
-    const ta = q(f, '[data-testid="modal-observacion"]') as HTMLTextAreaElement;
-    ta.value = 'Falta soporte'; ta.dispatchEvent(new Event('input')); f.detectChanges();
-    click(f, '[data-testid="modal-confirmar"]');
-    await settle(f);
-    expect(reqs.obtener(id).devuelto).toBe(true);
   });
 
   it('TEST-008: otro rol ve solo lectura, sin botones de decisión', () => {

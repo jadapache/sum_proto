@@ -3,6 +3,7 @@ import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-
 import { ACTOR_NOMBRE, DecisionAprobacion } from '../models/enums';
 import { Aprobacion, Requerimiento } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
+import { CorreoOutboxService } from './correo-outbox.service';
 import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
@@ -10,7 +11,8 @@ import { UsuarioService } from './usuario.service';
 
 const CLAVE = 'sum.aprobaciones.v1';
 
-export type AccionAprobacion = 'APROBAR' | 'RECHAZAR' | 'DEVOLVER';
+/** Firma de requerimiento: solo aprobar (D-011: nunca se rechaza ni se devuelve). El sobrecosto sí admite rechazo. */
+export type AccionAprobacion = 'APROBAR' | 'RECHAZAR';
 
 /**
  * Decisiones de firma (A24 API-007/008, RULE-004, RULE-012, RULE-029). Valida rol, estado y nivel
@@ -22,6 +24,7 @@ export class AprobacionFlujoService {
   private readonly config = inject(AprobacionService);
   private readonly usuarios = inject(UsuarioService);
   private readonly expediente = inject(ExpedienteService);
+  private readonly outbox = inject(CorreoOutboxService);
 
   private readonly _registros = signal<Aprobacion[]>(leerJson<Aprobacion[]>(CLAVE, []));
   readonly registros = this._registros.asReadonly();
@@ -46,7 +49,10 @@ export class AprobacionFlujoService {
   }
 
   /** API-008: decide la firma del nivel `nivel` del requerimiento. */
-  async decidir(requerimientoId: string, nivel: number, accion: AccionAprobacion, observacion = ''): Promise<Requerimiento> {
+  async decidir(requerimientoId: string, nivel: number, accion: 'APROBAR', observacion = ''): Promise<Requerimiento> {
+    if (accion !== 'APROBAR') {
+      throw new ServicioError('ESTADO_INVALIDO', 'Una solicitud no se rechaza ni se devuelve: solo se firma o la cancela el Servicio.');
+    }
     const cfg = this.config.configDe(nivel);
     if (!cfg || !cfg.activo) {
       throw new ServicioError('ESTADO_INVALIDO', 'El nivel de aprobación no está activo para insumos médicos.');
@@ -59,20 +65,21 @@ export class AprobacionFlujoService {
       throw new ServicioError('ESTADO_INVALIDO', 'La solicitud ya no está pendiente de este nivel (puede haberse decidido en otra bandeja).');
     }
     const obs = observacion.trim();
-    const evento = accion === 'APROBAR' ? 'aprobar' : accion === 'RECHAZAR' ? 'rechazar' : 'devolver';
     const nuevo = this.reqs.aplicar(
       requerimientoId,
-      evento,
+      'aprobar',
       { nivelActual: nivel, nivelesActivos: this.config.nivelesActivos(), motivo: obs },
       undefined,
       { nivel, observacion: obs || null, motivo: obs || null }
     );
     await this.registrar(r, 'REQUERIMIENTO', nivel, cfg.rol, accion, obs, nuevo.estado);
+    // La última firma pasa la solicitud a En Revisión y avisa a Compras (D-011).
+    if (nuevo.estado === 'APROBADO') this.notificarCompras(nuevo);
     return nuevo;
   }
 
   /** Aprobación de sobrecosto por Gerencia (RULE-012): aprobar → ADJUDICADO; rechazar → EN_COMPARATIVO. */
-  async decidirSobrecosto(requerimientoId: string, accion: Exclude<AccionAprobacion, 'DEVOLVER'>, observacion = ''): Promise<Requerimiento> {
+  async decidirSobrecosto(requerimientoId: string, accion: AccionAprobacion, observacion = ''): Promise<Requerimiento> {
     if (this.usuarios.actor() !== 'ACT-04') {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Gerencia puede decidir el sobrecosto.');
     }
@@ -92,6 +99,16 @@ export class AprobacionFlujoService {
     return nuevo;
   }
 
+  /** Correo simulado al Profesional Junior / Auxiliar de Compras: la solicitud ya está firmada. */
+  private notificarCompras(r: Requerimiento): void {
+    this.outbox.encolar({
+      requerimientoId: r.id,
+      destinatario: 'compras@fcv.org',
+      asunto: `Solicitud ${r.numero} firmada: pasa a En Revisión`,
+      cuerpo: `La solicitud ${r.numero} completó las firmas electrónicas y está lista para validar existencias u homólogo.`
+    });
+  }
+
   restablecer(): void {
     this._registros.set([]);
     borrarClave(CLAVE);
@@ -101,7 +118,7 @@ export class AprobacionFlujoService {
     r: Requerimiento, tipo: Aprobacion['tipo'], nivel: number, rol: string,
     accion: AccionAprobacion, obs: string, estadoResultante: string
   ): Promise<void> {
-    const decision: DecisionAprobacion = accion === 'APROBAR' ? 'APROBADO' : accion === 'RECHAZAR' ? 'RECHAZADO' : 'DEVUELTO';
+    const decision: DecisionAprobacion = accion === 'APROBAR' ? 'APROBADO' : 'RECHAZADO';
     const u = this.usuarios.actual();
     const a: Aprobacion = {
       requerimientoId: r.id, tipo, nivel, rolRequerido: rol, decision, observacion: obs || null,

@@ -12,8 +12,6 @@ export type EventoRequerimiento =
   | 'stockEvaluado'
   | 'despachar'
   | 'aprobar'
-  | 'rechazar'
-  | 'devolver'
   | 'asignarTipoCompra'
   | 'enviarRFQ'
   | 'cerrarRecepcionOfertas'
@@ -42,7 +40,7 @@ export interface ContextoTransicion {
   // TR-06/07: niveles activos configurados (RULE-029), p. ej. [1, 2]
   nivelActual?: number;
   nivelesActivos?: readonly number[];
-  // TR-08/09/17: motivo/observación obligatorios
+  // TR-02b/17: motivo/observación obligatorios
   motivo?: string;
   // TR-10a
   tipoCompraId?: number | null;
@@ -96,8 +94,6 @@ export interface ResultadoTransicion {
   actor: readonly ActorId[];
   /** Nivel de firma vigente tras la transición (solo aprobación). */
   nivelAprobacion?: number | null;
-  /** TR-09: marcar el requerimiento como devuelto. */
-  marcarDevuelto?: boolean;
 }
 
 interface DefTransicion {
@@ -127,6 +123,8 @@ function siguienteNivel(ctx: ContextoTransicion): number | null {
 const TRANSICIONES: readonly DefTransicion[] = [
   { id: 'TR-01', origen: ['BORRADOR'], evento: 'enviar', condicion: (c) => c.datosCompletos === true, destino: 'ENVIADO', actor: ['ACT-01'] },
   { id: 'TR-02', origen: ['BORRADOR'], evento: 'cancelar', condicion: SIEMPRE, destino: 'CANCELADO', actor: ['ACT-01'] },
+  // D-011: solo el Servicio cancela; en Pendiente (en firma) exige motivo. Nunca se rechaza ni se devuelve.
+  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: 'CANCELADO', actor: ['ACT-01'] },
   {
     id: 'TR-03', origen: ['ENVIADO'], evento: 'stockEvaluado',
     condicion: (c) => c.existencia !== undefined && c.cantidadSolicitada !== undefined && c.existencia >= c.cantidadSolicitada,
@@ -152,8 +150,6 @@ const TRANSICIONES: readonly DefTransicion[] = [
     condicion: (c) => siguienteNivel(c) === null,
     destino: 'APROBADO', actor: ['ACT-04']
   },
-  { id: 'TR-08', origen: ['PENDIENTE_APROBACION'], evento: 'rechazar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: 'RECHAZADO', actor: ['ACT-03', 'ACT-04', 'ACT-09'] },
-  { id: 'TR-09', origen: ['PENDIENTE_APROBACION'], evento: 'devolver', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: 'BORRADOR', actor: ['ACT-03', 'ACT-04', 'ACT-09'] },
   { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05'] },
   { id: 'TR-10', origen: ['APROBADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05'] },
   {
@@ -249,10 +245,6 @@ export class RequerimientoStateMachine {
     } else if (aplicable.id === 'TR-06') {
       resultado.nivelAprobacion = siguienteNivel(ctx);
     } else if (aplicable.id === 'TR-07') {
-      resultado.nivelAprobacion = null;
-    }
-    if (aplicable.id === 'TR-09') {
-      resultado.marcarDevuelto = true;
       resultado.nivelAprobacion = null;
     }
     return resultado;

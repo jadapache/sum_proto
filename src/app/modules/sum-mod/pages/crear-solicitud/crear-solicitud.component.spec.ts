@@ -105,23 +105,6 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(TestBed.inject(RequerimientoService).lista()[0].estado).toBe('CANCELADO');
   });
 
-  it('modo corrección: carga el borrador devuelto, muestra el motivo y permite reenviar', async () => {
-    const svc = TestBed.inject(RequerimientoService);
-    llenar(1003, 2);
-    await c.enviar();
-    const id = c.resultado()!.requerimiento.id;
-    svc.aplicar(id, 'devolver', { motivo: 'Falta soporte' });
-
-    TestBed.inject(RequerimientoContextService).edicionId.set(id);
-    f = TestBed.createComponent(CrearSolicitudComponent);
-    c = f.componentInstance;
-    f.detectChanges();
-    expect(q('[data-testid="aviso-devuelto"]')!.textContent).toContain('Falta soporte');
-    expect(c.form().cantidad).toBe(2);
-    await c.enviar();
-    expect(svc.obtener(id).estado).toBe('PENDIENTE_APROBACION');
-  });
-
   it('solo el Servicio solicitante puede actuar (UI y servicio)', () => {
     TestBed.inject(UsuarioService).cambiar('gerencia');
     f.detectChanges();
@@ -206,20 +189,4 @@ describe('CrearSolicitudComponent: autoguardado (A22)', () => {
     expect(abrir().componentInstance.borradorId()).toBeNull();
   });
 
-  it('modo corrección: los cambios sin guardar sobreviven a salir y volver', async () => {
-    const svc = TestBed.inject(RequerimientoService);
-    const ctx = TestBed.inject(RequerimientoContextService);
-    const r = svc.crear({
-      sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'orig', impactoClinico: 'ALTO',
-      item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
-    });
-    svc.enviar(r.id);
-    svc.aplicar(r.id, 'devolver', { motivo: 'Corrige' });
-    ctx.edicionId.set(r.id);
-    const f1 = abrir();
-    f1.componentInstance.set({ justificacion: 'editada sin guardar' });
-    f1.destroy();
-    const f2 = abrir();
-    expect(f2.componentInstance.form().justificacion).toBe('editada sin guardar');
-  });
 });

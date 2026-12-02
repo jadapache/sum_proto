@@ -40,7 +40,7 @@ La máquina anterior (`requerimiento-state-machine.ts`) **no se toca** en este W
 ## Supuestos
 - La última firma pasa automáticamente a En Revisión.
 - Cancelar: solo ACT-01, con motivo, desde Pendiente, En Revisión o Cotización (no con OC enviada ni recibida).
-- Firman ACT-01, ACT-04 y ACT-09 (niveles actuales sin cambio).
+- Firman ACT-03, ACT-04 y ACT-09 (niveles actuales sin cambio).
 - Las salidas de En Revisión las ejecutan ACT-05, ACT-10 y ACT-11; el ingreso a Bodega, ACT-02.
 
 ## Verificación
