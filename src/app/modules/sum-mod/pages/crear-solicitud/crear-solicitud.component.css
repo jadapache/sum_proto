@@ -68,3 +68,6 @@ button.peq { height: 26px; padding: 0 10px; }
 .res-pres .res-fila { grid-template-columns: 1fr; }
 .grid-items.editable input[data-testid="cantidad-mensual"] { width: 64px; }
 .grid-items.editable th { text-align: center; vertical-align: middle; }
+.celda-pres { position: relative; width: 96px; min-width: 96px; max-width: 96px; }
+.grid-items.editable input[data-testid="presentacion"] { width: 100%; }
+.res-pres { min-width: 150px; }

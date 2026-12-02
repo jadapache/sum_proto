@@ -107,7 +107,7 @@
                       <input type="number" min="1" data-testid="cantidad" [class.invalido]="marca(l, 'cantidad')"
                         [value]="l.cantidad ?? ''" (focus)="activar(i)" (input)="onCantidad(i, $event)" />
                     </td>
-                    <td class="celda-producto">
+                    <td class="celda-pres">
                       <input type="text" autocomplete="off" data-testid="presentacion" [placeholder]="nombrePresentacion(l.presentacionId)"
                         [value]="presAbierta() === i ? presQuery() : nombrePresentacion(l.presentacionId)"
                         (focus)="activar(i); abrirPresentacion(i)" (input)="onPresQuery($event)" (blur)="cerrarPresentacion()" />
