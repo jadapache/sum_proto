@@ -277,7 +277,7 @@ export class RequerimientoStateMachine {
       case 'PENDIENTE_APROB_SOBRECOSTO': return ['ACT-04'];
       case 'ADJUDICADO': return ['ACT-05', 'ACT-10'];
       case 'EN_CATALOGACION': return ['ACT-05', 'ACT-10'];
-      case 'EN_ORDEN_COMPRA': return ['ACT-05'];
+      case 'EN_ORDEN_COMPRA': return ['ACT-05', 'ACT-10'];
       case 'OC_EMITIDA': return ['ACT-08'];
       case 'OC_ENVIADA': return ['ACT-02'];
       case 'ERROR_ENVIO': return ['ACT-05'];
