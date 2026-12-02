@@ -9,6 +9,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
+import { etiquetaEstado } from '../../domain/migracion-estados';
 
 /**
  * FEATURE-015..017 Actualiza productos (mnu_sum_conf_actp): desde ADJUDICADO se continúa (catalogación o
@@ -127,7 +128,7 @@ export class ActualizaProductosComponent {
     this.mensaje.set(null);
     try {
       const r = this.svc.continuar(id);
-      this.mensaje.set({ tipo: 'ok', texto: `${r.numero} pasa a ${r.estado}.` });
+      this.mensaje.set({ tipo: 'ok', texto: `${r.numero} pasa a ${etiquetaEstado(r.estado, !!r.cancelacion)}.` });
     } catch (e) { this.error(e); }
   }
 

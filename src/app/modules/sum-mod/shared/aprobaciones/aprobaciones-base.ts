@@ -14,6 +14,7 @@ import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
+import { etiquetaEstado } from '../../domain/migracion-estados';
 
 export interface FilaAprobacion {
   req: Requerimiento;
@@ -168,7 +169,7 @@ export abstract class AprobacionesBase {
       const r = m.sobrecosto
         ? await this.flujo.decidirSobrecosto(m.id, m.accion as 'APROBAR' | 'RECHAZAR', this.observacion())
         : await this.flujo.decidir(m.id, this.nivel, 'APROBAR', this.observacion());
-      this.mensaje.set({ tipo: 'ok', texto: `${num}: ${VERBO[m.accion]} registrado. Estado: ${r.estado}.` });
+      this.mensaje.set({ tipo: 'ok', texto: `${num}: ${VERBO[m.accion]} registrado. Estado: ${etiquetaEstado(r.estado, !!r.cancelacion)}.` });
       this.seleccionId.set(null);
       this.modal.set(null);
     } catch (e) {

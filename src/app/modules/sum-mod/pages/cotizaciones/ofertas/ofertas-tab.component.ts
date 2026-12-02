@@ -5,6 +5,7 @@ import { RequerimientoContextService } from '../../../services/requerimiento-con
 import { RequerimientoService } from '../../../services/requerimiento.service';
 import { ServicioError } from '../../../services/servicio-error';
 import { UsuarioService } from '../../../services/usuario.service';
+import { etiquetaEstado } from '../../../domain/migracion-estados';
 
 /** Pestaña Ofertas (API-010/011): registra cotizaciones de proveedores invitados y cierra la recepción. */
 @Component({
@@ -117,7 +118,7 @@ export class OfertasTabComponent {
     try {
       const r = this.cot.cerrarOfertas(id);
       this.reqId.set(null);
-      this.mensaje.set({ tipo: 'ok', texto: `Ofertas cerradas. ${r.numero} pasa a ${r.estado}.` });
+      this.mensaje.set({ tipo: 'ok', texto: `Ofertas cerradas. ${r.numero} pasa a ${etiquetaEstado(r.estado, !!r.cancelacion)}.` });
     } catch (e) {
       if (!(e instanceof ServicioError)) throw e;
       this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
