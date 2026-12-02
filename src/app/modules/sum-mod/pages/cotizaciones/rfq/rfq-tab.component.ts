@@ -1,3 +1,4 @@
+import { ACTORES_COMPRAS } from '../../../models/enums';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CatalogoService } from '../../../services/catalogo.service';
 import { CotizacionService } from '../../../services/cotizacion.service';
@@ -62,7 +63,7 @@ export class RfqTabComponent {
   readonly proveedores = this.cot.proveedores();
   readonly elegidos = signal<Record<string, number[]>>({});
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
-  readonly puedeActuar = computed(() => this.usuarios.actor() === 'ACT-05');
+  readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
 
   readonly filas = computed(() => {
     const actor = this.usuarios.actor();

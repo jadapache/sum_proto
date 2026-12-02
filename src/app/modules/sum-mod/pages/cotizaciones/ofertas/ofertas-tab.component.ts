@@ -1,3 +1,4 @@
+import { ACTORES_COMPRAS } from '../../../models/enums';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CotizacionService } from '../../../services/cotizacion.service';
 import { RequerimientoContextService } from '../../../services/requerimiento-context.service';
@@ -28,12 +29,12 @@ import { UsuarioService } from '../../../services/usuario.service';
         @if (reqId(); as id) {
           <div class="etiqueta">Ofertas recibidas ({{ ofertas().length }})</div>
           <table class="data-table" data-testid="tabla-ofertas">
-            <thead><tr><th>Proveedor</th><th class="n-num">Valor unit.</th><th class="n-num">IVA %</th><th class="n-num">Desc. %</th><th>Pago</th><th class="n-num">Entrega (d)</th><th>Garantía</th><th class="n-num">Validez (d)</th></tr></thead>
+            <thead><tr><th>Proveedor</th><th class="n-num">Valor unit.</th><th class="n-num">IVA %</th><th class="n-num">Desc. %</th><th>Pago</th><th class="n-num">Entrega (d)</th><th>Garantía</th><th>Soporte</th><th class="n-num">Validez (d)</th></tr></thead>
             <tbody>
               @for (o of ofertas(); track o.id) {
                 <tr data-testid="fila-oferta">
                   <td>{{ nombreProv(o.proveedorId) }}</td><td class="n-num">{{ o.valorUnitario }}</td><td class="n-num">{{ o.ivaPct }}</td><td class="n-num">{{ o.descuentoPct }}</td>
-                  <td>{{ o.formaPago }}</td><td class="n-num">{{ o.tiempoEntregaDias }}</td><td>{{ o.garantia }}</td><td class="n-num">{{ o.validezDias }}</td>
+                  <td>{{ o.formaPago }}</td><td class="n-num">{{ o.tiempoEntregaDias }}</td><td>{{ o.garantia }}</td><td data-testid="soporte-oferta">{{ o.soporte || "—" }}</td><td class="n-num">{{ o.validezDias }}</td>
                 </tr>
               } @empty {
                 <tr><td colspan="8" class="vacio-fila" data-testid="sin-ofertas">Aún no hay ofertas registradas.</td></tr>
@@ -56,6 +57,7 @@ import { UsuarioService } from '../../../services/usuario.service';
               <label class="campo">Entrega (días)<input data-testid="in-entrega" type="number" min="1" (input)="set('tiempoEntregaDias', $event)" /></label>
               <label class="campo">Validez (días)<input data-testid="in-validez" type="number" min="1" (input)="set('validezDias', $event)" /></label>
               <label class="campo ancho4">Garantía<input data-testid="in-garantia" placeholder="Ej. 12 meses" (input)="set('garantia', $event)" /></label>
+              <label class="campo ancho4">Soporte (archivo de la cotización)<input data-testid="in-soporte" placeholder="Ej. cotizacion-proveedor.pdf" (input)="set('soporte', $event)" /></label>
               <div class="acciones-form">
                 <button type="button" class="btn-sec" data-testid="btn-cerrar" (click)="cerrar(id)">Cerrar ofertas</button>
                 <button type="button" class="pri" data-testid="btn-registrar" (click)="registrar(id)">Registrar oferta</button>
@@ -80,7 +82,7 @@ export class OfertasTabComponent {
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   private form: Record<string, string> = { ivaPct: '19', descuentoPct: '0' };
 
-  readonly puedeActuar = computed(() => this.usuarios.actor() === 'ACT-05');
+  readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   readonly enCotizacion = computed(() => this.reqs.lista().filter((r) => r.estado === 'EN_COTIZACION'));
   readonly ofertas = computed(() => { const id = this.reqId(); return id ? this.cot.ofertas().filter((o) => o.requerimientoId === id) : []; });
   readonly invitados = computed(() => {
@@ -101,7 +103,7 @@ export class OfertasTabComponent {
       await this.cot.registrarOferta(id, {
         proveedorId: Number(f['proveedorId']), valorUnitario: Number(f['valorUnitario']),
         ivaPct: Number(f['ivaPct']), descuentoPct: Number(f['descuentoPct']), formaPago: f['formaPago'] ?? '',
-        tiempoEntregaDias: Number(f['tiempoEntregaDias']), garantia: f['garantia'] ?? '', validezDias: Number(f['validezDias'])
+        tiempoEntregaDias: Number(f['tiempoEntregaDias']), garantia: f['garantia'] ?? '', validezDias: Number(f['validezDias']), soporte: f['soporte'] ?? null
       });
       this.mensaje.set({ tipo: 'ok', texto: 'Oferta registrada y agregada al expediente.' });
     } catch (e) {

@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { PRODUCTOS } from '../data/seed.mock';
 import { DatosCodigo, ProductoCatalogado, ProductoProveedor, ProductoSede, SEDES_ACTIVACION } from '../models/catalogacion.model';
-import { SedeId } from '../models/enums';
+import { SedeId, ACTORES_COMPRAS } from '../models/enums';
 import { Requerimiento } from '../models/requerimiento.model';
 import { ComparativoService } from './comparativo.service';
 import { ExpedienteService } from './expediente.service';
@@ -49,7 +49,7 @@ export class CatalogacionService {
    * activo → asocia el proveedor adjudicado y pasa a EN_ORDEN_COMPRA.
    */
   continuar(requerimientoId: string): Requerimiento {
-    this.exigirActor(['ACT-05']);
+    this.exigirActor(ACTORES_COMPRAS);
     const r = this.reqs.obtener(requerimientoId);
     if (r.estado !== 'ADJUDICADO') {
       throw new ServicioError('ESTADO_INVALIDO', `Solo se continúa desde ADJUDICADO (actual: ${r.estado}).`);
@@ -78,7 +78,7 @@ export class CatalogacionService {
    * producto + ProductoSede + producto-proveedor atómicos (RULE-015). Luego TR-20 → EN_ORDEN_COMPRA.
    */
   async crearCodigo(requerimientoId: string, datos: DatosCodigo): Promise<ProductoCatalogado> {
-    this.exigirActor(['ACT-05']);
+    this.exigirActor(ACTORES_COMPRAS);
     const r = this.reqs.obtener(requerimientoId);
     if (r.estado !== 'EN_CATALOGACION') {
       throw new ServicioError('ESTADO_INVALIDO', `El código se crea en EN_CATALOGACION (actual: ${r.estado}).`);
@@ -174,7 +174,7 @@ export class CatalogacionService {
     return Math.max(ID_INICIAL - 1, ...this._productos().map((p) => p.id)) + 1;
   }
 
-  private exigirActor(permitidos: string[]): void {
+  private exigirActor(permitidos: readonly string[]): void {
     if (!permitidos.includes(this.usuarios.actor())) {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Tu rol no puede realizar esta acción de catalogación.');
     }

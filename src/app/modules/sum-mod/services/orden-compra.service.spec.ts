@@ -12,6 +12,7 @@ import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { DetalleOcDuplicada, ParametrosOC } from '../models/orden-compra.model';
+import { revisarOferta } from '../testing/revision-oferta';
 
 const req = (productoId: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -41,6 +42,7 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, oferta);
     cot.cerrarOfertas(id);
+    revisarOferta(id, o.id);
     await comp.seleccionar(id, o.id);
     TestBed.inject(CatalogacionService).continuar(id);
     return id;

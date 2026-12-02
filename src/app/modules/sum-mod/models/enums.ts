@@ -45,6 +45,8 @@ export const ACTORES = [
   'ACT-12'
 ] as const;
 export type ActorId = (typeof ACTORES)[number];
+/** Lado de Compras que opera la cotización: Auxiliar y Profesional Junior (D-011). */
+export const ACTORES_COMPRAS: readonly ActorId[] = ['ACT-05', 'ACT-10'];
 
 export const ACTOR_NOMBRE: Record<ActorId, string> = {
   'ACT-01': 'Servicio solicitante',
