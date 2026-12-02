@@ -22,10 +22,12 @@ const ENTIDADES_RELACIONADAS = ['RFQ', 'COTIZACION', 'OC', 'RECEPCION'];
  * proceso incluye con `<app-expediente-drawer />`; se abre con `RequerimientoContextService.abrirExpediente`.
  * Solo lectura salvo para el actor con acción vigente; nunca elimina documentos (RULE-026).
  */
+import { EstadoFlujoPipe } from '../estado-flujo.pipe';
+
 @Component({
   selector: 'app-expediente-drawer',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent],
+  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expediente-drawer.component.html',
   styleUrl: './expediente-drawer.component.css'

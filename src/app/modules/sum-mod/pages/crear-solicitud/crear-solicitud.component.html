@@ -120,7 +120,7 @@
         @if (resultado(); as r) {
           <div class="card resultado" data-testid="resultado-envio">
             <h3>{{ r.requerimiento.numero }}</h3>
-            <p>Estado: <strong>{{ r.requerimiento.estado }}</strong></p>
+            <p>Estado: <strong>{{ r.requerimiento.estado | estadoFlujo }}</strong></p>
             <p>
               Existencia en sede: <strong>{{ r.existencia }}</strong> de {{ r.requerimiento.item.cantidad }} solicitadas (informativo).
               La solicitud queda <strong>Pendiente</strong> de firmas; Compras valida las existencias en la revisión.

@@ -1,5 +1,5 @@
 import { EstadoRequerimiento } from '../models/enums';
-import { EstadoFlujo } from './flujo-compras';
+import { ESTADO_FLUJO_ETIQUETA, EstadoFlujo } from './flujo-compras';
 
 /**
  * Migración de los 20 estados anteriores (A16) a los 5 del flujo vigente (D-011).
@@ -55,4 +55,9 @@ export function migrarEstado(anterior: EstadoRequerimiento, ultimoEstado?: Estad
 /** Estado del modelo nuevo equivalente a uno anterior (sin considerar cancelación). */
 export function estadoFlujoDe(anterior: EstadoRequerimiento): EstadoFlujo {
   return ESTADO_NUEVO[anterior];
+}
+
+/** Etiqueta del estado del flujo vigente (5 estados) para mostrar en pantalla; cancelada/rechazada se muestra «Cancelada». */
+export function etiquetaEstado(anterior: EstadoRequerimiento): string {
+  return ESTADOS_CANCELADOS.includes(anterior) ? 'Cancelada' : ESTADO_FLUJO_ETIQUETA[ESTADO_NUEVO[anterior]];
 }

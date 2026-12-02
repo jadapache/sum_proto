@@ -10,10 +10,12 @@ import { UsuarioService } from '../../../services/usuario.service';
  * Pestaña Recepción (FEATURE-023/024): Bodega registra cantidad, lote y vencimiento contra la OC enviada.
  * Total → CERRADO; parcial → RECEPCION_PARCIAL (Q-020 PROPUESTO) y se admiten recepciones posteriores.
  */
+import { EstadoFlujoPipe } from '../../../shared/estado-flujo.pipe';
+
 @Component({
   selector: 'app-recepcion-tab',
   standalone: true,
-  imports: [CampoFechaComponent],
+  imports: [CampoFechaComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../../shared/estilos/pantalla.css', '../../cotizaciones/cotizaciones.css'],
   template: `
@@ -29,7 +31,7 @@ import { UsuarioService } from '../../../services/usuario.service';
           <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
           <span class="meta">{{ f.ocNumero }} · {{ f.insumo }}</span>
           <span class="espacio"></span>
-          <span class="chip" data-testid="estado-recepcion">{{ f.req.estado }}</span>
+          <span class="chip" data-testid="estado-recepcion">[title]="f.req.estado">{{ f.req.estado | estadoFlujo }}</span>
         </div>
         <dl>
           <dt>Ordenado</dt><dd data-testid="ordenado">{{ f.ordenado }}</dd>

@@ -28,18 +28,20 @@ El prototipo admite navegación para cualquiera de los submenús de los módulos
 - **Contratos (`con-mod`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
 - **Administración de Aplicación (`apl-mod`)**: División política internacional, Documentos y valores de pago, Numeración.
 
-### Proceso de compra (máquina de estados)
+### Proceso de compra (cinco estados, D-011)
 
 ```
-BORRADOR → ENVIADO → EN_DESPACHO → ATENDIDO                       (hay existencia)
-                   → PENDIENTE_APROBACION → APROBADO → EN_COTIZACION
-                     → [EN_VALIDACION_TECNICA, si el insumo es nuevo] → EN_COMPARATIVO
-                     → [PENDIENTE_APROB_SOBRECOSTO] → ADJUDICADO
-                     → [EN_CATALOGACION] → EN_ORDEN_COMPRA → OC_EMITIDA → OC_ENVIADA | ERROR_ENVIO
-                     → RECEPCION_PARCIAL → CERRADO
+Pendiente → En Revisión → Cotización → Enviado → Recibido
+ (firmas)    (existencias,   (RFQ, ofertas,   (OC emitida  (ingreso en
+              homólogo o      revisión,         y enviada)   Bodega)
+              cotización)     adjudicación)
 ```
 
-Terminales: `ATENDIDO`, `CERRADO`, `RECHAZADO`, `CANCELADO`. La máquina de estados (`domain/requerimiento-state-machine.ts`) es lógica pura; los servicios persisten el resultado y registran la trazabilidad.
+- **Pendiente**: la solicitud recibe las firmas (Profesional Junior de Compras y Gerencia); la última la pasa a En Revisión.
+- **En Revisión**: Compras valida existencias o homólogo con la Coord. de Planeación e Insumos Médicos y confirma con el servicio. Salidas: existencias (Recibido), homólogo (OC, Enviado) o cotización.
+- **Cotización**: la oferta no se selecciona sin concepto favorable de la Coord. y del Especialista y confirmación del servicio.
+- No hay devolución ni rechazo. Solo el Servicio solicitante cancela, antes de emitir la OC, y la cancelación es una marca de cierre, no un estado.
+- Las pantallas muestran estos cinco nombres; internamente el sistema conserva el estado detallado (visible al pasar el cursor sobre la etiqueta). `domain/flujo-compras.ts` es el modelo vigente y `domain/migracion-estados.ts` lo relaciona con los estados internos (`domain/requerimiento-state-machine.ts`). Son lógica pura; los servicios persisten el resultado y registran la trazabilidad.
 
 ### Roles (demo)
 

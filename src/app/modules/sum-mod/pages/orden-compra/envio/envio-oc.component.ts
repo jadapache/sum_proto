@@ -10,9 +10,12 @@ import { UsuarioService } from '../../../services/usuario.service';
  * Envío de la OC (FEATURE-021/022): PDF en el expediente, envío simulado con hasta 3 reintentos y reenvío
  * manual desde ERROR_ENVIO. El fallo de envío se puede inyectar para la demostración (Q-019 abierta).
  */
+import { EstadoFlujoPipe } from '../../../shared/estado-flujo.pipe';
+
 @Component({
   selector: 'app-envio-oc',
   standalone: true,
+  imports: [EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../../shared/estilos/pantalla.css', '../../cotizaciones/cotizaciones.css'],
   template: `
@@ -38,7 +41,7 @@ import { UsuarioService } from '../../../services/usuario.service';
               <tr data-testid="fila-envio">
                 <td>{{ f.numero }}</td>
                 <td><button type="button" class="link" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
-                <td><span class="chip" data-testid="estado-envio">{{ f.req.estado }}</span></td>
+                <td><span class="chip" data-testid="estado-envio">[title]="f.req.estado">{{ f.req.estado | estadoFlujo }}</span></td>
                 <td class="n-num">{{ f.intentos ?? '—' }}</td>
                 <td>{{ f.detalle }}</td>
                 <td>

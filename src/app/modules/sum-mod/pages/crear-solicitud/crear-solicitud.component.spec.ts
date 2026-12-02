@@ -36,7 +36,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     f.detectChanges();
     const res = q('[data-testid="resultado-envio"]')!;
     expect(res.textContent).toMatch(/REQ-\d{4}-00001/);
-    expect(res.textContent).toContain('PENDIENTE_APROBACION');
+    expect(res.textContent).toContain('Pendiente');
     expect(res.textContent).toContain('Pendiente');
     expect(q('app-stock-panel')).toBeTruthy();
     // RULE-027: el formulario quedó en el expediente

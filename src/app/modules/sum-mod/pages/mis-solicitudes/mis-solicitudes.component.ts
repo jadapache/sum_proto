@@ -7,10 +7,12 @@ import { TarjetaResultadosComponent } from '../../../../shared/components/filtro
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 
 /** Mis Solicitudes (mnu_req_inic_msl): requerimientos del usuario como solicitante o firmante (A23). */
+import { EstadoFlujoPipe } from '../../shared/estado-flujo.pipe';
+
 @Component({
   selector: 'app-mis-solicitudes',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent],
+  imports: [ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/bandeja/bandeja.component.html',
   styleUrl: '../../shared/bandeja/bandeja.component.css'

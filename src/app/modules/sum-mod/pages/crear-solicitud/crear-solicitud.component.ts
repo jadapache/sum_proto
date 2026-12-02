@@ -15,10 +15,12 @@ import { UsuarioService } from '../../services/usuario.service';
  * y mnu_req_proc_csl (D-003): un solo formulario. Modo corrección (FEATURE-029) vía
  * `RequerimientoContextService.edicionId`. Las reglas se validan también en el servicio.
  */
+import { EstadoFlujoPipe } from '../../shared/estado-flujo.pipe';
+
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [StockPanelComponent, ExpedienteDrawerComponent],
+  imports: [StockPanelComponent, ExpedienteDrawerComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'
