@@ -1,9 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { PRODUCTOS } from '../data/seed.mock';
-import { SedeId } from '../models/enums';
+import { ACTORES_COMPRAS, SedeId } from '../models/enums';
 import {
-  DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA
+  DatosHomologoOC, DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA
 } from '../models/orden-compra.model';
 import { Requerimiento } from '../models/requerimiento.model';
 import { CatalogacionService } from './catalogacion.service';
@@ -11,6 +11,7 @@ import { ComparativoService } from './comparativo.service';
 import { CotizacionService } from './cotizacion.service';
 import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
+import { RevisionService } from './revision.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
 
@@ -28,6 +29,7 @@ export class OrdenCompraService {
   private readonly cot = inject(CotizacionService);
   private readonly catalogacion = inject(CatalogacionService);
   private readonly expediente = inject(ExpedienteService);
+  private readonly revision = inject(RevisionService);
   private readonly usuarios = inject(UsuarioService);
 
   private readonly _ordenes = signal<OrdenCompra[]>(leerJson<OrdenCompra[]>(CLAVE, []));
@@ -47,30 +49,49 @@ export class OrdenCompraService {
     return c ? { id: c.id, nombre: c.nombre } : null;
   }
 
+  /** ¿La solicitud llegó aquí por homólogo confirmado en En Revisión (sin adjudicación)? */
+  esHomologo(requerimientoId: string): boolean {
+    return !this.comparativo.seleccionDe(requerimientoId) && this.revision.estado(requerimientoId, 'HOMOLOGO').aprobada;
+  }
+
   /**
    * API-018: arma el borrador heredando REQ-ID, insumo, cantidad, proveedor y valor (RULE-017) y bloquea si el
    * código no está activo en la sede de entrega o no está asociado al proveedor (RULE-016).
    */
-  generarBorrador(requerimientoId: string, sedeEntregaId?: SedeId): OrdenCompra {
+  generarBorrador(requerimientoId: string, sedeEntregaId?: SedeId, homologo?: DatosHomologoOC): OrdenCompra {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
     if (r.estado !== 'EN_ORDEN_COMPRA') {
       throw new ServicioError('ESTADO_INVALIDO', `La OC se prepara en EN_ORDEN_COMPRA (actual: ${r.estado}).`);
     }
-    const sel = this.comparativo.seleccionDe(requerimientoId);
     const prod = this.productoDe(r);
-    if (!sel || !prod) throw new ServicioError('PRECONDICION_NO_CUMPLIDA', 'Falta adjudicación o código del insumo (RULE-016).');
+    const origen = this.esHomologo(requerimientoId) ? 'HOMOLOGO' : 'ADJUDICACION';
+    let proveedorId: number, valorUnitario: number, ivaPct: number, valorTotal: number;
     const sede = sedeEntregaId ?? r.sedeId;
-    this.exigirCodigoActivoYAsociado(prod.id, sede, sel.proveedorId);
-    const oferta = this.cot.ofertasDe(requerimientoId).find((o) => o.id === sel.ofertaId);
-    if (!oferta) throw new ServicioError('NO_ENCONTRADO', 'No se encontró la oferta adjudicada.');
+    if (origen === 'HOMOLOGO') {
+      const previaH = this.ordenDe(requerimientoId);
+      const d = homologo ?? (previaH?.origen === 'HOMOLOGO' ? previaH : undefined);
+      if (!prod || !d || !(d.proveedorId > 0) || !(d.valorUnitario > 0) || !(d.ivaPct >= 0)) {
+        throw new ServicioError('VALIDACION', 'La OC por homólogo exige proveedor, valor unitario e IVA.', ['proveedorId', 'valorUnitario', 'ivaPct']);
+      }
+      this.exigirCodigoActivoYAsociado(prod.id, sede, d.proveedorId, true);
+      ({ proveedorId, valorUnitario, ivaPct } = d);
+      valorTotal = Math.round(valorUnitario * r.item.cantidad * (1 + ivaPct / 100));
+    } else {
+      const sel = this.comparativo.seleccionDe(requerimientoId);
+      if (!sel || !prod) throw new ServicioError('PRECONDICION_NO_CUMPLIDA', 'Falta adjudicación o código del insumo (RULE-016).');
+      this.exigirCodigoActivoYAsociado(prod.id, sede, sel.proveedorId);
+      const oferta = this.cot.ofertasDe(requerimientoId).find((o) => o.id === sel.ofertaId);
+      if (!oferta) throw new ServicioError('NO_ENCONTRADO', 'No se encontró la oferta adjudicada.');
+      proveedorId = sel.proveedorId; valorUnitario = oferta.valorUnitario; ivaPct = oferta.ivaPct;
+      valorTotal = this.comparativo.valorComparable(oferta, r.item.cantidad, 'TOTAL_IVA_DESCUENTO');
+    }
     const previa = this.ordenDe(requerimientoId);
     if (previa?.estado === 'EMITIDA') throw new ServicioError('ESTADO_INVALIDO', 'La OC ya fue emitida.');
     const oc: OrdenCompra = {
       id: previa?.id ?? crypto.randomUUID(), numero: null, requerimientoId, requerimientoNumero: r.numero,
-      productoId: prod.id, insumo: prod.nombre, cantidad: r.item.cantidad, cantidadRecibida: 0, proveedorId: sel.proveedorId,
-      valorUnitario: oferta.valorUnitario, ivaPct: oferta.ivaPct,
-      valorTotal: this.comparativo.valorComparable(oferta, r.item.cantidad, 'TOTAL_IVA_DESCUENTO'),
+      productoId: prod.id, insumo: prod.nombre, cantidad: r.item.cantidad, cantidadRecibida: 0, proveedorId,
+      valorUnitario, ivaPct, valorTotal, origen,
       estado: 'BORRADOR', sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: null,
       usuario: this.usuarios.actual().usuario, fecha: new Date().toISOString()
     };
@@ -109,7 +130,7 @@ export class OrdenCompraService {
     if (faltan.length) {
       throw new ServicioError('VALIDACION', `Datos de entrega y pago obligatorios: ${faltan.join(', ')} (RULE-020).`, faltan);
     }
-    this.exigirCodigoActivoYAsociado(oc.productoId, params.sedeEntregaId, oc.proveedorId);
+    this.exigirCodigoActivoYAsociado(oc.productoId, params.sedeEntregaId, oc.proveedorId, oc.origen === 'HOMOLOGO');
     const dup = this.buscarDuplicada(oc.productoId, params.sedeEntregaId, requerimientoId);
     if (dup) {
       throw new ServicioError('OC_DUPLICADA', `Ya existe la OC ${dup.ocNumero} abierta para este insumo (pendiente ${dup.cantidadPendiente}).`, undefined, dup);
@@ -137,7 +158,7 @@ export class OrdenCompraService {
   }
 
   /** RULE-016. Un producto sembrado (catálogo vigente) está activo en todas las sedes; uno creado, según ProductoSede. */
-  private exigirCodigoActivoYAsociado(productoId: number, sede: SedeId, proveedorId: number): void {
+  private exigirCodigoActivoYAsociado(productoId: number, sede: SedeId, proveedorId: number, homologo = false): void {
     const creado = this.catalogacion.productos().some((p) => p.id === productoId);
     const activo = creado
       ? this.catalogacion.sedesDe(productoId).some((s) => s.sedeId === sede && s.activo)
@@ -145,6 +166,8 @@ export class OrdenCompraService {
     if (!activo) {
       throw new ServicioError('CODIGO_INACTIVO', `El código del insumo no está activo en la sede ${sede} (RULE-016).`);
     }
+    // Homólogo de un código sembrado: el catálogo vigente no registra proveedores; Compras elige el del homólogo.
+    if (homologo && !creado) return;
     if (!this.catalogacion.proveedoresDe(productoId).some((p) => p.proveedorId === proveedorId)) {
       throw new ServicioError('PROVEEDOR_NO_ASOCIADO', 'El insumo no está asociado al proveedor adjudicado (RULE-016).');
     }
@@ -157,7 +180,7 @@ export class OrdenCompraService {
   }
 
   private exigirCompras(): void {
-    if (this.usuarios.actor() !== 'ACT-05') {
+    if (!ACTORES_COMPRAS.includes(this.usuarios.actor())) {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Compras puede preparar y emitir la OC.');
     }
   }

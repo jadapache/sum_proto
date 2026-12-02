@@ -19,11 +19,20 @@ export interface OrdenCompra {
   /** Valor total adjudicado: unitario × cantidad con IVA y descuento. */
   valorTotal: number;
   estado: EstadoOrdenCompra;
+  /** Origen del proveedor y del valor: la adjudicación del comparativo o el homólogo confirmado en En Revisión. */
+  origen?: 'ADJUDICACION' | 'HOMOLOGO';
   sedeEntregaId: SedeId | null;
   direccionEntrega: string | null;
   modalidadPago: string | null;
   usuario: string;
   fecha: string;
+}
+
+/** Proveedor y valor que Compras fija cuando la OC sale por homólogo (sin cotización ni adjudicación). */
+export interface DatosHomologoOC {
+  proveedorId: number;
+  valorUnitario: number;
+  ivaPct: number;
 }
 
 /** Datos de entrega y pago obligatorios para emitir (RULE-020). */

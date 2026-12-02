@@ -1,6 +1,7 @@
+import { ACTORES_COMPRAS } from '../../models/enums';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { SedeId } from '../../models/enums';
-import { DetalleOcDuplicada, SEDES_ENTREGA } from '../../models/orden-compra.model';
+import { DatosHomologoOC, DetalleOcDuplicada, SEDES_ENTREGA } from '../../models/orden-compra.model';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
@@ -41,10 +42,27 @@ import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-dupl
             <div class="req-cab">
               <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
               <span class="meta">{{ f.insumo }} · Cant. {{ f.req.item.cantidad }} · {{ f.proveedor }}</span>
+              @if (f.homologo) { <span class="chip" data-testid="chip-homologo">Por homólogo</span> }
               <span class="espacio"></span>
               @if (f.oc) { <span class="chip" data-testid="chip-borrador">Borrador</span> }
               @if (puedeActuar() && !f.oc) { <button type="button" class="pri" data-testid="btn-preparar" (click)="preparar(f.req.id)">Preparar OC</button> }
             </div>
+            @if (f.homologo && !f.oc && puedeActuar()) {
+              <div class="form-oferta" style="margin-top:0;padding-top:12px" data-testid="datos-homologo">
+                <label class="campo ancho2">Proveedor del homólogo
+                  <select data-testid="sel-prov-homologo" (change)="homologoCampo(f.req.id, 'proveedorId', $event)">
+                    <option value="">Seleccione…</option>
+                    @for (pv of proveedores(); track pv.id) { <option [value]="pv.id">{{ pv.nombre }}</option> }
+                  </select>
+                </label>
+                <label class="campo">Valor unitario
+                  <input type="number" min="0" data-testid="in-valor-homologo" (input)="homologoCampo(f.req.id, 'valorUnitario', $event)" />
+                </label>
+                <label class="campo">IVA %
+                  <input type="number" min="0" data-testid="in-iva-homologo" [value]="19" (input)="homologoCampo(f.req.id, 'ivaPct', $event)" />
+                </label>
+              </div>
+            }
             @if (f.oc; as oc) {
               <dl data-testid="oc-heredada">
                 <dt>REQ-ID</dt><dd>{{ oc.requerimientoNumero }}</dd>
@@ -113,7 +131,9 @@ export class OrdenCompraComponent {
   private readonly pago = signal<Record<string, string>>({});
   private readonly direccion = signal<Record<string, string>>({});
 
-  readonly puedeActuar = computed(() => this.usuarios.actor() === 'ACT-05');
+  readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
+  readonly proveedores = computed(() => this.cot.proveedores());
+  private readonly homologo = signal<Record<string, Partial<DatosHomologoOC>>>({});
   readonly emitidas = computed(() => this.svc.ordenes().filter((o) => o.estado === 'EMITIDA'));
   readonly filas = computed(() => {
     this.svc.ordenes();
@@ -122,8 +142,8 @@ export class OrdenCompraComponent {
       const oc = this.svc.ordenDe(req.id);
       const provId = oc?.proveedorId;
       return {
-        req, oc: oc?.estado === 'BORRADOR' ? oc : undefined, insumo: prod?.nombre ?? req.item.descripcionNuevo ?? '',
-        proveedor: provId ? this.cot.proveedor(provId)?.nombre ?? String(provId) : 'Se hereda del comparativo'
+        req, homologo: this.svc.esHomologo(req.id), oc: oc?.estado === 'BORRADOR' ? oc : undefined, insumo: prod?.nombre ?? req.item.descripcionNuevo ?? '',
+        proveedor: provId ? this.cot.proveedor(provId)?.nombre ?? String(provId) : this.svc.esHomologo(req.id) ? 'A definir (homólogo)' : 'Se hereda del comparativo'
       };
     });
   });
@@ -139,10 +159,16 @@ export class OrdenCompraComponent {
   cambiarPago(id: string, e: Event): void { this.pago.update((m) => ({ ...m, [id]: (e.target as HTMLSelectElement).value })); }
   cambiarDireccion(id: string, e: Event): void { this.direccion.update((m) => ({ ...m, [id]: (e.target as HTMLInputElement).value })); }
 
+  homologoCampo(id: string, campo: keyof DatosHomologoOC, e: Event): void {
+    const v = Number((e.target as HTMLInputElement).value);
+    this.homologo.update((m) => ({ ...m, [id]: { ...m[id], [campo]: v } }));
+  }
+
   preparar(id: string): void {
     this.mensaje.set(null);
     try {
-      this.svc.generarBorrador(id);
+      const h = this.homologo()[id];
+      this.svc.generarBorrador(id, undefined, h ? { proveedorId: h.proveedorId ?? 0, valorUnitario: h.valorUnitario ?? 0, ivaPct: h.ivaPct ?? 19 } : undefined);
       this.mensaje.set({ tipo: 'ok', texto: 'Borrador de OC preparado con los datos heredados del requerimiento.' });
     } catch (e) { this.error(e); }
   }
