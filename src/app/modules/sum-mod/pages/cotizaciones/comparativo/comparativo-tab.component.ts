@@ -6,6 +6,7 @@ import { RequerimientoContextService } from '../../../services/requerimiento-con
 import { ConceptoOferta, RevisionOfertaService } from '../../../services/revision-oferta.service';
 import { ServicioError } from '../../../services/servicio-error';
 import { UsuarioService } from '../../../services/usuario.service';
+import { etiquetaEstado } from '../../../domain/migracion-estados';
 
 /** Pestaña Comparativo/Tabulación (FEATURE-011..013): sugiere menor valor, selecciona y adjudica o pide sobrecosto. */
 @Component({
@@ -187,7 +188,7 @@ export class ComparativoTabComponent {
     try {
       const r = await this.svc.seleccionar(id, oferta, this.justificacion());
       this.reqId.set(null);
-      this.mensaje.set({ tipo: 'ok', texto: `${r.numero} pasa a ${r.estado}.` });
+      this.mensaje.set({ tipo: 'ok', texto: `${r.numero} pasa a ${etiquetaEstado(r.estado, !!r.cancelacion)}.` });
     } catch (e) {
       if (!(e instanceof ServicioError)) throw e;
       this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });

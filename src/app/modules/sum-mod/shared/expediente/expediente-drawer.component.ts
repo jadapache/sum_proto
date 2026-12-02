@@ -108,6 +108,26 @@ export class ExpedienteDrawerComponent {
   });
   readonly esTerminal = computed(() => !!this.req() && (!!this.req()!.cancelacion || EtapasRequerimiento.actorPendiente(this.req()!.etapa).length === 0));
 
+  /** D-011: solo el Servicio cancela, mientras no se haya emitido la OC; fuera de Borrador exige motivo. */
+  readonly puedeCancelar = computed(() => {
+    const r = this.req();
+    return !!r && !r.cancelacion && this.usuarios.actor() === 'ACT-01' && EtapasRequerimiento.eventosDisponibles(r.etapa).includes('cancelar');
+  });
+  readonly motivoCancelacion = signal('');
+
+  cancelarSolicitud(): void {
+    const id = this.id();
+    if (!id) return;
+    this.error.set(null);
+    try {
+      this.reqs.cancelar(id, this.motivoCancelacion());
+      this.motivoCancelacion.set('');
+    } catch (e) {
+      if (!(e instanceof ServicioError)) throw e;
+      this.error.set(`${e.code}: ${e.message}`);
+    }
+  }
+
   cerrar(): void {
     this.cerrarVisor();
     this.historialDe.set(null);

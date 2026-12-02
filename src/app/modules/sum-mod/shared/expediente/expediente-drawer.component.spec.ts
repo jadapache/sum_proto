@@ -151,6 +151,26 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     expect(q('[data-testid="exp-sin-acceso"]')).toBeTruthy();
   });
 
+  it('D-011: el Servicio cancela una solicitud enviada con motivo; los demás roles no ven la acción', () => {
+    const r = reqs.crear(datos(1003));
+    reqs.enviar(r.id);
+    ctx.abrirExpediente(r.id);
+    f.detectChanges();
+    (q('[data-testid="exp-btn-cancelar"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(q('[data-testid="exp-error"]')!.textContent).toContain('OBSERVACION_REQUERIDA');
+    const input = q('[data-testid="exp-motivo-cancelar"]') as HTMLInputElement;
+    input.value = 'Ya no se requiere';
+    input.dispatchEvent(new Event('input'));
+    (q('[data-testid="exp-btn-cancelar"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(reqs.obtener(r.id).cancelacion?.motivo).toBe('Ya no se requiere');
+    expect(q('[data-testid="exp-cancelar"]')).toBeNull();
+    usuarios.cambiar('compras');
+    f.detectChanges();
+    expect(q('[data-testid="exp-cancelar"]')).toBeNull();
+  });
+
   it('relacionados: empty state', () => {
     const r = reqs.crear(datos(1003));
     ctx.abrirExpediente(r.id);

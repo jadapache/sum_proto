@@ -9,6 +9,7 @@ import { ServicioError } from '../../../services/servicio-error';
 import { UsuarioService } from '../../../services/usuario.service';
 import { ValidacionTecnicaService } from '../../../services/validacion-tecnica.service';
 import { ArchivoEntrada } from '../../../domain/pdf';
+import { etiquetaEstado } from '../../../domain/migracion-estados';
 
 /**
  * Pestaña Validación técnica (FEATURE-008..010): el Auxiliar de Compras carga ficha técnica, INVIMA y UDI;
@@ -132,7 +133,7 @@ export class ValidacionTecnicaTabComponent {
     try {
       const r = await this.vt.decidirAval(id, decision, this.form['obs'] ?? '');
       if (decision === 'OTORGAR') this.reqId.set(null);
-      this.mensaje.set({ tipo: 'ok', texto: decision === 'OTORGAR' ? `Aval otorgado. ${r.numero} pasa a ${r.estado}.` : 'Aval negado; el requerimiento permanece en validación técnica.' });
+      this.mensaje.set({ tipo: 'ok', texto: decision === 'OTORGAR' ? `Aval otorgado. ${r.numero} pasa a ${etiquetaEstado(r.estado, !!r.cancelacion)}.` : 'Aval negado; el requerimiento permanece en validación técnica.' });
     } catch (e) { this.error(e); }
   }
 

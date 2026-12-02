@@ -16,6 +16,7 @@ import { UsuarioService } from '../../services/usuario.service';
  * `RequerimientoContextService.edicionId`. Las reglas se validan también en el servicio.
  */
 import { EstadoFlujoPipe } from '../../shared/estado-flujo.pipe';
+import { etiquetaEstado } from '../../domain/migracion-estados';
 
 @Component({
   selector: 'app-crear-solicitud',
@@ -138,7 +139,7 @@ export class CrearSolicitudComponent {
     this.contexto.borradorFormulario.set(null);
     this.mensaje.set({
       tipo: 'ok',
-      texto: `${r.requerimiento.numero} enviado. Estado: ${r.requerimiento.estado}.`
+      texto: `${r.requerimiento.numero} enviado. Estado: ${etiquetaEstado(r.requerimiento.estado, !!r.requerimiento.cancelacion)}.`
     });
     await this.documentarEnvio(r.requerimiento, r.existencia);
   }

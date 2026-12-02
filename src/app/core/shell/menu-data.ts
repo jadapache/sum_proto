@@ -1253,7 +1253,7 @@ export const MENU_MODULES: MenuModule[] = [
         "children": [
           {
             "id": "mnu_req_inic_act",
-            "name": "Actualizar contrase&ntilde;a",
+            "name": "Actualizar contraseña",
             "orden": "01_02",
             "url": "/faces/publico/paginas/actualizarContrasenna.jsp",
             "children": []

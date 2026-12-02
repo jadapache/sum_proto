@@ -92,7 +92,9 @@ export interface SlugsForm {
 export function getSlugForForm(formId: string, title?: string, fallbackModuleCode = 'general'): SlugsForm | null {
   buildSlugRegistry();
 
-  const match = slugRegistry.find(r => r.formId === formId || (title && r.title === title));
+  // La misma pantalla puede colgar de varios módulos (espejo del menú): se prefiere el módulo activo.
+  const coincide = (r: FormSlugMeta) => r.formId === formId || (title && r.title === title);
+  const match = slugRegistry.find(r => coincide(r) && r.moduleCode === fallbackModuleCode) ?? slugRegistry.find(coincide);
   if (match) {
     return {
       moduleCode: match.moduleCode,

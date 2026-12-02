@@ -11,6 +11,7 @@ import { UsuarioService } from '../../../services/usuario.service';
  * Total → CERRADO; parcial → RECEPCION_PARCIAL (Q-020 PROPUESTO) y se admiten recepciones posteriores.
  */
 import { EstadoFlujoPipe } from '../../../shared/estado-flujo.pipe';
+import { etiquetaEstado } from '../../../domain/migracion-estados';
 
 @Component({
   selector: 'app-recepcion-tab',
@@ -110,7 +111,7 @@ export class RecepcionTabComponent {
         tipo: 'ok',
         texto: r.requerimiento.etapa === 'CERRADO'
           ? `Recepción total: ${r.requerimiento.numero} queda CERRADO.`
-          : `Recepción parcial registrada: ${r.recepcion.acumulado} de ${r.recepcion.cantidadOC}. Estado: ${r.requerimiento.estado}.`
+          : `Recepción parcial registrada: ${r.recepcion.acumulado} de ${r.recepcion.cantidadOC}. Estado: ${etiquetaEstado(r.requerimiento.estado, !!r.requerimiento.cancelacion)}.`
       });
       this.form.update((m) => { const { [id]: _quitar, ...resto } = m; return resto; });
     } catch (e) {
