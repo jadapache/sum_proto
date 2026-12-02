@@ -27,7 +27,7 @@ describe('SelectorRolComponent (TASK-006, combobox WI-014)', () => {
     expect(trigger.getAttribute('role')).toBe('combobox');
     expect(trigger.textContent).toContain('Servicio solicitante');
     expect(trigger.textContent).not.toContain('(demo)');
-    expect(el.querySelectorAll('[data-testid="rol-opcion"]').length).toBe(7);
+    expect(el.querySelectorAll('[data-testid="rol-opcion"]').length).toBe(9);
     expect(el.querySelector('[data-testid="cambiar-rol"]')).toBeNull();
   });
 

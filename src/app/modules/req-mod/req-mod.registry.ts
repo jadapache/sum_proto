@@ -5,9 +5,7 @@ import {
   InformeRequisicionesListadoComponent
 } from '../sum-mod/pages/informes-requisiciones/informes.variantes';
 import { CrearSolicitudComponent } from '../sum-mod/pages/crear-solicitud/crear-solicitud.component';
-import {
-  AprobacionesAprobacionReqComponent, AprobacionesVistoBuenoReqComponent
-} from '../sum-mod/pages/aprobaciones/aprobaciones.variantes';
+import { AprobacionesAprobacionReqComponent } from '../sum-mod/pages/aprobaciones/aprobaciones.variantes';
 import { TipoCompraComponent } from '../sum-mod/pages/tipo-compra/tipo-compra.component';
 import { MisSolicitudesComponent } from '../sum-mod/pages/mis-solicitudes/mis-solicitudes.component';
 
@@ -32,13 +30,6 @@ export const REQ_MOD_FORMS: Record<string, FormDefinition> = {
     height: 640
   }
 ,
-  mnu_req_proc_vob: {
-    id: 'mnu_req_proc_vob',
-    title: 'Visto Bueno',
-    component: AprobacionesVistoBuenoReqComponent,
-    width: 1100,
-    height: 640
-  },
   mnu_req_proc_apr: {
     id: 'mnu_req_proc_apr',
     title: 'Aprobación',

@@ -105,13 +105,14 @@ Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orde
 
 | WI | Alcance |
 |---|---|
-| WI-021 | Modelo: siete estados, etapa Verificado y migración |
-| WI-022 | Crear solicitud: formulario en la card, tipo de producto y buscador con existencias y antecedentes |
-| WI-023 | Atención del paciente (cirugía) y datos del solicitante |
-| WI-024 | Bandeja: prioridad, orden y filtro por tipo de producto |
-| WI-025 | Aprobación masiva, roles aprobadores y homólogo en pendientes |
-| WI-026 | Expediente con etapas y badge de estado siempre visibles |
-| WI-027 | Formularios sin desplazamientos |
+| WI-021 | Modelo: siete estados, cadena de cuatro firmas (Especialista, Jefe del Servicio, Gerencia, Analista Junior de Calidad), etapa Verificado y migración |
+| WI-022 | Solicitud multi-ítem: grid de insumos solicitados (formato R-DCS 101-01) |
+| WI-023 | Crear solicitud: formulario en la card, tipo de producto y buscador con existencias y antecedentes |
+| WI-024 | Atención del paciente (cirugía) y datos del solicitante |
+| WI-025 | Bandeja: prioridad, orden y filtro por tipo de producto |
+| WI-026 | Aprobación masiva y homólogo en solicitudes pendientes |
+| WI-027 | Expediente con etapas y badge de estado siempre visibles |
+| WI-028 | Formularios sin desplazamientos |
 
 ## Dependencias entre candidatos
 014A → 014B → 014C → 015 → 016A → 016B → 017 → 018 → 020; 019 depende de las pantallas 007–018; 021 independiente.

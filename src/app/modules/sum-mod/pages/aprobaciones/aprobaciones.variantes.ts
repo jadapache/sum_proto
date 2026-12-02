@@ -5,50 +5,21 @@ import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.componen
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 
 /**
- * Variantes de UI-L-05 por opción de menú (A23): nivel 1 = Visto bueno CDA, nivel 2 = Gerencia
- * (+ pestaña Sobrecosto), niveles adicionales de Requisiciones (inactivos por defecto, RULE-029).
+ * Variantes de UI-L-05 por opción de menú (A23). Desde D-014 hay una sola pantalla de firma: el nivel lo define el
+ * rol activo (Especialista, Jefe del Servicio, Gerencia o Analista Junior de Calidad); Gerencia además decide el sobrecosto.
  */
 
 @Component({
-  selector: 'app-aprobaciones-nivel1',
+  selector: 'app-aprobaciones-solicitud',
   standalone: true,
   imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
 })
-export class AprobacionesNivel1Component extends AprobacionesBase {
-  readonly nivel = 1;
-  readonly titulo = 'Visto bueno';
-  readonly breadcrumb = 'Suministros / Solicitudes';
-}
-
-@Component({
-  selector: 'app-aprobaciones-nivel2',
-  standalone: true,
-  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
-  styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
-})
-export class AprobacionesNivel2Component extends AprobacionesBase {
-  readonly nivel = 2;
+export class AprobacionesSolicitudComponent extends AprobacionesBase {
   readonly titulo = 'Aprobar solicitud';
   readonly breadcrumb = 'Suministros / Solicitudes';
-}
-
-@Component({
-  selector: 'app-aprobaciones-req-vob',
-  standalone: true,
-  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
-  styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
-})
-export class AprobacionesVistoBuenoReqComponent extends AprobacionesBase {
-  readonly nivel = 1;
-  readonly titulo = 'Visto Bueno';
-  readonly breadcrumb = 'Requisiciones / Proceso';
 }
 
 @Component({
@@ -60,7 +31,6 @@ export class AprobacionesVistoBuenoReqComponent extends AprobacionesBase {
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
 })
 export class AprobacionesAprobacionReqComponent extends AprobacionesBase {
-  readonly nivel = 2;
   readonly titulo = 'Aprobación';
   readonly breadcrumb = 'Requisiciones / Proceso';
 }

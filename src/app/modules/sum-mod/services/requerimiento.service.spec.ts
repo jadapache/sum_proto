@@ -133,8 +133,8 @@ describe('RequerimientoService', () => {
     expect(svc.enviar(r.id).ruta).toBe('APROBACION');
   });
 
-  it('la aprobación tiene solo los niveles 1 y 2 (D-012)', () => {
-    expect(TestBed.inject(AprobacionService).nivelesActivos()).toEqual([1, 2]);
+  it('la aprobación tiene la cadena de cuatro niveles (D-014)', () => {
+    expect(TestBed.inject(AprobacionService).nivelesActivos()).toEqual([1, 2, 3, 4]);
   });
 
   it('catálogo de insumos excluye medicamentos', () => {

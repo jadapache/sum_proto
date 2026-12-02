@@ -50,8 +50,8 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
       return g('El sistema está registrando la solicitud; pasará solo a firmas.', 'Evaluación de existencia', null);
     case 'PENDIENTE_APROBACION': {
       const n = ctx.nivelAprobacionActual;
-      if (n === 2) return g('Espera la aprobación de Gerencia.', 'Aprobación (nivel 2)', { ruta: `${SUM} › Aprobar solicitud` });
-      return g('Espera el visto bueno del Profesional Junior de Compras.', 'Visto bueno (nivel 1)', { ruta: `${SUM} › Visto bueno solicitudes` });
+      const firmante = n === 2 ? 'el Jefe del Servicio' : n === 3 ? 'Gerencia' : n === 4 ? 'el Analista Junior de Calidad' : 'el Especialista';
+      return g(`Espera la firma de ${firmante}.`, `Firma (nivel ${n ?? 1} de 4)`, { ruta: `${SUM} › Aprobar solicitud` });
     }
     case 'APROBADO':
       return ctx.tipoCompraId == null

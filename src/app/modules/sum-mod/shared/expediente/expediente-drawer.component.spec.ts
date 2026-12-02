@@ -50,13 +50,13 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     expect(q('[data-testid="expediente-drawer"]')).toBeNull();
   });
 
-  it('TEST-036: encabezado con actor pendiente (nivel 2 = Gerencia), etapa y chip de estado', () => {
+  it('TEST-036: encabezado con actor pendiente (nivel 2 = Jefe del Servicio), etapa y chip de estado', () => {
     const r = reqs.crear(datos(1003));
     reqs.enviar(r.id);
     reqs.aplicar(r.id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
     ctx.abrirExpediente(r.id);
     f.detectChanges();
-    expect(q('[data-testid="exp-actor"]')!.textContent).toContain('Gerencia');
+    expect(q('[data-testid="exp-actor"]')!.textContent).toContain('Jefe del Servicio');
     expect(texto()).toContain('Catéter venoso central');
     expect(texto()).toContain('Etapa: Requerimiento');
     expect(q('.chip')!.getAttribute('data-estado')).toBe('PENDIENTE_APROBACION');
@@ -80,7 +80,7 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     (q('[data-testid="tab-documentos"]') as HTMLButtonElement).click();
     f.detectChanges();
     expect(q('[data-testid="exp-vacio"]')).toBeTruthy();
-    for (const [u, ve] of [['solicitante', false], ['compras', false], ['gerencia', false], ['junior', true]] as const) {
+    for (const [u, ve] of [['solicitante', false], ['compras', false], ['gerencia', false], ['junior', false], ['especialista', true]] as const) {
       usuarios.cambiar(u);
       f.detectChanges();
       expect(!!q('[data-testid="exp-cargar"]'), u).toBe(ve);
@@ -108,7 +108,7 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
   it('TEST-044: la carga rechaza JPG y PDF > 10 MB mostrando el error y sin guardar', async () => {
     const r = reqs.crear(datos(1003));
     reqs.enviar(r.id);
-    usuarios.cambiar('junior');
+    usuarios.cambiar('especialista');
     ctx.abrirExpediente(r.id);
     f.detectChanges();
     f.componentInstance.setPestana('documentos');

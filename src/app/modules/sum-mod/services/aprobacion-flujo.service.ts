@@ -29,9 +29,9 @@ export class AprobacionFlujoService {
   private readonly _registros = signal<Aprobacion[]>(leerJson<Aprobacion[]>(CLAVE, []));
   readonly registros = this._registros.asReadonly();
 
-  /** Requerimientos esperando la firma del nivel indicado (API-007). */
-  pendientes(nivel: number): Requerimiento[] {
-    return this.reqs.activas().filter((r) => r.etapa === 'PENDIENTE_APROBACION' && r.nivelAprobacionActual === nivel);
+  /** Requerimientos esperando la firma del nivel indicado (API-007); sin nivel, todos los que esperan alguna firma. */
+  pendientes(nivel: number | null): Requerimiento[] {
+    return this.reqs.activas().filter((r) => r.etapa === 'PENDIENTE_APROBACION' && (nivel === null || r.nivelAprobacionActual === nivel));
   }
 
   pendientesSobrecosto(): Requerimiento[] {
@@ -73,7 +73,7 @@ export class AprobacionFlujoService {
       { nivel, observacion: obs || null, motivo: obs || null }
     );
     await this.registrar(r, 'REQUERIMIENTO', nivel, cfg.rol, accion, obs, nuevo.estado);
-    // La última firma pasa la solicitud a Aprobado y avisa a Compras (D-011).
+    // La última firma (Analista Junior de Calidad) pasa la solicitud a Aprobado y avisa a Compras (D-014).
     if (nuevo.etapa === 'APROBADO') this.notificarCompras(nuevo);
     return nuevo;
   }
@@ -95,7 +95,7 @@ export class AprobacionFlujoService {
       undefined,
       { observacion: obs || null, motivo: obs || null }
     );
-    await this.registrar(r, 'SOBRECOSTO', 2, 'ACT-04', accion, obs, nuevo.estado);
+    await this.registrar(r, 'SOBRECOSTO', 3, 'ACT-04', accion, obs, nuevo.estado);
     return nuevo;
   }
 

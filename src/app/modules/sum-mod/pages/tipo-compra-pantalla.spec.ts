@@ -8,6 +8,7 @@ import { InventarioService } from '../services/inventario.service';
 import { DatosRequerimiento, RequerimientoService } from '../services/requerimiento.service';
 import { UsuarioService } from '../services/usuario.service';
 import { TipoCompraComponent } from './tipo-compra/tipo-compra.component';
+import { firmarTodas } from '../testing/firmas';
 
 const datos = (productoId: number, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -37,8 +38,7 @@ describe('Pantalla Tipo de compra (TASK-012)', () => {
     async function aprobado(): Promise<string> {
       const r = reqs.crear(datos(1003, 2)); reqs.enviar(r.id);
       const flujo = TestBed.inject(AprobacionFlujoService);
-      u.cambiar('junior'); await flujo.decidir(r.id, 1, 'APROBAR');
-      u.cambiar('gerencia'); await flujo.decidir(r.id, 2, 'APROBAR');
+      await firmarTodas(r.id);
       return r.id;
     }
 

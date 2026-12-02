@@ -17,6 +17,7 @@ import { UsuarioService } from './usuario.service';
 import { validarPdf } from '../domain/pdf';
 import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
+import { firmarTodas } from '../testing/firmas';
 
 async function codigo(f: () => unknown): Promise<string> {
   try { await f(); } catch (e) { return (e as ServicioError).code; }
@@ -40,8 +41,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     }).id;
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
+    await firmarTodas(id);
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [2]);

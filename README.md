@@ -37,8 +37,8 @@ Solicitado → Aprobado → Verificado → Cotizado → Producto Creado → Orde
               tipo compra)   validan)      adjudicación)
 ```
 
-- **Solicitado**: el Servicio registra y envía; la solicitud recibe las firmas (Profesional Junior de Compras y Gerencia).
-- **Aprobado**: Compras valida existencias o homólogo con la Coord. de Planeación e Insumos Médicos, confirma con el servicio y asigna el tipo de compra. Salidas: existencias (Recibido), homólogo (OC) o verificación para cotizar.
+- **Solicitado**: el Servicio registra y envía; la solicitud recibe cuatro firmas en orden: Especialista, Jefe del Servicio, Gerencia y Analista Junior de Calidad; la última la pasa a Aprobado.
+- **Aprobado**: el Profesional Junior de Compras y el Auxiliar validan existencias o homólogo con la Coord. de Planeación e Insumos Médicos, confirma con el servicio y asigna el tipo de compra. Salidas: existencias (Recibido), homólogo (OC) o verificación para cotizar.
 - **Verificado**: Compras y la Coordinación validaron y hay tipo de compra; solo así se envía la RFQ.
 - **Cotizado**: la oferta no se selecciona sin concepto favorable de la Coord. y del Especialista y confirmación del servicio.
 - **Producto Creado**: solo para insumos nuevos (catalogación del código).
@@ -50,12 +50,14 @@ Solicitado → Aprobado → Verificado → Cotizado → Producto Creado → Orde
 | Rol | Actúa en |
 |---|---|
 | Servicio solicitante | Crear/enviar y cancelar solicitudes, aval técnico (solo ve su ubicación) |
-| Profesional Junior de Compras | Firma de nivel 1 (Pendiente) y opera la cotización y la OC con el Auxiliar |
-| Gerencia | Firma de nivel 2 (Pendiente) y aprobación de sobrecosto |
-| Auxiliar de Compras | En Revisión, tipo de compra, RFQ, ofertas, comparativo, creación de códigos, OC y envío |
+| Especialista | Firma de nivel 1 y concepto técnico sobre las ofertas |
+| Jefe del Servicio | Firma de nivel 2 (solo ve su ubicación) |
+| Gerencia | Firma de nivel 3 y aprobación de sobrecosto |
+| Analista Junior de Calidad | Firma de nivel 4 (la última pasa la solicitud a Aprobado) |
+| Profesional Junior de Compras | Con las cuatro firmas, valida existencias/homólogo y opera la cotización y la OC con el Auxiliar |
+| Auxiliar de Compras | Validación, tipo de compra, RFQ, ofertas, comparativo, creación de códigos, OC y envío |
 | Coord. de Planeación e Insumos Médicos | Validación de existencias/homólogo y concepto sobre las ofertas |
-| Especialista | Concepto técnico sobre las ofertas |
-| Bodega/Almacén | Recepción de la mercancía (Enviado → Recibido) |
+| Bodega/Almacén | Recepción de la mercancía (Orden de Compra → Recibido) |
 
 ## Datos y persistencia
 

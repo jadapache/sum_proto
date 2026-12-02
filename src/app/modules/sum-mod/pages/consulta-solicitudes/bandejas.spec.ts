@@ -9,6 +9,7 @@ import { UsuarioService } from '../../services/usuario.service';
 import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
 import { MisSolicitudesComponent } from '../mis-solicitudes/mis-solicitudes.component';
 import { ConsultaSolicitudesComponent } from './consulta-solicitudes.component';
+import { firmarTodas } from '../../testing/firmas';
 
 const datos = (productoId: number | null, ubicacionId = 1): DatosRequerimiento => ({
   sedeId: ubicacionId === 3 ? 'ICV' : 'HIC', ubicacionId, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -31,8 +32,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     ctx.filtrosMis.set({ ...FILTROS_VACIOS });
     const a = reqs.crear(datos(1001)); reqs.enviar(a.id);            // En Revisión tras las dos firmas
     const flujo = TestBed.inject(AprobacionFlujoService);
-    usuarios.cambiar('junior'); await flujo.decidir(a.id, 1, 'APROBAR');
-    usuarios.cambiar('gerencia'); await flujo.decidir(a.id, 2, 'APROBAR');
+    await firmarTodas(a.id);
     usuarios.cambiar('solicitante');
     const b = reqs.crear(datos(1003)); reqs.enviar(b.id);            // PENDIENTE (CDA, nivel 1)
     const c = reqs.crear(datos(1003, 3)); reqs.enviar(c.id);         // otra ubicación (UCI)
@@ -153,8 +153,10 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     const c = f.componentInstance;
     c.setFiltro({ pendientes: true });
     usuarios.cambiar('junior'); f.detectChanges();
-    expect(filas(f)).toBe(3); // Profesional Junior: b y c (nivel 1) y la solicitud En Revisión
-    expect(f.nativeElement.querySelectorAll('[data-testid="tag-mia"]').length).toBe(3);
+    expect(filas(f)).toBe(1); // Profesional Junior: solo la solicitud Aprobada (por verificar)
+    expect(f.nativeElement.querySelectorAll('[data-testid="tag-mia"]').length).toBe(1);
+    usuarios.cambiar('especialista'); f.detectChanges();
+    expect(filas(f)).toBe(2); // Especialista: b y c esperan su firma (nivel 1)
     usuarios.cambiar('bodega'); f.detectChanges();
     expect(filas(f)).toBe(0); // Bodega ya no despacha: solo recibe mercancía de OC enviada
     usuarios.cambiar('gerencia'); f.detectChanges();
@@ -186,10 +188,10 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
   });
 
   it('Mis Solicitudes: propias como solicitante y como firmante', () => {
-    usuarios.cambiar('junior');
+    usuarios.cambiar('especialista');
     let f = montar(MisSolicitudesComponent);
     expect(filas(f)).toBe(1); // firmó solo la solicitud de la preparación (a)
-    reqs.aplicar(ids.cda, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] }); // firma del usuario 'junior'
+    reqs.aplicar(ids.cda, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] }); // firma del usuario 'especialista'
     f.componentInstance.actualizar(); f.detectChanges();
     expect(filas(f)).toBe(2);
     usuarios.cambiar('solicitante'); f.detectChanges();

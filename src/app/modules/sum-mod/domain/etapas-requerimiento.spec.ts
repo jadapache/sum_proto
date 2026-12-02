@@ -152,9 +152,11 @@ describe('EtapasRequerimiento (A16/A17)', () => {
   });
 
   describe('actor pendiente (RULE-028, D-005)', () => {
-    it('nivel 1 = Profesional Junior de Compras, nivel 2 = Gerencia', () => {
-      expect(SM.actorPendiente('PENDIENTE_APROBACION', 1)).toEqual(['ACT-10']);
-      expect(SM.actorPendiente('PENDIENTE_APROBACION', 2)).toEqual(['ACT-04']);
+    it('1 Especialista, 2 Jefe del Servicio, 3 Gerencia, 4 Analista Junior de Calidad (D-014)', () => {
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 1)).toEqual(['ACT-12']);
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 2)).toEqual(['ACT-13']);
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 3)).toEqual(['ACT-04']);
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 4)).toEqual(['ACT-14']);
     });
     it('todo estado no terminal tiene actor pendiente', () => {
       expect(SM.actorPendiente('EN_COTIZACION')).toEqual(['ACT-05', 'ACT-10']);

@@ -20,6 +20,7 @@ import { ValidacionTecnicaService } from './validacion-tecnica.service';
 import { resolveFormBySlugs } from '../../../core/shell/services/slug-router';
 import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
+import { firmarTodas } from '../testing/firmas';
 
 const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
@@ -65,8 +66,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     // TEST-009: sin aprobación no hay RFQ
     u.cambiar('compras');
     expect(await codigo(() => cot.enviarRfq(id, [1]))).toBe('ESTADO_INVALIDO');
-    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
+    await firmarTodas(id);
     expect(reqs.obtener(id).etapa).toBe('APROBADO');
 
     // TEST-040 / TEST-010: tipo de compra y RFQ a 3 proveedores
@@ -141,8 +141,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     u.cambiar('solicitante');
     const id = reqs.crear({ ...nuevo, item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' } }).id;
     reqs.enviar(id);
-    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
+    await firmarTodas(id);
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [2]);

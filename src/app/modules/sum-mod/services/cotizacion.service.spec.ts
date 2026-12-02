@@ -12,6 +12,7 @@ import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { DatosOferta } from '../models/cotizacion.model';
 import { verificar } from '../testing/verificacion';
+import { firmarTodas } from '../testing/firmas';
 
 const datos = (productoId: number | null, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -36,8 +37,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     const id = reqs.crear(datos(productoId, 2)).id;
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
+    await firmarTodas(id);
     u.cambiar('compras');
     return id;
   }

@@ -42,10 +42,13 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
   });
 
   it('PENDIENTE_APROBACION depende del nivel', () => {
-    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 1 }).opcion?.ruta).toBe('Suministros › Visto bueno solicitudes');
+    const n1 = guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 1 });
+    expect(n1.opcion?.ruta).toBe('Suministros › Aprobar solicitud');
+    expect(n1.actores).toEqual(['ACT-12']);
     const n2 = guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 2 });
-    expect(n2.opcion?.ruta).toBe('Suministros › Aprobar solicitud');
-    expect(n2.actores).toEqual(['ACT-04']);
+    expect(n2.mensaje).toContain('Jefe del Servicio');
+    expect(n2.actores).toEqual(['ACT-13']);
+    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 4 }).actores).toEqual(['ACT-14']);
   });
 
   it('BORRADOR lleva a Crear solicitud; una solicitud cancelada ya no tiene siguiente paso', () => {

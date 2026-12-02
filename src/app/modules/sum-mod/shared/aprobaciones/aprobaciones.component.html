@@ -17,7 +17,7 @@
     } @else {
       @if (!puedeActuar()) {
         <div class="msg aviso" data-testid="aviso-rol">
-          Vista de solo lectura: este nivel lo firma <strong>{{ pestana() === 'sobrecosto' ? 'Gerencia' : rolRequerido() }}</strong>.
+          Vista de solo lectura: las firmas van en este orden: <strong>{{ pestana() === 'sobrecosto' ? 'Gerencia' : rolRequerido() }}</strong>.
           Cambia el rol demo en la barra superior para decidir.
         </div>
       }

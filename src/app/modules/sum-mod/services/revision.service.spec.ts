@@ -7,6 +7,7 @@ import { DatosRequerimiento, RequerimientoService } from './requerimiento.servic
 import { RevisionService } from './revision.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
+import { firmarTodas } from '../testing/firmas';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -33,10 +34,7 @@ describe('RevisionService (En Revisión, D-011)', () => {
     id = reqs.crear(datos).id;
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('junior');
-    await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia');
-    await flujo.decidir(id, 2, 'APROBAR'); // última firma → En Revisión
+    await firmarTodas(id); // última firma → Aprobado
     u.cambiar('compras');
   });
 

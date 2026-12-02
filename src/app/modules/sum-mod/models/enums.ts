@@ -38,7 +38,9 @@ export const ACTORES = [
   'ACT-08',
   'ACT-10',
   'ACT-11',
-  'ACT-12'
+  'ACT-12',
+  'ACT-13',
+  'ACT-14'
 ] as const;
 export type ActorId = (typeof ACTORES)[number];
 /** Lado de Compras que opera la cotización: Auxiliar y Profesional Junior (D-011). */
@@ -52,7 +54,9 @@ export const ACTOR_NOMBRE: Record<ActorId, string> = {
   'ACT-08': 'Sistema',
   'ACT-10': 'Profesional Junior de Compras',
   'ACT-11': 'Coord. Planeación e Insumos Médicos',
-  'ACT-12': 'Especialista'
+  'ACT-12': 'Especialista',
+  'ACT-13': 'Jefe del Servicio',
+  'ACT-14': 'Analista Junior de Calidad'
 };
 
 export type SedeId = 'HIC' | 'ICV' | 'IMAP' | 'COM';

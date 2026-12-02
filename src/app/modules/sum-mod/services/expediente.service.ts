@@ -42,7 +42,7 @@ export class ExpedienteService {
 
   /** RULE-025: actores internos ven cualquier expediente; el servicio solicitante solo el de su ubicación (A14). */
   puedeVer(req: Requerimiento, actor: ActorId = this.usuarios.actor()): boolean {
-    if (actor !== 'ACT-01') return true;
+    if (actor !== 'ACT-01' && actor !== 'ACT-13') return true; // Servicio y su Jefe solo ven su ubicación
     const u = this.usuarios.actual();
     return u.ubicacionId === null || u.ubicacionId === req.ubicacionId;
   }

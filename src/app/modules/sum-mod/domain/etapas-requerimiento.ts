@@ -122,7 +122,7 @@ interface DefTransicion {
 const conTexto = (s?: string): boolean => !!s && s.trim().length > 0;
 const SIEMPRE = (): boolean => true;
 
-const NIVELES_POR_DEFECTO: readonly number[] = [1, 2];
+const NIVELES_POR_DEFECTO: readonly number[] = [1, 2, 3, 4];
 
 function siguienteNivel(ctx: ContextoTransicion): number | null {
   const niveles = [...(ctx.nivelesActivos ?? NIVELES_POR_DEFECTO)].sort((a, b) => a - b);
@@ -144,12 +144,12 @@ const TRANSICIONES: readonly DefTransicion[] = [
   {
     id: 'TR-06', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) !== null,
-    destino: 'PENDIENTE_APROBACION', actor: ['ACT-10']
+    destino: 'PENDIENTE_APROBACION', actor: ['ACT-12', 'ACT-13', 'ACT-04']
   },
   {
     id: 'TR-07', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) === null,
-    destino: 'APROBADO', actor: ['ACT-04']
+    destino: 'APROBADO', actor: ['ACT-14']
   },
   { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05', 'ACT-10'] },
   // Aprobado: existencias confirmadas → atendida; homólogo confirmado → orden de compra.
@@ -263,9 +263,11 @@ export class EtapasRequerimiento {
       case 'BORRADOR': return ['ACT-01'];
       case 'ENVIADO': return ['ACT-08'];
       case 'PENDIENTE_APROBACION':
-        // Nivel 1 = Visto bueno CDA; nivel 2 = Gerencia (D-005).
-        if (nivelAprobacion === 2) return ['ACT-04'];
-        return ['ACT-10'];
+        // D-014: 1 Especialista, 2 Jefe del Servicio, 3 Gerencia, 4 Analista Junior de Calidad.
+        if (nivelAprobacion === 2) return ['ACT-13'];
+        if (nivelAprobacion === 3) return ['ACT-04'];
+        if (nivelAprobacion === 4) return ['ACT-14'];
+        return ['ACT-12'];
       case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
       case 'VERIFICADO': return ['ACT-05', 'ACT-10'];
       case 'EN_COTIZACION': return ['ACT-05', 'ACT-10'];
