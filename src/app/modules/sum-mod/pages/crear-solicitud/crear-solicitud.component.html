@@ -14,7 +14,7 @@
       <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
     }
 
-    <div class="grid">
+    <div class="grid" [class.sin-lado]="!(productoSeleccionado() || resultado())">
       <form class="card" (submit)="$event.preventDefault()">
         <fieldset [disabled]="bloqueado()">
           <div class="row">
@@ -156,8 +156,6 @@
         }
         @if (productoSeleccionado() || resultado()) {
           <app-stock-panel [productoId]="form().productoId" [sedeId]="sedeId()" />
-        } @else {
-          <p class="vacio">Selecciona un insumo para ver existencias y antecedentes de compra.</p>
         }
       </div>
     </div>

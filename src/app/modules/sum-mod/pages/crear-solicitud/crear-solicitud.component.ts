@@ -118,7 +118,8 @@ export class CrearSolicitudComponent {
 
   /** ¿La línea en edición tiene algún dato? */
   private lineaEnEdicionConDatos(f: FormState): boolean {
-    return !!(f.productoId || f.descripcionNuevo.trim() || f.cantidad != null || f.modalidadConsumo || (f.especificaciones ?? '').trim());
+    // La modalidad y las especificaciones solas no forman una línea: tras agregar una, la modalidad queda como valor previo.
+    return !!(f.productoId || f.descripcionNuevo.trim() || f.cantidad != null);
   }
 
   /** Pasa la línea en edición al grid de insumos solicitados (R-DCS 101-01) y deja el editor listo para otra. */

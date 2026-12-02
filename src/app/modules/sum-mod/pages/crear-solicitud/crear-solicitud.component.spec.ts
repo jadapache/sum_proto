@@ -104,6 +104,19 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(q('[data-testid="items-solicitud"]')!.textContent).toContain('Marca X ref. 12');
   });
 
+  it('WI-022: tras agregar líneas, el editor con solo la modalidad previa no bloquea el envío', async () => {
+    c.elegirProducto(1001);
+    c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'Necesidad' });
+    click('[data-testid="btn-agregar-linea"]');
+    await c.enviar();
+    expect(c.resultado()!.requerimiento.items).toHaveLength(1);
+  });
+
+  it('WI-022: sin insumo elegido no se reserva el panel lateral de existencias', () => {
+    expect(q('app-stock-panel')).toBeNull();
+    expect(f.nativeElement.textContent).not.toContain('Selecciona un insumo para ver');
+  });
+
   it('WI-022: no se agrega una línea incompleta ni repetida, y se puede quitar', () => {
     click('[data-testid="btn-agregar-linea"]');
     expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);

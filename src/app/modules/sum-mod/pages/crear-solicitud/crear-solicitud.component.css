@@ -5,6 +5,7 @@ h2 { margin: 0; font-size: 20px; font-weight: 600; color: #24354e; }
 .crumbs span { color: #226cb6; font-weight: 600; }
 .body { padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
 .grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.grid.sin-lado { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
 .card { background: #fff; border: 1px solid #dee1e4; border-radius: 8px; padding: 16px; }
 fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
