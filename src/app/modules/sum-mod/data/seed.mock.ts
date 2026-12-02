@@ -58,18 +58,16 @@ export const ANTECEDENTES: AntecedenteCompra[] = [
 export const USUARIOS: UsuarioMock[] = [
   { usuario: 'solicitante', nombre: 'Servicio solicitante (demo)', actor: 'ACT-01', ubicacionId: 1 },
   { usuario: 'bodega', nombre: 'Bodega/Almacén (demo)', actor: 'ACT-02', ubicacionId: null },
-  { usuario: 'cda', nombre: 'Profesional Junior CDA (demo)', actor: 'ACT-03', ubicacionId: null },
   { usuario: 'gerencia', nombre: 'Gerencia (demo)', actor: 'ACT-04', ubicacionId: null },
   { usuario: 'compras', nombre: 'Auxiliar de Compras (demo)', actor: 'ACT-05', ubicacionId: null },
   { usuario: 'junior', nombre: 'Profesional Junior de Compras (demo)', actor: 'ACT-10', ubicacionId: null },
   { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos (demo)', actor: 'ACT-11', ubicacionId: null },
-  { usuario: 'especialista', nombre: 'Especialista (demo)', actor: 'ACT-12', ubicacionId: null },
-  { usuario: 'codigos', nombre: 'Analista de Códigos (demo)', actor: 'ACT-06', ubicacionId: null }
+  { usuario: 'especialista', nombre: 'Especialista (demo)', actor: 'ACT-12', ubicacionId: null }
 ];
 
 /** RULE-004/029 + D-005: niveles 1–2 activos; adicionales inactivos por defecto. */
 export const NIVELES_APROBACION: NivelAprobacionConfig[] = [
-  { nivel: 1, nombre: 'Visto bueno CDA', rol: 'ACT-03', menuId: 'mnu_sum_proc_soli_vsol', activo: true, condicion: null },
+  { nivel: 1, nombre: 'Visto bueno CDA', rol: 'ACT-10', menuId: 'mnu_sum_proc_soli_vsol', activo: true, condicion: null },
   { nivel: 2, nombre: 'Aprobar solicitud (Gerencia)', rol: 'ACT-04', menuId: 'mnu_sum_proc_soli_asol', activo: true, condicion: null },
   // Niveles adicionales de Requisiciones (RULE-029, Q-027): inactivos por defecto. El ORDEN 3..6 es PROPUESTO.
   { nivel: 3, nombre: 'PreAprobación', rol: 'ACT-09', menuId: 'mnu_req_proc_pap', activo: false, condicion: null },

@@ -47,7 +47,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
   };
 
   it('CDA ve la solicitud, aprueba con confirmación modal y pasa a nivel 2', async () => {
-    u.cambiar('cda');
+    u.cambiar('junior');
     const f = montar(AprobacionesNivel1Component);
     expect(filas(f)).toBe(1);
     expect(q(f, '[data-testid="aviso-rol"]')).toBeNull();
@@ -63,7 +63,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
   });
 
   it('D-011: en las firmas de solicitudes no hay Rechazar ni Devolver, solo Aprobar', () => {
-    u.cambiar('cda');
+    u.cambiar('junior');
     const f = montar(AprobacionesNivel1Component);
     click(f, '[data-testid="fila-pendiente"]');
     expect(q(f, '[data-testid="btn-aprobar"]')).toBeTruthy();
@@ -72,7 +72,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
   });
 
   it('cancelar el modal no cambia nada', () => {
-    u.cambiar('cda');
+    u.cambiar('junior');
     const f = montar(AprobacionesNivel1Component);
     click(f, '[data-testid="fila-pendiente"]');
     click(f, '[data-testid="btn-aprobar"]');
@@ -92,7 +92,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
   });
 
   it('TEST-043: Suministros › Visto bueno y Requisiciones › Visto Bueno muestran lo mismo; decidir en uno lo retira del otro', async () => {
-    u.cambiar('cda');
+    u.cambiar('junior');
     const a = montar(AprobacionesNivel1Component);
     const b = montar(AprobacionesVistoBuenoReqComponent);
     expect(filas(a)).toBe(1);
@@ -107,7 +107,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
   });
 
   it('nivel 2 (Gerencia): pestañas Solicitudes y Sobrecosto', async () => {
-    u.cambiar('cda');
+    u.cambiar('junior');
     reqs.aplicar(id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
     u.cambiar('gerencia');
     const f = montar(AprobacionesNivel2Component);

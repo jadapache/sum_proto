@@ -35,14 +35,14 @@ describe('CatalogacionService (TEST-020..023)', () => {
     const comp = TestBed.inject(ComparativoService), flujo = TestBed.inject(AprobacionFlujoService);
     u.cambiar('solicitante');
     const id = reqs.crear(req(productoId)).id; reqs.enviar(id);
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, oferta);
     cot.cerrarOfertas(id);
     if (productoId === null && conAval) {
-      u.cambiar('codigos');
+      u.cambiar('compras');
       await vt.cargarDocumentacion(id, { nivelRiesgo: 'IIB', invimaNumero: 'INV-1', invimaVigencia: futuro, invimaVerificado: true, udi: 'U1', fichaTecnica: pdf });
       u.cambiar('solicitante'); await vt.decidirAval(id, 'OTORGAR', 'Conforme');
       u.cambiar('compras');
@@ -66,7 +66,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
 
   it('crea código: producto activo en 4 sedes + proveedor + EN_ORDEN_COMPRA + expediente (TEST-020)', async () => {
     const id = await adjudicado(null); cat.continuar(id);
-    u.cambiar('codigos');
+    u.cambiar('compras');
     const p = await cat.crearCodigo(id, datos());
     expect(reqs.obtener(id).estado).toBe('EN_ORDEN_COMPRA');
     expect(cat.sedesDe(p.id).map((s) => s.sedeId).sort()).toEqual(['COM', 'HIC', 'ICV', 'IMAP']);
@@ -79,7 +79,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
   it('sin aval / soportes / adjudicación no se crea código (RULE-013, TEST-020)', async () => {
     const id = await adjudicado(null);
     cat.continuar(id);
-    u.cambiar('codigos');
+    u.cambiar('compras');
     // Simula pérdida de soportes sanitarios y aval
     TestBed.inject(ValidacionTecnicaService).restablecer();
     expect(await code(() => cat.crearCodigo(id, datos()))).toBe('PRECONDICION_NO_CUMPLIDA');
@@ -89,10 +89,10 @@ describe('CatalogacionService (TEST-020..023)', () => {
 
   it('código o código de barras duplicado → CODIGO_DUPLICADO con el producto existente (TEST-021)', async () => {
     const a = await adjudicado(null); cat.continuar(a);
-    u.cambiar('codigos');
+    u.cambiar('compras');
     await cat.crearCodigo(a, datos());
     const b = await adjudicado(null); cat.continuar(b);
-    u.cambiar('codigos');
+    u.cambiar('compras');
     expect(await code(() => cat.crearCodigo(b, datos({ codigoBarras: null })))).toBe('CODIGO_DUPLICADO');
     expect(await code(() => cat.crearCodigo(b, datos({ codigo: 'INS-9002' })))).toBe('CODIGO_DUPLICADO'); // mismo código de barras
     expect(await code(() => cat.crearCodigo(b, datos({ codigo: 'ins-0001', codigoBarras: null })))).toBe('CODIGO_DUPLICADO'); // existente en el catálogo
@@ -102,7 +102,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
 
   it('falla en una sede → rollback total (TEST-022)', async () => {
     const id = await adjudicado(null); cat.continuar(id);
-    u.cambiar('codigos');
+    u.cambiar('compras');
     let n = 0;
     const orig = (cat as any).activarEnSede.bind(cat);
     vi.spyOn(cat as any, 'activarEnSede').mockImplementation((...a: unknown[]) => {
@@ -125,13 +125,14 @@ describe('CatalogacionService (TEST-020..023)', () => {
     expect(cat.proveedoresDe(1003).map((p) => p.proveedorId)).toEqual([2]);
   });
 
-  it('solo Códigos crea; Compras/Códigos continúan; estado correcto', async () => {
+  it('solo el Auxiliar de Compras crea y continúa; estado correcto', async () => {
     const id = await adjudicado(null);
     u.cambiar('solicitante');
     expect(await code(() => cat.continuar(id))).toBe('ROL_NO_AUTORIZADO');
     u.cambiar('compras'); cat.continuar(id);
+    u.cambiar('solicitante');
     expect(await code(() => cat.crearCodigo(id, datos()))).toBe('ROL_NO_AUTORIZADO');
-    u.cambiar('codigos');
+    u.cambiar('compras');
     expect(await code(() => cat.crearCodigo(id, datos({ codigo: ' ' })))).toBe('VALIDACION');
     expect(await code(() => cat.continuar(id))).toBe('ESTADO_INVALIDO');
   });

@@ -40,7 +40,7 @@ describe('Pantallas TASK-010/012/013', () => {
     async function aprobado(): Promise<string> {
       const r = reqs.crear(datos(1003, 2)); reqs.enviar(r.id);
       const flujo = TestBed.inject(AprobacionFlujoService);
-      u.cambiar('cda'); await flujo.decidir(r.id, 1, 'APROBAR');
+      u.cambiar('junior'); await flujo.decidir(r.id, 1, 'APROBAR');
       u.cambiar('gerencia'); await flujo.decidir(r.id, 2, 'APROBAR');
       return r.id;
     }

@@ -23,7 +23,7 @@ export interface DatosDocumentacion {
 
 /**
  * Validación técnica de insumo nuevo (A24 API-012/013; RULE-007..009; TR-13).
- * Carga de documentación: Analista de Códigos (ACT-06). Aval: Servicio solicitante (ACT-01, Q-018 abierta).
+ * Carga de documentación: Auxiliar de Compras (ACT-05). Aval: Servicio solicitante (ACT-01, Q-018 abierta).
  * La consulta al portal INVIMA queda fuera de alcance: se registra la verificación manual.
  */
 @Injectable({ providedIn: 'root' })
@@ -53,8 +53,8 @@ export class ValidacionTecnicaService {
 
   /** RULE-008: ficha técnica (PDF) + INVIMA vigente + UDI si IIB/III. Reemplaza la carga previa (nueva versión). */
   async cargarDocumentacion(requerimientoId: string, datos: DatosDocumentacion, hoy = new Date()): Promise<DocumentacionSanitaria> {
-    if (this.usuarios.actor() !== 'ACT-06') {
-      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Analista de Códigos carga la documentación sanitaria.');
+    if (this.usuarios.actor() !== 'ACT-05') {
+      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Auxiliar de Compras carga la documentación sanitaria.');
     }
     const r = this.reqs.obtener(requerimientoId);
     if (r.estado !== 'EN_VALIDACION_TECNICA') {

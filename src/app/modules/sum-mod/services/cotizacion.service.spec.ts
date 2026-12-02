@@ -35,7 +35,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     const id = reqs.crear(datos(productoId, 2)).id;
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras');
     return id;

@@ -76,7 +76,7 @@ describe('Tipo de compra (TEST-040, RULE-030)', () => {
     reqs = TestBed.inject(RequerimientoService); u = TestBed.inject(UsuarioService);
     id = reqs.crear(datos(1003, 2)).id; reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
   });
 

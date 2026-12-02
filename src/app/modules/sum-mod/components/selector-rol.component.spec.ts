@@ -27,11 +27,11 @@ describe('SelectorRolComponent (TASK-006, combobox WI-014)', () => {
     const { f, el, trigger, q } = abrir();
     expect(trigger.getAttribute('role')).toBe('combobox');
     const opciones = el.querySelectorAll<HTMLElement>('[data-testid="rol-opcion"]');
-    expect(opciones.length).toBe(9);
+    expect(opciones.length).toBe(7);
 
     const u = TestBed.inject(UsuarioService);
     expect(u.actor()).toBe('ACT-01');
-    opciones[3].click();
+    opciones[2].click();
     f.detectChanges();
     expect(u.actor()).toBe('ACT-01'); // aún pendiente
     expect(trigger.textContent).toContain('Gerencia');
@@ -68,7 +68,7 @@ describe('SelectorRolComponent (TASK-006, combobox WI-014)', () => {
     tecla('Enter');
     q('[data-testid="confirmar-rol"]').click();
     f.detectChanges();
-    expect(TestBed.inject(UsuarioService).actor()).toBe('ACT-03');
+    expect(TestBed.inject(UsuarioService).actor()).toBe('ACT-04');
   });
 
   it('Escape cierra la lista sin cambiar el rol', () => {

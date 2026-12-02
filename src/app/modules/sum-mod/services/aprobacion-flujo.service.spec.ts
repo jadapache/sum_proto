@@ -37,18 +37,18 @@ describe('AprobacionFlujoService', () => {
   });
 
   it('TEST-006: CDA y Gerencia aprueban → APROBADO; cada decisión queda registrada y en el expediente', async () => {
-    u.cambiar('cda');
+    u.cambiar('junior');
     expect((await flujo.decidir(id, 1, 'APROBAR')).estado).toBe('PENDIENTE_APROBACION');
     expect(reqs.obtener(id).nivelAprobacionActual).toBe(2);
     u.cambiar('gerencia');
     const r = await flujo.decidir(id, 2, 'APROBAR');
     expect(r.estado).toBe('APROBADO');
-    expect(flujo.historial(id).map((a) => [a.nivel, a.decision, a.usuario])).toEqual([[1, 'APROBADO', 'cda'], [2, 'APROBADO', 'gerencia']]);
+    expect(flujo.historial(id).map((a) => [a.nivel, a.decision, a.usuario])).toEqual([[1, 'APROBADO', 'junior'], [2, 'APROBADO', 'gerencia']]);
     expect(TestBed.inject(ExpedienteService).documentosDe(id).filter((d) => d.tipo === 'APROBACION_NIVEL')).toHaveLength(2);
   });
 
   it('D-011: la solicitud no se rechaza ni se devuelve por firma', async () => {
-    u.cambiar('cda');
+    u.cambiar('junior');
     expect(await code(flujo.decidir(id, 1, 'RECHAZAR' as never, 'No procede'))).toBe('ESTADO_INVALIDO');
     expect(await code(flujo.decidir(id, 1, 'DEVOLVER' as never, 'Falta'))).toBe('ESTADO_INVALIDO');
     expect(reqs.obtener(id).estado).toBe('PENDIENTE_APROBACION');
@@ -57,7 +57,7 @@ describe('AprobacionFlujoService', () => {
 
   it('D-011: la última firma avisa a Compras (correo simulado); las intermedias no', async () => {
     const outbox = TestBed.inject(CorreoOutboxService);
-    u.cambiar('cda');
+    u.cambiar('junior');
     await flujo.decidir(id, 1, 'APROBAR');
     expect(outbox.porRequerimiento(id)).toHaveLength(0);
     u.cambiar('gerencia');
@@ -78,7 +78,7 @@ describe('AprobacionFlujoService', () => {
 
   it('TEST-043: dos bandejas comparten datos; decidir en una retira la solicitud de la otra', async () => {
     expect(flujo.pendientes(1).map((r) => r.id)).toEqual([id]);
-    u.cambiar('cda');
+    u.cambiar('junior');
     await flujo.decidir(id, 1, 'APROBAR');
     expect(flujo.pendientes(1)).toHaveLength(0);
     expect(await code(flujo.decidir(id, 1, 'APROBAR'))).toBe('ESTADO_INVALIDO'); // segunda bandeja, mismo nivel
@@ -89,7 +89,7 @@ describe('AprobacionFlujoService', () => {
     cfg.setActivo(6, true); // V.B. Costos y Presupuesto
     const id2 = reqs.crear(datos).id;
     reqs.enviar(id2);
-    u.cambiar('cda');
+    u.cambiar('junior');
     await flujo.decidir(id2, 1, 'APROBAR');
     u.cambiar('gerencia');
     expect((await flujo.decidir(id2, 2, 'APROBAR')).estado).toBe('PENDIENTE_APROBACION');
@@ -106,7 +106,7 @@ describe('AprobacionFlujoService', () => {
 
   describe('sobrecosto (RULE-012)', () => {
     async function aSobrecosto(): Promise<string> {
-      u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+      u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
       u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
       reqs.aplicar(id, 'asignarTipoCompra', { tipoCompraId: 1 });
       reqs.aplicar(id, 'enviarRFQ', { rfqValida: true, tipoCompraId: 1 });

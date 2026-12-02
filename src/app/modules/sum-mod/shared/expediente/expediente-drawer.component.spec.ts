@@ -80,7 +80,7 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     (q('[data-testid="tab-documentos"]') as HTMLButtonElement).click();
     f.detectChanges();
     expect(q('[data-testid="exp-vacio"]')).toBeTruthy();
-    for (const [u, ve] of [['solicitante', false], ['compras', false], ['gerencia', false], ['cda', true]] as const) {
+    for (const [u, ve] of [['solicitante', false], ['compras', false], ['gerencia', false], ['junior', true]] as const) {
       usuarios.cambiar(u);
       f.detectChanges();
       expect(!!q('[data-testid="exp-cargar"]'), u).toBe(ve);
@@ -108,7 +108,7 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
   it('TEST-044: la carga rechaza JPG y PDF > 10 MB mostrando el error y sin guardar', async () => {
     const r = reqs.crear(datos(1003));
     reqs.enviar(r.id);
-    usuarios.cambiar('cda');
+    usuarios.cambiar('junior');
     ctx.abrirExpediente(r.id);
     f.detectChanges();
     f.componentInstance.setPestana('documentos');

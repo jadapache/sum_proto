@@ -33,7 +33,7 @@ describe('ComparativoService (TEST-016..019)', () => {
     cot = TestBed.inject(CotizacionService); u = TestBed.inject(UsuarioService);
     const flujo = TestBed.inject(AprobacionFlujoService);
     id = reqs.crear(datos).id; reqs.enviar(id);
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     await cot.enviarRfq(id, [1, 2, 3]);

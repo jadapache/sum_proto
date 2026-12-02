@@ -149,7 +149,7 @@ const TRANSICIONES: readonly DefTransicion[] = [
   {
     id: 'TR-06', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) !== null,
-    destino: 'PENDIENTE_APROBACION', actor: ['ACT-03', 'ACT-09']
+    destino: 'PENDIENTE_APROBACION', actor: ['ACT-10', 'ACT-09']
   },
   {
     id: 'TR-07', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
@@ -182,7 +182,7 @@ const TRANSICIONES: readonly DefTransicion[] = [
   { id: 'TR-17', origen: ['PENDIENTE_APROB_SOBRECOSTO'], evento: 'rechazarSobrecosto', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: 'EN_COMPARATIVO', actor: ['ACT-04'] },
   { id: 'TR-18', origen: ['ADJUDICADO'], evento: 'continuar', condicion: (c) => c.tieneCodigoActivo === false, destino: 'EN_CATALOGACION', actor: ['ACT-08'] },
   { id: 'TR-19', origen: ['ADJUDICADO'], evento: 'continuar', condicion: (c) => c.tieneCodigoActivo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-08'] },
-  { id: 'TR-20', origen: ['EN_CATALOGACION'], evento: 'completarCatalogacion', condicion: (c) => c.catalogacionCompleta === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-06'] },
+  { id: 'TR-20', origen: ['EN_CATALOGACION'], evento: 'completarCatalogacion', condicion: (c) => c.catalogacionCompleta === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05'] },
   { id: 'TR-21', origen: ['EN_ORDEN_COMPRA'], evento: 'emitirOC', condicion: (c) => c.ocValida === true, destino: 'OC_EMITIDA', actor: ['ACT-05'] },
   { id: 'TR-22', origen: ['OC_EMITIDA'], evento: 'envioExitoso', condicion: SIEMPRE, destino: 'OC_ENVIADA', actor: ['ACT-08'] },
   {
@@ -269,14 +269,14 @@ export class RequerimientoStateMachine {
         // Nivel 1 = Visto bueno CDA; nivel 2 = Gerencia (D-005); niveles adicionales = ACT-09.
         if (nivelAprobacion === 2) return ['ACT-04'];
         if (nivelAprobacion != null && nivelAprobacion > 2) return ['ACT-09'];
-        return ['ACT-03'];
+        return ['ACT-10'];
       case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
       case 'EN_COTIZACION': return ['ACT-05'];
-      case 'EN_VALIDACION_TECNICA': return ['ACT-06', 'ACT-01'];
+      case 'EN_VALIDACION_TECNICA': return ['ACT-05', 'ACT-01'];
       case 'EN_COMPARATIVO': return ['ACT-05'];
       case 'PENDIENTE_APROB_SOBRECOSTO': return ['ACT-04'];
-      case 'ADJUDICADO': return ['ACT-05', 'ACT-06'];
-      case 'EN_CATALOGACION': return ['ACT-06'];
+      case 'ADJUDICADO': return ['ACT-05'];
+      case 'EN_CATALOGACION': return ['ACT-05'];
       case 'EN_ORDEN_COMPRA': return ['ACT-05'];
       case 'OC_EMITIDA': return ['ACT-08'];
       case 'OC_ENVIADA': return ['ACT-02'];

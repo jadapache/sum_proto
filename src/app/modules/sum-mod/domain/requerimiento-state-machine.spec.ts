@@ -143,7 +143,7 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
 
   describe('actor pendiente (RULE-028, D-005)', () => {
     it('nivel 1 = CDA, nivel 2 = Gerencia, adicional = ACT-09', () => {
-      expect(SM.actorPendiente('PENDIENTE_APROBACION', 1)).toEqual(['ACT-03']);
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 1)).toEqual(['ACT-10']);
       expect(SM.actorPendiente('PENDIENTE_APROBACION', 2)).toEqual(['ACT-04']);
       expect(SM.actorPendiente('PENDIENTE_APROBACION', 3)).toEqual(['ACT-09']);
     });

@@ -53,7 +53,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
   it('muestra actor pendiente y días en etapa', () => {
     const f = montar(ConsultaSolicitudesComponent);
     const txt = (f.nativeElement as HTMLElement).textContent!;
-    expect(txt).toContain('Profesional Junior CDA');
+    expect(txt).toContain('Profesional Junior de Compras');
     expect(txt).toContain('Bodega/Almacén');
   });
 
@@ -148,7 +148,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     const f = montar(ConsultaSolicitudesComponent);
     const c = f.componentInstance;
     c.setFiltro({ pendientes: true });
-    usuarios.cambiar('cda'); f.detectChanges();
+    usuarios.cambiar('junior'); f.detectChanges();
     expect(filas(f)).toBe(2); // CDA: b y c pendientes de nivel 1
     expect(f.nativeElement.querySelectorAll('[data-testid="tag-mia"]').length).toBe(2);
     usuarios.cambiar('bodega'); f.detectChanges();
@@ -182,10 +182,10 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
   });
 
   it('Mis Solicitudes: propias como solicitante y como firmante', () => {
-    usuarios.cambiar('cda');
+    usuarios.cambiar('junior');
     let f = montar(MisSolicitudesComponent);
     expect(filas(f)).toBe(0); // CDA aún no firmó nada
-    reqs.aplicar(ids.cda, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] }); // firma del usuario 'cda'
+    reqs.aplicar(ids.cda, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] }); // firma del usuario 'junior'
     f.componentInstance.actualizar(); f.detectChanges();
     expect(filas(f)).toBe(1);
     usuarios.cambiar('solicitante'); f.detectChanges();

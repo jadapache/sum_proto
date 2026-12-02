@@ -35,7 +35,7 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     const id = reqs.crear(req(productoId)).id; const r = reqs.enviar(id);
     if (r.ruta === 'DESPACHO') throw new Error('El producto tiene stock; no sirve para este flujo.');
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     await cot.enviarRfq(id, [2]);
@@ -125,7 +125,7 @@ describe('OrdenCompraService (TEST-024..027)', () => {
 
   it('solo Compras prepara y emite', async () => {
     const id = await enOrdenCompra(1003);
-    u.cambiar('codigos');
+    u.cambiar('bodega');
     expect(await codigo(() => oc.generarBorrador(id))).toBe('ROL_NO_AUTORIZADO');
   });
 });

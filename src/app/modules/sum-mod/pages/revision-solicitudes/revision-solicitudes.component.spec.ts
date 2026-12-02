@@ -27,7 +27,7 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     id = reqs.crear(datos).id;
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('cda');
+    u.cambiar('junior');
     await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia');
     await flujo.decidir(id, 2, 'APROBAR');
