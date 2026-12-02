@@ -19,7 +19,7 @@ import { UsuarioService } from '../../services/usuario.service';
  */
 import { etiquetaEstado } from '../../domain/migracion-estados';
 
-const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones', 'nombrePaciente', 'formaFacturacion', 'cantidadMensual'];
+const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones', 'nombrePaciente', 'precioEstimado', 'formaFacturacion', 'cantidadMensual'];
 
 @Component({
   selector: 'app-crear-solicitud',
@@ -171,8 +171,18 @@ export class CrearSolicitudComponent {
     this.actualizarLinea(i, { nombrePaciente: (e.target as HTMLInputElement).value });
   }
 
-  onFacturacion(i: number, e: Event): void {
-    this.actualizarLinea(i, { formaFacturacion: (e.target as HTMLSelectElement).value as FormaFacturacion | '' });
+  onFacturacion(i: number, forma: FormaFacturacion): void {
+    this.actualizarLinea(i, { formaFacturacion: forma });
+  }
+
+  /** «Producto para consumo constante»: Sí = modalidad Constante (pide cantidad mensual); No = Puntual. */
+  onConstante(i: number, si: boolean): void {
+    this.actualizarLinea(i, si ? { modalidadConsumo: 'CONSTANTE' } : { modalidadConsumo: 'PUNTUAL', cantidadMensual: null });
+  }
+
+  onPrecio(i: number, e: Event): void {
+    const v = (e.target as HTMLInputElement).value;
+    this.actualizarLinea(i, { precioEstimado: v === '' ? null : Number(v) });
   }
 
   onCantidadMensual(i: number, e: Event): void {
@@ -201,10 +211,6 @@ export class CrearSolicitudComponent {
 
   onPresentacion(i: number, e: Event): void {
     this.actualizarLinea(i, { presentacionId: Number((e.target as HTMLSelectElement).value) });
-  }
-
-  onModalidad(i: number, e: Event): void {
-    this.actualizarLinea(i, { modalidadConsumo: (e.target as HTMLSelectElement).value as ModalidadConsumo | '' });
   }
 
   onNuevo(i: number, e: Event): void {
@@ -252,13 +258,6 @@ export class CrearSolicitudComponent {
 
   tieneError(campo: string): boolean {
     return this.errores().includes(campo);
-  }
-
-  guardarBorrador(): void {
-    this.ejecutar(() => {
-      this.guardar();
-      this.mensaje.set({ tipo: 'ok', texto: `Borrador guardado (${this.svc.obtener(this.borradorId()!).numero}).` });
-    });
   }
 
   async enviar(): Promise<void> {
@@ -340,6 +339,7 @@ export class CrearSolicitudComponent {
           modalidadConsumo: l.modalidadConsumo as ModalidadConsumo,
           especificaciones: l.especificaciones,
           nombrePaciente: l.nombrePaciente.trim() || this.atencion()?.nombre || null,
+          precioEstimado: l.precioEstimado,
           formaFacturacion: l.formaFacturacion || undefined,
           cantidadMensual: l.modalidadConsumo === 'CONSTANTE' ? l.cantidadMensual : null
         })
@@ -369,7 +369,7 @@ export class CrearSolicitudComponent {
           productoId: i.productoId, esNuevo: i.esNuevo, descripcionNuevo: i.descripcionNuevo ?? '',
           presentacionId: i.presentacionId, cantidad: i.cantidad, modalidadConsumo: i.modalidadConsumo,
           especificaciones: i.especificaciones ?? '',
-          nombrePaciente: i.nombrePaciente ?? '', formaFacturacion: i.formaFacturacion ?? '', cantidadMensual: i.cantidadMensual ?? null
+          nombrePaciente: i.nombrePaciente ?? '', precioEstimado: i.precioEstimado ?? null, formaFacturacion: i.formaFacturacion ?? '', cantidadMensual: i.cantidadMensual ?? null
         };
       };
       this.form.set(guardado?.borradorId === r.id ? guardado.form : {

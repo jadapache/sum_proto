@@ -219,11 +219,15 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   it('la grilla trae Nombre del paciente y Forma de facturación', () => {
     const cab = q('[data-testid="grid-lineas"] thead')!.textContent!;
-    expect(cab).toContain('Nombre del paciente');
+    expect(cab).toContain('Nombre del Paciente');
     expect(cab).toContain('Forma de facturación');
-    expect(cab).toContain('Cantidad mensual');
-    const opciones = [...f.nativeElement.querySelectorAll('[data-testid="facturacion"] option')].map((o) => (o as HTMLElement).textContent!.trim());
-    expect(opciones).toEqual(['Seleccione…', 'Venta a paciente', 'Producto para consumo constante']);
+    expect(cab).toContain('Precio estimado');
+    expect(cab).toContain('Cant mensual');
+    expect(cab.indexOf('Precio estimado')).toBeLessThan(cab.indexOf('Nombre del Paciente'));
+    const forma = [...f.nativeElement.querySelectorAll('[data-testid^="facturacion-"]')].map((o) => (o as HTMLElement).getAttribute('aria-label'));
+    expect(forma).toEqual(['Venta a paciente', 'Consumo']);
+    expect(q('[data-testid="constante-si"]')).toBeTruthy();
+    expect(q('[data-testid="constante-no"]')).toBeTruthy();
   });
 
   it('Prioridad usa las opciones del legado (por defecto Un Día) y reemplaza a Impacto clínico', () => {
@@ -244,7 +248,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     c.set({ formaFacturacion: '' });
     await c.enviar();
     f.detectChanges();
-    expect(q('[data-testid="facturacion"]')!.classList.contains('invalido')).toBe(true);
+    expect(q('[data-testid="facturacion-CONSUMO"]')!.closest('td')!.classList.contains('celda-invalida')).toBe(true);
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
     c.set({ formaFacturacion: 'VENTA_PACIENTE' });
     await c.enviar();
@@ -271,26 +275,6 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     const r = c.resultado()!.requerimiento;
     expect(r.atencion?.nombre).toBe('María Fernanda Rojas Pardo');
     expect(r.items[0].nombrePaciente).toBe('María Fernanda Rojas Pardo');
-  });
-
-  it('guardar borrador no envía; guardar de nuevo edita el mismo REQ', () => {
-    llenar(1001, 5);
-    click('[data-testid="btn-borrador"]');
-    const svc = TestBed.inject(RequerimientoService);
-    expect(svc.lista()).toHaveLength(1);
-    expect(svc.lista()[0].etapa).toBe('BORRADOR');
-    c.set({ cantidad: 7 });
-    click('[data-testid="btn-borrador"]');
-    expect(svc.lista()).toHaveLength(1);
-    expect(svc.lista()[0].items[0].cantidad).toBe(7);
-    expect(svc.lista()[0].items).toHaveLength(1);
-  });
-
-  it('cancelar un borrador guardado lo pasa a CANCELADO', () => {
-    llenar(1001, 5);
-    c.guardarBorrador();
-    c.cancelar();
-    expect(TestBed.inject(RequerimientoService).lista()[0].cancelacion).not.toBeNull();
   });
 
   it('solo el Servicio solicitante puede actuar (UI y servicio)', () => {
@@ -361,20 +345,6 @@ describe('CrearSolicitudComponent: autoguardado (A22)', () => {
     f3.componentInstance.set({ cantidad: 4 });
     f3.componentInstance.cancelar();
     expect(TestBed.inject(RequerimientoContextService).borradorFormulario()).toBeNull();
-  });
-
-  it('recuerda el REQ guardado y no lo reutiliza si dejó de ser BORRADOR', () => {
-    const svc = TestBed.inject(RequerimientoService);
-    const f1 = abrir();
-    f1.componentInstance.elegirProducto(1001);
-    f1.componentInstance.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'x' });
-    f1.componentInstance.guardarBorrador();
-    const id = f1.componentInstance.borradorId()!;
-    f1.destroy();
-    expect(abrir().componentInstance.borradorId()).toBe(id);
-
-    svc.cancelar(id);
-    expect(abrir().componentInstance.borradorId()).toBeNull();
   });
 
 });

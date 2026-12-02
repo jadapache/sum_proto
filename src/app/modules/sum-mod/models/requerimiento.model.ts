@@ -24,6 +24,8 @@ export interface RequerimientoItem {
   especificaciones?: string | null;
   /** Paciente al que se destina el insumo (atención de cirugía). */
   nombrePaciente?: string | null;
+  /** Precio estimado del producto (opcional). */
+  precioEstimado?: number | null;
   formaFacturacion?: FormaFacturacion;
   /** Cantidad mensual: obligatoria con modalidad Constante. */
   cantidadMensual?: number | null;

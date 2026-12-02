@@ -50,7 +50,7 @@
           <div class="tabla-scroll" data-testid="items-solicitud">
             <table class="data-table tabla-rev" data-testid="tabla-items">
               <thead>
-                <tr><th>#</th><th>Nombre del producto requerido</th><th>Marca y especificaciones</th><th>Presentación</th><th class="n-num">Cantidad</th><th>Modalidad</th><th class="n-num">Cant. mensual</th><th>Facturación</th><th>Paciente</th><th class="n-num">Existencia en sede</th><th>Existencias</th><th>Homólogo</th></tr>
+                <tr><th>#</th><th>Nombre del producto requerido</th><th>Marca y especificaciones</th><th class="n-num">Precio estimado</th><th>Nombre del paciente</th><th class="n-num">Cantidad</th><th>Forma de facturación</th><th>Consumo constante</th><th class="n-num">Cant. mensual</th><th>Presentación</th><th class="n-num">Existencia en sede</th><th>Existencias</th><th>Homólogo</th></tr>
               </thead>
               <tbody>
                 @for (l of d.lineas; track l.n) {
@@ -58,12 +58,13 @@
                     <td>{{ l.n + 1 }}</td>
                     <td>{{ l.insumo }}@if (l.nuevo) { <span class="chip">no codificado</span> }</td>
                     <td>{{ l.especificaciones }}</td>
-                    <td>{{ l.presentacion }}</td>
+                    <td class="n-num">{{ l.precio ?? '—' }}</td>
+                    <td>{{ l.paciente }}</td>
                     <td class="n-num">{{ l.cantidad }}</td>
+                    <td>{{ l.facturacion }}</td>
                     <td>{{ l.modalidad }}</td>
                     <td class="n-num">{{ l.cantidadMensual ?? '—' }}</td>
-                    <td>{{ l.facturacion }}</td>
-                    <td>{{ l.paciente }}</td>
+                    <td>{{ l.presentacion }}</td>
                     <td class="n-num">{{ l.existenciaSede }}</td>
                     @for (bloque of [{ tipo: 'EXISTENCIA', e: l.existencia }, { tipo: 'HOMOLOGO', e: l.homologo }]; track bloque.tipo) {
                       <td class="celda-val" [attr.data-testid]="'celda-' + bloque.tipo + '-' + l.n">

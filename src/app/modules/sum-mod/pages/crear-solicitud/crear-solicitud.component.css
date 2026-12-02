@@ -57,3 +57,8 @@ button.peq { height: 26px; padding: 0 10px; }
 .paciente dd { margin: 2px 0 0; font-weight: 600; color: #0f172a; }
 .na { color: #94a3b8; }
 .grid-items.editable th, .grid-items.editable td { padding: 4px 5px; }
+.grid-items .c { text-align: center; }
+.grid-items .grupo { text-align: center; }
+.grid-items.editable td.celda-invalida { background: #fef2f2; }
+.grid-items.editable td.c input { margin: 0; }
+.grid-items.editable th { font-size: 11px; }

@@ -45,6 +45,7 @@ export interface DatosItem {
   modalidadConsumo: ModalidadConsumo;
   especificaciones?: string | null;
   nombrePaciente?: string | null;
+  precioEstimado?: number | null;
   formaFacturacion?: FormaFacturacion;
   cantidadMensual?: number | null;
 }
@@ -350,6 +351,7 @@ export class RequerimientoService {
       modalidadConsumo: d.modalidadConsumo,
       especificaciones: d.especificaciones?.trim() || null,
       nombrePaciente: d.nombrePaciente?.trim() || null,
+      precioEstimado: d.precioEstimado && d.precioEstimado > 0 ? d.precioEstimado : null,
       formaFacturacion: d.formaFacturacion,
       cantidadMensual: d.modalidadConsumo === 'CONSTANTE' ? d.cantidadMensual ?? null : null,
       esNuevo: !productoId
