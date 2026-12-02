@@ -105,7 +105,12 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(f.nativeElement.textContent).not.toContain('Insumo (catálogo de insumos médicos)');
   });
 
-  it('sin insumo elegido no se reserva el panel lateral de existencias', () => {
+  it('el card lateral de existencias no aparece al elegir un insumo: la información va en el desplegable', () => {
+    c.set({ busqueda: 'guantes' });
+    f.detectChanges();
+    expect(q('[data-testid="res-ultima"]')!.textContent).toContain('Sin compras');
+    c.elegirProducto(1001);
+    f.detectChanges();
     expect(q('app-stock-panel')).toBeNull();
     expect(f.nativeElement.textContent).not.toContain('Selecciona un insumo para ver');
   });

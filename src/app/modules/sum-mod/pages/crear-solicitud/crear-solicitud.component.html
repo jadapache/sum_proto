@@ -14,7 +14,7 @@
       <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
     }
 
-    <div class="grid" [class.sin-lado]="!(productoSeleccionado() || resultado())">
+    <div class="grid" [class.sin-lado]="!resultado()">
       <form class="card" (submit)="$event.preventDefault()">
         <fieldset [disabled]="bloqueado()">
           <div class="row">
@@ -70,11 +70,12 @@
                           [value]="l.busqueda" (focus)="activar(i)" (input)="onBusqueda(i, $event)" />
                         @if (activa() === i && resultadosBusqueda().length) {
                           <div class="resultados" data-testid="resultados">
-                            <div class="res-fila res-cab"><span>Código</span><span>Nombre del producto</span><span class="n">Existencia Local</span><span class="n">Existencias Consignación</span></div>
+                            <div class="res-fila res-cab"><span>Código</span><span>Nombre del producto</span><span class="n">Existencia Local</span><span class="n">Existencias Consignación</span><span>Última compra</span></div>
                             @for (r of resultadosBusqueda(); track r.producto.id) {
                               <button type="button" class="res-fila" (click)="elegirProducto(r.producto.id, i)">
                                 <span>{{ r.producto.codigo }}</span><span>{{ r.producto.nombre }}</span>
                                 <span class="n" data-testid="res-local">{{ r.local }}</span><span class="n" data-testid="res-consignacion">{{ r.consignacion }}</span>
+                                <span class="ultima" data-testid="res-ultima">@if (r.ultimaCompra; as u) { {{ u.proveedor }} · {{ u.valorUnitario }} ({{ u.fecha.slice(0, 10) }}) } @else { Sin compras }</span>
                               </button>
                             }
                           </div>
@@ -146,7 +147,7 @@
             <button type="button" class="sec" data-testid="btn-nueva" (click)="nueva()">Nueva solicitud</button>
           </div>
         }
-        @if (productoSeleccionado() || resultado()) {
+        @if (resultado()) {
           <app-stock-panel [productoId]="productoActivoId()" [sedeId]="sedeId()" />
         }
       </div>

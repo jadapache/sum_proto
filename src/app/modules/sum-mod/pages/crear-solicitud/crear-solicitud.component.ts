@@ -61,7 +61,8 @@ export class CrearSolicitudComponent {
     return this.catalogo.insumos(l.busqueda).map((producto) => ({
       producto,
       local: this.inventario.existenciaTotal(producto.id, sede),
-      consignacion: this.inventario.existenciaConsignacion(producto.id, sede)
+      consignacion: this.inventario.existenciaConsignacion(producto.id, sede),
+      ultimaCompra: [...this.inventario.antecedentes(producto.id)].sort((a, b) => b.fecha.localeCompare(a.fecha))[0] ?? null
     }));
   });
   readonly productoActivoId = computed(() => this.form().lineas[this.activa()]?.productoId ?? null);
