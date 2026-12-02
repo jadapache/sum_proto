@@ -122,6 +122,19 @@ export class ExpedienteService {
     );
   }
 
+  /** Documento del sistema con versiones: la primera vez lo crea; después agrega la versión n+1 (RULE-026/027). */
+  async registrarVersionSistema(
+    requerimientoId: string,
+    doc: Omit<NuevoDocumento, 'origen'>,
+    lineas: string[],
+    comentario: string
+  ): Promise<VersionDocumento> {
+    const existente = this.documentosDe(requerimientoId).find((d) => d.tipo === doc.tipo && d.entidadOrigen === doc.entidadOrigen);
+    if (!existente) return (await this.registrarDocumentoSistema(requerimientoId, doc, lineas)).version;
+    const bytes = generarPdfSimple(doc.titulo, lineas);
+    return this.nuevaVersion(existente.id, { nombre: `${doc.tipo}.pdf`, mime: 'application/pdf', bytes }, comentario);
+  }
+
   async leerBinario(v: VersionDocumento): Promise<ArrayBuffer | null> {
     return this.storage.leer(v.blobRef);
   }

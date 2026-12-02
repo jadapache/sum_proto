@@ -41,3 +41,6 @@ Decisión: D-014 (RM-013). Una solicitud = una RFQ = una OC; el proveedor cotiza
 - **Prioridad** usa las opciones del legado (Antes de 6 Horas, Crítico 1 hora, Crítico 3 días, Crítico 6 horas, Inmediato, Neonatos - Primera Vez, Otros Días, Resultado Crítico, Un Día; por defecto «Un Día»). Reemplaza a «Impacto clínico» en el formulario; el impacto clínico que aún usan aprobaciones e informes se deriva de la prioridad (críticas y urgentes → Alto, Un Día → Medio, Otros Días → Bajo).
 - **Forma de facturación** es obligatoria por insumo, sin valor por defecto: «Venta a paciente» o «Producto para consumo constante».
 - Nota: la prioridad Crítico/Alto/Medio/Bajo de la bandeja (cambioFuncional.md) queda por definir frente a esta lista del legado.
+
+## PDF R-DCS 101-01 versionado
+Al enviar la solicitud se genera el documento «Formato R-DCS 101-01 <REQ>» en el expediente (v1, firmas «Pendiente»). Cada firma (Especialista, Jefe del Servicio, Gerencia, Analista Junior de Calidad) agrega una versión nueva del mismo documento con el bloque «Firmas LEN» actualizado. El PDF trae encabezado, grilla de productos, justificación y firmas; pagina si excede una hoja.

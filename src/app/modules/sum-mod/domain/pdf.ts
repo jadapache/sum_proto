@@ -22,19 +22,30 @@ export async function desdeFile(f: File): Promise<ArchivoEntrada> {
   return { nombre: f.name, mime: f.type, bytes: new Uint8Array(await f.arrayBuffer()) };
 }
 
-/** PDF de una página con texto plano: snapshot de documentos del sistema (RULE-027, RULE-031). */
+const LINEAS_POR_PAGINA = 52;
+
+/** PDF de texto plano (varias páginas si hace falta): snapshot de documentos del sistema (RULE-027, RULE-031). */
 export function generarPdfSimple(titulo: string, lineas: string[]): Uint8Array {
   const esc = (s: string) =>
-    s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '?').replace(/([\\()])/g, '\\$1');
-  const texto = [titulo, '', ...lineas].map((l, i) => `${i === 0 ? '' : 'T* '}(${esc(l)}) Tj`).join('\n');
-  const contenido = `BT /F1 11 Tf 14 TL 50 780 Td\n${texto}\nET`;
-  const objs = [
+    s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '?').replace(/([\\()])/g, '\\$1');
+  const todas = [titulo, '', ...lineas];
+  const paginas: string[][] = [];
+  for (let i = 0; i < todas.length; i += LINEAS_POR_PAGINA) paginas.push(todas.slice(i, i + LINEAS_POR_PAGINA));
+  const n = paginas.length;
+  // objetos: 1 catálogo, 2 páginas, 3 fuente, luego (página, contenido) por cada página
+  const objs: string[] = [
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
-    `<< /Length ${contenido.length} >>\nstream\n${contenido}\nendstream`,
+    `<< /Type /Pages /Kids [${paginas.map((_, i) => `${4 + i * 2} 0 R`).join(' ')}] /Count ${n} >>`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
   ];
+  paginas.forEach((ls, p) => {
+    const texto = ls.map((l, i) => `${i === 0 ? '' : 'T* '}(${esc(l)}) Tj`).join('\n');
+    const contenido = `BT /F1 10 Tf 14 TL 50 800 Td\n${texto}\nET`;
+    objs.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${5 + p * 2} 0 R /Resources << /Font << /F1 3 0 R >> >> >>`,
+      `<< /Length ${contenido.length} >>\nstream\n${contenido}\nendstream`
+    );
+  });
   let pdf = '%PDF-1.4\n';
   const offsets: number[] = [];
   objs.forEach((o, i) => {

@@ -1,3 +1,4 @@
+import { FirmaSolicitud, lineasRdcs10101 } from '../domain/pdf-solicitud';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import {
@@ -266,20 +267,29 @@ export class RequerimientoService {
     return nuevo;
   }
 
-  /** RULE-027: el formulario enviado (o reenviado) queda como documento del sistema en el expediente. */
-  async registrarFormulario(r: Requerimiento, existencia: number): Promise<void> {
-    await this.expediente.registrarDocumentoSistema(
-      r.id,
-      { tipo: 'FORMULARIO_REQUERIMIENTO', titulo: `Formulario de requerimiento ${r.numero}`, entidadOrigen: r.id },
-      [
-        `REQ-ID: ${r.numero}`, `Sede: ${r.sedeId}`, `Prioridad: ${r.prioridadId}`, `Origen: ${r.origen}`,
-        ...r.items.map((i, n) => `Insumo ${n + 1}: ${i.productoId ?? i.descripcionNuevo} · Cantidad: ${i.cantidad} · Modalidad: ${i.modalidadConsumo}`),
-        `Impacto clinico: ${r.impactoClinico}`,
-        `Justificacion: ${r.justificacion}`, `Existencia evaluada: ${existencia}`, `Estado: ${r.etapa}`
-      ]
-    );
+  /** RULE-027: el formulario enviado queda en el expediente como R-DCS 101-01 (v1 al enviar; una versión más por cada firma). */
+  async registrarFormulario(r: Requerimiento, _existencia?: number): Promise<void> {
+    await this.documentarFormato(r, [], 'Solicitud enviada');
   }
 
+  /** Genera/versiona el formato R-DCS 101-01 con las firmas registradas hasta ahora. */
+  async documentarFormato(r: Requerimiento, firmas: FirmaSolicitud[], comentario: string): Promise<void> {
+    const lineas = lineasRdcs10101({
+      req: r,
+      servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '',
+      prioridad: this.catalogo.prioridades().find((p) => p.id === r.prioridadId)?.nombre ?? String(r.prioridadId),
+      producto: (id) => this.catalogo.producto(id)?.nombre ?? String(id),
+      presentacion: (id) => this.catalogo.presentaciones().find((p) => p.id === id)?.nombre ?? '',
+      firmas,
+      cargosFirma: this.aprobacion.niveles().filter((c) => c.activo).map((c) => ({ nivel: c.nivel, cargo: c.nombre.replace(/^Aprobación (del |de )?/, '') }))
+    });
+    await this.expediente.registrarVersionSistema(
+      r.id,
+      { tipo: 'FORMULARIO_REQUERIMIENTO', titulo: `Formato R-DCS 101-01 ${r.numero}`, entidadOrigen: r.id },
+      lineas,
+      comentario
+    );
+  }
 
   /** "Actualizar": relee el almacenamiento local (p. ej. cambios hechos en otra pestaña). */
   recargar(): void {
