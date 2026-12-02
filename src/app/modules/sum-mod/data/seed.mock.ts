@@ -64,8 +64,7 @@ export const USUARIOS: UsuarioMock[] = [
   { usuario: 'junior', nombre: 'Profesional Junior de Compras (demo)', actor: 'ACT-10', ubicacionId: null },
   { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos (demo)', actor: 'ACT-11', ubicacionId: null },
   { usuario: 'especialista', nombre: 'Especialista (demo)', actor: 'ACT-12', ubicacionId: null },
-  { usuario: 'codigos', nombre: 'Analista de Códigos (demo)', actor: 'ACT-06', ubicacionId: null },
-  { usuario: 'direccion', nombre: 'Dirección/Presidencia (demo)', actor: 'ACT-09', ubicacionId: null }
+  { usuario: 'codigos', nombre: 'Analista de Códigos (demo)', actor: 'ACT-06', ubicacionId: null }
 ];
 
 /** RULE-004/029 + D-005: niveles 1–2 activos; adicionales inactivos por defecto. */

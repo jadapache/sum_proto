@@ -142,7 +142,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
   });
 
   it('niveles adicionales inactivos muestran "Nivel no activo para insumos médicos"; activos funcionan', () => {
-    u.cambiar('direccion');
+    u.cambiar('gerencia');
     let f = montar(AprobacionesPreAprobacionComponent);
     expect(q(f, '[data-testid="nivel-inactivo"]')!.textContent).toContain('Nivel no activo para insumos médicos');
     TestBed.inject(AprobacionService).setActivo(3, true);

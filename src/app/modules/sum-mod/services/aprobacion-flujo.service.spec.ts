@@ -95,14 +95,11 @@ describe('AprobacionFlujoService', () => {
     expect((await flujo.decidir(id2, 2, 'APROBAR')).estado).toBe('PENDIENTE_APROBACION');
     expect(reqs.obtener(id2).nivelAprobacionActual).toBe(6);
     u.cambiar('solicitante');
-    expect(flujo.puedeFirmar(6)).toBe(false);
-    u.cambiar('direccion');
-    expect(flujo.puedeFirmar(6)).toBe(true);
-    expect((await flujo.decidir(id2, 6, 'APROBAR')).estado).toBe('APROBADO');
+    expect(flujo.puedeFirmar(6)).toBe(false); // Presidencia ya no es rol de la demo: nadie firma el nivel 6
   });
 
   it('un nivel inactivo no admite firma', async () => {
-    u.cambiar('direccion');
+    u.cambiar('gerencia');
     expect(await code(flujo.decidir(id, 3, 'APROBAR'))).toBe('ESTADO_INVALIDO');
     expect(flujo.puedeFirmar(3)).toBe(false);
   });
