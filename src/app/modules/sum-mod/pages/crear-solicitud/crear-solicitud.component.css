@@ -17,9 +17,17 @@ input[type='text'], input[type='number'], select, textarea {
   border: 1px solid #dee1e4; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-family: inherit; background: #fff;
 }
 .invalido { border-color: #dc2626; background: #fef2f2; }
-.resultados { list-style: none; margin: -6px 0 0; padding: 0; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; }
-.resultados button { width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; cursor: pointer; font-size: 12px; }
-.resultados button:hover { background: #f1f5f9; }
+.celda-producto { position: relative; min-width: 260px; }
+.resultados { position: absolute; z-index: 30; left: 0; top: 36px; min-width: 560px; max-height: 260px; overflow-y: auto; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15); }
+.res-fila { display: grid; grid-template-columns: 90px minmax(0, 1fr) 110px 150px; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; font-size: 12px; font-family: inherit; }
+button.res-fila { cursor: pointer; }
+button.res-fila:hover { background: #f1f5f9; }
+.res-cab { background: #f1f5f9; color: #24354e; font-weight: 600; position: sticky; top: 0; }
+.res-fila .n { text-align: right; }
+.grid-items.editable td { vertical-align: top; }
+.grid-items.editable input[type='text'], .grid-items.editable input[type='number'], .grid-items.editable select { width: 100%; box-sizing: border-box; }
+.grid-items.editable tr.activa { background: #f8fafc; }
+.check.mini { font-size: 11px; font-weight: 500; margin-top: 4px; }
 .acciones { display: flex; gap: 8px; justify-content: flex-end; }
 button.pri, button.sec { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
 button.pri { background: #226cb6; color: #fff; border: 0; }

@@ -20,3 +20,8 @@ Decisión: D-014 (RM-013). Una solicitud = una RFQ = una OC; el proveedor cotiza
 2. **Nombre del paciente**: se carga al ingresar el número de atención (WI de atención del paciente / cirugía).
 3. **Contacto del solicitante**: implementación aparte; integración con la tabla de Usuarios, con ingreso manual y actualización del registro si falta.
 4. **Firmas**: se ingresan como hoy en el campo "Firmas LEN" del PDF R-DCS 101-01.
+
+## Rediseño de la captura (usuario)
+- La grilla del formulario es editable directamente: una fila por insumo, con una fila vacía al final que se suma al completar la anterior (sin botón "Agregar").
+- Columna y campo renombrados como el formato: "Nombre del producto requerido".
+- El desplegable del buscador muestra Código, Nombre, **Existencia Local** (todas las bodegas de la sede, sin Bodega Consignación) y **Existencias Consignación** (solo Bodega Consignación). La existencia que decide la ruta de la solicitud es la local.

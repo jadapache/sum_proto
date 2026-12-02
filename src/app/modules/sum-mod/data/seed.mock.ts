@@ -10,7 +10,9 @@ export interface Prioridad { id: number; nombre: string }
 export interface Presentacion { id: number; nombre: string }
 /** Solo insumos médicos (IdProductoTipo = 3, RULE-024). */
 export interface ProductoMock { id: number; codigo: string; nombre: string; tipoProducto: number; activo: boolean; presentacionId: number }
-export interface StockBodega { productoId: number; bodegaId: string; sedeId: SedeId; existencia: number; minimo: number }
+export interface StockBodega { productoId: number; bodegaId: string; sedeId: SedeId; existencia: number; minimo: number;
+  /** Bodega de consignación: no cuenta como existencia local. */
+  consignacion?: boolean }
 export interface AntecedenteCompra { productoId: number; fecha: string; proveedor: string; valorUnitario: number; ocNumero: string }
 export interface UsuarioMock { usuario: string; nombre: string; actor: ActorId; ubicacionId: number | null }
 
@@ -46,7 +48,9 @@ export const STOCK: StockBodega[] = [
   { productoId: 1001, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 500, minimo: 100 },
   { productoId: 1002, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 40, minimo: 60 },
   { productoId: 1003, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 0, minimo: 5 },
-  { productoId: 1004, bodegaId: 'ICV-ALM', sedeId: 'ICV', existencia: 25, minimo: 10 }
+  { productoId: 1004, bodegaId: 'ICV-ALM', sedeId: 'ICV', existencia: 25, minimo: 10 },
+  { productoId: 1001, bodegaId: 'CSH-CONS', sedeId: 'HIC', existencia: 120, minimo: 0, consignacion: true },
+  { productoId: 1003, bodegaId: 'CSH-CONS', sedeId: 'HIC', existencia: 8, minimo: 0, consignacion: true }
 ];
 
 export const ANTECEDENTES: AntecedenteCompra[] = [

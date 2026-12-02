@@ -18,7 +18,7 @@ import { InventarioService } from '../../services/inventario.service';
       <div class="etiqueta">Insumos solicitados ({{ filas().length }}) · Formato R-DCS 101-01</div>
       <table class="data-table" data-testid="tabla-items">
         <thead>
-          <tr><th>#</th><th>Insumo</th><th>Marca y especificaciones</th><th>Presentación</th><th class="n-num">Cantidad</th><th>Modalidad</th>@if (conExistencia()) { <th class="n-num">Existencia en sede</th> }</tr>
+          <tr><th>#</th><th>Nombre del producto requerido</th><th>Marca y especificaciones</th><th>Presentación</th><th class="n-num">Cantidad</th><th>Modalidad</th>@if (conExistencia()) { <th class="n-num">Existencia en sede</th> }</tr>
         </thead>
         <tbody>
           @for (f of filas(); track f.n) {

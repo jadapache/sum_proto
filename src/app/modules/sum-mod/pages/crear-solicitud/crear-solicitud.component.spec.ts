@@ -71,65 +71,69 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(q('[data-testid="resultado-envio"]')!.textContent).toContain('40');
   });
 
-  it('WI-022: el grid acumula insumos (R-DCS 101-01) y se envían todos en una sola solicitud', async () => {
+  it('grilla editable: cada insumo se llena en su fila, aparece una fila nueva y se envían todos en una sola solicitud', async () => {
     c.elegirProducto(1001);
     c.set({ cantidad: 10, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'Necesidad' });
-    click('[data-testid="btn-agregar-linea"]');
-    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(1);
+    f.detectChanges();
+    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(2); // la fila llena + una vacía
+    c.activar(1);
     c.elegirProducto(1003);
-    c.set({ cantidad: 2, modalidadConsumo: 'CONSTANTE' });
-    click('[data-testid="btn-agregar-linea"]');
-    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(2);
+    c.set({ cantidad: 2, modalidadConsumo: 'CONSTANTE', especificaciones: ' Marca X ref. 12 ' });
+    c.activar(2);
     c.set({ esNuevo: true, descripcionNuevo: 'Insumo nuevo X', cantidad: 4, modalidadConsumo: 'PUNTUAL' });
     await c.enviar();
     f.detectChanges();
     const r = c.resultado()!.requerimiento;
     expect(r.items.map((i) => [i.productoId, i.cantidad, i.esNuevo])).toEqual([[1001, 10, false], [1003, 2, false], [null, 4, true]]);
+    expect(r.items.map((i) => i.especificaciones)).toEqual([null, 'Marca X ref. 12', null]);
     expect(f.nativeElement.querySelectorAll('[data-testid="fila-item"]').length).toBe(3);
     expect(c.resultado()!.existencias).toHaveLength(3);
   });
 
-  it('WI-022: la marca y especificaciones viajan con la línea hasta el requerimiento y la grilla', async () => {
-    c.elegirProducto(1001);
-    c.set({ cantidad: 3, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'Necesidad', especificaciones: ' Marca X ref. 12 ' });
-    click('[data-testid="btn-agregar-linea"]');
-    expect(c.form().especificaciones).toBe('');
-    expect(q('[data-testid="linea"]')!.textContent).toContain('Marca X ref. 12');
-    c.elegirProducto(1003);
-    c.set({ cantidad: 1, modalidadConsumo: 'PUNTUAL' });
-    await c.enviar();
+  it('el desplegable del buscador muestra Existencia Local y Existencias Consignación por separado', () => {
+    c.set({ busqueda: 'guantes' });
     f.detectChanges();
-    const r = c.resultado()!.requerimiento;
-    expect(r.items.map((i) => i.especificaciones)).toEqual(['Marca X ref. 12', null]);
-    expect(q('[data-testid="items-solicitud"]')!.textContent).toContain('Marca X ref. 12');
+    const lista = q('[data-testid="resultados"]')!;
+    expect(lista.textContent).toContain('Existencia Local');
+    expect(lista.textContent).toContain('Existencias Consignación');
+    expect(q('[data-testid="res-local"]')!.textContent).toBe('500'); // la bodega de consignación (120) no suma a la local
+    expect(q('[data-testid="res-consignacion"]')!.textContent).toBe('120');
   });
 
-  it('WI-022: tras agregar líneas, el editor con solo la modalidad previa no bloquea el envío', async () => {
-    c.elegirProducto(1001);
-    c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'Necesidad' });
-    click('[data-testid="btn-agregar-linea"]');
-    await c.enviar();
-    expect(c.resultado()!.requerimiento.items).toHaveLength(1);
+  it('la columna de la grilla se llama como el formato: Nombre del producto requerido', () => {
+    expect(q('[data-testid="grid-lineas"] thead')!.textContent).toContain('Nombre del producto requerido');
+    expect(f.nativeElement.textContent).not.toContain('Insumo (catálogo de insumos médicos)');
   });
 
-  it('WI-022: sin insumo elegido no se reserva el panel lateral de existencias', () => {
+  it('sin insumo elegido no se reserva el panel lateral de existencias', () => {
     expect(q('app-stock-panel')).toBeNull();
     expect(f.nativeElement.textContent).not.toContain('Selecciona un insumo para ver');
   });
 
-  it('WI-022: no se agrega una línea incompleta ni repetida, y se puede quitar', () => {
-    click('[data-testid="btn-agregar-linea"]');
-    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+  it('no se repite un insumo codificado en otra fila y se puede quitar una fila', () => {
     c.elegirProducto(1001);
-    c.set({ cantidad: 5, modalidadConsumo: 'PUNTUAL' });
-    click('[data-testid="btn-agregar-linea"]');
+    c.activar(1);
     c.elegirProducto(1001);
-    c.set({ cantidad: 1, modalidadConsumo: 'PUNTUAL' });
-    click('[data-testid="btn-agregar-linea"]');
+    f.detectChanges();
     expect(q('[data-testid="mensaje"]')!.textContent).toContain('ya está en la lista');
-    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(1);
+    expect(c.form().lineas[1].productoId).toBeNull();
+    c.elegirProducto(1003);
+    f.detectChanges();
+    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(3);
     click('[data-testid="quitar-linea"]');
-    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(0);
+    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(2);
+  });
+
+  it('las filas vacías no se envían y una fila a medias marca sus campos', async () => {
+    c.elegirProducto(1001);
+    c.set({ impactoClinico: 'ALTO', justificacion: 'x' }); // sin cantidad ni modalidad
+    await c.enviar();
+    f.detectChanges();
+    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(q('[data-testid="cantidad"]')!.classList.contains('invalido')).toBe(true);
+    c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL' });
+    await c.enviar();
+    expect(c.resultado()!.requerimiento.items).toHaveLength(1);
   });
 
   it('insumo no codificado marca esNuevo y va a aprobación', async () => {
@@ -144,7 +148,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     f.detectChanges();
     expect(c.resultadosBusqueda()).toHaveLength(0);
     c.set({ busqueda: 'guantes' });
-    expect(c.resultadosBusqueda().map((p) => p.id)).toEqual([1001]);
+    expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
   });
 
   it('guardar borrador no envía; guardar de nuevo edita el mismo REQ', () => {
@@ -157,6 +161,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     click('[data-testid="btn-borrador"]');
     expect(svc.lista()).toHaveLength(1);
     expect(svc.lista()[0].items[0].cantidad).toBe(7);
+    expect(svc.lista()[0].items).toHaveLength(1);
   });
 
   it('cancelar un borrador guardado lo pasa a CANCELADO', () => {
@@ -209,8 +214,8 @@ describe('CrearSolicitudComponent: autoguardado (A22)', () => {
 
     const f2 = abrir();
     const form = f2.componentInstance.form();
-    expect(form.productoId).toBe(1002);
-    expect(form.cantidad).toBe(9);
+    expect(form.lineas[0].productoId).toBe(1002);
+    expect(form.lineas[0].cantidad).toBe(9);
     expect(form.justificacion).toBe('Texto a medio escribir');
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
   });
@@ -228,7 +233,7 @@ describe('CrearSolicitudComponent: autoguardado (A22)', () => {
     await c.enviar();
     expect(TestBed.inject(RequerimientoContextService).borradorFormulario()).toBeNull();
     f1.destroy();
-    expect(abrir().componentInstance.form().cantidad).toBeNull();
+    expect(abrir().componentInstance.form().lineas[0].cantidad).toBeNull();
 
     const f3 = abrir();
     f3.componentInstance.set({ cantidad: 4 });
