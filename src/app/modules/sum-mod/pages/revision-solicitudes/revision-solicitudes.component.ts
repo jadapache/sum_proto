@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
@@ -6,14 +7,13 @@ import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
-import { CaminoRevision, ConfirmacionServicio, RevisionService, TipoValidacion } from '../../services/revision.service';
+import { CaminoRevision, ConfirmacionServicio, RevisionService, TipoValidacion, ValidacionRevision } from '../../services/revision.service';
 import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.component';
 import { VistaLista } from '../../shared/lista/vista-lista';
-import { ItemsSolicitudComponent } from '../../shared/items-solicitud/items-solicitud.component';
 import { cantidadTotal, resumenItems } from '../../domain/items-requerimiento';
 
 /**
@@ -24,10 +24,10 @@ import { cantidadTotal, resumenItems } from '../../domain/items-requerimiento';
 @Component({
   selector: 'app-revision-solicitudes',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent, ItemsSolicitudComponent],
+  imports: [DatePipe, ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './revision-solicitudes.component.html',
-  styleUrl: '../../shared/estilos/pantalla.css'
+  styleUrls: ['../../shared/estilos/pantalla.css', './revision-solicitudes.component.css']
 })
 export class RevisionSolicitudesComponent {
   constructor() {
@@ -56,7 +56,8 @@ export class RevisionSolicitudesComponent {
     return this.revision.enRevision().map((r) => ({
       req: r,
       insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre),
-      servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? ''
+      servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '',
+      lineas: r.items.length
     }));
   });
   readonly vista = new VistaLista(() => this.filas());
@@ -64,28 +65,48 @@ export class RevisionSolicitudesComponent {
 
   readonly seleccion = computed<Requerimiento | null>(() => this.filas().find((f) => f.req.id === this.seleccionId())?.req ?? null);
 
-  /** Estado de cada validación y de la confirmación del servicio para la solicitud elegida. */
+  /** Datos de la solicitud elegida, una fila por insumo con su validación de existencia y de homólogo. */
   readonly detalle = computed(() => {
     const r = this.seleccion();
     if (!r) return null;
     const reg = this.revision.registroDe(r.id);
+    const sol = this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '';
     return {
-      existenciaSede: r.items.reduce((a, i) => a + (i.productoId ? this.inventario.existenciaTotal(i.productoId, r.sedeId) : 0), 0),
+      servicio: sol,
+      solicitante: r.solicitanteUsuario,
+      fecha: r.fechaRegistro,
+      unidades: cantidadTotal(r),
+      lineas: r.items.map((i, n) => ({
+        n,
+        insumo: i.productoId ? this.catalogo.producto(i.productoId)?.nombre ?? String(i.productoId) : i.descripcionNuevo ?? '',
+        nuevo: i.esNuevo,
+        especificaciones: i.especificaciones ?? '',
+        presentacion: this.catalogo.presentaciones().find((p) => p.id === i.presentacionId)?.nombre ?? '',
+        cantidad: i.cantidad,
+        existenciaSede: i.productoId ? this.inventario.existenciaTotal(i.productoId, r.sedeId) : 0,
+        existencia: this.revision.estadoLinea(r.id, 'EXISTENCIA', n),
+        homologo: this.revision.estadoLinea(r.id, 'HOMOLOGO', n)
+      })),
       existencia: this.revision.estado(r.id, 'EXISTENCIA'),
       homologo: this.revision.estado(r.id, 'HOMOLOGO'),
       confirmacion: reg.confirmacionServicio
     };
   });
 
+  /** Texto corto de la validación de un lado: Disponible / No disponible / Pendiente. */
+  texto(v: ValidacionRevision | null): string {
+    return v ? (v.disponible ? 'Disponible' : 'No disponible') : 'Pendiente';
+  }
+
   seleccionar(id: string): void {
     this.seleccionId.set(id);
     this.mensaje.set(null);
   }
 
-  validar(tipo: TipoValidacion, disponible: boolean): void {
+  validar(tipo: TipoValidacion, disponible: boolean, linea: number): void {
     this.ejecutar((r) => {
-      this.revision.validar(r.id, tipo, disponible);
-      return `Validación de ${tipo === 'EXISTENCIA' ? 'existencia' : 'homólogo'} registrada.`;
+      this.revision.validar(r.id, tipo, disponible, '', linea);
+      return `Insumo ${linea + 1}: validación de ${tipo === 'EXISTENCIA' ? 'existencia' : 'homólogo'} registrada.`;
     });
   }
 

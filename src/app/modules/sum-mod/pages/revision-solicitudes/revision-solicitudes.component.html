@@ -17,14 +17,16 @@
     <app-tarjeta-resultados titulo="Solicitudes por verificar" pista="Selecciona una para validar" vacio="No hay solicitudes en revisión." vacioTestid="sin-revision"
       [total]="vista.filtradas().length" [(pagina)]="vista.pagina" [(porPagina)]="vista.porPagina">
       <table class="data-table" data-testid="tabla-revision">
-        <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th>Cantidad</th></tr></thead>
+        <thead><tr><th>Solicitud</th><th>Servicio</th><th>Solicitante</th><th>Fecha</th><th class="n-num">Insumos</th><th class="n-num">Unidades</th></tr></thead>
         <tbody>
           @for (f of vista.visibles(); track f.req.id) {
             <tr data-testid="fila-revision" [class.sel]="f.req.id === seleccionId()" (click)="seleccionar(f.req.id)">
               <td><button type="button" class="link" (click)="abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
-              <td>{{ f.insumo }}</td>
               <td>{{ f.servicio }}</td>
-              <td>{{ cantidadSolicitada(f.req) }}</td>
+              <td>{{ f.req.solicitanteUsuario }}</td>
+              <td>{{ f.req.fechaRegistro | date: 'yyyy-MM-dd' }}</td>
+              <td class="n-num">{{ f.lineas }}</td>
+              <td class="n-num">{{ cantidadSolicitada(f.req) }}</td>
             </tr>
           }
         </tbody>
@@ -34,24 +36,48 @@
     @if (seleccion(); as r) {
       @if (detalle(); as d) {
         <div class="content-card" data-testid="detalle-revision">
-          <h3 class="card-title">{{ r.numero }} — existencia en sede: {{ d.existenciaSede }} de {{ cantidadSolicitada(r) }}</h3>
-          <app-items-solicitud [req]="r" [conExistencia]="true" />
+          <h3 class="card-title">Solicitud {{ r.numero }}</h3>
+          <div class="resumen" data-testid="resumen-solicitud">
+            <span>Servicio: <b>{{ d.servicio }}</b> ({{ r.sedeId }})</span>
+            <span>Solicitante: <b>{{ d.solicitante }}</b></span>
+            <span>Fecha: <b>{{ d.fecha | date: 'yyyy-MM-dd' }}</b></span>
+            <span>Impacto clínico: <b>{{ r.impactoClinico }}</b></span>
+            <span><b>{{ d.lineas.length }}</b> {{ d.lineas.length === 1 ? 'insumo' : 'insumos' }} · <b>{{ d.unidades }}</b> unidades</span>
+          </div>
+          <div class="resumen"><span>Justificación: {{ r.justificacion }}</span></div>
 
-          @for (bloque of [{ tipo: 'EXISTENCIA', titulo: 'Existencias', e: d.existencia }, { tipo: 'HOMOLOGO', titulo: 'Homólogo', e: d.homologo }]; track bloque.tipo) {
-            <div class="campo" [attr.data-testid]="'bloque-' + bloque.tipo">
-              <strong>{{ bloque.titulo }}</strong>
-              <ul class="lista">
-                <li data-testid="val-compras">Auxiliar / Junior: {{ bloque.e.compras ? (bloque.e.compras.disponible ? 'Disponible' : 'No disponible') + ' — ' + bloque.e.compras.usuario : 'Pendiente' }}</li>
-                <li data-testid="val-coord">Coord. Planeación e Insumos Médicos: {{ bloque.e.coordinacion ? (bloque.e.coordinacion.disponible ? 'Disponible' : 'No disponible') + ' — ' + bloque.e.coordinacion.usuario : 'Pendiente' }}</li>
-              </ul>
-              @if (puedeValidar()) {
-                <div class="acciones">
-                  <button type="button" class="sec" [attr.data-testid]="'btn-hay-' + bloque.tipo" (click)="validar(bloque.tipo === 'EXISTENCIA' ? 'EXISTENCIA' : 'HOMOLOGO', true)">Hay</button>
-                  <button type="button" class="sec" [attr.data-testid]="'btn-nohay-' + bloque.tipo" (click)="validar(bloque.tipo === 'EXISTENCIA' ? 'EXISTENCIA' : 'HOMOLOGO', false)">No hay</button>
-                </div>
-              }
-            </div>
-          }
+          <div class="etiqueta">Insumos solicitados · Formato R-DCS 101-01 — valida cada insumo en su fila</div>
+          <div class="tabla-scroll" data-testid="items-solicitud">
+            <table class="data-table tabla-rev" data-testid="tabla-items">
+              <thead>
+                <tr><th>#</th><th>Insumo</th><th>Marca y especificaciones</th><th>Presentación</th><th class="n-num">Cantidad</th><th class="n-num">Existencia en sede</th><th>Existencias</th><th>Homólogo</th></tr>
+              </thead>
+              <tbody>
+                @for (l of d.lineas; track l.n) {
+                  <tr data-testid="fila-item">
+                    <td>{{ l.n + 1 }}</td>
+                    <td>{{ l.insumo }}@if (l.nuevo) { <span class="chip">no codificado</span> }</td>
+                    <td>{{ l.especificaciones }}</td>
+                    <td>{{ l.presentacion }}</td>
+                    <td class="n-num">{{ l.cantidad }}</td>
+                    <td class="n-num">{{ l.existenciaSede }}</td>
+                    @for (bloque of [{ tipo: 'EXISTENCIA', e: l.existencia }, { tipo: 'HOMOLOGO', e: l.homologo }]; track bloque.tipo) {
+                      <td class="celda-val" [attr.data-testid]="'celda-' + bloque.tipo + '-' + l.n">
+                        <div class="lado" data-testid="val-compras"><span>Compras</span><span [class]="bloque.e.compras ? (bloque.e.compras.disponible ? 'ok' : 'no') : 'pend'">{{ texto(bloque.e.compras) }}</span></div>
+                        <div class="lado" data-testid="val-coord"><span>Coord. Planeación</span><span [class]="bloque.e.coordinacion ? (bloque.e.coordinacion.disponible ? 'ok' : 'no') : 'pend'">{{ texto(bloque.e.coordinacion) }}</span></div>
+                        @if (puedeValidar()) {
+                          <div class="acciones">
+                            <button type="button" class="sec" [attr.data-testid]="'btn-hay-' + bloque.tipo + '-' + l.n" (click)="validar(bloque.tipo === 'EXISTENCIA' ? 'EXISTENCIA' : 'HOMOLOGO', true, l.n)">Hay</button>
+                            <button type="button" class="sec" [attr.data-testid]="'btn-nohay-' + bloque.tipo + '-' + l.n" (click)="validar(bloque.tipo === 'EXISTENCIA' ? 'EXISTENCIA' : 'HOMOLOGO', false, l.n)">No hay</button>
+                          </div>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
 
           <div class="campo" data-testid="bloque-servicio">
             <strong>Confirmación del servicio</strong>

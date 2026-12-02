@@ -44,17 +44,17 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     expect(q(f, '[data-testid="detalle-revision"]')).toBeNull();
     click(f, '[data-testid="fila-revision"]');
     expect(q(f, '[data-testid="detalle-revision"]')).toBeTruthy();
-    expect(q(f, '[data-testid="bloque-EXISTENCIA"]')!.textContent).toContain('Pendiente');
+    expect(q(f, '[data-testid="celda-EXISTENCIA-0"]')!.textContent).toContain('Pendiente');
   });
 
   it('recorre existencias: validan Compras y Coordinación, confirma el servicio y cierra en Recibido', () => {
     const f = montar();
     click(f, '[data-testid="fila-revision"]');
-    click(f, '[data-testid="btn-hay-EXISTENCIA"]');
-    expect(q(f, '[data-testid="bloque-EXISTENCIA"]')!.textContent).toContain('Disponible');
+    click(f, '[data-testid="btn-hay-EXISTENCIA-0"]');
+    expect(q(f, '[data-testid="celda-EXISTENCIA-0"]')!.textContent).toContain('Disponible');
     u.cambiar('coordinacion');
     f.detectChanges();
-    click(f, '[data-testid="btn-hay-EXISTENCIA"]');
+    click(f, '[data-testid="btn-hay-EXISTENCIA-0"]');
     expect(q(f, '[data-testid="btn-cerrar-existencia"]')).toBeNull(); // la Coordinación no cierra
     u.cambiar('compras');
     f.detectChanges();
@@ -70,12 +70,35 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     expect(f.nativeElement.querySelectorAll('[data-testid="fila-revision"]').length).toBe(0);
   });
 
+  it('rediseño: la lista muestra la solicitud (no un insumo) y cada insumo lleva sus botones en su fila', async () => {
+    u.cambiar('solicitante');
+    const id2 = reqs.crear({ ...datos, items: [...datos.items, { productoId: 1004, presentacionId: 1, cantidad: 3, modalidadConsumo: 'PUNTUAL', especificaciones: 'Marca Z' }] }).id;
+    reqs.enviar(id2);
+    await firmarTodas(id2);
+    u.cambiar('compras');
+    const f = montar();
+    const encabezados = f.nativeElement.querySelector('[data-testid="tabla-revision"] thead').textContent as string;
+    expect(encabezados).not.toContain('Insumo ');
+    expect(encabezados).toContain('Insumos');
+    const fila = [...f.nativeElement.querySelectorAll('[data-testid="fila-revision"]')].find((e) => (e as HTMLElement).textContent!.includes(reqs.obtener(id2).numero)) as HTMLElement;
+    fila.click();
+    f.detectChanges();
+    const filas = f.nativeElement.querySelectorAll('[data-testid="fila-item"]');
+    expect(filas.length).toBe(2);
+    expect((filas[1] as HTMLElement).textContent).toContain('Marca Z');
+    expect(filas[1].querySelector('[data-testid="btn-hay-EXISTENCIA-1"]')).toBeTruthy();
+    expect(filas[0].querySelector('[data-testid="btn-hay-EXISTENCIA-1"]')).toBeNull();
+    click(f, '[data-testid="btn-hay-EXISTENCIA-1"]');
+    expect(q(f, '[data-testid="celda-EXISTENCIA-1"]')!.textContent).toContain('Disponible');
+    expect(q(f, '[data-testid="celda-EXISTENCIA-0"]')!.textContent).toContain('Pendiente');
+  });
+
   it('otros roles ven solo lectura', () => {
     u.cambiar('solicitante');
     const f = montar();
     click(f, '[data-testid="fila-revision"]');
     expect(q(f, '[data-testid="aviso-rol"]')).toBeTruthy();
-    expect(q(f, '[data-testid="btn-hay-EXISTENCIA"]')).toBeNull();
+    expect(q(f, '[data-testid="btn-hay-EXISTENCIA-0"]')).toBeNull();
     expect(q(f, '[data-testid="btn-cerrar-existencia"]')).toBeNull();
   });
 });

@@ -1,0 +1,13 @@
+.resumen { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 12px; color: #475569; font-size: 13px; }
+.resumen b { color: #0f172a; }
+.tabla-scroll { overflow-x: auto; margin-bottom: 12px; }
+.tabla-rev td { vertical-align: top; }
+.tabla-rev .n-num { text-align: right; }
+.celda-val { min-width: 170px; }
+.celda-val .lado { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 2px; }
+.celda-val .lado .ok { color: #15803d; font-weight: 600; }
+.celda-val .lado .no { color: #b91c1c; font-weight: 600; }
+.celda-val .lado .pend { color: #64748b; }
+.celda-val .acciones { display: flex; gap: 6px; margin-top: 6px; }
+.celda-val .acciones button { padding: 3px 12px; }
+.chip { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #e2e8f0; }
