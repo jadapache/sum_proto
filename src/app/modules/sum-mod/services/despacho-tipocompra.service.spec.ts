@@ -8,6 +8,7 @@ import { ExpedienteService } from './expediente.service';
 import { InventarioService } from './inventario.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
+import { enviarADespacho } from '../testing/despacho';
 import { UsuarioService } from './usuario.service';
 
 const datos = (productoId: number, cantidad: number): DatosRequerimiento => ({
@@ -30,7 +31,7 @@ describe('DespachoService (TEST-003)', () => {
 
   it('EN_DESPACHO → ATENDIDO, descuenta existencia (simulada), registra documento y evento; sin RFQ', async () => {
     const r = reqs.crear(datos(1001, 10));
-    reqs.enviar(r.id);
+    enviarADespacho(reqs, r.id);
     expect(desp.pendientes().map((x) => x.id)).toEqual([r.id]);
     u.cambiar('bodega');
     const ant = inv.existenciaTotal(1001, 'HIC');
@@ -43,14 +44,14 @@ describe('DespachoService (TEST-003)', () => {
   });
 
   it('solo Bodega despacha y solo en EN_DESPACHO', async () => {
-    const r = reqs.crear(datos(1001, 10)); reqs.enviar(r.id);
+    const r = reqs.crear(datos(1001, 10)); enviarADespacho(reqs, r.id);
     expect(await code(desp.despachar(r.id, 'CSH-ALM', 10))).toBe('ROL_NO_AUTORIZADO');
     const p = reqs.crear(datos(1003, 1)); reqs.enviar(p.id); u.cambiar('bodega');
     expect(await code(desp.despachar(p.id, 'CSH-ALM', 1))).toBe('ESTADO_INVALIDO');
   });
 
   it('valida bodega, cantidad solicitada completa y existencia', async () => {
-    const r = reqs.crear(datos(1001, 10)); reqs.enviar(r.id);
+    const r = reqs.crear(datos(1001, 10)); enviarADespacho(reqs, r.id);
     u.cambiar('bodega');
     expect(await code(desp.despachar(r.id, 'NO-EXISTE', 10))).toBe('VALIDACION');
     expect(await code(desp.despachar(r.id, 'CSH-ALM', 0))).toBe('VALIDACION');
@@ -59,8 +60,8 @@ describe('DespachoService (TEST-003)', () => {
   });
 
   it('no despacha si la bodega no tiene existencia suficiente (consumida por otro despacho)', async () => {
-    const a = reqs.crear(datos(1001, 450)); reqs.enviar(a.id);
-    const b = reqs.crear(datos(1001, 100)); reqs.enviar(b.id);
+    const a = reqs.crear(datos(1001, 450)); enviarADespacho(reqs, a.id);
+    const b = reqs.crear(datos(1001, 100)); enviarADespacho(reqs, b.id);
     u.cambiar('bodega');
     await desp.despachar(a.id, 'CSH-ALM', 450); // quedan 50
     expect(await code(desp.despachar(b.id, 'CSH-ALM', 100))).toBe('VALIDACION');
@@ -75,7 +76,7 @@ describe('Tipo de compra (TEST-040, RULE-030)', () => {
     reqs = TestBed.inject(RequerimientoService); u = TestBed.inject(UsuarioService);
     id = reqs.crear(datos(1003, 2)).id; reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
   });
 

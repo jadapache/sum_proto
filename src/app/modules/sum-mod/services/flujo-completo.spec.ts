@@ -63,7 +63,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     // TEST-009: sin aprobación no hay RFQ
     u.cambiar('compras');
     expect(await codigo(() => cot.enviarRfq(id, [1]))).toBe('ESTADO_INVALIDO');
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     expect(reqs.obtener(id).estado).toBe('APROBADO');
 
@@ -79,7 +79,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     const ofertas = [];
     for (const o of [ofertaDe(1, 120), ofertaDe(2, 100), ofertaDe(3, 110)]) ofertas.push(await cot.registrarOferta(id, o));
     expect(cot.cerrarOfertas(id).estado).toBe('EN_VALIDACION_TECNICA');
-    u.cambiar('codigos');
+    u.cambiar('compras');
     await vt.cargarDocumentacion(id, { nivelRiesgo: 'IIB', invimaNumero: 'INV-77', invimaVigencia: futuro, invimaVerificado: true, udi: 'UDI-1', fichaTecnica: pdf });
     u.cambiar('solicitante');
     expect((await vt.decidirAval(id, 'OTORGAR', 'Conforme')).estado).toBe('EN_COMPARATIVO');
@@ -94,7 +94,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     // Catalogación, OC, envío y recepción
     u.cambiar('compras');
     expect(cat.continuar(id).estado).toBe('EN_CATALOGACION');
-    u.cambiar('codigos');
+    u.cambiar('compras');
     await cat.crearCodigo(id, { codigo: 'INS-9900', codigoBarras: '7700000009900', nombre: 'Cateter de prueba', presentacionId: 1 });
     expect(reqs.obtener(id).estado).toBe('EN_ORDEN_COMPRA');
     u.cambiar('compras');
@@ -137,7 +137,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     u.cambiar('solicitante');
     const id = reqs.crear({ ...nuevo, item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' } }).id;
     reqs.enviar(id);
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     await cot.enviarRfq(id, [2]);

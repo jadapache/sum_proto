@@ -49,7 +49,7 @@ export class CatalogacionService {
    * activo → asocia el proveedor adjudicado y pasa a EN_ORDEN_COMPRA.
    */
   continuar(requerimientoId: string): Requerimiento {
-    this.exigirActor(['ACT-05', 'ACT-06']);
+    this.exigirActor(['ACT-05']);
     const r = this.reqs.obtener(requerimientoId);
     if (r.estado !== 'ADJUDICADO') {
       throw new ServicioError('ESTADO_INVALIDO', `Solo se continúa desde ADJUDICADO (actual: ${r.estado}).`);
@@ -74,11 +74,11 @@ export class CatalogacionService {
   }
 
   /**
-   * API-016: crea el código (ACT-06, EN_CATALOGACION). Precondiciones RULE-013, unicidad RULE-014, y
+   * API-016: crea el código (ACT-05, EN_CATALOGACION). Precondiciones RULE-013, unicidad RULE-014, y
    * producto + ProductoSede + producto-proveedor atómicos (RULE-015). Luego TR-20 → EN_ORDEN_COMPRA.
    */
   async crearCodigo(requerimientoId: string, datos: DatosCodigo): Promise<ProductoCatalogado> {
-    this.exigirActor(['ACT-06']);
+    this.exigirActor(['ACT-05']);
     const r = this.reqs.obtener(requerimientoId);
     if (r.estado !== 'EN_CATALOGACION') {
       throw new ServicioError('ESTADO_INVALIDO', `El código se crea en EN_CATALOGACION (actual: ${r.estado}).`);

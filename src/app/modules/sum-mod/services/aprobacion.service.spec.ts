@@ -17,7 +17,7 @@ describe('AprobacionService (niveles de firma, RULE-004/029)', () => {
 
   it('cada nivel conoce su rol y su opción de menú', () => {
     const a = TestBed.inject(AprobacionService);
-    expect(a.configDe(1)).toMatchObject({ rol: 'ACT-03', menuId: 'mnu_sum_proc_soli_vsol' });
+    expect(a.configDe(1)).toMatchObject({ rol: 'ACT-10', menuId: 'mnu_sum_proc_soli_vsol' });
     expect(a.configDe(2)).toMatchObject({ rol: 'ACT-04', menuId: 'mnu_sum_proc_soli_asol' });
     expect(a.configDe(99)).toBeUndefined();
   });

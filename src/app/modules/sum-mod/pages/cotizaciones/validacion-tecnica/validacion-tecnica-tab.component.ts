@@ -10,7 +10,7 @@ import { ValidacionTecnicaService } from '../../../services/validacion-tecnica.s
 import { ArchivoEntrada } from '../../../domain/pdf';
 
 /**
- * Pestaña Validación técnica (FEATURE-008..010): el Analista de Códigos carga ficha técnica, INVIMA y UDI;
+ * Pestaña Validación técnica (FEATURE-008..010): el Auxiliar de Compras carga ficha técnica, INVIMA y UDI;
  * el Servicio solicitante otorga o niega el aval. Verificación INVIMA manual (sin portal).
  */
 @Component({
@@ -74,7 +74,7 @@ import { ArchivoEntrada } from '../../../domain/pdf';
             </div>
           }
           @if (!esAnalista() && !esSolicitante()) {
-            <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: carga el Analista de Códigos y avala el Servicio solicitante.</div>
+            <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: carga el Auxiliar de Compras y avala el Servicio solicitante.</div>
           }
         }
       } @else {
@@ -98,7 +98,7 @@ export class ValidacionTecnicaTabComponent {
   private form: Record<string, string> = {};
   private ficha: ArchivoEntrada | null = null;
 
-  readonly esAnalista = computed(() => this.usuarios.actor() === 'ACT-06');
+  readonly esAnalista = computed(() => this.usuarios.actor() === 'ACT-05');
   readonly esSolicitante = computed(() => this.usuarios.actor() === 'ACT-01');
   readonly udiRequerido = computed(() => udiObligatorio(this.riesgo()));
   readonly pendientes = computed(() => this.reqs.lista().filter((r) => r.estado === 'EN_VALIDACION_TECNICA'));

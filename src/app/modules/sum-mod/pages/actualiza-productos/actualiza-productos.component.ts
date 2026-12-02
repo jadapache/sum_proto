@@ -11,7 +11,7 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 
 /**
  * FEATURE-015..017 Actualiza productos (mnu_sum_conf_actp): desde ADJUDICADO se continúa (catalogación o
- * asociación de proveedor) y el Analista de Códigos crea el código activándolo en todas las sedes.
+ * asociación de proveedor) y el Auxiliar de Compras crea el código activándolo en todas las sedes.
  * Regla de codificación manual con validación de unicidad (Q-011 abierta).
  */
 @Component({
@@ -49,7 +49,7 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 
         <div class="content-card">
           <h3 class="card-title">En catalogación ({{ enCatalogacion().length }})</h3>
-          @if (!esAnalista()) { <div class="msg aviso" data-testid="aviso-rol">Solo el Analista de Códigos crea códigos.</div> }
+          @if (!esAnalista()) { <div class="msg aviso" data-testid="aviso-rol">Solo el Auxiliar de Compras crea códigos.</div> }
           @for (f of enCatalogacion(); track f.req.id) {
             <div class="tarjeta-req" data-testid="fila-catalogacion">
               <div class="req-cab">
@@ -102,8 +102,8 @@ export class ActualizaProductosComponent {
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   private form: Record<string, string> = {};
 
-  readonly esAnalista = computed(() => this.usuarios.actor() === 'ACT-06');
-  readonly puedeContinuar = computed(() => this.usuarios.actor() === 'ACT-05' || this.usuarios.actor() === 'ACT-06');
+  readonly esAnalista = computed(() => this.usuarios.actor() === 'ACT-05');
+  readonly puedeContinuar = computed(() => this.usuarios.actor() === 'ACT-05' || this.usuarios.actor() === 'ACT-05');
   readonly adjudicados = computed(() => this.svc.adjudicados().map((r) => this.fila(r)));
   readonly enCatalogacion = computed(() => this.svc.enCatalogacion().map((r) => this.fila(r)));
 

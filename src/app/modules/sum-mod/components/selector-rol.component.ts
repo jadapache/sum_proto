@@ -4,7 +4,7 @@ import { UsuarioService } from '../services/usuario.service';
 
 /**
  * Selector de usuario/rol SIMULADO para la demo multi-actor (TASK-006, A14). No es autenticación.
- * WI-014: combobox visual (lista con iniciales, nombre y actor) que vive en el menú del usuario.
+ * WI-014: combobox visual; la tarjeta del usuario es el disparador y despliega la lista directamente.
  * El resto de pantallas leen `UsuarioService.actual()` para decidir bandejas y acciones.
  */
 @Component({
@@ -13,46 +13,31 @@ import { UsuarioService } from '../services/usuario.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rol" title="Rol simulado de la demo (no es autenticación)">
-      <div class="rol__actual">
-        <span class="rol__avatar">{{ iniciales(usuarios.actual().nombre) }}</span>
-        <span class="rol__texto"><span class="rol__nombre">{{ usuarios.actual().nombre }}</span><span class="rol__actor">{{ usuarios.actual().actor }}</span></span>
-        <span class="rol__estado">Activo</span>
-      </div>
-      <button type="button" class="rol__cambiar" data-testid="cambiar-rol" [attr.aria-expanded]="editando()" (click)="alternarEdicion()">
-        <span>Cambiar de rol</span>
-        <svg class="rol__chevron" [class.rol__chevron--arriba]="editando()" viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 8l5 5 5-5z"/></svg>
-      </button>
-      @if (editando()) {
-      <div class="rol__form">
-      <label class="rol__label" for="rol-combobox">Rol <span class="rol__req">*</span></label>
       <button type="button" id="rol-combobox" class="rol__trigger" role="combobox" data-testid="selector-rol"
         aria-haspopup="listbox" aria-controls="rol-lista" [attr.aria-expanded]="abierto()"
-        aria-label="Cambiar de rol (demo)"
+        aria-label="Cambiar de rol"
         (click)="alternar()" (keydown)="teclaTrigger($event)">
-        <span class="rol__avatar">{{ iniciales(seleccionado().nombre) }}</span>
+        <span class="rol__avatar">{{ iniciales(usuarios.actual().nombre) }}</span>
         <span class="rol__texto">
-          <span class="rol__nombre">{{ seleccionado().nombre }}</span>
-          <span class="rol__actor">{{ seleccionado().actor }}</span>
+          <span class="rol__nombre">{{ usuarios.actual().nombre }}</span>
+          <span class="rol__actor">{{ usuarios.actual().actor }}</span>
         </span>
-        <svg class="rol__chevron" [class.rol__chevron--arriba]="abierto()" viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true">
-          <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
-        </svg>
+        <svg class="rol__chevron" [class.rol__chevron--arriba]="abierto()" viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 8l5 5 5-5z"/></svg>
       </button>
 
       @if (abierto()) {
-        <ul class="rol__lista" id="rol-lista" role="listbox" aria-label="Roles de la demo" tabindex="-1" (keydown)="teclaLista($event)">
+        <ul class="rol__lista" id="rol-lista" role="listbox" aria-label="Roles" tabindex="-1" (keydown)="teclaLista($event)">
           @for (u of usuarios.usuarios; track u.usuario; let i = $index) {
             <li role="option" class="rol__opcion" data-testid="rol-opcion"
-              [attr.aria-selected]="u.usuario === pendiente()"
+              [attr.aria-selected]="u.usuario === usuarios.actual().usuario"
               [class.rol__opcion--activa]="i === indice()"
-              [class.rol__opcion--elegida]="u.usuario === pendiente()"
+              [class.rol__opcion--elegida]="u.usuario === usuarios.actual().usuario"
               (mouseenter)="indice.set(i)" (click)="elegir(u.usuario)">
               <span class="rol__avatar rol__avatar--sm">{{ iniciales(u.nombre) }}</span>
               <span class="rol__texto">
                 <span class="rol__nombre">{{ u.nombre }}</span>
-                <span class="rol__actor">{{ u.actor }}</span>
               </span>
-              @if (u.usuario === pendiente()) {
+              @if (u.usuario === usuarios.actual().usuario) {
                 <svg class="rol__check" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
                   <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4l3.8 3.8 6.8-6.8a1 1 0 011.4 0z" clip-rule="evenodd"/>
                 </svg>
@@ -60,13 +45,6 @@ import { UsuarioService } from '../services/usuario.service';
             </li>
           }
         </ul>
-      }
-
-      <div class="rol__acciones">
-        <button type="button" class="rol__btn rol__btn--pri" data-testid="confirmar-rol" [disabled]="pendiente() === usuarios.actual().usuario" (click)="confirmar()">Cambiarse</button>
-        <button type="button" class="rol__btn" data-testid="cancelar-rol" (click)="cancelar()">Cancelar</button>
-      </div>
-      </div>
       }
 
       <button type="button" class="rol__reset" data-testid="restablecer-demo" (click)="restablecer()" title="Restablecer datos de demo">
@@ -102,19 +80,6 @@ import { UsuarioService } from '../services/usuario.service';
     .rol__opcion--activa { background: #f4f5f7; }
     .rol__opcion--elegida .rol__nombre { color: #094e95; font-weight: 600; }
     .rol__check { color: #226cb6; flex-shrink: 0; }
-    .rol__actual { display: flex; align-items: center; gap: 10px; padding: 12px; background: #f4f5f7; border: 1px solid #dee1e4; border-radius: 12px; }
-    .rol__estado { padding: 2px 10px; border-radius: 8px; background: #d4edda; color: #166534; font-size: 12px; font-weight: 500; }
-    .rol__cambiar { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 12px; background: #f6faff; border: 1px solid #a8c8e4; border-radius: 12px; color: #226cb6; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
-    .rol__cambiar:hover { background: #d7e5f2; }
-    .rol__form { display: flex; flex-direction: column; gap: 8px; }
-    .rol__label { font-size: 12px; font-weight: 500; }
-    .rol__req { color: #b20000; }
-    .rol__acciones { display: flex; gap: 8px; }
-    .rol__btn { flex: 1; height: 33px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; color: #24354e; font: inherit; font-size: 12px; cursor: pointer; }
-    .rol__btn:hover:not(:disabled) { background: #f4f5f7; }
-    .rol__btn--pri { background: #226cb6; border-color: transparent; color: #fff; }
-    .rol__btn--pri:hover:not(:disabled) { background: #094e95; }
-    .rol__btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .rol__reset {
       align-self: flex-start; padding: 4px 8px; background: none; border: 0; border-radius: 8px; cursor: pointer;
       color: #6b7280; font: inherit; font-size: 11px; text-decoration: underline;
@@ -128,10 +93,6 @@ export class SelectorRolComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly abierto = signal(false);
-  /** Formulario «Cambiar de rol» desplegado; el rol elegido queda pendiente hasta «Cambiarse». */
-  readonly editando = signal(false);
-  readonly pendiente = signal(this.usuarios.actual().usuario);
-  readonly seleccionado = computed(() => this.usuarios.usuarios.find((u) => u.usuario === this.pendiente()) ?? this.usuarios.actual());
   /** Opción resaltada con el teclado o el ratón. */
   readonly indice = signal(0);
   private readonly total = computed(() => this.usuarios.usuarios.length);
@@ -146,7 +107,7 @@ export class SelectorRolComponent {
       this.abierto.set(false);
       return;
     }
-    this.indice.set(Math.max(0, this.usuarios.usuarios.findIndex((u) => u.usuario === this.pendiente())));
+    this.indice.set(Math.max(0, this.usuarios.usuarios.findIndex((u) => u.usuario === this.usuarios.actual().usuario)));
     this.abierto.set(true);
   }
 
@@ -168,29 +129,9 @@ export class SelectorRolComponent {
     this.teclaTrigger(e);
   }
 
-  alternarEdicion(): void {
-    if (this.editando()) this.cancelar();
-    else {
-      this.pendiente.set(this.usuarios.actual().usuario);
-      this.editando.set(true);
-    }
-  }
-
-  /** Elegir en la lista solo deja el rol pendiente. */
+  /** Elegir en la lista cambia el rol de inmediato. */
   elegir(usuario: string): void {
-    this.pendiente.set(usuario);
-    this.abierto.set(false);
-  }
-
-  confirmar(): void {
-    this.usuarios.cambiar(this.pendiente());
-    this.editando.set(false);
-    this.abierto.set(false);
-  }
-
-  cancelar(): void {
-    this.pendiente.set(this.usuarios.actual().usuario);
-    this.editando.set(false);
+    this.usuarios.cambiar(usuario);
     this.abierto.set(false);
   }
 

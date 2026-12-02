@@ -141,7 +141,8 @@ export class RequerimientoService {
     const prod = r.item.productoId;
     const existencia = prod ? this.inventario.existenciaTotal(prod, r.sedeId) : 0;
     const ctx: ContextoTransicion = {
-      existencia,
+      // D-011: el stock ya no desvía a Despacho; Compras valida existencias en En Revisión.
+      existencia: 0,
       cantidadSolicitada: r.item.cantidad,
       nivelesActivos: this.aprobacion.nivelesActivos()
     };
@@ -149,7 +150,7 @@ export class RequerimientoService {
     return {
       requerimiento: final,
       existencia,
-      ruta: final.estado === 'EN_DESPACHO' ? 'DESPACHO' : 'APROBACION'
+      ruta: 'APROBACION'
     };
   }
 

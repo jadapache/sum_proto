@@ -35,7 +35,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
     reqs = TestBed.inject(RequerimientoService); vt = TestBed.inject(ValidacionTecnicaService); u = TestBed.inject(UsuarioService);
     const cot = TestBed.inject(CotizacionService), flujo = TestBed.inject(AprobacionFlujoService);
     id = reqs.crear(datos).id; reqs.enviar(id);
-    u.cambiar('cda'); await flujo.decidir(id, 1, 'APROBAR');
+    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
     u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     await cot.enviarRfq(id, [1]);
@@ -49,21 +49,21 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
   });
 
   it('INVIMA vencido → INVIMA_VENCIDO (TEST-014)', async () => {
-    u.cambiar('codigos');
+    u.cambiar('compras');
     expect(await code(() => vt.cargarDocumentacion(id, docs({ invimaVigencia: pasado })))).toBe('INVIMA_VENCIDO');
   });
 
   it('UDI obligatorio en IIB/III; IIA no lo exige (RULE-008, Q-017)', async () => {
-    u.cambiar('codigos');
+    u.cambiar('compras');
     expect(await code(() => vt.cargarDocumentacion(id, docs({ udi: null })))).toBe('UDI_REQUERIDO');
     expect(await code(() => vt.cargarDocumentacion(id, docs({ nivelRiesgo: 'III', udi: ' ' })))).toBe('UDI_REQUERIDO');
     expect(await code(() => vt.cargarDocumentacion(id, docs({ nivelRiesgo: 'IIA', udi: null })))).toBe('NO_ERROR');
   });
 
-  it('solo el Analista de Códigos carga; PDF inválido se rechaza', async () => {
+  it('solo el Auxiliar de Compras carga; PDF inválido se rechaza', async () => {
     u.cambiar('solicitante');
     expect(await code(() => vt.cargarDocumentacion(id, docs()))).toBe('ROL_NO_AUTORIZADO');
-    u.cambiar('codigos');
+    u.cambiar('compras');
     expect(await code(() => vt.cargarDocumentacion(id, docs({ fichaTecnica: { ...pdf, nombre: 'x.txt' } })))).toBe('ARCHIVO_NO_PERMITIDO');
   });
 
@@ -74,7 +74,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
   });
 
   it('aval exige observación y rol; negar mantiene el estado', async () => {
-    u.cambiar('codigos'); await vt.cargarDocumentacion(id, docs());
+    u.cambiar('compras'); await vt.cargarDocumentacion(id, docs());
     u.cambiar('compras');
     expect(await code(() => vt.decidirAval(id, 'OTORGAR', 'ok'))).toBe('ROL_NO_AUTORIZADO');
     u.cambiar('solicitante');
@@ -85,7 +85,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
   });
 
   it('con docs completos el aval pasa a EN_COMPARATIVO y deja expediente y bitácora (TEST-015)', async () => {
-    u.cambiar('codigos'); await vt.cargarDocumentacion(id, docs());
+    u.cambiar('compras'); await vt.cargarDocumentacion(id, docs());
     expect(vt.estaCompleta(id)).toBe(true);
     u.cambiar('solicitante');
     const r = await vt.decidirAval(id, 'OTORGAR', 'Conforme');
@@ -96,7 +96,7 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
   });
 
   it('recargar documentación crea nueva versión de la ficha (RULE-026)', async () => {
-    u.cambiar('codigos'); await vt.cargarDocumentacion(id, docs()); await vt.cargarDocumentacion(id, docs({ invimaNumero: 'INVIMA-2' }));
+    u.cambiar('compras'); await vt.cargarDocumentacion(id, docs()); await vt.cargarDocumentacion(id, docs({ invimaNumero: 'INVIMA-2' }));
     const exp = TestBed.inject(ExpedienteService);
     const ficha = exp.documentosDe(id).filter((d) => d.tipo === 'FICHA_TECNICA');
     expect(ficha).toHaveLength(1);

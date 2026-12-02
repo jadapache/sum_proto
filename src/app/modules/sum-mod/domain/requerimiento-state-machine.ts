@@ -13,6 +13,8 @@ export type EventoRequerimiento =
   | 'despachar'
   | 'aprobar'
   | 'asignarTipoCompra'
+  | 'confirmarExistencia'
+  | 'confirmarHomologo'
   | 'enviarRFQ'
   | 'cerrarRecepcionOfertas'
   | 'otorgarAval'
@@ -42,6 +44,10 @@ export interface ContextoTransicion {
   nivelesActivos?: readonly number[];
   // TR-02b/17: motivo/observación obligatorios
   motivo?: string;
+  // TR-10b/10c (En Revisión, D-011): validado por Compras y Coord. de Planeación, confirmado por el servicio
+  existenciaValidada?: boolean;
+  homologoValidado?: boolean;
+  servicioConfirmo?: boolean;
   // TR-10a
   tipoCompraId?: number | null;
   // TR-10 (RULE-005, RULE-006, RULE-030)
@@ -143,7 +149,7 @@ const TRANSICIONES: readonly DefTransicion[] = [
   {
     id: 'TR-06', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) !== null,
-    destino: 'PENDIENTE_APROBACION', actor: ['ACT-03', 'ACT-09']
+    destino: 'PENDIENTE_APROBACION', actor: ['ACT-10', 'ACT-09']
   },
   {
     id: 'TR-07', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
@@ -151,6 +157,9 @@ const TRANSICIONES: readonly DefTransicion[] = [
     destino: 'APROBADO', actor: ['ACT-04']
   },
   { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05'] },
+  // En Revisión (APROBADO): existencias confirmadas → atendida; homólogo confirmado → orden de compra.
+  { id: 'TR-10b', origen: ['APROBADO'], evento: 'confirmarExistencia', condicion: (c) => c.existenciaValidada === true && c.servicioConfirmo === true, destino: 'ATENDIDO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
+  { id: 'TR-10c', origen: ['APROBADO'], evento: 'confirmarHomologo', condicion: (c) => c.homologoValidado === true && c.servicioConfirmo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
   { id: 'TR-10', origen: ['APROBADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05'] },
   {
     id: 'TR-11', origen: ['EN_COTIZACION'], evento: 'cerrarRecepcionOfertas',
@@ -173,7 +182,7 @@ const TRANSICIONES: readonly DefTransicion[] = [
   { id: 'TR-17', origen: ['PENDIENTE_APROB_SOBRECOSTO'], evento: 'rechazarSobrecosto', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: 'EN_COMPARATIVO', actor: ['ACT-04'] },
   { id: 'TR-18', origen: ['ADJUDICADO'], evento: 'continuar', condicion: (c) => c.tieneCodigoActivo === false, destino: 'EN_CATALOGACION', actor: ['ACT-08'] },
   { id: 'TR-19', origen: ['ADJUDICADO'], evento: 'continuar', condicion: (c) => c.tieneCodigoActivo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-08'] },
-  { id: 'TR-20', origen: ['EN_CATALOGACION'], evento: 'completarCatalogacion', condicion: (c) => c.catalogacionCompleta === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-06'] },
+  { id: 'TR-20', origen: ['EN_CATALOGACION'], evento: 'completarCatalogacion', condicion: (c) => c.catalogacionCompleta === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05'] },
   { id: 'TR-21', origen: ['EN_ORDEN_COMPRA'], evento: 'emitirOC', condicion: (c) => c.ocValida === true, destino: 'OC_EMITIDA', actor: ['ACT-05'] },
   { id: 'TR-22', origen: ['OC_EMITIDA'], evento: 'envioExitoso', condicion: SIEMPRE, destino: 'OC_ENVIADA', actor: ['ACT-08'] },
   {
@@ -260,14 +269,14 @@ export class RequerimientoStateMachine {
         // Nivel 1 = Visto bueno CDA; nivel 2 = Gerencia (D-005); niveles adicionales = ACT-09.
         if (nivelAprobacion === 2) return ['ACT-04'];
         if (nivelAprobacion != null && nivelAprobacion > 2) return ['ACT-09'];
-        return ['ACT-03'];
-      case 'APROBADO': return ['ACT-05'];
+        return ['ACT-10'];
+      case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
       case 'EN_COTIZACION': return ['ACT-05'];
-      case 'EN_VALIDACION_TECNICA': return ['ACT-06', 'ACT-01'];
+      case 'EN_VALIDACION_TECNICA': return ['ACT-05', 'ACT-01'];
       case 'EN_COMPARATIVO': return ['ACT-05'];
       case 'PENDIENTE_APROB_SOBRECOSTO': return ['ACT-04'];
-      case 'ADJUDICADO': return ['ACT-05', 'ACT-06'];
-      case 'EN_CATALOGACION': return ['ACT-06'];
+      case 'ADJUDICADO': return ['ACT-05'];
+      case 'EN_CATALOGACION': return ['ACT-05'];
       case 'EN_ORDEN_COMPRA': return ['ACT-05'];
       case 'OC_EMITIDA': return ['ACT-08'];
       case 'OC_ENVIADA': return ['ACT-02'];

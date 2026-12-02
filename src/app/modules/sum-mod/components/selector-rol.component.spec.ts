@@ -9,56 +9,39 @@ describe('SelectorRolComponent (TASK-006, combobox WI-014)', () => {
     TestBed.inject(UsuarioService).restablecer();
   });
 
-  /** Despliega «Cambiar de rol» y abre la lista del combobox. */
-  function abrir() {
+  /** La tarjeta del usuario es el combobox: un clic despliega la lista. */
+  function montar(abrir = true) {
     const f = TestBed.createComponent(SelectorRolComponent);
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
-    (el.querySelector('[data-testid="cambiar-rol"]') as HTMLButtonElement).click();
-    f.detectChanges();
     const trigger = el.querySelector('[data-testid="selector-rol"]') as HTMLButtonElement;
-    trigger.click();
-    f.detectChanges();
-    const q = (t: string) => el.querySelector(t) as HTMLButtonElement;
-    return { f, el, trigger, q };
+    if (abrir) {
+      trigger.click();
+      f.detectChanges();
+    }
+    return { f, el, trigger };
   }
 
-  it('elegir un rol lo deja pendiente y «Cambiarse» actualiza el actor actual', () => {
-    const { f, el, trigger, q } = abrir();
+  it('la tarjeta despliega la lista directamente y muestra el rol actual sin «(demo)»', () => {
+    const { el, trigger } = montar();
     expect(trigger.getAttribute('role')).toBe('combobox');
-    const opciones = el.querySelectorAll<HTMLElement>('[data-testid="rol-opcion"]');
-    expect(opciones.length).toBe(7);
+    expect(trigger.textContent).toContain('Servicio solicitante');
+    expect(trigger.textContent).not.toContain('(demo)');
+    expect(el.querySelectorAll('[data-testid="rol-opcion"]').length).toBe(7);
+    expect(el.querySelector('[data-testid="cambiar-rol"]')).toBeNull();
+  });
 
-    const u = TestBed.inject(UsuarioService);
-    expect(u.actor()).toBe('ACT-01');
-    opciones[3].click();
+  it('elegir un rol lo cambia de inmediato y cierra la lista', () => {
+    const { f, el, trigger } = montar();
+    el.querySelectorAll<HTMLElement>('[data-testid="rol-opcion"]')[2].click();
     f.detectChanges();
-    expect(u.actor()).toBe('ACT-01'); // aún pendiente
+    expect(TestBed.inject(UsuarioService).actor()).toBe('ACT-04');
     expect(trigger.textContent).toContain('Gerencia');
-
-    q('[data-testid="confirmar-rol"]').click();
-    f.detectChanges();
-    expect(u.actor()).toBe('ACT-04');
-    expect(el.querySelector('[data-testid="selector-rol"]')).toBeNull();
-  });
-
-  it('«Cancelar» descarta el rol elegido y cierra el formulario', () => {
-    const { f, el, q } = abrir();
-    el.querySelectorAll<HTMLElement>('[data-testid="rol-opcion"]')[4].click();
-    f.detectChanges();
-    q('[data-testid="cancelar-rol"]').click();
-    f.detectChanges();
-    expect(TestBed.inject(UsuarioService).actor()).toBe('ACT-01');
-    expect(el.querySelector('[data-testid="selector-rol"]')).toBeNull();
-  });
-
-  it('«Cambiarse» está deshabilitado mientras no se elija otro rol', () => {
-    const { q } = abrir();
-    expect(q('[data-testid="confirmar-rol"]').disabled).toBe(true);
+    expect(el.querySelector('[role="listbox"]')).toBeNull();
   });
 
   it('se maneja con el teclado: flechas para moverse y Enter para elegir', () => {
-    const { f, trigger, q } = abrir();
+    const { f, trigger } = montar();
     const tecla = (key: string) => {
       trigger.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
       f.detectChanges();
@@ -66,13 +49,11 @@ describe('SelectorRolComponent (TASK-006, combobox WI-014)', () => {
     tecla('ArrowDown');
     tecla('ArrowDown');
     tecla('Enter');
-    q('[data-testid="confirmar-rol"]').click();
-    f.detectChanges();
-    expect(TestBed.inject(UsuarioService).actor()).toBe('ACT-03');
+    expect(TestBed.inject(UsuarioService).actor()).toBe('ACT-04');
   });
 
   it('Escape cierra la lista sin cambiar el rol', () => {
-    const { f, el, trigger } = abrir();
+    const { f, el, trigger } = montar();
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     f.detectChanges();
     expect(el.querySelector('[role="listbox"]')).toBeNull();

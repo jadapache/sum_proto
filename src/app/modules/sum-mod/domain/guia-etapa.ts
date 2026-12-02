@@ -54,7 +54,7 @@ export function guiaEtapa(estado: EstadoRequerimiento, ctx: ContextoGuia): GuiaE
       const n = ctx.nivelAprobacionActual;
       if (n === 2) return g('Espera la aprobación de Gerencia.', 'Aprobación (nivel 2)', { ruta: `${SUM} › Aprobar solicitud` });
       if (n != null && n > 2) return g(`Espera la firma del nivel ${n}.`, `Aprobación (nivel ${n})`, { ruta: `${REQ} › opciones de aprobación del nivel ${n}` });
-      return g('Espera el visto bueno del Profesional Junior CDA.', 'Visto bueno (nivel 1)', { ruta: `${SUM} › Visto bueno solicitudes` });
+      return g('Espera el visto bueno del Profesional Junior de Compras.', 'Visto bueno (nivel 1)', { ruta: `${SUM} › Visto bueno solicitudes` });
     }
     case 'APROBADO':
       return ctx.tipoCompraId == null
@@ -63,7 +63,7 @@ export function guiaEtapa(estado: EstadoRequerimiento, ctx: ContextoGuia): GuiaE
     case 'EN_COTIZACION':
       return g('Registra las ofertas de los proveedores invitados y cierra la recepción.', 'Registro de ofertas', { ruta: `${SUM} › Cotizaciones`, pestana: 'Ofertas' });
     case 'EN_VALIDACION_TECNICA':
-      return g('Insumo nuevo: el Analista de Códigos carga la documentación sanitaria y el Servicio solicitante otorga el aval.', 'Validación técnica y aval', { ruta: `${SUM} › Cotizaciones`, pestana: 'Validación técnica' });
+      return g('Insumo nuevo: el Auxiliar de Compras carga la documentación sanitaria y el Servicio solicitante otorga el aval.', 'Validación técnica y aval', { ruta: `${SUM} › Cotizaciones`, pestana: 'Validación técnica' });
     case 'EN_COMPARATIVO':
       return g('Compara las ofertas y selecciona la adjudicada.', 'Comparativo y adjudicación', { ruta: `${SUM} › Cotizaciones`, pestana: 'Comparativo' });
     case 'PENDIENTE_APROB_SOBRECOSTO':
@@ -71,7 +71,7 @@ export function guiaEtapa(estado: EstadoRequerimiento, ctx: ContextoGuia): GuiaE
     case 'ADJUDICADO':
       return g('Adjudicado: continúa para crear el código (insumo nuevo) o asociar el proveedor.', 'Catalogación o asociación de proveedor', { ruta: `${SUM} › Actualiza productos` });
     case 'EN_CATALOGACION':
-      return g('El Analista de Códigos debe crear el código del insumo.', 'Creación del código', { ruta: `${SUM} › Actualiza productos` });
+      return g('El Auxiliar de Compras debe crear el código del insumo.', 'Creación del código', { ruta: `${SUM} › Actualiza productos` });
     case 'EN_ORDEN_COMPRA':
       return g('Compras debe preparar y emitir la orden de compra.', 'Emisión de la OC', { ruta: `${SUM} › Orden de compra` });
     case 'OC_EMITIDA':

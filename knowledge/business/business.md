@@ -72,10 +72,10 @@ Ver `sources/00-discovery/manual-activities.md` (MAN-01..MAN-0x).
 |---|---|---|
 | ACT-01 Servicio solicitante | Origina la necesidad; aval técnico | Permisos PROPUESTOS (Q-018) |
 | ACT-02 Bodega/Almacén | Despacho y recepción | Q-020 |
-| ACT-03 Profesional Junior CDA | Visto bueno (nivel 1) | **Confirmado** (D-005) |
+| ACT-10 Profesional Junior de Compras | Visto bueno (nivel 1) | **Confirmado** (D-005) |
 | ACT-04 Gerencia | Aprobación (nivel 2) y sobrecosto | **Confirmado** (D-005) |
 | ACT-05 Auxiliar de Compras | Valida existencias/homólogo, RFQ, cotizaciones, adjudicación, OC y seguimiento | D-011 |
-| ACT-06 Analista de Códigos | Catalogación | Q-011 |
+| ACT-05 Auxiliar de Compras | Catalogación (absorbe al Analista de Códigos) | Q-011 |
 | ACT-07 Proveedor | Externo, simulado | — |
 | ACT-08 Sistema | Automatizaciones | — |
 | ACT-09 Dirección/Presidencia/Costos | Niveles adicionales, inactivos por defecto | Q-027 |
