@@ -13,6 +13,7 @@ export interface FiltrosBandeja {
 
 export const FILTROS_VACIOS: FiltrosBandeja = { q: '', estado: '', desde: '', hasta: '', pendientes: false };
 
+/** Incluye eventos históricos (rechazar/devolver) de datos creados con el modelo anterior (D-011). */
 const EVENTOS_FIRMA = ['aprobar', 'rechazar', 'devolver'];
 
 /**

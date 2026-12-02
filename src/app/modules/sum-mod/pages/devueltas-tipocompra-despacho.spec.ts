@@ -35,68 +35,6 @@ describe('Pantallas TASK-010/012/013', () => {
     u = TestBed.inject(UsuarioService);
   });
 
-  describe('Solicitudes devueltas (TEST-041)', () => {
-    async function devuelta(): Promise<string> {
-      const r = reqs.crear(datos(1003, 2)); reqs.enviar(r.id);
-      u.cambiar('cda');
-      await TestBed.inject(AprobacionFlujoService).decidir(r.id, 1, 'DEVOLVER', 'Falta soporte');
-      u.cambiar('solicitante');
-      return r.id;
-    }
-
-    it('lista con motivo, nivel y devuelto por; vacío cuando no hay', async () => {
-      let f = TestBed.createComponent(SolicitudesDevueltasComponent);
-      f.detectChanges();
-      expect(q(f, '[data-testid="sin-devueltas"]')).toBeTruthy();
-      await devuelta();
-      f = TestBed.createComponent(SolicitudesDevueltasComponent);
-      f.detectChanges();
-      const fila = q(f, '[data-testid="fila-devuelta"]')!.textContent!;
-      expect(fila).toContain('Falta soporte');
-      expect(fila).toContain('Profesional Junior CDA (nivel 1)');
-      expect(fila).toContain('cda');
-    });
-
-    it('Reenviar: la solicitud sale de la lista y el expediente conserva devolución y reenvío', async () => {
-      const id = await devuelta();
-      const f = TestBed.createComponent(SolicitudesDevueltasComponent);
-      f.detectChanges();
-      click(f, '[data-testid="btn-reenviar"]');
-      await espera(f, () => !!q(f, '[data-testid="mensaje"]'));
-      expect(q(f, '[data-testid="mensaje"]')!.textContent).toContain('reenviado');
-      expect(reqs.obtener(id).estado).toBe('PENDIENTE_APROBACION');
-      expect(qa(f, '[data-testid="fila-devuelta"]')).toBe(0);
-      const evs = TestBed.inject(ExpedienteService); // documentos: formulario reenviado
-      expect(evs.documentosDe(id).filter((d) => d.tipo === 'FORMULARIO_REQUERIMIENTO').length).toBeGreaterThanOrEqual(1);
-    });
-
-    it('Corregir abre el formulario en modo corrección con el motivo visible y permite reenviar', async () => {
-      const id = await devuelta();
-      const f = TestBed.createComponent(SolicitudesDevueltasComponent);
-      f.detectChanges();
-      click(f, '[data-testid="btn-corregir"]');
-      expect(q(f, 'app-crear-solicitud')).toBeTruthy();
-      expect(q(f, '[data-testid="aviso-devuelto"]')!.textContent).toContain('Falta soporte');
-      const ta = q(f, '[data-testid="justificacion"]') as HTMLTextAreaElement;
-      ta.value = 'Justificación corregida'; ta.dispatchEvent(new Event('input')); f.detectChanges();
-      click(f, '[data-testid="btn-enviar"]');
-      await espera(f, () => reqs.obtener(id).estado !== 'BORRADOR');
-      expect(reqs.obtener(id).justificacion).toBe('Justificación corregida');
-      expect(reqs.obtener(id).estado).toBe('PENDIENTE_APROBACION');
-      click(f, '[data-testid="btn-volver"]');
-      expect(q(f, 'app-crear-solicitud')).toBeNull();
-    });
-
-    it('otros roles ven solo lectura', async () => {
-      await devuelta();
-      u.cambiar('compras');
-      const f = TestBed.createComponent(SolicitudesDevueltasComponent);
-      f.detectChanges();
-      expect(q(f, '[data-testid="aviso-rol"]')).toBeTruthy();
-      expect(q(f, '[data-testid="btn-reenviar"]')).toBeNull();
-    });
-  });
-
   describe('Tipo de compra (TEST-040)', () => {
     async function aprobado(): Promise<string> {
       const r = reqs.crear(datos(1003, 2)); reqs.enviar(r.id);

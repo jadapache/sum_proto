@@ -113,7 +113,7 @@ const TABLA: readonly DefFlujo[] = [
   {
     origen: ['PENDIENTE'],
     evento: 'firmar',
-    actores: ['ACT-01', 'ACT-04', 'ACT-09'],
+    actores: ['ACT-03', 'ACT-04', 'ACT-09'],
     // La última firma pasa la solicitud a En Revisión; antes sigue Pendiente.
     destino: (c) => (siguienteNivelFirma(c) === null ? 'EN_REVISION' : 'PENDIENTE'),
     mensaje: 'Solo se firma una solicitud Pendiente'

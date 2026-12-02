@@ -73,7 +73,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     reqs.asignarTipoCompra(id, 2);
     await cot.enviarRfq(id, [1, 2]);
     expect(reqs.obtener(id).estado).toBe('EN_COTIZACION');
-    expect(TestBed.inject(CorreoOutboxService).porRequerimiento(id)).toHaveLength(2);
+    expect(TestBed.inject(CorreoOutboxService).porRequerimiento(id).filter((c) => !c.asunto.includes('firmada'))).toHaveLength(2);
     expect(TestBed.inject(ExpedienteService).documentosDe(id).some((d) => d.tipo === 'RFQ')).toBe(true);
     expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((e) => e.evento === 'enviarRFQ')).toBe(true);
   });

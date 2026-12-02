@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AprobacionFlujoService } from './aprobacion-flujo.service';
 import { AprobacionService } from './aprobacion.service';
+import { CorreoOutboxService } from './correo-outbox.service';
 import { DemoService } from './demo.service';
 import { ExpedienteService } from './expediente.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
@@ -46,22 +47,24 @@ describe('AprobacionFlujoService', () => {
     expect(TestBed.inject(ExpedienteService).documentosDe(id).filter((d) => d.tipo === 'APROBACION_NIVEL')).toHaveLength(2);
   });
 
-  it('TEST-007: rechazar exige motivo y deja RECHAZADO', async () => {
+  it('D-011: la solicitud no se rechaza ni se devuelve por firma', async () => {
     u.cambiar('cda');
-    expect(await code(flujo.decidir(id, 1, 'RECHAZAR', '  '))).toBe('OBSERVACION_REQUERIDA');
+    expect(await code(flujo.decidir(id, 1, 'RECHAZAR' as never, 'No procede'))).toBe('ESTADO_INVALIDO');
+    expect(await code(flujo.decidir(id, 1, 'DEVOLVER' as never, 'Falta'))).toBe('ESTADO_INVALIDO');
     expect(reqs.obtener(id).estado).toBe('PENDIENTE_APROBACION');
-    expect((await flujo.decidir(id, 1, 'RECHAZAR', 'No procede')).estado).toBe('RECHAZADO');
+    expect(flujo.historial(id)).toHaveLength(0);
   });
 
-  it('devolver exige observación y deja BORRADOR devuelto en el nivel', async () => {
+  it('D-011: la última firma avisa a Compras (correo simulado); las intermedias no', async () => {
+    const outbox = TestBed.inject(CorreoOutboxService);
+    u.cambiar('cda');
+    await flujo.decidir(id, 1, 'APROBAR');
+    expect(outbox.porRequerimiento(id)).toHaveLength(0);
     u.cambiar('gerencia');
-    reqs.aplicar(id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
-    expect(await code(flujo.decidir(id, 2, 'DEVOLVER', ''))).toBe('OBSERVACION_REQUERIDA');
-    const r = await flujo.decidir(id, 2, 'DEVOLVER', 'Falta soporte');
-    expect(r.estado).toBe('BORRADOR');
-    expect(r.devuelto).toBe(true);
-    expect(r.nivelDevolucion).toBe(2);
-    expect(r.motivoDevolucion).toBe('Falta soporte');
+    await flujo.decidir(id, 2, 'APROBAR');
+    const correos = outbox.porRequerimiento(id);
+    expect(correos).toHaveLength(1);
+    expect(correos[0].asunto).toContain('En Revisión');
   });
 
   it('TEST-008: un rol incorrecto no puede firmar (ROL_NO_AUTORIZADO) y nada cambia', async () => {

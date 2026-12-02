@@ -62,14 +62,14 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     expect(q('.chip')!.getAttribute('data-estado')).toBe('PENDIENTE_APROBACION');
   });
 
-  it('línea de tiempo lista los eventos y las firmas con motivo', () => {
+  it('línea de tiempo lista los eventos, incluida la cancelación con motivo', () => {
     const r = reqs.crear(datos(1003));
     reqs.enviar(r.id);
-    reqs.aplicar(r.id, 'devolver', { motivo: 'Falta soporte' }, undefined, { motivo: 'Falta soporte' });
+    reqs.cancelar(r.id, 'Falta soporte');
     ctx.abrirExpediente(r.id);
     f.detectChanges();
     expect(f.nativeElement.querySelectorAll('[data-testid="exp-eventos"] tbody tr').length).toBe(4);
-    expect(q('[data-testid="exp-firmas"]')!.textContent).toContain('Falta soporte');
+    expect(texto()).toContain('cancelar');
   });
 
   it('documentos: empty state; solo el actor con acción vigente ve la carga (TEST-035)', () => {

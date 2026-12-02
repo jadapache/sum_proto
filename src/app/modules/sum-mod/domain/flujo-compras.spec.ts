@@ -26,7 +26,7 @@ describe('flujo de compras: cinco estados (D-011)', () => {
 
   describe('firmas dentro de Pendiente', () => {
     it('una firma intermedia mantiene Pendiente y avanza el nivel', () => {
-      const r = transicionar('PENDIENTE', 'firmar', 'ACT-01', { nivelesActivos: [1, 2], nivelActual: 1 });
+      const r = transicionar('PENDIENTE', 'firmar', 'ACT-03', { nivelesActivos: [1, 2], nivelActual: 1 });
       expect(r.destino).toBe('PENDIENTE');
       expect(r.nivelAprobacion).toBe(2);
     });
@@ -43,7 +43,8 @@ describe('flujo de compras: cinco estados (D-011)', () => {
     });
 
     it('no existe devolver ni rechazar', () => {
-      expect(eventosDisponibles('PENDIENTE', 'ACT-01')).toEqual(['firmar', 'cancelar']);
+      expect(eventosDisponibles('PENDIENTE', 'ACT-03')).toEqual(['firmar']);
+      expect(eventosDisponibles('PENDIENTE', 'ACT-01')).toEqual(['cancelar']);
       expect(error(() => transicionar('PENDIENTE', 'firmar', 'ACT-05')).code).toBe('ACTOR_NO_PERMITIDO');
     });
   });

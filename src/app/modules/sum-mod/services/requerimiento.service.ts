@@ -91,12 +91,20 @@ export class RequerimientoService {
     return r;
   }
 
-  /** API-002 (PUT). Solo en BORRADOR (STATE-001). */
+  /** ¿Se puede editar? En BORRADOR, o en Pendiente mientras no haya firmado el primer nivel (D-011). */
+  editable(r: Requerimiento): boolean {
+    if (r.estado === 'BORRADOR') return true;
+    if (r.estado !== 'PENDIENTE_APROBACION') return false;
+    const primero = [...this.aprobacion.nivelesActivos()].sort((a, b) => a - b)[0];
+    return r.nivelAprobacionActual === primero;
+  }
+
+  /** API-002 (PUT). En BORRADOR o en Pendiente antes de la primera firma (STATE-001, D-011). */
   editar(id: string, datos: DatosRequerimiento): Requerimiento {
     this.exigirServicioSolicitante();
     const actual = this.obtener(id);
-    if (actual.estado !== 'BORRADOR') {
-      throw new ServicioError('ESTADO_INVALIDO', `No se puede editar un requerimiento en ${actual.estado}.`);
+    if (!this.editable(actual)) {
+      throw new ServicioError('ESTADO_INVALIDO', `No se puede editar un requerimiento en ${actual.estado} una vez iniciadas las firmas.`);
     }
     this.validar(datos);
     const nuevo: Requerimiento = {
@@ -107,16 +115,17 @@ export class RequerimientoService {
     };
     this.reemplazar(nuevo);
     this.traza.registrar({
-      requerimientoId: id, estadoAnterior: 'BORRADOR', estadoNuevo: 'BORRADOR', evento: 'editar',
+      requerimientoId: id, estadoAnterior: actual.estado, estadoNuevo: actual.estado, evento: 'editar',
       usuario: this.usuarios.actual().usuario
     });
     return nuevo;
   }
 
-  /** API-002 (cancelar) → TR-02. */
-  cancelar(id: string): Requerimiento {
+  /** API-002 (cancelar) → TR-02/TR-02b. Solo el Servicio; en Pendiente exige motivo (D-011). */
+  cancelar(id: string, motivo = ''): Requerimiento {
     this.exigirServicioSolicitante();
-    return this.aplicar(id, 'cancelar', {});
+    const m = motivo.trim();
+    return this.aplicar(id, 'cancelar', { motivo: m }, undefined, m ? { motivo: m } : null);
   }
 
   /**
@@ -172,10 +181,7 @@ export class RequerimientoService {
       ...actual,
       estado: res.destino,
       fechaModifica: new Date().toISOString(),
-      nivelAprobacionActual: res.nivelAprobacion !== undefined ? res.nivelAprobacion : actual.nivelAprobacionActual,
-      ...(res.marcarDevuelto
-        ? { devuelto: true, motivoDevolucion: ctx.motivo ?? null, nivelDevolucion: actual.nivelAprobacionActual }
-        : {})
+      nivelAprobacionActual: res.nivelAprobacion !== undefined ? res.nivelAprobacion : actual.nivelAprobacionActual
     };
     this.reemplazar(nuevo);
     this.traza.registrar({

@@ -5,6 +5,7 @@ import { CatalogoService } from './catalogo.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
+import { UsuarioService } from './usuario.service';
 import { DemoService } from './demo.service';
 
 function datos(over: Partial<DatosRequerimiento['item']> = {}, extra: Partial<DatosRequerimiento> = {}): DatosRequerimiento {
@@ -69,6 +70,41 @@ describe('RequerimientoService', () => {
     expect(code(() => svc.enviar(r.id))).toBe('ESTADO_INVALIDO');
   });
 
+  describe('Pendiente (D-011, WI-016)', () => {
+    const sinStock = () => svc.crear(datos({ productoId: 1002, cantidad: 100 }));
+
+    it('se edita en Pendiente mientras no se haya firmado el primer nivel', () => {
+      const r = sinStock();
+      svc.enviar(r.id);
+      expect(svc.obtener(r.id).estado).toBe('PENDIENTE_APROBACION');
+      expect(svc.editable(svc.obtener(r.id))).toBe(true);
+      expect(svc.editar(r.id, datos({ productoId: 1002, cantidad: 80 })).item.cantidad).toBe(80);
+      expect(svc.obtener(r.id).estado).toBe('PENDIENTE_APROBACION');
+    });
+
+    it('tras la primera firma ya no se edita', () => {
+      const r = sinStock();
+      svc.enviar(r.id);
+      svc.aplicar(r.id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
+      expect(svc.editable(svc.obtener(r.id))).toBe(false);
+      expect(code(() => svc.editar(r.id, datos({ productoId: 1002, cantidad: 80 })))).toBe('ESTADO_INVALIDO');
+    });
+
+    it('el Servicio cancela en Pendiente con motivo y queda en la trazabilidad', () => {
+      const r = sinStock();
+      svc.enviar(r.id);
+      expect(code(() => svc.cancelar(r.id, ' '))).toBe('OBSERVACION_REQUERIDA');
+      expect(svc.cancelar(r.id, 'Ya no se requiere').estado).toBe('CANCELADO');
+    });
+
+    it('otro rol no puede cancelar', () => {
+      const r = sinStock();
+      svc.enviar(r.id);
+      TestBed.inject(UsuarioService).cambiar('compras');
+      expect(code(() => svc.cancelar(r.id, 'x'))).toBe('ROL_NO_AUTORIZADO');
+    });
+  });
+
   it('RULE-003: stock suficiente → EN_DESPACHO (TR-01, TR-03)', () => {
     const r = svc.crear(datos({ productoId: 1001, cantidad: 10 }));
     const res = svc.enviar(r.id);
@@ -102,17 +138,6 @@ describe('RequerimientoService', () => {
     ap.setActivo(1, false); // niveles 1–2 no se pueden desactivar
     expect(ap.nivelesActivos()).toEqual([1, 2, 3]);
     ap.setActivo(3, false);
-  });
-
-  it('devolver deja BORRADOR marcado devuelto con motivo (TR-09)', () => {
-    const r = svc.crear(datos({ productoId: 1003 }));
-    svc.enviar(r.id);
-    expect(code(() => svc.aplicar(r.id, 'devolver', { motivo: '' }))).toBe('OBSERVACION_REQUERIDA');
-    const d = svc.aplicar(r.id, 'devolver', { motivo: 'Falta soporte' });
-    expect(d.estado).toBe('BORRADOR');
-    expect(d.devuelto).toBe(true);
-    expect(d.motivoDevolucion).toBe('Falta soporte');
-    expect(d.nivelDevolucion).toBe(1);
   });
 
   it('catálogo de insumos excluye medicamentos', () => {

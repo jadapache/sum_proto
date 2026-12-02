@@ -28,7 +28,7 @@ interface ModalAccion {
   sobrecosto: boolean;
 }
 
-const VERBO: Record<AccionAprobacion, string> = { APROBAR: 'Aprobar', RECHAZAR: 'Rechazar', DEVOLVER: 'Devolver' };
+const VERBO: Record<AccionAprobacion, string> = { APROBAR: 'Aprobar', RECHAZAR: 'Rechazar' };
 
 /**
  * UI-L-05 Bandeja de aprobaciones. Las variantes por menú (A23) son subclases delgadas que solo
@@ -151,7 +151,7 @@ export abstract class AprobacionesBase {
 
   get observacionObligatoria(): boolean {
     const a = this.modal()?.accion;
-    return a === 'RECHAZAR' || a === 'DEVOLVER';
+    return a === 'RECHAZAR';
   }
 
   /** Confirmación modal: ejecuta la decisión en el servicio (que revalida rol/estado/nivel). */
@@ -159,7 +159,7 @@ export abstract class AprobacionesBase {
     const m = this.modal();
     if (!m) return;
     if (this.observacionObligatoria && !this.observacion().trim()) {
-      this.mensaje.set({ tipo: 'error', texto: 'La observación es obligatoria para rechazar o devolver.' });
+      this.mensaje.set({ tipo: 'error', texto: 'La observación es obligatoria para rechazar el sobrecosto.' });
       return;
     }
     this.procesando.set(true);
@@ -167,7 +167,7 @@ export abstract class AprobacionesBase {
       const num = this.reqs.obtener(m.id).numero;
       const r = m.sobrecosto
         ? await this.flujo.decidirSobrecosto(m.id, m.accion as 'APROBAR' | 'RECHAZAR', this.observacion())
-        : await this.flujo.decidir(m.id, this.nivel, m.accion, this.observacion());
+        : await this.flujo.decidir(m.id, this.nivel, 'APROBAR', this.observacion());
       this.mensaje.set({ tipo: 'ok', texto: `${num}: ${VERBO[m.accion]} registrado. Estado: ${r.estado}.` });
       this.seleccionId.set(null);
       this.modal.set(null);

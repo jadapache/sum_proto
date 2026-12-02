@@ -18,13 +18,12 @@ interface Caso {
 const casos: Caso[] = [
   { tr: 'TR-01', origen: 'BORRADOR', evento: 'enviar', ctx: { datosCompletos: true }, destino: 'ENVIADO' },
   { tr: 'TR-02', origen: 'BORRADOR', evento: 'cancelar', ctx: {}, destino: 'CANCELADO' },
+  { tr: 'TR-02b', origen: 'PENDIENTE_APROBACION', evento: 'cancelar', ctx: { motivo: 'Ya no se requiere' }, destino: 'CANCELADO' },
   { tr: 'TR-03', origen: 'ENVIADO', evento: 'stockEvaluado', ctx: { existencia: 10, cantidadSolicitada: 10 }, destino: 'EN_DESPACHO' },
   { tr: 'TR-04', origen: 'ENVIADO', evento: 'stockEvaluado', ctx: { existencia: 3, cantidadSolicitada: 10 }, destino: 'PENDIENTE_APROBACION' },
   { tr: 'TR-05', origen: 'EN_DESPACHO', evento: 'despachar', ctx: { cantidadDespachada: 5, cantidadSolicitada: 5 }, destino: 'ATENDIDO' },
   { tr: 'TR-06', origen: 'PENDIENTE_APROBACION', evento: 'aprobar', ctx: { nivelActual: 1, nivelesActivos: [1, 2] }, destino: 'PENDIENTE_APROBACION' },
   { tr: 'TR-07', origen: 'PENDIENTE_APROBACION', evento: 'aprobar', ctx: { nivelActual: 2, nivelesActivos: [1, 2] }, destino: 'APROBADO' },
-  { tr: 'TR-08', origen: 'PENDIENTE_APROBACION', evento: 'rechazar', ctx: { motivo: 'No procede' }, destino: 'RECHAZADO' },
-  { tr: 'TR-09', origen: 'PENDIENTE_APROBACION', evento: 'devolver', ctx: { motivo: 'Falta soporte' }, destino: 'BORRADOR' },
   { tr: 'TR-10a', origen: 'APROBADO', evento: 'asignarTipoCompra', ctx: { tipoCompraId: 1 }, destino: 'APROBADO' },
   { tr: 'TR-10', origen: 'APROBADO', evento: 'enviarRFQ', ctx: { rfqValida: true, tipoCompraId: 1 }, destino: 'EN_COTIZACION' },
   { tr: 'TR-11', origen: 'EN_COTIZACION', evento: 'cerrarRecepcionOfertas', ctx: { cantidadOfertas: 2, esInsumoNuevo: true }, destino: 'EN_VALIDACION_TECNICA' },
@@ -63,11 +62,11 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
     expect(r.destino).toBe(destino);
   });
 
-  it('cubre TR-01..TR-26 y TR-10a', () => {
+  it('cubre las transiciones vigentes (sin TR-08/TR-09, con TR-02b)', () => {
     const ids = new Set(casos.map((c) => c.tr));
     const definidos = new Set(SM.transiciones.map((t) => t.id));
     expect([...definidos].sort()).toEqual([...ids].sort());
-    expect(definidos.size).toBe(27);
+    expect(definidos.size).toBe(26);
   });
 
   it('rechaza eventos no permitidos en el estado (p. ej. aprobar un BORRADOR)', () => {
@@ -91,17 +90,22 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
   });
 
   it.each([
-    ['rechazar', 'PENDIENTE_APROBACION'],
-    ['devolver', 'PENDIENTE_APROBACION'],
     ['rechazarSobrecosto', 'PENDIENTE_APROB_SOBRECOSTO']
   ] as const)('%s exige motivo', (evento, estado) => {
     expect(error(() => SM.transicionar(estado, evento, { motivo: '  ' })).code).toBe('MOTIVO_OBLIGATORIO');
   });
 
-  it('TR-09 marca devuelto y reinicia nivel', () => {
-    const r = SM.transicionar('PENDIENTE_APROBACION', 'devolver', { motivo: 'x' });
-    expect(r.marcarDevuelto).toBe(true);
-    expect(r.nivelAprobacion).toBeNull();
+  describe('D-011: sin rechazo ni devolución; el Servicio cancela', () => {
+    it('Pendiente en firma ya no admite rechazar ni devolver', () => {
+      expect(SM.eventosDisponibles('PENDIENTE_APROBACION').sort()).toEqual(['aprobar', 'cancelar']);
+    });
+
+    it('TR-02b: cancelar en Pendiente exige motivo y lo ejecuta solo el Servicio', () => {
+      expect(error(() => SM.transicionar('PENDIENTE_APROBACION', 'cancelar', { motivo: ' ' })).code).toBe('MOTIVO_OBLIGATORIO');
+      const r = SM.transicionar('PENDIENTE_APROBACION', 'cancelar', { motivo: 'Ya no se requiere' });
+      expect(r.destino).toBe('CANCELADO');
+      expect(r.actor).toEqual(['ACT-01']);
+    });
   });
 
   it('TR-10 exige tipo de compra (RULE-030)', () => {
