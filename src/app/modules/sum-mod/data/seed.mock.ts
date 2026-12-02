@@ -2,11 +2,11 @@
  * DATOS MOCK (D-002, A29). Valores ficticios para demo; NO provienen del legado ni lo representan
  * (Q-003 pendiente). Reemplazables por un export puntual de solo lectura.
  */
-import { ActorId, SedeId } from '../models/enums';
+import { ActorId, ImpactoClinico, SedeId } from '../models/enums';
 import { NivelAprobacionConfig } from '../models/requerimiento.model';
 
 export interface Ubicacion { id: number; nombre: string; sedeId: SedeId }
-export interface Prioridad { id: number; nombre: string }
+export interface Prioridad { id: number; nombre: string; impacto: ImpactoClinico }
 export interface Presentacion { id: number; nombre: string }
 /** Solo insumos médicos (IdProductoTipo = 3, RULE-024). */
 export interface ProductoMock { id: number; codigo: string; nombre: string; tipoProducto: number; activo: boolean; presentacionId: number }
@@ -23,11 +23,20 @@ export const UBICACIONES: Ubicacion[] = [
   { id: 4, nombre: 'Consulta Externa', sedeId: 'IMAP' }
 ];
 
+/** Prioridades del legado (combobox Prioridad de la solicitud); `impacto` es el impacto clínico equivalente. */
 export const PRIORIDADES: Prioridad[] = [
-  { id: 1, nombre: 'Alta' },
-  { id: 2, nombre: 'Media' },
-  { id: 3, nombre: 'Baja' }
+  { id: 1, nombre: 'Antes de 6 Horas', impacto: 'ALTO' },
+  { id: 2, nombre: 'Crítico 1 hora', impacto: 'ALTO' },
+  { id: 3, nombre: 'Crítico 3 días', impacto: 'ALTO' },
+  { id: 4, nombre: 'Crítico 6 horas', impacto: 'ALTO' },
+  { id: 5, nombre: 'Inmediato', impacto: 'ALTO' },
+  { id: 6, nombre: 'Neonatos - Primera Vez', impacto: 'ALTO' },
+  { id: 7, nombre: 'Otros Días', impacto: 'BAJO' },
+  { id: 8, nombre: 'Resultado Crítico', impacto: 'ALTO' },
+  { id: 9, nombre: 'Un Día', impacto: 'MEDIO' }
 ];
+/** Prioridad por defecto del formulario: «Un Día». */
+export const PRIORIDAD_POR_DEFECTO = 9;
 
 export const PRESENTACIONES: Presentacion[] = [
   { id: 1, nombre: 'Unidad' },

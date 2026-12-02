@@ -17,8 +17,8 @@ import { firmarTodas } from '../testing/firmas';
 const datos = (productoId: number | null, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
   items: [productoId
-    ? { productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' }
-    : { productoId: null, descripcionNuevo: 'Insumo nuevo', presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' }]
+    ? { productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }
+    : { productoId: null, descripcionNuevo: 'Insumo nuevo', presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 });
 const oferta = (proveedorId: number): DatosOferta => ({
   proveedorId, valorUnitario: 100, ivaPct: 19, descuentoPct: 0, formaPago: '30 días', tiempoEntregaDias: 5,
@@ -67,7 +67,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
   it('una solicitud con varios insumos no se cotiza hasta el WI-023', async () => {
     u.cambiar('solicitante');
     const d = datos(1003, 2);
-    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL' });
+    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
     const id = reqs.crear(d).id;
     u.cambiar('compras');
     expect(await code(() => cot.enviarRfq(id, [1]))).toBe('ESTADO_INVALIDO');

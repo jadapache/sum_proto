@@ -36,3 +36,8 @@ Decisión: D-014 (RM-013). Una solicitud = una RFQ = una OC; el proveedor cotiza
 - El campo «Observación» se reemplaza por **«Solicitud por:»** con solo Nuevo y Baja (el dato `origen` anterior queda fijo en «Necesidad»).
 - El panel de la atención del paciente aparece cuando la **Justificación** contiene «cirugía» (sin distinguir mayúsculas ni tildes); sin un número de atención existente no se envía.
 - Nuevas columnas por insumo: **Nombre del paciente** (por defecto el de la atención), **Forma de facturación** (Consumo / Venta a paciente) y **Cantidad mensual**, obligatoria cuando la modalidad es Constante. Se ven también en la revisión y en el expediente.
+
+## Prioridad del legado y facturación obligatoria
+- **Prioridad** usa las opciones del legado (Antes de 6 Horas, Crítico 1 hora, Crítico 3 días, Crítico 6 horas, Inmediato, Neonatos - Primera Vez, Otros Días, Resultado Crítico, Un Día; por defecto «Un Día»). Reemplaza a «Impacto clínico» en el formulario; el impacto clínico que aún usan aprobaciones e informes se deriva de la prioridad (críticas y urgentes → Alto, Un Día → Medio, Otros Días → Bajo).
+- **Forma de facturación** es obligatoria por insumo, sin valor por defecto: «Venta a paciente» o «Producto para consumo constante».
+- Nota: la prioridad Crítico/Alto/Medio/Bajo de la bandeja (cambioFuncional.md) queda por definir frente a esta lista del legado.

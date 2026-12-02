@@ -11,7 +11,7 @@ import { ExpedienteDrawerComponent } from './expediente-drawer.component';
 
 const datos = (productoId: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  items: [{ productoId, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }]
+  items: [{ productoId, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 });
 
 function archivo(nombre: string, mime = 'application/pdf', bytes = generarPdfSimple('t', ['x'])): File {

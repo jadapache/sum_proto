@@ -12,7 +12,7 @@ import { firmarTodas } from '../testing/firmas';
 
 const datos = (productoId: number, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  items: [{ productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' }]
+  items: [{ productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 });
 
 const q = (f: ComponentFixture<unknown>, s: string) => f.nativeElement.querySelector(s) as HTMLElement | null;

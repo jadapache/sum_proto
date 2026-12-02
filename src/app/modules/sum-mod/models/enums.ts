@@ -66,8 +66,8 @@ export type OrigenRequerimiento = 'NECESIDAD' | 'ALERTA_ROTACION';
 export const SOLICITUD_POR = [{ id: 'NUEVO', nombre: 'Nuevo' }, { id: 'BAJA', nombre: 'Baja' }] as const;
 export type SolicitudPor = (typeof SOLICITUD_POR)[number]['id'];
 
-/** Forma de facturación de cada insumo solicitado. */
-export const FORMAS_FACTURACION = [{ id: 'CONSUMO', nombre: 'Consumo' }, { id: 'VENTA_PACIENTE', nombre: 'Venta a paciente' }] as const;
+/** Forma de facturación de cada insumo solicitado (obligatoria). */
+export const FORMAS_FACTURACION = [{ id: 'VENTA_PACIENTE', nombre: 'Venta a paciente' }, { id: 'CONSUMO', nombre: 'Producto para consumo constante' }] as const;
 export type FormaFacturacion = (typeof FORMAS_FACTURACION)[number]['id'];
 
 /** Tipo de producto de la solicitud (combobox de Crear solicitud) y su código en el catálogo (`tipoProducto`). */

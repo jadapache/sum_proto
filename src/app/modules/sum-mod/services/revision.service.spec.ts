@@ -11,7 +11,7 @@ import { firmarTodas } from '../testing/firmas';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }]
+  items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 };
 
 function code(fn: () => unknown): string {
@@ -104,7 +104,7 @@ describe('RevisionService (En Revisión, D-011)', () => {
   it('validación por línea: solo se aprueba con todas las líneas y se valida en cada una para verificar', async () => {
     u.cambiar('solicitante');
     const d: DatosRequerimiento = { ...datos, items: [...datos.items] };
-    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL' });
+    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
     const id2 = reqs.crear(d).id;
     reqs.enviar(id2);
     await firmarTodas(id2);

@@ -18,7 +18,7 @@ import { firmarTodas } from '../testing/firmas';
 
 const req = (productoId: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  items: [{ productoId, presentacionId: 1, cantidad: 4, modalidadConsumo: 'PUNTUAL' }]
+  items: [{ productoId, presentacionId: 1, cantidad: 4, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 });
 const oferta = { proveedorId: 2, valorUnitario: 100, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 };
 const params = (o: Partial<ParametrosOC> = {}): ParametrosOC => ({ sedeEntregaId: 'HIC', direccionEntrega: 'Calle 1', modalidadPago: 'Contado', ...o });

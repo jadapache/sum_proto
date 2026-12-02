@@ -24,7 +24,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
   function llenar(productoId: number | null, cantidad: number) {
     if (productoId) c.elegirProducto(productoId);
     else c.set({ esNuevo: true, descripcionNuevo: 'Insumo nuevo X' });
-    c.set({ cantidad, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'Necesidad del servicio' });
+    c.set({ cantidad, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'Necesidad del servicio' });
     f.detectChanges();
   }
 
@@ -80,14 +80,14 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   it('grilla editable: cada insumo se llena en su fila, aparece una fila nueva y se envían todos en una sola solicitud', async () => {
     c.elegirProducto(1001);
-    c.set({ cantidad: 10, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'Necesidad' });
+    c.set({ cantidad: 10, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'Necesidad' });
     f.detectChanges();
     expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(2); // la fila llena + una vacía
     c.activar(1);
     c.elegirProducto(1003);
     c.set({ cantidad: 2, modalidadConsumo: 'CONSTANTE', cantidadMensual: 4, especificaciones: ' Marca X ref. 12 ', formaFacturacion: 'VENTA_PACIENTE', nombrePaciente: ' Paciente Z ' });
     c.activar(2);
-    c.set({ esNuevo: true, descripcionNuevo: 'Insumo nuevo X', cantidad: 4, modalidadConsumo: 'PUNTUAL' });
+    c.set({ esNuevo: true, descripcionNuevo: 'Insumo nuevo X', cantidad: 4, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
     await c.enviar();
     f.detectChanges();
     const r = c.resultado()!.requerimiento;
@@ -139,12 +139,12 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   it('las filas vacías no se envían y una fila a medias marca sus campos', async () => {
     c.elegirProducto(1001);
-    c.set({ impactoClinico: 'ALTO', justificacion: 'x' }); // sin cantidad ni modalidad
+    c.set({ justificacion: 'x' }); // sin cantidad ni modalidad
     await c.enviar();
     f.detectChanges();
     expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
     expect(q('[data-testid="cantidad"]')!.classList.contains('invalido')).toBe(true);
-    c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL' });
+    c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
     await c.enviar();
     expect(c.resultado()!.requerimiento.items).toHaveLength(1);
   });
@@ -205,14 +205,14 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   it('la cantidad mensual solo se pide con modalidad Constante y es obligatoria', async () => {
     c.elegirProducto(1001);
-    c.set({ cantidad: 5, modalidadConsumo: 'CONSTANTE', impactoClinico: 'ALTO', justificacion: 'x' });
+    c.set({ cantidad: 5, modalidadConsumo: 'CONSTANTE', formaFacturacion: 'CONSUMO', justificacion: 'x' });
     f.detectChanges();
     expect(q('[data-testid="cantidad-mensual"]')).toBeTruthy();
     await c.enviar();
     f.detectChanges();
     expect(q('[data-testid="cantidad-mensual"]')!.classList.contains('invalido')).toBe(true);
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
-    c.set({ modalidadConsumo: 'PUNTUAL' });
+    c.set({ modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
     f.detectChanges();
     expect(q('[data-testid="cantidad-mensual"]')).toBeNull();
   });
@@ -223,7 +223,32 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(cab).toContain('Forma de facturación');
     expect(cab).toContain('Cantidad mensual');
     const opciones = [...f.nativeElement.querySelectorAll('[data-testid="facturacion"] option')].map((o) => (o as HTMLElement).textContent!.trim());
-    expect(opciones).toEqual(['Consumo', 'Venta a paciente']);
+    expect(opciones).toEqual(['Seleccione…', 'Venta a paciente', 'Producto para consumo constante']);
+  });
+
+  it('Prioridad usa las opciones del legado (por defecto Un Día) y reemplaza a Impacto clínico', () => {
+    const sel = f.nativeElement.querySelector('select') as HTMLSelectElement;
+    const todas = [...f.nativeElement.querySelectorAll('label')].find((l) => (l as HTMLElement).textContent!.trim().startsWith('Prioridad'))!.querySelectorAll('option');
+    expect([...todas].map((o) => (o as HTMLElement).textContent!.trim())).toEqual([
+      'Antes de 6 Horas', 'Crítico 1 hora', 'Crítico 3 días', 'Crítico 6 horas', 'Inmediato', 'Neonatos - Primera Vez', 'Otros Días', 'Resultado Crítico', 'Un Día'
+    ]);
+    expect(sel).toBeTruthy();
+    expect(c.form().prioridadId).toBe(9);
+    expect(f.nativeElement.textContent).not.toContain('Impacto clínico');
+    expect(q('[data-testid="impacto"]')).toBeNull();
+  });
+
+  it('la forma de facturación es obligatoria: sin elegirla no se envía', async () => {
+    c.elegirProducto(1001);
+    c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', justificacion: 'x' });
+    c.set({ formaFacturacion: '' });
+    await c.enviar();
+    f.detectChanges();
+    expect(q('[data-testid="facturacion"]')!.classList.contains('invalido')).toBe(true);
+    expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
+    c.set({ formaFacturacion: 'VENTA_PACIENTE' });
+    await c.enviar();
+    expect(c.resultado()!.requerimiento.items[0].formaFacturacion).toBe('VENTA_PACIENTE');
   });
 
   it('justificación con la palabra cirugía: despliega el panel de atención, trae el paciente y lo copia a la grilla', async () => {
@@ -326,7 +351,7 @@ describe('CrearSolicitudComponent: autoguardado (A22)', () => {
     const f1 = abrir();
     const c = f1.componentInstance;
     c.elegirProducto(1001);
-    c.set({ cantidad: 1, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'x' });
+    c.set({ cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'x' });
     await c.enviar();
     expect(TestBed.inject(RequerimientoContextService).borradorFormulario()).toBeNull();
     f1.destroy();
@@ -342,7 +367,7 @@ describe('CrearSolicitudComponent: autoguardado (A22)', () => {
     const svc = TestBed.inject(RequerimientoService);
     const f1 = abrir();
     f1.componentInstance.elegirProducto(1001);
-    f1.componentInstance.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'x' });
+    f1.componentInstance.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'x' });
     f1.componentInstance.guardarBorrador();
     const id = f1.componentInstance.borradorId()!;
     f1.destroy();

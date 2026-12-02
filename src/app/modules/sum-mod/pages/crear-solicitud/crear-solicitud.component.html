@@ -46,14 +46,6 @@
                 }
               </select>
             </label>
-            <label>Impacto clínico
-              <select data-testid="impacto" [class.invalido]="tieneError('impactoClinico')" (change)="onSelect('impactoClinico', $event)">
-                <option value="" [selected]="!form().impactoClinico">Seleccione…</option>
-                <option value="ALTO" [selected]="form().impactoClinico === 'ALTO'">Alto</option>
-                <option value="MEDIO" [selected]="form().impactoClinico === 'MEDIO'">Medio</option>
-                <option value="BAJO" [selected]="form().impactoClinico === 'BAJO'">Bajo</option>
-              </select>
-            </label>
           </div>
 
           <div data-testid="grid-lineas">
@@ -125,7 +117,8 @@
                       }
                     </td>
                     <td>
-                      <select data-testid="facturacion" (focus)="activar(i)" (change)="onFacturacion(i, $event)">
+                      <select data-testid="facturacion" [class.invalido]="marca(l, 'formaFacturacion')" (focus)="activar(i)" (change)="onFacturacion(i, $event)">
+                        <option value="" [selected]="!l.formaFacturacion">Seleccione…</option>
                         @for (ff of formasFacturacion; track ff.id) {
                           <option [value]="ff.id" [selected]="l.formaFacturacion === ff.id">{{ ff.nombre }}</option>
                         }

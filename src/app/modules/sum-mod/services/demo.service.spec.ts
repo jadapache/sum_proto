@@ -23,7 +23,7 @@ describe('DemoService (Restablecer datos de demo, D-002)', () => {
 
     const r = reqs.crear({
       sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-      items: [{ productoId: 1001, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL' }]
+      items: [{ productoId: 1001, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
     });
     await exp.registrarDocumentoSistema(r.id, { tipo: 'PRUEBA', titulo: 'Doc' }, ['linea']);
     inv.registrarMovimiento({ productoId: 1001, bodegaId: 'CSH-ALM', delta: -1, motivo: 'DESPACHO', requerimientoId: r.id, usuario: 'u' });
@@ -48,7 +48,7 @@ describe('DemoService (Restablecer datos de demo, D-002)', () => {
     const reqs = TestBed.inject(RequerimientoService);
     reqs.crear({
       sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-      items: [{ productoId: 1001, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL' }]
+      items: [{ productoId: 1001, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
     });
     expect(localStorage.getItem('sum.requerimientos.v1')).not.toBeNull();
     await TestBed.inject(DemoService).restablecer();
@@ -60,7 +60,7 @@ describe('DemoService (Restablecer datos de demo, D-002)', () => {
     const reqs = TestBed.inject(RequerimientoService);
     const datos = {
       sedeId: 'HIC' as const, ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD' as const, justificacion: 'x', impactoClinico: 'ALTO' as const,
-      items: [{ productoId: 1001, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL' as const }]
+      items: [{ productoId: 1001, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL' as const, formaFacturacion: 'CONSUMO' as const }]
     };
     reqs.crear(datos);
     await TestBed.inject(DemoService).restablecer();

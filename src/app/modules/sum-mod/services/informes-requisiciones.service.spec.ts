@@ -9,7 +9,7 @@ import { UsuarioService } from './usuario.service';
 
 const datos = (productoId: number, cantidad: number, ubicacionId: number, sedeId: 'HIC' | 'ICV' = 'HIC'): DatosRequerimiento => ({
   sedeId, ubicacionId, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Necesidad, urgente', impactoClinico: 'ALTO',
-  items: [{ productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' }]
+  items: [{ productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 });
 
 describe('InformesRequisicionesService (TEST-042)', () => {

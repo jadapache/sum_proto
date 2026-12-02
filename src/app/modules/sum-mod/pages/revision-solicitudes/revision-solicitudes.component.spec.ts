@@ -10,7 +10,7 @@ import { firmarTodas } from '../../testing/firmas';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }]
+  items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 };
 const q = (f: ComponentFixture<unknown>, s: string) => f.nativeElement.querySelector(s) as HTMLElement | null;
 const click = (f: ComponentFixture<unknown>, s: string) => { (q(f, s) as HTMLElement).click(); f.detectChanges(); };
@@ -72,7 +72,7 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
 
   it('rediseño: la lista muestra la solicitud (no un insumo) y cada insumo lleva sus botones en su fila', async () => {
     u.cambiar('solicitante');
-    const id2 = reqs.crear({ ...datos, items: [...datos.items, { productoId: 1004, presentacionId: 1, cantidad: 3, modalidadConsumo: 'PUNTUAL', especificaciones: 'Marca Z' }] }).id;
+    const id2 = reqs.crear({ ...datos, items: [...datos.items, { productoId: 1004, presentacionId: 1, cantidad: 3, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', especificaciones: 'Marca Z' }] }).id;
     reqs.enviar(id2);
     await firmarTodas(id2);
     u.cambiar('compras');

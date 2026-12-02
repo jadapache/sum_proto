@@ -4,6 +4,7 @@ import { mencionaCirugia } from '../../domain/cirugia';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
+import { PRIORIDAD_POR_DEFECTO } from '../../data/seed.mock';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
 import { DatosItem, DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
@@ -162,7 +163,7 @@ export class CrearSolicitudComponent {
     this.autoguardar();
   }
 
-  onSelect(campo: 'solicitudPor' | 'impactoClinico', e: Event): void {
+  onSelect(campo: 'solicitudPor', e: Event): void {
     this.set({ [campo]: (e.target as HTMLSelectElement).value } as Partial<FormState>);
   }
 
@@ -171,7 +172,7 @@ export class CrearSolicitudComponent {
   }
 
   onFacturacion(i: number, e: Event): void {
-    this.actualizarLinea(i, { formaFacturacion: (e.target as HTMLSelectElement).value as FormaFacturacion });
+    this.actualizarLinea(i, { formaFacturacion: (e.target as HTMLSelectElement).value as FormaFacturacion | '' });
   }
 
   onCantidadMensual(i: number, e: Event): void {
@@ -235,11 +236,12 @@ export class CrearSolicitudComponent {
   }
 
   /** Marca en rojo un campo de la fila solo si hay error de ese campo, la fila tiene datos y el campo está vacío. */
-  marca(l: LineaForm, campo: 'insumo' | 'cantidad' | 'modalidadConsumo' | 'cantidadMensual'): boolean {
+  marca(l: LineaForm, campo: 'insumo' | 'cantidad' | 'modalidadConsumo' | 'cantidadMensual' | 'formaFacturacion'): boolean {
     if (!this.errores().includes(campo)) return false;
     if (!this.tieneDatos(l) && this.form().lineas.filter((x) => this.tieneDatos(x)).length > 0) return false;
     if (campo === 'insumo') return !this.identificada(l);
     if (campo === 'cantidad') return !(l.cantidad && l.cantidad > 0);
+    if (campo === 'formaFacturacion') return !l.formaFacturacion;
     if (campo === 'cantidadMensual') return l.modalidadConsumo === 'CONSTANTE' && !(l.cantidadMensual && l.cantidadMensual > 0);
     return !l.modalidadConsumo;
   }
@@ -327,7 +329,7 @@ export class CrearSolicitudComponent {
       tipoProducto: f.tipoProducto,
       numeroAtencion: this.esCirugia() ? f.numeroAtencion : null,
       justificacion: f.justificacion,
-      impactoClinico: f.impactoClinico as ImpactoClinico,
+      impactoClinico: this.catalogo.prioridades().find((p) => p.id === f.prioridadId)?.impacto ?? 'MEDIO',
       // Las filas vacías de la grilla no se envían; sin ninguna fila con datos se valida una vacía.
       items: (f.lineas.some((l) => this.tieneDatos(l)) ? f.lineas.filter((l) => this.tieneDatos(l)) : [lineaVacia()]).map(
         (l): DatosItem => ({
@@ -338,7 +340,7 @@ export class CrearSolicitudComponent {
           modalidadConsumo: l.modalidadConsumo as ModalidadConsumo,
           especificaciones: l.especificaciones,
           nombrePaciente: l.nombrePaciente.trim() || this.atencion()?.nombre || null,
-          formaFacturacion: l.formaFacturacion,
+          formaFacturacion: l.formaFacturacion || undefined,
           cantidadMensual: l.modalidadConsumo === 'CONSTANTE' ? l.cantidadMensual : null
         })
       )
@@ -367,13 +369,13 @@ export class CrearSolicitudComponent {
           productoId: i.productoId, esNuevo: i.esNuevo, descripcionNuevo: i.descripcionNuevo ?? '',
           presentacionId: i.presentacionId, cantidad: i.cantidad, modalidadConsumo: i.modalidadConsumo,
           especificaciones: i.especificaciones ?? '',
-          nombrePaciente: i.nombrePaciente ?? '', formaFacturacion: i.formaFacturacion ?? 'CONSUMO', cantidadMensual: i.cantidadMensual ?? null
+          nombrePaciente: i.nombrePaciente ?? '', formaFacturacion: i.formaFacturacion ?? '', cantidadMensual: i.cantidadMensual ?? null
         };
       };
       this.form.set(guardado?.borradorId === r.id ? guardado.form : {
         ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, solicitudPor: r.solicitudPor ?? 'NUEVO',
         tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? '',
-        justificacion: r.justificacion, impactoClinico: r.impactoClinico,
+        justificacion: r.justificacion,
         lineas: [...r.items.map(aLinea), lineaVacia()]
       });
       this.activa.set(0);
@@ -397,7 +399,7 @@ export class CrearSolicitudComponent {
   private formInicial(): FormState {
     return {
       ubicacionId: this.usuarios?.actual().ubicacionId ?? 1,
-      prioridadId: 2, solicitudPor: 'NUEVO', tipoProducto: 'INSUMO', numeroAtencion: '', justificacion: '', impactoClinico: '',
+      prioridadId: PRIORIDAD_POR_DEFECTO, solicitudPor: 'NUEVO', tipoProducto: 'INSUMO', numeroAtencion: '', justificacion: '',
       lineas: [lineaVacia()]
     };
   }

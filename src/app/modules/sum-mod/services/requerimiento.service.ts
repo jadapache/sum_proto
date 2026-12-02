@@ -312,6 +312,7 @@ export class RequerimientoService {
     for (const i of d.items ?? []) {
       if (!(i.cantidad > 0)) faltan.push('cantidad');
       if (!i.modalidadConsumo) faltan.push('modalidadConsumo');
+      if (!i.formaFacturacion) faltan.push('formaFacturacion');
       if (i.modalidadConsumo === 'CONSTANTE' && !(i.cantidadMensual && i.cantidadMensual > 0)) faltan.push('cantidadMensual');
       if (!i.presentacionId) faltan.push('presentacionId');
       if (!i.productoId && !i.descripcionNuevo?.trim()) faltan.push('insumo');
@@ -349,7 +350,7 @@ export class RequerimientoService {
       modalidadConsumo: d.modalidadConsumo,
       especificaciones: d.especificaciones?.trim() || null,
       nombrePaciente: d.nombrePaciente?.trim() || null,
-      formaFacturacion: d.formaFacturacion ?? 'CONSUMO',
+      formaFacturacion: d.formaFacturacion,
       cantidadMensual: d.modalidadConsumo === 'CONSTANTE' ? d.cantidadMensual ?? null : null,
       esNuevo: !productoId
     };
@@ -359,7 +360,7 @@ export class RequerimientoService {
     return {
       sedeId: r.sedeId, ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
       solicitudPor: r.solicitudPor ?? 'NUEVO', tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? null,
-      justificacion: r.justificacion, impactoClinico: r.impactoClinico, items: r.items.map((i) => ({ ...i }))
+      justificacion: r.justificacion, impactoClinico: r.impactoClinico, items: r.items.map((i) => ({ ...i, formaFacturacion: i.formaFacturacion ?? 'CONSUMO' }))
     };
   }
 
