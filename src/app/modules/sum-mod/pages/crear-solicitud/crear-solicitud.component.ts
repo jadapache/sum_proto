@@ -87,7 +87,7 @@ export class CrearSolicitudComponent {
     this.contexto.borradorFormulario.set({ form: this.form(), borradorId: this.borradorId() });
   }
 
-  onTexto(campo: 'busqueda' | 'descripcionNuevo' | 'justificacion', e: Event): void {
+  onTexto(campo: 'busqueda' | 'descripcionNuevo' | 'justificacion' | 'especificaciones', e: Event): void {
     const v = (e.target as HTMLInputElement | HTMLTextAreaElement).value;
     this.set(campo === 'busqueda' ? { busqueda: v, productoId: null } : { [campo]: v });
   }
@@ -118,7 +118,7 @@ export class CrearSolicitudComponent {
 
   /** ¿La línea en edición tiene algún dato? */
   private lineaEnEdicionConDatos(f: FormState): boolean {
-    return !!(f.productoId || f.descripcionNuevo.trim() || f.cantidad != null || f.modalidadConsumo);
+    return !!(f.productoId || f.descripcionNuevo.trim() || f.cantidad != null || f.modalidadConsumo || (f.especificaciones ?? '').trim());
   }
 
   /** Pasa la línea en edición al grid de insumos solicitados (R-DCS 101-01) y deja el editor listo para otra. */
@@ -144,9 +144,10 @@ export class CrearSolicitudComponent {
     const linea: LineaForm = {
       texto: f.esNuevo ? f.descripcionNuevo.trim() : f.busqueda,
       productoId: f.esNuevo ? null : f.productoId, esNuevo: f.esNuevo, descripcionNuevo: f.esNuevo ? f.descripcionNuevo.trim() : '',
-      presentacionId: f.presentacionId, cantidad: f.cantidad!, modalidadConsumo: f.modalidadConsumo as ModalidadConsumo
+      presentacionId: f.presentacionId, cantidad: f.cantidad!, modalidadConsumo: f.modalidadConsumo as ModalidadConsumo,
+      especificaciones: (f.especificaciones ?? '').trim()
     };
-    this.set({ lineas: [...f.lineas, linea], busqueda: '', productoId: null, descripcionNuevo: '', cantidad: null });
+    this.set({ lineas: [...f.lineas, linea], busqueda: '', productoId: null, descripcionNuevo: '', cantidad: null, especificaciones: '' });
   }
 
   nombrePresentacion(id: number): string {
@@ -241,7 +242,8 @@ export class CrearSolicitudComponent {
       items: [
         ...f.lineas.map((l): DatosItem => ({
           productoId: l.productoId, descripcionNuevo: l.esNuevo ? l.descripcionNuevo : null,
-          presentacionId: l.presentacionId, cantidad: l.cantidad, modalidadConsumo: l.modalidadConsumo
+          presentacionId: l.presentacionId, cantidad: l.cantidad, modalidadConsumo: l.modalidadConsumo,
+          especificaciones: l.especificaciones
         })),
         ...(f.lineas.length === 0 || this.lineaEnEdicionConDatos(f)
           ? [{
@@ -249,7 +251,8 @@ export class CrearSolicitudComponent {
               descripcionNuevo: f.esNuevo ? f.descripcionNuevo : null,
               presentacionId: f.presentacionId,
               cantidad: f.cantidad ?? 0,
-              modalidadConsumo: f.modalidadConsumo as ModalidadConsumo
+              modalidadConsumo: f.modalidadConsumo as ModalidadConsumo,
+              especificaciones: f.especificaciones
             } satisfies DatosItem]
           : [])
       ]
@@ -277,13 +280,14 @@ export class CrearSolicitudComponent {
       const aLinea = (i: Requerimiento['items'][number]): LineaForm => ({
         texto: i.productoId ? this.catalogo.producto(i.productoId)?.nombre ?? '' : i.descripcionNuevo ?? '',
         productoId: i.productoId, esNuevo: i.esNuevo, descripcionNuevo: i.descripcionNuevo ?? '',
-        presentacionId: i.presentacionId, cantidad: i.cantidad, modalidadConsumo: i.modalidadConsumo
+        presentacionId: i.presentacionId, cantidad: i.cantidad, modalidadConsumo: i.modalidadConsumo,
+        especificaciones: i.especificaciones ?? ''
       });
       this.form.set(guardado?.borradorId === r.id ? guardado.form : {
         ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
         busqueda: unica?.productoId ? this.catalogo.producto(unica.productoId)?.nombre ?? '' : '',
         productoId: unica?.productoId ?? null, esNuevo: unica?.esNuevo ?? false, descripcionNuevo: unica?.descripcionNuevo ?? '',
-        presentacionId: unica?.presentacionId ?? 1, cantidad: unica?.cantidad ?? null, modalidadConsumo: unica?.modalidadConsumo ?? '',
+        presentacionId: unica?.presentacionId ?? 1, cantidad: unica?.cantidad ?? null, modalidadConsumo: unica?.modalidadConsumo ?? '', especificaciones: unica?.especificaciones ?? '',
         justificacion: r.justificacion, impactoClinico: r.impactoClinico,
         lineas: unica ? [] : r.items.map(aLinea)
       });
@@ -308,7 +312,7 @@ export class CrearSolicitudComponent {
     return {
       ubicacionId: this.usuarios?.actual().ubicacionId ?? 1,
       prioridadId: 2, origen: 'NECESIDAD', busqueda: '', productoId: null, esNuevo: false,
-      descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', justificacion: '', impactoClinico: '',
+      descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', especificaciones: '', justificacion: '', impactoClinico: '',
       lineas: []
     };
   }

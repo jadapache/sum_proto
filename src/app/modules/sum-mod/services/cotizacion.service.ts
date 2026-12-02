@@ -148,7 +148,7 @@ export class CotizacionService {
   }
 
   private descripcion(r: Requerimiento): string {
-    return r.items.map((i) => `${i.descripcionNuevo ?? 'producto ' + i.productoId} x ${i.cantidad}`).join('; ');
+    return r.items.map((i) => `${i.descripcionNuevo ?? 'producto ' + i.productoId}${i.especificaciones ? ' (' + i.especificaciones + ')' : ''} x ${i.cantidad}`).join('; ');
   }
 
   private exigirCompras(): void {

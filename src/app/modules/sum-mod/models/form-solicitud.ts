@@ -10,6 +10,7 @@ export interface LineaForm {
   presentacionId: number;
   cantidad: number;
   modalidadConsumo: ModalidadConsumo;
+  especificaciones: string;
 }
 
 /** Estado del formulario Crear solicitud (no es un Requerimiento hasta que se guarda/envía). */
@@ -24,6 +25,8 @@ export interface FormSolicitud {
   presentacionId: number;
   cantidad: number | null;
   modalidadConsumo: ModalidadConsumo | '';
+  /** Marca y especificaciones de la línea en edición. */
+  especificaciones: string;
   justificacion: string;
   impactoClinico: ImpactoClinico | '';
   /** Insumos ya agregados al grid; los campos de insumo de arriba son la línea que se está editando. */

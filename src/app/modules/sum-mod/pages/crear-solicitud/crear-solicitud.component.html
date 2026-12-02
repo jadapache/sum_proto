@@ -44,12 +44,13 @@
             <div data-testid="grid-lineas">
               <div class="etiqueta">Insumos solicitados ({{ form().lineas.length }}) · Formato R-DCS 101-01</div>
               <table class="grid-items">
-                <thead><tr><th>#</th><th>Insumo</th><th>Presentación</th><th class="n">Cantidad</th><th>Modalidad</th><th></th></tr></thead>
+                <thead><tr><th>#</th><th>Insumo</th><th>Marca y especificaciones</th><th>Presentación</th><th class="n">Cantidad</th><th>Modalidad</th><th></th></tr></thead>
                 <tbody>
                   @for (l of form().lineas; track $index) {
                     <tr data-testid="linea">
                       <td>{{ $index + 1 }}</td>
                       <td>{{ l.texto }}@if (l.esNuevo) { <span class="chip">no codificado</span> }</td>
+                      <td>{{ l.especificaciones }}</td>
                       <td>{{ nombrePresentacion(l.presentacionId) }}</td>
                       <td class="n">{{ l.cantidad }}</td>
                       <td>{{ l.modalidadConsumo === 'CONSTANTE' ? 'Constante' : 'Puntual' }}</td>
@@ -96,6 +97,10 @@
                   <option [value]="p.id" [selected]="p.id === form().presentacionId">{{ p.nombre }}</option>
                 }
               </select>
+            </label>
+            <label>Marca y especificaciones
+              <input type="text" data-testid="especificaciones" maxlength="200" placeholder="Marca, referencia, especificaciones"
+                [value]="form().especificaciones ?? ''" (input)="onTexto('especificaciones', $event)" />
             </label>
             <label>Cantidad
               <input type="number" min="1" data-testid="cantidad" [class.invalido]="tieneError('cantidad')"

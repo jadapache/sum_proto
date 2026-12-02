@@ -36,6 +36,7 @@ export interface DatosItem {
   presentacionId: number;
   cantidad: number;
   modalidadConsumo: ModalidadConsumo;
+  especificaciones?: string | null;
 }
 
 export interface ResultadoEnvio {
@@ -323,6 +324,7 @@ export class RequerimientoService {
       cantidad: d.cantidad,
       presentacionId: d.presentacionId,
       modalidadConsumo: d.modalidadConsumo,
+      especificaciones: d.especificaciones?.trim() || null,
       esNuevo: !productoId
     };
   }

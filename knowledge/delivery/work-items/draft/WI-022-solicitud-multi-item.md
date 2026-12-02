@@ -14,3 +14,9 @@ Decisión: D-014 (RM-013). Una solicitud = una RFQ = una OC; el proveedor cotiza
 
 ## Formato de referencia
 `knowledge/sources/evidence/formatos/R-DCS-101-01-v7.xls` (EVIDENCE-D02). Campos detectados en el .xls: servicio, fecha de solicitud, nombre/firma/celular y mail del Jefe del Servicio, nombre y contacto del solicitante, producto requerido, marca y especificaciones, cantidad, paciente (venta a paciente), justificación, impacto clínico/indicador, firma de Gerente, control presupuestal, revisado por Compras Nacionales y aprobado por Dirección Corporativa. La grilla actual cubre producto/presentación/cantidad/modalidad; "marca y especificaciones", paciente y contacto del solicitante quedan para el WI del PDF firmado y la atención del paciente.
+
+## Decisiones sobre el formato (usuario)
+1. **Marca y especificaciones**: campo por línea (`especificaciones`), incluido en este WI: formulario, grilla, expediente, RFQ.
+2. **Nombre del paciente**: se carga al ingresar el número de atención (WI de atención del paciente / cirugía).
+3. **Contacto del solicitante**: implementación aparte; integración con la tabla de Usuarios, con ingreso manual y actualización del registro si falta.
+4. **Firmas**: se ingresan como hoy en el campo "Firmas LEN" del PDF R-DCS 101-01.

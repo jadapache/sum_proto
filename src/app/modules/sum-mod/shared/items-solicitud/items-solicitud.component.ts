@@ -18,13 +18,14 @@ import { InventarioService } from '../../services/inventario.service';
       <div class="etiqueta">Insumos solicitados ({{ filas().length }}) · Formato R-DCS 101-01</div>
       <table class="data-table" data-testid="tabla-items">
         <thead>
-          <tr><th>#</th><th>Insumo</th><th>Presentación</th><th class="n-num">Cantidad</th><th>Modalidad</th>@if (conExistencia()) { <th class="n-num">Existencia en sede</th> }</tr>
+          <tr><th>#</th><th>Insumo</th><th>Marca y especificaciones</th><th>Presentación</th><th class="n-num">Cantidad</th><th>Modalidad</th>@if (conExistencia()) { <th class="n-num">Existencia en sede</th> }</tr>
         </thead>
         <tbody>
           @for (f of filas(); track f.n) {
             <tr data-testid="fila-item">
               <td>{{ f.n }}</td>
               <td>{{ f.insumo }}@if (f.nuevo) { <span class="chip">no codificado</span> }</td>
+              <td>{{ f.especificaciones }}</td>
               <td>{{ f.presentacion }}</td>
               <td class="n-num">{{ f.cantidad | number }}</td>
               <td>{{ f.modalidad }}</td>
@@ -57,6 +58,7 @@ export class ItemsSolicitudComponent {
       n: idx + 1,
       insumo: i.productoId ? this.catalogo.producto(i.productoId)?.nombre ?? String(i.productoId) : i.descripcionNuevo ?? '',
       nuevo: i.esNuevo,
+      especificaciones: i.especificaciones ?? '',
       presentacion: this.catalogo.presentaciones().find((p) => p.id === i.presentacionId)?.nombre ?? '',
       cantidad: i.cantidad,
       modalidad: i.modalidadConsumo === 'CONSTANTE' ? 'Constante' : 'Puntual',

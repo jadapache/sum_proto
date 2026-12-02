@@ -89,6 +89,21 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultado()!.existencias).toHaveLength(3);
   });
 
+  it('WI-022: la marca y especificaciones viajan con la línea hasta el requerimiento y la grilla', async () => {
+    c.elegirProducto(1001);
+    c.set({ cantidad: 3, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'Necesidad', especificaciones: ' Marca X ref. 12 ' });
+    click('[data-testid="btn-agregar-linea"]');
+    expect(c.form().especificaciones).toBe('');
+    expect(q('[data-testid="linea"]')!.textContent).toContain('Marca X ref. 12');
+    c.elegirProducto(1003);
+    c.set({ cantidad: 1, modalidadConsumo: 'PUNTUAL' });
+    await c.enviar();
+    f.detectChanges();
+    const r = c.resultado()!.requerimiento;
+    expect(r.items.map((i) => i.especificaciones)).toEqual(['Marca X ref. 12', null]);
+    expect(q('[data-testid="items-solicitud"]')!.textContent).toContain('Marca X ref. 12');
+  });
+
   it('WI-022: no se agrega una línea incompleta ni repetida, y se puede quitar', () => {
     click('[data-testid="btn-agregar-linea"]');
     expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);

@@ -16,6 +16,8 @@ export interface RequerimientoItem {
   cantidad: number;
   presentacionId: number;
   modalidadConsumo: ModalidadConsumo;
+  /** Marca y especificaciones del producto solicitado (R-DCS 101-01). */
+  especificaciones?: string | null;
   /** Calculado: true si no hay productoId (RULE-007). */
   esNuevo: boolean;
 }
