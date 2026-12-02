@@ -11,6 +11,7 @@ import { DatosRequerimiento, RequerimientoService } from './requerimiento.servic
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
 import { ValidacionTecnicaService } from './validacion-tecnica.service';
+import { revisarOferta } from '../testing/revision-oferta';
 
 const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
@@ -47,7 +48,10 @@ describe('CatalogacionService (TEST-020..023)', () => {
       u.cambiar('solicitante'); await vt.decidirAval(id, 'OTORGAR', 'Conforme');
       u.cambiar('compras');
     }
-    if (reqs.obtener(id).estado === 'EN_COMPARATIVO') await comp.seleccionar(id, o.id);
+    if (reqs.obtener(id).estado === 'EN_COMPARATIVO') {
+      revisarOferta(id, o.id);
+      await comp.seleccionar(id, o.id);
+    }
     return id;
   }
   const datos = (o = {}) => ({ codigo: 'INS-9001', codigoBarras: '7700000000001', nombre: 'Insumo nuevo', presentacionId: 1, ...o });

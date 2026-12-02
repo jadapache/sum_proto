@@ -1,3 +1,4 @@
+import { ACTORES_COMPRAS } from '../models/enums';
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { BaseMenorValor, FilaComparativo, SeleccionComparativo } from '../models/comparativo.model';
@@ -6,6 +7,7 @@ import { Requerimiento } from '../models/requerimiento.model';
 import { CotizacionService } from './cotizacion.service';
 import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
+import { RevisionOfertaService } from './revision-oferta.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
 
@@ -22,6 +24,7 @@ export class ComparativoService {
   private readonly cot = inject(CotizacionService);
   private readonly expediente = inject(ExpedienteService);
   private readonly usuarios = inject(UsuarioService);
+  private readonly revision = inject(RevisionOfertaService);
 
   private readonly _base = signal<BaseMenorValor>(leerJson<BaseMenorValor>(CLAVE_BASE, 'TOTAL_IVA'));
   private readonly _selecciones = signal<SeleccionComparativo[]>(leerJson<SeleccionComparativo[]>(CLAVE_SEL, []));
@@ -71,7 +74,7 @@ export class ComparativoService {
    * justificación (RULE-011) y TR-15 (PENDIENTE_APROB_SOBRECOSTO).
    */
   async seleccionar(requerimientoId: string, ofertaId: string, justificacion = ''): Promise<Requerimiento> {
-    if (this.usuarios.actor() !== 'ACT-05') {
+    if (!ACTORES_COMPRAS.includes(this.usuarios.actor())) {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Compras puede seleccionar la oferta.');
     }
     const r = this.reqs.obtener(requerimientoId);
@@ -81,6 +84,9 @@ export class ComparativoService {
     const filas = this.filas(requerimientoId);
     const elegida = filas.find((f) => f.ofertaId === ofertaId);
     if (!elegida) throw new ServicioError('VALIDACION', 'La oferta no pertenece al requerimiento.', ['ofertaId']);
+    if (!this.revision.estado(requerimientoId, ofertaId).aprobada) {
+      throw new ServicioError('REVISION_PENDIENTE', 'La oferta requiere el concepto favorable de la Coord. de Planeación y del Especialista, y la confirmación del servicio.');
+    }
     const menor = filas[0];
     const esMenor = elegida.esMenor;
     const just = justificacion.trim();

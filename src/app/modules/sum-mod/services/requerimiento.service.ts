@@ -3,7 +3,7 @@ import { escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import {
   ContextoTransicion, EventoRequerimiento, RequerimientoStateMachine, ResultadoTransicion, TransicionError
 } from '../domain/requerimiento-state-machine';
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId } from '../models/enums';
+import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS } from '../models/enums';
 import { Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
 import { CatalogoService } from './catalogo.service';
@@ -194,7 +194,7 @@ export class RequerimientoService {
 
   /** TR-10a: Compras asigna el tipo de compra del catálogo provisional (RULE-030, Q-031). */
   asignarTipoCompra(id: string, tipoCompraId: number): Requerimiento {
-    if (this.usuarios.actor() !== 'ACT-05') {
+    if (!ACTORES_COMPRAS.includes(this.usuarios.actor())) {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Compras puede asignar el tipo de compra.');
     }
     if (!this.catalogo.tiposCompra().some((t) => t.id === tipoCompraId)) {

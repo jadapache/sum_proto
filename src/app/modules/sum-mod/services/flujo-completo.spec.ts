@@ -18,6 +18,7 @@ import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { ValidacionTecnicaService } from './validacion-tecnica.service';
 import { resolveFormBySlugs } from '../../../core/shell/services/slug-router';
+import { revisarOferta } from '../testing/revision-oferta';
 
 const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
@@ -86,6 +87,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
 
     // TEST-017/019: sobrecosto; no se puede crear OC mientras está pendiente; Gerencia aprueba
     u.cambiar('compras');
+    revisarOferta(id, ofertas[0].id);
     expect((await comp.seleccionar(id, ofertas[0].id, 'Mejor garantía')).estado).toBe('PENDIENTE_APROB_SOBRECOSTO');
     expect(await codigo(() => oc.generarBorrador(id))).toBe('ESTADO_INVALIDO');
     u.cambiar('gerencia');

@@ -1,3 +1,4 @@
+import { ACTORES_COMPRAS } from '../models/enums';
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { PROVEEDORES } from '../data/proveedores.mock';
@@ -94,7 +95,7 @@ export class CotizacionService {
     this.validarOferta(datos);
     const usuario = this.usuarios.actual().usuario;
     const oferta: Oferta = {
-      ...datos, formaPago: datos.formaPago.trim(), garantia: datos.garantia.trim(),
+      ...datos, formaPago: datos.formaPago.trim(), garantia: datos.garantia.trim(), soporte: datos.soporte?.trim() || null,
       id: crypto.randomUUID(), requerimientoId, fecha: new Date().toISOString(), usuario
     };
     this._ofertas.update((l) => [...l, oferta]);
@@ -110,7 +111,7 @@ export class CotizacionService {
       [`REQ-ID: ${r.numero}`, `Proveedor: ${prov.nombre}`, `Valor unitario: ${datos.valorUnitario}`,
         `IVA: ${datos.ivaPct}%`, `Descuento: ${datos.descuentoPct}%`, `Forma de pago: ${oferta.formaPago}`,
         `Tiempo de entrega (dias): ${datos.tiempoEntregaDias}`, `Garantia: ${oferta.garantia}`,
-        `Validez (dias): ${datos.validezDias}`, `Registrada por: ${usuario}`]
+        `Validez (dias): ${datos.validezDias}`, `Soporte: ${oferta.soporte ?? 'sin soporte'}`, `Registrada por: ${usuario}`]
     );
     return oferta;
   }
@@ -144,7 +145,7 @@ export class CotizacionService {
   }
 
   private exigirCompras(): void {
-    if (this.usuarios.actor() !== 'ACT-05') {
+    if (!ACTORES_COMPRAS.includes(this.usuarios.actor())) {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Compras puede realizar esta acción.');
     }
   }

@@ -9,6 +9,7 @@ import { ExpedienteService } from './expediente.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
+import { revisarOferta } from '../testing/revision-oferta';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -40,6 +41,7 @@ describe('ComparativoService (TEST-016..019)', () => {
     ofertaIds = [];
     for (const o of [of(1, 120), of(2, 100), of(3, 110)]) ofertaIds.push((await cot.registrarOferta(id, o)).id);
     cot.cerrarOfertas(id);
+    for (const oid of ofertaIds.slice(0, 2)) revisarOferta(id, oid);
   });
 
   it('ordena por valor comparable y sugiere la menor (TEST-016)', () => {

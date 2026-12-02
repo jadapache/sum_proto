@@ -15,6 +15,7 @@ import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { validarPdf } from '../domain/pdf';
+import { revisarOferta } from '../testing/revision-oferta';
 
 async function codigo(f: () => unknown): Promise<string> {
   try { await f(); } catch (e) { return (e as ServicioError).code; }
@@ -44,6 +45,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, { proveedorId: 2, valorUnitario: 100, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });
     cot.cerrarOfertas(id);
+    revisarOferta(id, o.id);
     await comp.seleccionar(id, o.id);
     TestBed.inject(CatalogacionService).continuar(id);
     oc.generarBorrador(id);

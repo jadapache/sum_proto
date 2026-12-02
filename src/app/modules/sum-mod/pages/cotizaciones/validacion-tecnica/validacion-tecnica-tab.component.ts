@@ -1,3 +1,4 @@
+import { ACTORES_COMPRAS } from '../../../models/enums';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CampoFechaComponent } from '../../../../../shared/components/filtros/campo-fecha.component';
 import { desdeFile } from '../../../domain/pdf';
@@ -98,7 +99,7 @@ export class ValidacionTecnicaTabComponent {
   private form: Record<string, string> = {};
   private ficha: ArchivoEntrada | null = null;
 
-  readonly esAnalista = computed(() => this.usuarios.actor() === 'ACT-05');
+  readonly esAnalista = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   readonly esSolicitante = computed(() => this.usuarios.actor() === 'ACT-01');
   readonly udiRequerido = computed(() => udiObligatorio(this.riesgo()));
   readonly pendientes = computed(() => this.reqs.lista().filter((r) => r.estado === 'EN_VALIDACION_TECNICA'));

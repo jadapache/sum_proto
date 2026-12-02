@@ -148,7 +148,8 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
       expect(SM.actorPendiente('PENDIENTE_APROBACION', 3)).toEqual(['ACT-09']);
     });
     it('todo estado no terminal tiene actor pendiente', () => {
-      expect(SM.actorPendiente('EN_COTIZACION')).toEqual(['ACT-05']);
+      expect(SM.actorPendiente('EN_COTIZACION')).toEqual(['ACT-05', 'ACT-10']);
+      expect(SM.actorPendiente('EN_COMPARATIVO')).toEqual(['ACT-05', 'ACT-10', 'ACT-11', 'ACT-12']);
       expect(SM.actorPendiente('OC_ENVIADA')).toEqual(['ACT-02']);
     });
   });

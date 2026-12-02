@@ -31,8 +31,10 @@ export interface Oferta {
   tiempoEntregaDias: number;
   garantia: string;
   validezDias: number;
+  /** Soporte de la cotización (nombre del archivo adjunto, simulado). */
+  soporte?: string | null;
   fecha: string;
   usuario: string;
 }
 
-export type DatosOferta = Omit<Oferta, 'id' | 'requerimientoId' | 'fecha' | 'usuario'>;
+export type DatosOferta = Omit<Oferta, 'id' | 'requerimientoId' | 'fecha' | 'usuario' | 'soporte'> & { soporte?: string | null };

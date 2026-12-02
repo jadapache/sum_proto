@@ -1,3 +1,4 @@
+import { ACTORES_COMPRAS } from '../../models/enums';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { CatalogacionService } from '../../services/catalogacion.service';
@@ -102,8 +103,8 @@ export class ActualizaProductosComponent {
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   private form: Record<string, string> = {};
 
-  readonly esAnalista = computed(() => this.usuarios.actor() === 'ACT-05');
-  readonly puedeContinuar = computed(() => this.usuarios.actor() === 'ACT-05' || this.usuarios.actor() === 'ACT-05');
+  readonly esAnalista = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
+  readonly puedeContinuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   readonly adjudicados = computed(() => this.svc.adjudicados().map((r) => this.fila(r)));
   readonly enCatalogacion = computed(() => this.svc.enCatalogacion().map((r) => this.fila(r)));
 

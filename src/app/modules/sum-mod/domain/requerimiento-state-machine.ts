@@ -156,34 +156,34 @@ const TRANSICIONES: readonly DefTransicion[] = [
     condicion: (c) => siguienteNivel(c) === null,
     destino: 'APROBADO', actor: ['ACT-04']
   },
-  { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05'] },
+  { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05', 'ACT-10'] },
   // En Revisión (APROBADO): existencias confirmadas → atendida; homólogo confirmado → orden de compra.
   { id: 'TR-10b', origen: ['APROBADO'], evento: 'confirmarExistencia', condicion: (c) => c.existenciaValidada === true && c.servicioConfirmo === true, destino: 'ATENDIDO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
   { id: 'TR-10c', origen: ['APROBADO'], evento: 'confirmarHomologo', condicion: (c) => c.homologoValidado === true && c.servicioConfirmo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
-  { id: 'TR-10', origen: ['APROBADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05'] },
+  { id: 'TR-10', origen: ['APROBADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05', 'ACT-10'] },
   {
     id: 'TR-11', origen: ['EN_COTIZACION'], evento: 'cerrarRecepcionOfertas',
     condicion: (c) => (c.cantidadOfertas ?? 0) >= 1 && c.esInsumoNuevo === true,
-    destino: 'EN_VALIDACION_TECNICA', actor: ['ACT-05']
+    destino: 'EN_VALIDACION_TECNICA', actor: ['ACT-05', 'ACT-10']
   },
   {
     id: 'TR-12', origen: ['EN_COTIZACION'], evento: 'cerrarRecepcionOfertas',
     condicion: (c) => (c.cantidadOfertas ?? 0) >= 1 && c.esInsumoNuevo === false,
-    destino: 'EN_COMPARATIVO', actor: ['ACT-05']
+    destino: 'EN_COMPARATIVO', actor: ['ACT-05', 'ACT-10']
   },
   { id: 'TR-13', origen: ['EN_VALIDACION_TECNICA'], evento: 'otorgarAval', condicion: (c) => c.documentosSanitariosCompletos === true, destino: 'EN_COMPARATIVO', actor: ['ACT-01'] },
-  { id: 'TR-14', origen: ['EN_COMPARATIVO'], evento: 'adjudicar', condicion: (c) => c.seleccionEsMenorValor === true, destino: 'ADJUDICADO', actor: ['ACT-05'] },
+  { id: 'TR-14', origen: ['EN_COMPARATIVO'], evento: 'adjudicar', condicion: (c) => c.seleccionEsMenorValor === true, destino: 'ADJUDICADO', actor: ['ACT-05', 'ACT-10'] },
   {
     id: 'TR-15', origen: ['EN_COMPARATIVO'], evento: 'solicitarSobrecosto',
     condicion: (c) => c.seleccionEsMenorValor === false && conTexto(c.justificacion),
-    destino: 'PENDIENTE_APROB_SOBRECOSTO', actor: ['ACT-05']
+    destino: 'PENDIENTE_APROB_SOBRECOSTO', actor: ['ACT-05', 'ACT-10']
   },
   { id: 'TR-16', origen: ['PENDIENTE_APROB_SOBRECOSTO'], evento: 'aprobarSobrecosto', condicion: SIEMPRE, destino: 'ADJUDICADO', actor: ['ACT-04'] },
   { id: 'TR-17', origen: ['PENDIENTE_APROB_SOBRECOSTO'], evento: 'rechazarSobrecosto', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: 'EN_COMPARATIVO', actor: ['ACT-04'] },
   { id: 'TR-18', origen: ['ADJUDICADO'], evento: 'continuar', condicion: (c) => c.tieneCodigoActivo === false, destino: 'EN_CATALOGACION', actor: ['ACT-08'] },
   { id: 'TR-19', origen: ['ADJUDICADO'], evento: 'continuar', condicion: (c) => c.tieneCodigoActivo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-08'] },
-  { id: 'TR-20', origen: ['EN_CATALOGACION'], evento: 'completarCatalogacion', condicion: (c) => c.catalogacionCompleta === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05'] },
-  { id: 'TR-21', origen: ['EN_ORDEN_COMPRA'], evento: 'emitirOC', condicion: (c) => c.ocValida === true, destino: 'OC_EMITIDA', actor: ['ACT-05'] },
+  { id: 'TR-20', origen: ['EN_CATALOGACION'], evento: 'completarCatalogacion', condicion: (c) => c.catalogacionCompleta === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10'] },
+  { id: 'TR-21', origen: ['EN_ORDEN_COMPRA'], evento: 'emitirOC', condicion: (c) => c.ocValida === true, destino: 'OC_EMITIDA', actor: ['ACT-05', 'ACT-10'] },
   { id: 'TR-22', origen: ['OC_EMITIDA'], evento: 'envioExitoso', condicion: SIEMPRE, destino: 'OC_ENVIADA', actor: ['ACT-08'] },
   {
     id: 'TR-23', origen: ['OC_EMITIDA'], evento: 'envioFallido',
@@ -271,12 +271,12 @@ export class RequerimientoStateMachine {
         if (nivelAprobacion != null && nivelAprobacion > 2) return ['ACT-09'];
         return ['ACT-10'];
       case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
-      case 'EN_COTIZACION': return ['ACT-05'];
-      case 'EN_VALIDACION_TECNICA': return ['ACT-05', 'ACT-01'];
-      case 'EN_COMPARATIVO': return ['ACT-05'];
+      case 'EN_COTIZACION': return ['ACT-05', 'ACT-10'];
+      case 'EN_VALIDACION_TECNICA': return ['ACT-05', 'ACT-10', 'ACT-01'];
+      case 'EN_COMPARATIVO': return ['ACT-05', 'ACT-10', 'ACT-11', 'ACT-12'];
       case 'PENDIENTE_APROB_SOBRECOSTO': return ['ACT-04'];
-      case 'ADJUDICADO': return ['ACT-05'];
-      case 'EN_CATALOGACION': return ['ACT-05'];
+      case 'ADJUDICADO': return ['ACT-05', 'ACT-10'];
+      case 'EN_CATALOGACION': return ['ACT-05', 'ACT-10'];
       case 'EN_ORDEN_COMPRA': return ['ACT-05'];
       case 'OC_EMITIDA': return ['ACT-08'];
       case 'OC_ENVIADA': return ['ACT-02'];

@@ -1,3 +1,4 @@
+import { ACTORES_COMPRAS } from '../models/enums';
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { ArchivoEntrada } from '../domain/pdf';
@@ -53,7 +54,7 @@ export class ValidacionTecnicaService {
 
   /** RULE-008: ficha técnica (PDF) + INVIMA vigente + UDI si IIB/III. Reemplaza la carga previa (nueva versión). */
   async cargarDocumentacion(requerimientoId: string, datos: DatosDocumentacion, hoy = new Date()): Promise<DocumentacionSanitaria> {
-    if (this.usuarios.actor() !== 'ACT-05') {
+    if (!ACTORES_COMPRAS.includes(this.usuarios.actor())) {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Auxiliar de Compras carga la documentación sanitaria.');
     }
     const r = this.reqs.obtener(requerimientoId);

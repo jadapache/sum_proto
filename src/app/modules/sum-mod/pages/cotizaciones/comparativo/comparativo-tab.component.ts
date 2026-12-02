@@ -1,7 +1,9 @@
+import { ACTORES_COMPRAS } from '../../../models/enums';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { BASES_MENOR_VALOR, BaseMenorValor } from '../../../models/comparativo.model';
 import { ComparativoService } from '../../../services/comparativo.service';
 import { RequerimientoContextService } from '../../../services/requerimiento-context.service';
+import { ConceptoOferta, RevisionOfertaService } from '../../../services/revision-oferta.service';
 import { ServicioError } from '../../../services/servicio-error';
 import { UsuarioService } from '../../../services/usuario.service';
 
@@ -16,7 +18,7 @@ import { UsuarioService } from '../../../services/usuario.service';
     }
     <div class="msg aviso" data-testid="aviso-q016">Base de "menor valor" provisional (Q-016 abierta); cámbiala si Compras define otra.</div>
     @if (!puedeActuar()) {
-      <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Compras selecciona la oferta.</div>
+      <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: Compras selecciona la oferta; la Coord. de Planeación y el Especialista emiten su concepto.</div>
     }
     <div class="content-card">
       @if (pendientes().length) {
@@ -48,6 +50,42 @@ import { UsuarioService } from '../../../services/usuario.service';
               }
             </tbody>
           </table>
+          @if (revisionElegida(); as rv) {
+            <div class="etiqueta">Revisión de la oferta seleccionada</div>
+            <div class="content-card" data-testid="revision-oferta">
+              <ul class="lista">
+                <li data-testid="concepto-coord">Coord. Planeación e Insumos Médicos: {{ conceptoTexto(rv.coordinacion) }}</li>
+                <li data-testid="concepto-esp">Especialista: {{ conceptoTexto(rv.especialista) }}</li>
+                <li data-testid="confirmacion-oferta">Servicio: {{ rv.confirmacionServicio ? rv.confirmacionServicio.medio + ' — ' + rv.confirmacionServicio.nota : 'Sin confirmar' }}</li>
+              </ul>
+              @if (puedeConcepto()) {
+                <div class="form-oferta">
+                  <label class="campo ancho4">Motivo (obligatorio si el concepto no es favorable)
+                    <input data-testid="in-motivo" [value]="nota()" (input)="nota.set($any($event.target).value)" />
+                  </label>
+                  <div class="acciones-form">
+                    <button type="button" class="pri" data-testid="btn-favorable" (click)="concepto(true)">Concepto favorable</button>
+                    <button type="button" class="sec" data-testid="btn-desfavorable" (click)="concepto(false)">No favorable</button>
+                  </div>
+                </div>
+              }
+              @if (puedeActuar()) {
+                <div class="form-oferta">
+                  <label class="campo">Medio
+                    <select data-testid="sel-medio-oferta" (change)="medio.set($any($event.target).value)">
+                      <option value="WHATSAPP">WhatsApp</option><option value="CORREO">Correo</option><option value="TELEFONO">Teléfono</option>
+                    </select>
+                  </label>
+                  <label class="campo ancho3">Nota de la confirmación del servicio
+                    <input data-testid="in-nota-servicio" [value]="nota()" (input)="nota.set($any($event.target).value)" />
+                  </label>
+                  <div class="acciones-form">
+                    <button type="button" class="sec" data-testid="btn-confirmar-oferta" (click)="confirmarServicio()">Registrar confirmación del servicio</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
           @if (puedeActuar()) {
             <div class="form-oferta" data-testid="form-seleccion">
               @if (!seleccionEsMenor()) {
@@ -73,6 +111,7 @@ import { UsuarioService } from '../../../services/usuario.service';
 export class ComparativoTabComponent {
   readonly svc = inject(ComparativoService);
   private readonly usuarios = inject(UsuarioService);
+  private readonly revision = inject(RevisionOfertaService);
   readonly ctx = inject(RequerimientoContextService);
 
   readonly bases = BASES_MENOR_VALOR;
@@ -81,7 +120,7 @@ export class ComparativoTabComponent {
   readonly justificacion = signal('');
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
 
-  readonly puedeActuar = computed(() => this.usuarios.actor() === 'ACT-05');
+  readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   readonly pendientes = computed(() => this.svc.pendientes());
   readonly filas = computed(() => {
     this.svc.base(); this.svc.selecciones();
@@ -91,6 +130,48 @@ export class ComparativoTabComponent {
   /** Por defecto se sugiere la de menor valor (RULE-010). */
   readonly elegida = computed(() => this.elegidaManual() ?? this.filas().find((f) => f.esMenor)?.ofertaId ?? null);
   readonly seleccionEsMenor = computed(() => !!this.filas().find((f) => f.ofertaId === this.elegida())?.esMenor);
+
+  readonly nota = signal('');
+  readonly medio = signal<'WHATSAPP' | 'CORREO' | 'TELEFONO'>('WHATSAPP');
+  readonly puedeConcepto = computed(() => ['ACT-11', 'ACT-12'].includes(this.usuarios.actor()));
+  /** Revisión (conceptos y confirmación del servicio) de la oferta elegida. */
+  readonly revisionElegida = computed(() => {
+    this.revision.registros();
+    const id = this.reqId(), oferta = this.elegida();
+    return id && oferta ? this.revision.estado(id, oferta) : null;
+  });
+
+  conceptoTexto(c: ConceptoOferta | null): string {
+    return c ? `${c.aprobada ? 'Favorable' : 'No favorable'}${c.nota ? ' — ' + c.nota : ''} (${c.usuario})` : 'Pendiente';
+  }
+
+  concepto(aprobada: boolean): void {
+    this.ejecutar((id, oferta) => {
+      this.revision.emitirConcepto(id, oferta, aprobada, this.nota());
+      this.nota.set('');
+      return 'Concepto registrado.';
+    });
+  }
+
+  confirmarServicio(): void {
+    this.ejecutar((id, oferta) => {
+      this.revision.confirmarServicio(id, oferta, this.medio(), this.nota());
+      this.nota.set('');
+      return 'Confirmación del servicio registrada.';
+    });
+  }
+
+  private ejecutar(accion: (id: string, oferta: string) => string): void {
+    this.mensaje.set(null);
+    const id = this.reqId(), oferta = this.elegida();
+    if (!id || !oferta) return;
+    try {
+      this.mensaje.set({ tipo: 'ok', texto: accion(id, oferta) });
+    } catch (e) {
+      if (!(e instanceof ServicioError)) throw e;
+      this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
+    }
+  }
 
   elegir(e: Event): void {
     this.reqId.set((e.target as HTMLSelectElement).value || null);
