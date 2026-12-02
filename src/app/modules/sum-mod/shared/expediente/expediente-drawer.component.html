@@ -30,12 +30,14 @@
         </ol>
         <app-items-solicitud [req]="req()!" />
         @if (puedeCancelar()) {
-          <div class="cancelar" data-testid="exp-cancelar">
-            <input data-testid="exp-motivo-cancelar" placeholder="Motivo de la cancelación" [value]="motivoCancelacion()" (input)="motivoCancelacion.set($any($event.target).value)" />
-            <button type="button" class="sec" data-testid="exp-btn-cancelar" (click)="cancelarSolicitud()">Cancelar solicitud</button>
-          </div>
+          <details class="cancelar" data-testid="exp-cancelar">
+            <summary>Cancelar solicitud</summary>
+            <div class="cancelar-cuerpo">
+              <input data-testid="exp-motivo-cancelar" placeholder="Motivo de la cancelación" [value]="motivoCancelacion()" (input)="motivoCancelacion.set($any($event.target).value)" />
+              <button type="button" class="sec" data-testid="exp-btn-cancelar" (click)="cancelarSolicitud()">Confirmar cancelación</button>
+            </div>
+          </details>
         }
-        <app-guia-etapa [req]="req()!" />
       </section>
 
       <nav class="tabs">
@@ -135,6 +137,7 @@
           }
         }
       }
+      <app-guia-etapa [req]="req()!" />
     }
   </aside>
 }

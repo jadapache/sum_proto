@@ -65,4 +65,10 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     expect(guiaEtapa('PENDIENTE_APROB_SOBRECOSTO', ctx).opcion?.pestana).toBe('Sobrecosto');
     expect(guiaEtapa('OC_ENVIADA', ctx).opcion?.pestana).toBe('Recepción');
   });
+
+  it('el resumen es una línea: a la espera de la firma del nivel vigente', () => {
+    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 1 }).resumen).toBe('A la espera de firma del Especialista');
+    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 2 }).resumen).toBe('A la espera de firma del Jefe del Servicio');
+    expect(guiaEtapa('ENVIADO', ctx).resumen).toBe('En proceso por el sistema');
+  });
 });

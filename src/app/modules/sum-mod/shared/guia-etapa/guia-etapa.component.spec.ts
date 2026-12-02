@@ -22,22 +22,19 @@ describe('Mensaje guía en el drawer del expediente', () => {
     reqs = TestBed.inject(RequerimientoService); u = TestBed.inject(UsuarioService);
   });
 
-  it('el componente muestra siguiente etapa, opción del menú y de quién es el turno', () => {
+  it('el componente muestra una sola línea con el paso siguiente', () => {
     u.cambiar('solicitante');
     const r = reqs.crear(datos);
     const f = TestBed.createComponent(GuiaEtapaComponent);
     f.componentRef.setInput('req', r);
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
-    expect(el.querySelector('[data-testid=guia-mensaje]')?.textContent).toContain('Completa los datos');
-    expect(el.querySelector('[data-testid=guia-opcion]')?.textContent).toContain('Suministros › Crear solicitud');
-    expect(el.querySelector('[data-testid=guia-turno]')?.textContent).toContain('Te corresponde actuar');
-    u.cambiar('compras');
-    f.detectChanges();
-    expect(el.querySelector('[data-testid=guia-turno]')?.textContent).toContain('Corresponde a: Servicio solicitante');
+    expect(el.querySelector('[data-testid=guia-mensaje]')?.textContent).toContain('A la espera de Servicio solicitante');
+    expect(el.querySelector('[data-testid=guia-opcion]')).toBeNull();
+    expect(el.querySelector('[data-testid=guia-turno]')).toBeNull();
   });
 
-  it('en estado terminal muestra el mensaje de cierre y no la opción de menú', () => {
+  it('en estado terminal muestra el mensaje de cierre', () => {
     u.cambiar('solicitante');
     const r = reqs.cancelar(reqs.crear(datos).id);
     const f = TestBed.createComponent(GuiaEtapaComponent);
@@ -45,8 +42,7 @@ describe('Mensaje guía en el drawer del expediente', () => {
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
     expect(el.querySelector('.guia')?.classList.contains('cierre')).toBe(true);
-    expect(el.querySelector('[data-testid=guia-opcion]')).toBeNull();
-    expect(el.querySelector('[data-testid=guia-turno]')).toBeNull();
+    expect(el.querySelector('[data-testid=guia-mensaje]')?.textContent).toContain('cancelada');
   });
 
   it('el drawer del expediente incluye la guía del requerimiento abierto', () => {
@@ -57,6 +53,6 @@ describe('Mensaje guía en el drawer del expediente', () => {
     f.detectChanges();
     const guia = (f.nativeElement as HTMLElement).querySelector('[data-testid=guia-etapa]');
     expect(guia).not.toBeNull();
-    expect(guia?.textContent).toContain('Suministros › Crear solicitud');
+    expect(guia?.textContent).toContain('A la espera de');
   });
 });
