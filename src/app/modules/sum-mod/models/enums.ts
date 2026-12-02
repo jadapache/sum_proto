@@ -61,6 +61,24 @@ export const ACTOR_NOMBRE: Record<ActorId, string> = {
 
 export type SedeId = 'HIC' | 'ICV' | 'IMAP' | 'COM';
 export type OrigenRequerimiento = 'NECESIDAD' | 'ALERTA_ROTACION';
+
+/** «Solicitud por:» del formato R-DCS 101-01. */
+export const SOLICITUD_POR = [{ id: 'NUEVO', nombre: 'Nuevo' }, { id: 'BAJA', nombre: 'Baja' }] as const;
+export type SolicitudPor = (typeof SOLICITUD_POR)[number]['id'];
+
+/** Forma de facturación de cada insumo solicitado (obligatoria). */
+export const FORMAS_FACTURACION = [{ id: 'VENTA_PACIENTE', nombre: 'Venta a paciente' }, { id: 'CONSUMO', nombre: 'Consumo' }] as const;
+export type FormaFacturacion = (typeof FORMAS_FACTURACION)[number]['id'];
+
+/** Tipo de producto de la solicitud (combobox de Crear solicitud) y su código en el catálogo (`tipoProducto`). */
+export const TIPOS_PRODUCTO = [
+  { id: 'INSUMO', nombre: 'Insumo', codigo: 3 },
+  { id: 'MEDICAMENTO', nombre: 'Medicamento', codigo: 1 },
+  { id: 'BIEN_DEVOLUTIVO', nombre: 'Bien devolutivo', codigo: 4 },
+  { id: 'REACTIVO', nombre: 'Reactivo', codigo: 5 }
+] as const;
+export type TipoProductoSolicitud = (typeof TIPOS_PRODUCTO)[number]['id'];
+export const codigoTipoProducto = (t: TipoProductoSolicitud | undefined | null): number => TIPOS_PRODUCTO.find((x) => x.id === (t ?? 'INSUMO'))!.codigo;
 /** Valores PROPUESTO (A19; pendientes de validar). */
 export type ImpactoClinico = 'ALTO' | 'MEDIO' | 'BAJO';
 export type ModalidadConsumo = 'CONSTANTE' | 'PUNTUAL';

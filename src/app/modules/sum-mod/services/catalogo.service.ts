@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
-  PRESENTACIONES, PRIORIDADES, PRODUCTOS, ProductoMock, UBICACIONES,
+  ATENCIONES, AtencionPaciente, PRESENTACIONES, PRIORIDADES, PRODUCTOS, ProductoMock, UBICACIONES,
   Presentacion, Prioridad, TIPOS_COMPRA, TipoCompra, Ubicacion
 } from '../data/seed.mock';
 
@@ -14,10 +14,25 @@ export class CatalogoService {
 
   /** Insumos activos (IdProductoTipo = 3). */
   insumos(q = ''): ProductoMock[] {
+    return this.productos(3, q);
+  }
+
+  /**
+   * Productos activos de un tipo del catálogo. La búsqueda es tipo «like»: sin comodín busca el texto en el código o el
+   * nombre; con `*` cada asterisco admite cualquier texto (p. ej. `Cat*7` lista los catéteres de 7 Fr).
+   */
+  productos(tipoCodigo: number, q = ''): ProductoMock[] {
     const t = q.trim().toLowerCase();
-    return PRODUCTOS.filter(
-      (p) => p.tipoProducto === 3 && p.activo && (!t || p.nombre.toLowerCase().includes(t) || p.codigo.toLowerCase().includes(t))
-    );
+    const escapar = (x: string) => x.replace(/[.+?^${}()|[\]\\]/g, (c) => '\\' + c);
+    const patron = t.includes('*') ? new RegExp(t.split('*').map(escapar).join('.*')) : null;
+    const coincide = (x: string) => (patron ? patron.test(x) : x.includes(t));
+    return PRODUCTOS.filter((p) => p.tipoProducto === tipoCodigo && p.activo && (!t || coincide(p.nombre.toLowerCase()) || coincide(p.codigo.toLowerCase())));
+  }
+
+  /** Atención de paciente por número (mock); null si no existe. */
+  atencion(numero: string): AtencionPaciente | null {
+    const n = numero.trim();
+    return n ? ATENCIONES.find((a) => a.numero === n) ?? null : null;
   }
 
   producto(id: number): ProductoMock | undefined {

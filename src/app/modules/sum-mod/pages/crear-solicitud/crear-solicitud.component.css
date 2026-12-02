@@ -5,6 +5,7 @@ h2 { margin: 0; font-size: 20px; font-weight: 600; color: #24354e; }
 .crumbs span { color: #226cb6; font-weight: 600; }
 .body { padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
 .grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.grid.sin-lado { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
 .card { background: #fff; border: 1px solid #dee1e4; border-radius: 8px; padding: 16px; }
 fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -16,9 +17,18 @@ input[type='text'], input[type='number'], select, textarea {
   border: 1px solid #dee1e4; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-family: inherit; background: #fff;
 }
 .invalido { border-color: #dc2626; background: #fef2f2; }
-.resultados { list-style: none; margin: -6px 0 0; padding: 0; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; }
-.resultados button { width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; cursor: pointer; font-size: 12px; }
-.resultados button:hover { background: #f1f5f9; }
+.celda-producto { position: relative; min-width: 260px; }
+.resultados { position: absolute; z-index: 30; left: 0; top: 36px; min-width: 760px; max-height: 260px; overflow-y: auto; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15); }
+.res-fila { display: grid; grid-template-columns: 80px minmax(0, 1fr) 90px 130px 210px; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; font-size: 12px; font-family: inherit; }
+button.res-fila { cursor: pointer; }
+button.res-fila:hover { background: #f1f5f9; }
+.res-cab { background: #f1f5f9; color: #24354e; font-weight: 600; position: sticky; top: 0; }
+.res-fila .n { text-align: right; }
+.res-fila .ultima { color: #475569; }
+.grid-items.editable td { vertical-align: top; }
+.grid-items.editable input[type='text'], .grid-items.editable input[type='number'], .grid-items.editable select { width: 100%; box-sizing: border-box; }
+.grid-items.editable tr.activa { background: #f8fafc; }
+.check.mini { font-size: 11px; font-weight: 500; margin-top: 4px; }
 .acciones { display: flex; gap: 8px; justify-content: flex-end; }
 button.pri, button.sec { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
 button.pri { background: #226cb6; color: #fff; border: 0; }
@@ -31,3 +41,33 @@ button.sec { background: #fff; color: #24354e; border: 1px solid #dee1e4; }
 .lateral { display: flex; flex-direction: column; gap: 12px; }
 .resultado h3 { margin: 0 0 6px; font-size: 15px; }
 .resultado p { margin: 4px 0; font-size: 12px; }
+
+.etiqueta { font-size: 12px; font-weight: 600; color: #24354e; margin-bottom: 4px; }
+.grid-items { width: 100%; border-collapse: collapse; font-size: 12px; }
+.grid-items th, .grid-items td { border: 1px solid #dee1e4; padding: 6px 8px; text-align: left; }
+.grid-items th { background: #f1f5f9; color: #24354e; }
+.grid-items .n { text-align: right; }
+.chip { margin-left: 6px; padding: 1px 6px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 10px; }
+.acciones.izq { justify-content: flex-start; }
+button.peq { height: 26px; padding: 0 10px; }
+.panel-atencion { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; padding: 10px 12px; border: 1px solid #bae6fd; background: #f0f9ff; border-radius: 8px; }
+.panel-atencion label { flex: 0 0 200px; }
+.paciente { display: flex; gap: 24px; flex-wrap: wrap; margin: 0; font-size: 12px; }
+.paciente dt { font-size: 11px; color: #475569; }
+.paciente dd { margin: 2px 0 0; font-weight: 600; color: #0f172a; }
+.na { color: #94a3b8; }
+.grid-items.editable th, .grid-items.editable td { padding: 4px 5px; }
+.grid-items .c { text-align: center; }
+.grid-items .grupo { text-align: center; }
+.grid-items.editable td.celda-invalida { background: #fef2f2; }
+.grid-items.editable td.c input { margin: 0; }
+.grid-items.editable th { font-size: 11px; }
+.grid-items.editable th.col-cant, .grid-items.editable td input[data-testid="cantidad"] { width: 64px; }
+.grid-items.editable input[data-testid="presentacion"] { width: 110px; }
+.res-pres { min-width: 170px; }
+.res-pres .res-fila { grid-template-columns: 1fr; }
+.grid-items.editable input[data-testid="cantidad-mensual"] { width: 64px; }
+.grid-items.editable th { text-align: center; vertical-align: middle; }
+.celda-pres { position: relative; width: 96px; min-width: 96px; max-width: 96px; }
+.grid-items.editable input[data-testid="presentacion"] { width: 100%; }
+.res-pres { min-width: 150px; }

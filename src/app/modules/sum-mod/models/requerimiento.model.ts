@@ -1,21 +1,34 @@
+import type { AtencionPaciente } from '../data/seed.mock';
 import {
   DecisionAprobacion,
   Etapa,
+  FormaFacturacion,
   ImpactoClinico,
   ModalidadConsumo,
   OrigenRequerimiento,
+  SolicitudPor,
+  TipoProductoSolicitud,
   SedeId,
   TipoAprobacion
 } from './enums';
 import { EstadoFlujo, MarcaCancelacion } from '../domain/flujo-compras';
 
-/** A19: Requerimiento / RequerimientoItem. PROPUESTO: 1 ítem por requerimiento (A29). */
+/** A19: línea del requerimiento (formato R-DCS 101-01: una solicitud trae uno o varios insumos, D-014). */
 export interface RequerimientoItem {
   productoId: number | null;
   descripcionNuevo: string | null;
   cantidad: number;
   presentacionId: number;
   modalidadConsumo: ModalidadConsumo;
+  /** Marca y especificaciones del producto solicitado (R-DCS 101-01). */
+  especificaciones?: string | null;
+  /** Paciente al que se destina el insumo (atención de cirugía). */
+  nombrePaciente?: string | null;
+  /** Precio estimado del producto (opcional). */
+  precioEstimado?: number | null;
+  formaFacturacion?: FormaFacturacion;
+  /** Cantidad mensual: obligatoria con modalidad Constante. */
+  cantidadMensual?: number | null;
   /** Calculado: true si no hay productoId (RULE-007). */
   esNuevo: boolean;
 }
@@ -28,6 +41,12 @@ export interface Requerimiento {
   sedeId: SedeId;
   prioridadId: number;
   origen: OrigenRequerimiento;
+  /** «Solicitud por:» Nuevo o Baja; sin valor equivale a Nuevo. */
+  solicitudPor?: SolicitudPor;
+  /** Tipo de producto de la solicitud; sin valor equivale a Insumo (datos anteriores). */
+  tipoProducto?: TipoProductoSolicitud;
+  /** Atención del paciente vinculada cuando la justificación menciona una cirugía (datos del paciente al momento de solicitar). */
+  atencion?: AtencionPaciente | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
   /** Estado oficial: Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orden de Compra o Recibido (D-014). */
@@ -36,7 +55,8 @@ export interface Requerimiento {
   etapa: Etapa;
   /** Marca de cierre por cancelación (solo el Servicio); no cambia el estado. */
   cancelacion: MarcaCancelacion | null;
-  item: RequerimientoItem;
+  /** Insumos solicitados (grid del formato R-DCS 101-01); siempre al menos uno. */
+  items: RequerimientoItem[];
   solicitanteUsuario: string;
   fechaRegistro: string;
   fechaModifica: string;

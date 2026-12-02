@@ -24,21 +24,28 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
   function llenar(productoId: number | null, cantidad: number) {
     if (productoId) c.elegirProducto(productoId);
     else c.set({ esNuevo: true, descripcionNuevo: 'Insumo nuevo X' });
-    c.set({ cantidad, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'Necesidad del servicio' });
+    c.set({ cantidad, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'Necesidad del servicio' });
     f.detectChanges();
   }
 
   beforeEach(nuevo);
 
-  it('TEST-001: crear y enviar con stock suficiente → Pendiente de firmas (D-011) con REQ-ID y resultado de stock', async () => {
+  it('TEST-001: crear y enviar con stock suficiente → Solicitado, a la espera de firmas (D-014) con REQ-ID y resultado de stock', async () => {
     llenar(1001, 10);
     await c.enviar();
     f.detectChanges();
-    const res = q('[data-testid="resultado-envio"]')!;
-    expect(res.textContent).toMatch(/REQ-\d{4}-00001/);
-    expect(res.textContent).toContain('Pendiente');
-    expect(res.textContent).toContain('Pendiente');
-    expect(q('app-stock-panel')).toBeTruthy();
+    const msg = q('[data-testid="mensaje"]')!.textContent!;
+    expect(msg).toMatch(/REQ-\d{4}-00001/);
+    expect(msg).toContain('Solicitado');
+    // el formulario queda limpio, sin cards de resultado, y se abre el expediente de la solicitud
+    expect(q('[data-testid="resultado-envio"]')).toBeNull();
+    expect(q('app-stock-panel')).toBeNull();
+    expect(c.form().lineas).toHaveLength(1);
+    expect(c.form().lineas[0].productoId).toBeNull();
+    expect(c.form().justificacion).toBe('');
+    expect(TestBed.inject(RequerimientoContextService).expedienteAbiertoId()).toBe(c.resultado()!.requerimiento.id);
+    expect(q('[data-testid="expediente-drawer"]')).toBeTruthy();
+    expect(q('[data-testid="exp-estado"]')!.textContent).toContain('Solicitado');
     // RULE-027: el formulario quedó en el expediente
     const reqId = TestBed.inject(RequerimientoService).lista()[0].id;
     const exp = (await import('../../services/expediente.service')).ExpedienteService;
@@ -68,13 +75,84 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     await c.enviar();
     f.detectChanges();
     expect(c.resultado()!.requerimiento.etapa).toBe('PENDIENTE_APROBACION');
-    expect(q('[data-testid="resultado-envio"]')!.textContent).toContain('40');
+    expect(c.resultado()!.existencia).toBe(40);
+  });
+
+  it('grilla editable: cada insumo se llena en su fila, aparece una fila nueva y se envían todos en una sola solicitud', async () => {
+    c.elegirProducto(1001);
+    c.set({ cantidad: 10, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'Necesidad' });
+    f.detectChanges();
+    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(2); // la fila llena + una vacía
+    c.activar(1);
+    c.elegirProducto(1003);
+    c.set({ cantidad: 2, modalidadConsumo: 'CONSTANTE', cantidadMensual: 4, especificaciones: ' Marca X ref. 12 ', formaFacturacion: 'VENTA_PACIENTE', nombrePaciente: ' Paciente Z ' });
+    c.activar(2);
+    c.set({ esNuevo: true, descripcionNuevo: 'Insumo nuevo X', cantidad: 4, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    await c.enviar();
+    f.detectChanges();
+    const r = c.resultado()!.requerimiento;
+    expect(r.items.map((i) => [i.productoId, i.cantidad, i.esNuevo])).toEqual([[1001, 10, false], [1003, 2, false], [null, 4, true]]);
+    expect(r.items.map((i) => i.especificaciones)).toEqual([null, 'Marca X ref. 12', null]);
+    expect(r.items.map((i) => [i.formaFacturacion, i.cantidadMensual, i.nombrePaciente])).toEqual([['CONSUMO', null, null], ['VENTA_PACIENTE', 4, 'Paciente Z'], ['CONSUMO', null, null]]);
+    expect(f.nativeElement.querySelectorAll('[data-testid="fila-item"]').length).toBe(3);
+    expect(c.resultado()!.existencias).toHaveLength(3);
+  });
+
+  it('el desplegable del buscador muestra Existencia Local y Existencias Consignación por separado', () => {
+    c.set({ busqueda: 'guantes' });
+    f.detectChanges();
+    const lista = q('[data-testid="resultados"]')!;
+    expect(lista.textContent).toContain('Existencia Local');
+    expect(lista.textContent).toContain('Existencias Consignación');
+    expect(q('[data-testid="res-local"]')!.textContent).toBe('500'); // la bodega de consignación (120) no suma a la local
+    expect(q('[data-testid="res-consignacion"]')!.textContent).toBe('120');
+  });
+
+  it('la columna de la grilla se llama como el formato: Nombre del producto requerido', () => {
+    expect(q('[data-testid="grid-lineas"] thead')!.textContent).toContain('Nombre del producto requerido');
+    expect(f.nativeElement.textContent).not.toContain('Insumo (catálogo de insumos médicos)');
+  });
+
+  it('el card lateral de existencias no aparece al elegir un insumo: la información va en el desplegable', () => {
+    c.set({ busqueda: 'guantes' });
+    f.detectChanges();
+    expect(q('[data-testid="res-ultima"]')!.textContent).toContain('Sin compras');
+    c.elegirProducto(1001);
+    f.detectChanges();
+    expect(q('app-stock-panel')).toBeNull();
+    expect(f.nativeElement.textContent).not.toContain('Selecciona un insumo para ver');
+  });
+
+  it('no se repite un insumo codificado en otra fila y se puede quitar una fila', () => {
+    c.elegirProducto(1001);
+    c.activar(1);
+    c.elegirProducto(1001);
+    f.detectChanges();
+    expect(q('[data-testid="mensaje"]')!.textContent).toContain('ya está en la lista');
+    expect(c.form().lineas[1].productoId).toBeNull();
+    c.elegirProducto(1003);
+    f.detectChanges();
+    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(3);
+    click('[data-testid="quitar-linea"]');
+    expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(2);
+  });
+
+  it('las filas vacías no se envían y una fila a medias marca sus campos', async () => {
+    c.elegirProducto(1001);
+    c.set({ justificacion: 'x' }); // sin cantidad ni modalidad
+    await c.enviar();
+    f.detectChanges();
+    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(q('[data-testid="cantidad"]')!.classList.contains('invalido')).toBe(true);
+    c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    await c.enviar();
+    expect(c.resultado()!.requerimiento.items).toHaveLength(1);
   });
 
   it('insumo no codificado marca esNuevo y va a aprobación', async () => {
     llenar(null, 3);
     await c.enviar();
-    expect(c.resultado()!.requerimiento.item.esNuevo).toBe(true);
+    expect(c.resultado()!.requerimiento.items[0].esNuevo).toBe(true);
     expect(c.resultado()!.ruta).toBe('APROBACION');
   });
 
@@ -83,26 +161,120 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     f.detectChanges();
     expect(c.resultadosBusqueda()).toHaveLength(0);
     c.set({ busqueda: 'guantes' });
-    expect(c.resultadosBusqueda().map((p) => p.id)).toEqual([1001]);
+    expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
   });
 
-  it('guardar borrador no envía; guardar de nuevo edita el mismo REQ', () => {
-    llenar(1001, 5);
-    click('[data-testid="btn-borrador"]');
-    const svc = TestBed.inject(RequerimientoService);
-    expect(svc.lista()).toHaveLength(1);
-    expect(svc.lista()[0].etapa).toBe('BORRADOR');
-    c.set({ cantidad: 7 });
-    click('[data-testid="btn-borrador"]');
-    expect(svc.lista()).toHaveLength(1);
-    expect(svc.lista()[0].item.cantidad).toBe(7);
+  it('combobox de tipo de producto: Insumo, Medicamento, Bien devolutivo y Reactivo filtran el buscador', () => {
+    const opciones = [...f.nativeElement.querySelectorAll('[data-testid="tipo-producto"] option')].map((o) => (o as HTMLElement).textContent!.trim());
+    expect(opciones).toEqual(['Insumo', 'Medicamento', 'Bien devolutivo', 'Reactivo']);
+    c.set({ busqueda: 'parace' });
+    expect(c.resultadosBusqueda()).toHaveLength(0);
+    const sel = q('[data-testid="tipo-producto"]') as HTMLSelectElement;
+    sel.value = 'MEDICAMENTO';
+    sel.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    c.set({ busqueda: 'parace' });
+    expect(c.resultadosBusqueda().map((r) => r.producto.codigo)).toEqual(['MED-0001']);
   });
 
-  it('cancelar un borrador guardado lo pasa a CANCELADO', () => {
-    llenar(1001, 5);
-    c.guardarBorrador();
-    c.cancelar();
-    expect(TestBed.inject(RequerimientoService).lista()[0].cancelacion).not.toBeNull();
+  it('cambiar el tipo de producto descarta el producto ya elegido de otro tipo', () => {
+    c.elegirProducto(1001);
+    const sel = q('[data-testid="tipo-producto"]') as HTMLSelectElement;
+    sel.value = 'REACTIVO';
+    sel.dispatchEvent(new Event('change'));
+    expect(c.form().lineas[0].productoId).toBeNull();
+    expect(c.form().tipoProducto).toBe('REACTIVO');
+  });
+
+  it('el filtro del buscador admite comodín: Cat*7 lista los catéteres de 7 Fr', () => {
+    c.set({ busqueda: 'Cat*7' });
+    expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1003]);
+    c.set({ busqueda: 'gu*talla' });
+    expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
+  });
+
+  it('«Solicitud por:» reemplaza a Observación y solo ofrece Baja y Nuevo', () => {
+    const opciones = [...f.nativeElement.querySelectorAll('[data-testid="solicitud-por"] option')].map((o) => (o as HTMLElement).textContent!.trim());
+    expect(opciones).toEqual(['Nuevo', 'Baja']);
+    expect(f.nativeElement.textContent).not.toContain('Observación');
+    const sel = q('[data-testid="solicitud-por"]') as HTMLSelectElement;
+    sel.value = 'BAJA';
+    sel.dispatchEvent(new Event('change'));
+    expect(c.form().solicitudPor).toBe('BAJA');
+  });
+
+  it('la cantidad mensual solo se pide con modalidad Constante y es obligatoria', async () => {
+    c.elegirProducto(1001);
+    c.set({ cantidad: 5, modalidadConsumo: 'CONSTANTE', formaFacturacion: 'CONSUMO', justificacion: 'x' });
+    f.detectChanges();
+    expect(q('[data-testid="cantidad-mensual"]')).toBeTruthy();
+    await c.enviar();
+    f.detectChanges();
+    expect(q('[data-testid="cantidad-mensual"]')!.classList.contains('invalido')).toBe(true);
+    expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
+    c.set({ modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    f.detectChanges();
+    expect(q('[data-testid="cantidad-mensual"]')).toBeNull();
+  });
+
+  it('la grilla trae Nombre del paciente y Forma de facturación', () => {
+    const cab = q('[data-testid="grid-lineas"] thead')!.textContent!;
+    expect(cab).toContain('Nombre del Paciente');
+    expect(cab).toContain('Forma de facturación');
+    expect(cab).toContain('Precio estimado');
+    expect(cab).toContain('Cant mensual');
+    expect(cab.indexOf('Precio estimado')).toBeLessThan(cab.indexOf('Nombre del Paciente'));
+    const forma = [...f.nativeElement.querySelectorAll('[data-testid^="facturacion-"]')].map((o) => (o as HTMLElement).getAttribute('aria-label'));
+    expect(forma).toEqual(['Venta a paciente', 'Consumo']);
+    expect(q('[data-testid="constante-si"]')).toBeTruthy();
+    expect(q('[data-testid="constante-no"]')).toBeTruthy();
+  });
+
+  it('Prioridad usa las opciones del legado (por defecto Un Día) y reemplaza a Impacto clínico', () => {
+    const sel = f.nativeElement.querySelector('select') as HTMLSelectElement;
+    const todas = [...f.nativeElement.querySelectorAll('label')].find((l) => (l as HTMLElement).textContent!.trim().startsWith('Prioridad'))!.querySelectorAll('option');
+    expect([...todas].map((o) => (o as HTMLElement).textContent!.trim())).toEqual([
+      'Antes de 6 Horas', 'Crítico 1 hora', 'Crítico 3 días', 'Crítico 6 horas', 'Inmediato', 'Neonatos - Primera Vez', 'Otros Días', 'Resultado Crítico', 'Un Día'
+    ]);
+    expect(sel).toBeTruthy();
+    expect(c.form().prioridadId).toBe(9);
+    expect(f.nativeElement.textContent).not.toContain('Impacto clínico');
+    expect(q('[data-testid="impacto"]')).toBeNull();
+  });
+
+  it('la forma de facturación es obligatoria: sin elegirla no se envía', async () => {
+    c.elegirProducto(1001);
+    c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', justificacion: 'x' });
+    c.set({ formaFacturacion: '' });
+    await c.enviar();
+    f.detectChanges();
+    expect(q('[data-testid="facturacion-CONSUMO"]')!.closest('td')!.classList.contains('celda-invalida')).toBe(true);
+    expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
+    c.set({ formaFacturacion: 'VENTA_PACIENTE' });
+    await c.enviar();
+    expect(c.resultado()!.requerimiento.items[0].formaFacturacion).toBe('VENTA_PACIENTE');
+  });
+
+  it('justificación con la palabra cirugía: despliega el panel de atención, trae el paciente y lo copia a la grilla', async () => {
+    expect(q('[data-testid="panel-atencion"]')).toBeNull();
+    llenar(1001, 2);
+    c.set({ justificacion: 'Material para CIRUGÍA programada' });
+    f.detectChanges();
+    expect(q('[data-testid="panel-atencion"]')).toBeTruthy();
+    await c.enviar();
+    f.detectChanges();
+    expect(q('[data-testid="numero-atencion"]')!.classList.contains('invalido')).toBe(true);
+    expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
+    const inp = q('[data-testid="numero-atencion"]') as HTMLInputElement;
+    inp.value = '100234';
+    inp.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
+    expect((q('[data-testid="nombre-paciente"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
+    await c.enviar();
+    const r = c.resultado()!.requerimiento;
+    expect(r.atencion?.nombre).toBe('María Fernanda Rojas Pardo');
+    expect(r.items[0].nombrePaciente).toBe('María Fernanda Rojas Pardo');
   });
 
   it('solo el Servicio solicitante puede actuar (UI y servicio)', () => {
@@ -148,8 +320,8 @@ describe('CrearSolicitudComponent: autoguardado (A22)', () => {
 
     const f2 = abrir();
     const form = f2.componentInstance.form();
-    expect(form.productoId).toBe(1002);
-    expect(form.cantidad).toBe(9);
+    expect(form.lineas[0].productoId).toBe(1002);
+    expect(form.lineas[0].cantidad).toBe(9);
     expect(form.justificacion).toBe('Texto a medio escribir');
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
   });
@@ -163,30 +335,16 @@ describe('CrearSolicitudComponent: autoguardado (A22)', () => {
     const f1 = abrir();
     const c = f1.componentInstance;
     c.elegirProducto(1001);
-    c.set({ cantidad: 1, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'x' });
+    c.set({ cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'x' });
     await c.enviar();
     expect(TestBed.inject(RequerimientoContextService).borradorFormulario()).toBeNull();
     f1.destroy();
-    expect(abrir().componentInstance.form().cantidad).toBeNull();
+    expect(abrir().componentInstance.form().lineas[0].cantidad).toBeNull();
 
     const f3 = abrir();
     f3.componentInstance.set({ cantidad: 4 });
     f3.componentInstance.cancelar();
     expect(TestBed.inject(RequerimientoContextService).borradorFormulario()).toBeNull();
-  });
-
-  it('recuerda el REQ guardado y no lo reutiliza si dejó de ser BORRADOR', () => {
-    const svc = TestBed.inject(RequerimientoService);
-    const f1 = abrir();
-    f1.componentInstance.elegirProducto(1001);
-    f1.componentInstance.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', impactoClinico: 'ALTO', justificacion: 'x' });
-    f1.componentInstance.guardarBorrador();
-    const id = f1.componentInstance.borradorId()!;
-    f1.destroy();
-    expect(abrir().componentInstance.borradorId()).toBe(id);
-
-    svc.cancelar(id);
-    expect(abrir().componentInstance.borradorId()).toBeNull();
   });
 
 });

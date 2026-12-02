@@ -37,8 +37,14 @@ export class InventarioService {
     return this.todo().filter((s) => s.productoId === productoId && (!sedeId || s.sedeId === sedeId));
   }
 
+  /** Existencia local: suma de todas las bodegas de la sede, sin la Bodega Consignación. */
   existenciaTotal(productoId: number, sedeId?: SedeId): number {
-    return this.stock(productoId, sedeId).reduce((a, s) => a + s.existencia, 0);
+    return this.stock(productoId, sedeId).filter((s) => !s.consignacion).reduce((a, s) => a + s.existencia, 0);
+  }
+
+  /** Existencias en Bodega Consignación (no cuentan como existencia local). */
+  existenciaConsignacion(productoId: number, sedeId?: SedeId): number {
+    return this.stock(productoId, sedeId).filter((s) => s.consignacion).reduce((a, s) => a + s.existencia, 0);
   }
 
   antecedentes(productoId: number): AntecedenteCompra[] {

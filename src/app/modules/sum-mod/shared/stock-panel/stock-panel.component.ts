@@ -17,7 +17,7 @@ import { InventarioService } from '../../services/inventario.service';
           <thead><tr><th>Bodega</th><th class="n">Existencia</th><th class="n">Mínimo</th></tr></thead>
           <tbody>
             @for (s of stock(); track s.bodegaId) {
-              <tr><td>{{ s.bodegaId }}</td><td class="n">{{ s.existencia | number }}</td><td class="n">{{ s.minimo | number }}</td></tr>
+              <tr><td>{{ s.bodegaId }}@if (s.consignacion) { <span class="cons">consignación</span> }</td><td class="n">{{ s.existencia | number }}</td><td class="n">{{ s.minimo | number }}</td></tr>
             }
           </tbody>
         </table>
@@ -47,6 +47,7 @@ import { InventarioService } from '../../services/inventario.service';
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #eef1f4; }
     .n { text-align: right; }
+    .cons { margin-left: 6px; font-size: 10px; color: #92400e; background: #fef3c7; border-radius: 8px; padding: 0 6px; }
     .vacio { color: #64748b; margin: 4px 0; }
     .mock { color: #94a3b8; font-size: 11px; margin: 8px 0 0; }
   `

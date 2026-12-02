@@ -9,6 +9,7 @@ import { ExpedienteService } from './expediente.service';
 import { OrdenCompraService } from './orden-compra.service';
 import { RequerimientoService } from './requerimiento.service';
 import { UsuarioService } from './usuario.service';
+import { cantidadTotal, resumenItems } from '../domain/items-requerimiento';
 
 /** Variantes de informe de Requisiciones (mnu_req_info_*; PROPUESTO, FEATURE-030). */
 export type TipoInforme = 'consolidado-producto' | 'consolidado-ubicacion' | 'listado' | 'ampliado';
@@ -80,8 +81,10 @@ export class InformesRequisicionesService {
   }
 
   insumo(r: Requerimiento): string {
-    if (r.item.productoId != null) return this.catalogo.producto(r.item.productoId)?.nombre ?? String(r.item.productoId);
-    return this.catalogacion.codigoDe(r.id)?.nombre ?? r.item.descripcionNuevo ?? '';
+    if (r.items.length > 1) return resumenItems(r, (id) => this.catalogo.producto(id)?.nombre);
+    const i = r.items[0];
+    if (i.productoId != null) return this.catalogo.producto(i.productoId)?.nombre ?? String(i.productoId);
+    return this.catalogacion.codigoDe(r.id)?.nombre ?? i.descripcionNuevo ?? '';
   }
 
   private ubicacion(r: Requerimiento): string {
@@ -94,7 +97,7 @@ export class InformesRequisicionesService {
     const fila = (nombre: string, l: Requerimiento[]): FilaInforme => ({
       grupo: nombre,
       requerimientos: l.length,
-      cantidad: l.reduce((a, r) => a + r.item.cantidad, 0),
+      cantidad: l.reduce((a, r) => a + cantidadTotal(r), 0),
       enCurso: l.filter((r) => !CERRADOS.includes(r.etapa) && !r.cancelacion).length,
       cerrados: l.filter((r) => CERRADOS.includes(r.etapa) && !r.cancelacion).length,
       anulados: l.filter((r) => !!r.cancelacion).length
@@ -121,7 +124,7 @@ export class InformesRequisicionesService {
       ],
       filas: this.ordenar(lista).map((r) => ({
         numero: r.numero, fecha: r.fechaRegistro.slice(0, 10), ubicacion: this.ubicacion(r), insumo: this.insumo(r),
-        cantidad: r.item.cantidad, estado: r.estado
+        cantidad: cantidadTotal(r), estado: r.estado
       }))
     };
   }
@@ -142,7 +145,7 @@ export class InformesRequisicionesService {
       filas: base.filas.map((f) => {
         const r = porNumero.get(String(f['numero']))!;
         return {
-          ...f, sede: r.sedeId, origen: r.origen, impacto: r.impactoClinico, modalidad: r.item.modalidadConsumo, solicitante: r.solicitanteUsuario,
+          ...f, sede: r.sedeId, origen: r.origen, impacto: r.impactoClinico, modalidad: r.items[0].modalidadConsumo, solicitante: r.solicitanteUsuario,
           tipoCompra: this.catalogo.tiposCompra().find((t) => t.id === r.tipoCompraId)?.nombre ?? '',
           oc: this.ordenes.ordenDe(r.id)?.numero ?? '', cancelada: r.cancelacion ? 'Sí' : 'No', justificacion: r.justificacion
         };

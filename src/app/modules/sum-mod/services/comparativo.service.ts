@@ -10,6 +10,7 @@ import { RequerimientoService } from './requerimiento.service';
 import { RevisionOfertaService } from './revision-oferta.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
+import { cantidadTotal } from '../domain/items-requerimiento';
 
 const CLAVE_SEL = 'sum.comparativo.selecciones.v1';
 const CLAVE_BASE = 'sum.comparativo.base.v1';
@@ -62,7 +63,7 @@ export class ComparativoService {
       ofertaId: o.id, proveedorId: o.proveedorId, proveedor: this.cot.proveedor(o.proveedorId)?.nombre ?? String(o.proveedorId),
       valorUnitario: o.valorUnitario, ivaPct: o.ivaPct, descuentoPct: o.descuentoPct, formaPago: o.formaPago,
       tiempoEntregaDias: o.tiempoEntregaDias, garantia: o.garantia, validezDias: o.validezDias,
-      valorComparable: this.valorComparable(o, r.item.cantidad, base), esMenor: false
+      valorComparable: this.valorComparable(o, cantidadTotal(r), base), esMenor: false
     }));
     filas.sort((a, b) => a.valorComparable - b.valorComparable);
     const menor = filas[0]?.valorComparable;

@@ -1,20 +1,20 @@
 <div class="page">
   <div class="page-header">
-    <h2>Crear solicitud de insumos</h2>
-    <div class="crumbs">Suministros / Solicitudes / <span>Crear solicitud</span></div>
+    <h2>Crear requisición de insumos</h2>
+    <div class="crumbs">Suministros / Compras / <span>Crear Requisición</span></div>
   </div>
 
   <div class="body">
     @if (!puedeActuar()) {
       <div class="msg aviso" data-testid="aviso-rol">
-        Solo el Servicio solicitante puede crear solicitudes. Cambia el rol demo en la barra superior.
+        Solo el Servicio solicitante puede crear requisiciones. Cambia el rol demo en la barra superior.
       </div>
     }
     @if (mensaje(); as m) {
       <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
     }
 
-    <div class="grid">
+    <div class="grid sin-lado">
       <form class="card" (submit)="$event.preventDefault()">
         <fieldset [disabled]="bloqueado()">
           <div class="row">
@@ -32,104 +32,162 @@
                 }
               </select>
             </label>
-            <label>Origen
-              <select (change)="onSelect('origen', $event)">
-                <option value="NECESIDAD" [selected]="form().origen === 'NECESIDAD'">Necesidad del servicio</option>
-                <option value="ALERTA_ROTACION" [selected]="form().origen === 'ALERTA_ROTACION'">Alerta de rotación</option>
+            <label>Tipo de producto
+              <select data-testid="tipo-producto" (change)="onTipoProducto($event)">
+                @for (tp of tiposProducto; track tp.id) {
+                  <option [value]="tp.id" [selected]="form().tipoProducto === tp.id">{{ tp.nombre }}</option>
+                }
+              </select>
+            </label>
+            <label>Solicitud por:
+              <select data-testid="solicitud-por" (change)="onSelect('solicitudPor', $event)">
+                @for (sp of solicitudesPor; track sp.id) {
+                  <option [value]="sp.id" [selected]="form().solicitudPor === sp.id">{{ sp.nombre }}</option>
+                }
               </select>
             </label>
           </div>
 
-          <div class="row">
-            <label class="check">
-              <input type="checkbox" data-testid="chk-nuevo" [checked]="form().esNuevo" (change)="onNuevo($event)" />
-              Insumo no codificado (nuevo)
-            </label>
-          </div>
-
-          @if (form().esNuevo) {
-            <label>Descripción del insumo nuevo
-              <input type="text" maxlength="500" data-testid="descripcion-nuevo" [class.invalido]="tieneError('insumo')"
-                [value]="form().descripcionNuevo" (input)="onTexto('descripcionNuevo', $event)" />
-            </label>
-          } @else {
-            <label class="buscador">Insumo (catálogo de insumos médicos)
-              <input type="text" placeholder="Buscar por código o nombre" data-testid="busqueda-insumo" [class.invalido]="tieneError('insumo')"
-                [value]="form().busqueda" (input)="onTexto('busqueda', $event)" />
-            </label>
-            @if (resultadosBusqueda().length) {
-              <ul class="resultados" data-testid="resultados">
-                @for (p of resultadosBusqueda(); track p.id) {
-                  <li><button type="button" (click)="elegirProducto(p.id)">{{ p.codigo }} — {{ p.nombre }}</button></li>
+          <div data-testid="grid-lineas">
+            <table class="grid-items editable">
+              <thead>
+                <tr>
+                  <th rowspan="2">#</th><th rowspan="2">Nombre del producto requerido</th><th rowspan="2">Marca y especificaciones del equipo solicitado</th>
+                  <th rowspan="2" class="n">Precio estimado</th><th rowspan="2">Nombre del Paciente</th><th rowspan="2" class="n col-cant">Cantidad</th><th rowspan="2">Presentación</th>
+                  <th colspan="2" class="grupo">Forma de facturación</th><th colspan="3" class="grupo">Producto para Consumo constante</th>
+                  <th rowspan="2"></th>
+                </tr>
+                <tr>
+                  <th class="c">Venta a paciente</th><th class="c">Consumo</th><th class="c">SI</th><th class="c">NO</th><th class="n">Cant mensual</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of form().lineas; track $index; let i = $index) {
+                  <tr data-testid="linea" [class.activa]="activa() === i">
+                    <td>{{ i + 1 }}</td>
+                    <td class="celda-producto">
+                      @if (l.esNuevo) {
+                        <input type="text" maxlength="500" data-testid="descripcion-nuevo" placeholder="Descripción del insumo nuevo" [class.invalido]="marca(l, 'insumo')"
+                          [value]="l.descripcionNuevo" (focus)="activar(i)" (input)="onDescripcion(i, $event)" />
+                      } @else {
+                        <input type="text" autocomplete="off" placeholder="Buscar por código o nombre" data-testid="busqueda-insumo" [class.invalido]="marca(l, 'insumo')"
+                          [value]="l.busqueda" (focus)="activar(i)" (input)="onBusqueda(i, $event)" />
+                        @if (activa() === i && resultadosBusqueda().length) {
+                          <div class="resultados" data-testid="resultados">
+                            <div class="res-fila res-cab"><span>Código</span><span>Nombre del producto</span><span class="n">Existencia Local</span><span class="n">Existencias Consignación</span><span>Última compra</span></div>
+                            @for (r of resultadosBusqueda(); track r.producto.id) {
+                              <button type="button" class="res-fila" (click)="elegirProducto(r.producto.id, i)">
+                                <span>{{ r.producto.codigo }}</span><span>{{ r.producto.nombre }}</span>
+                                <span class="n" data-testid="res-local">{{ r.local }}</span><span class="n" data-testid="res-consignacion">{{ r.consignacion }}</span>
+                                <span class="ultima" data-testid="res-ultima">@if (r.ultimaCompra; as u) { {{ u.proveedor }} · {{ u.valorUnitario }} ({{ u.fecha.slice(0, 10) }}) } @else { Sin compras }</span>
+                              </button>
+                            }
+                          </div>
+                        } @else if (activa() === i && l.busqueda.trim() && !l.productoId) {
+                          <p class="vacio">Sin resultados. Si el insumo no está codificado, marca "No codificado".</p>
+                        }
+                      }
+                      <label class="check mini">
+                        <input type="checkbox" data-testid="chk-nuevo" [checked]="l.esNuevo" (change)="onNuevo(i, $event)" /> No codificado
+                      </label>
+                    </td>
+                    <td>
+                      <input type="text" data-testid="especificaciones" maxlength="200" placeholder="Marca, referencia, especificaciones"
+                        [value]="l.especificaciones" (focus)="activar(i)" (input)="onEspecificaciones(i, $event)" />
+                    </td>
+                    <td class="n">
+                      <input type="number" min="0" data-testid="precio-estimado" placeholder="Precio"
+                        [value]="l.precioEstimado ?? ''" (focus)="activar(i)" (input)="onPrecio(i, $event)" />
+                    </td>
+                    <td>
+                      <input type="text" data-testid="nombre-paciente" maxlength="200" placeholder="Nombre del paciente"
+                        [value]="l.nombrePaciente || (atencion()?.nombre ?? '')" (focus)="activar(i)" (input)="onNombrePaciente(i, $event)" />
+                    </td>
+                    <td class="n">
+                      <input type="number" min="1" data-testid="cantidad" [class.invalido]="marca(l, 'cantidad')"
+                        [value]="l.cantidad ?? ''" (focus)="activar(i)" (input)="onCantidad(i, $event)" />
+                    </td>
+                    <td class="celda-pres">
+                      <input type="text" autocomplete="off" data-testid="presentacion" [placeholder]="nombrePresentacion(l.presentacionId)"
+                        [value]="presAbierta() === i ? presQuery() : nombrePresentacion(l.presentacionId)"
+                        (focus)="activar(i); abrirPresentacion(i)" (input)="onPresQuery($event)" (blur)="cerrarPresentacion()" />
+                      @if (presAbierta() === i) {
+                        <div class="resultados res-pres" data-testid="resultados-presentacion" (mousedown)="$event.preventDefault()">
+                          <div class="res-fila res-cab"><span>Presentación</span></div>
+                          @for (pr of presentacionesFiltradas(); track pr.id) {
+                            <button type="button" class="res-fila" (click)="elegirPresentacion(i, pr.id)"><span>{{ pr.nombre }}</span></button>
+                          } @empty {
+                            <p class="vacio">Sin resultados.</p>
+                          }
+                        </div>
+                      }
+                    </td>
+                    @for (ff of formasFacturacion; track ff.id) {
+                      <td class="c" [class.celda-invalida]="marca(l, 'formaFacturacion')">
+                        <input type="radio" [name]="'facturacion-' + i" [attr.data-testid]="'facturacion-' + ff.id" [attr.aria-label]="ff.nombre"
+                          [checked]="l.formaFacturacion === ff.id" (focus)="activar(i)" (change)="onFacturacion(i, ff.id)" />
+                      </td>
+                    }
+                    <td class="c" [class.celda-invalida]="marca(l, 'modalidadConsumo')">
+                      <input type="radio" [name]="'constante-' + i" data-testid="constante-si" aria-label="Consumo constante: sí"
+                        [checked]="l.modalidadConsumo === 'CONSTANTE'" (focus)="activar(i)" (change)="onConstante(i, true)" />
+                    </td>
+                    <td class="c" [class.celda-invalida]="marca(l, 'modalidadConsumo')">
+                      <input type="radio" [name]="'constante-' + i" data-testid="constante-no" aria-label="Consumo constante: no"
+                        [checked]="l.modalidadConsumo === 'PUNTUAL'" (focus)="activar(i)" (change)="onConstante(i, false)" />
+                    </td>
+                    <td class="n">
+                      @if (l.modalidadConsumo === 'CONSTANTE') {
+                        <input type="number" min="1" data-testid="cantidad-mensual" placeholder="Mensual" [class.invalido]="marca(l, 'cantidadMensual')"
+                          [value]="l.cantidadMensual ?? ''" (focus)="activar(i)" (input)="onCantidadMensual(i, $event)" />
+                      } @else {
+                        <span class="na">—</span>
+                      }
+                    </td>
+                    <td>
+                      @if (form().lineas.length > 1) {
+                        <button type="button" class="sec peq" data-testid="quitar-linea" (click)="quitarLinea(i)">Quitar</button>
+                      }
+                    </td>
+                  </tr>
                 }
-              </ul>
-            } @else if (form().busqueda.trim() && !form().productoId) {
-              <p class="vacio">Sin resultados. Si el insumo no está codificado, marca "Insumo no codificado".</p>
-            }
-          }
-
-          <div class="row">
-            <label>Presentación
-              <select [class.invalido]="tieneError('presentacionId')" (change)="onNumero('presentacionId', $event)">
-                @for (p of presentaciones; track p.id) {
-                  <option [value]="p.id" [selected]="p.id === form().presentacionId">{{ p.nombre }}</option>
-                }
-              </select>
-            </label>
-            <label>Cantidad
-              <input type="number" min="1" data-testid="cantidad" [class.invalido]="tieneError('cantidad')"
-                [value]="form().cantidad ?? ''" (input)="onCantidad($event)" />
-            </label>
-            <label>Modalidad de consumo
-              <select data-testid="modalidad" [class.invalido]="tieneError('modalidadConsumo')" (change)="onSelect('modalidadConsumo', $event)">
-                <option value="" [selected]="!form().modalidadConsumo">Seleccione…</option>
-                <option value="CONSTANTE" [selected]="form().modalidadConsumo === 'CONSTANTE'">Constante</option>
-                <option value="PUNTUAL" [selected]="form().modalidadConsumo === 'PUNTUAL'">Puntual</option>
-              </select>
-            </label>
-            <label>Impacto clínico
-              <select data-testid="impacto" [class.invalido]="tieneError('impactoClinico')" (change)="onSelect('impactoClinico', $event)">
-                <option value="" [selected]="!form().impactoClinico">Seleccione…</option>
-                <option value="ALTO" [selected]="form().impactoClinico === 'ALTO'">Alto</option>
-                <option value="MEDIO" [selected]="form().impactoClinico === 'MEDIO'">Medio</option>
-                <option value="BAJO" [selected]="form().impactoClinico === 'BAJO'">Bajo</option>
-              </select>
-            </label>
+              </tbody>
+            </table>
           </div>
 
           <label>Justificación
             <textarea rows="3" maxlength="2000" data-testid="justificacion" [class.invalido]="tieneError('justificacion')"
-              [value]="form().justificacion" (input)="onTexto('justificacion', $event)"></textarea>
+              [value]="form().justificacion" (input)="onJustificacion($event)"></textarea>
           </label>
+
+          @if (esCirugia()) {
+            <section class="panel-atencion" data-testid="panel-atencion">
+              <label>Número de la atención
+                <input type="text" inputmode="numeric" data-testid="numero-atencion" placeholder="Ej: 100234" [class.invalido]="tieneError('numeroAtencion')"
+                  [value]="form().numeroAtencion" (input)="onNumeroAtencion($event)" />
+              </label>
+              @if (atencion(); as a) {
+                <dl class="paciente" data-testid="datos-paciente">
+                  <div><dt>Nombre</dt><dd>{{ a.nombre }}</dd></div>
+                  <div><dt>Cédula</dt><dd>{{ a.cedula }}</dd></div>
+                  <div><dt>Diagnóstico principal</dt><dd>{{ a.diagnosticoPrincipal }}</dd></div>
+                </dl>
+              } @else if (form().numeroAtencion) {
+                <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención {{ form().numeroAtencion }}.</p>
+              } @else {
+                <p class="vacio">Ingresa el número de la atención para traer los datos del paciente.</p>
+              }
+            </section>
+          }
 
           <p class="vacio" data-testid="nota-autoguardado">Los cambios del formulario se conservan automáticamente si cambias de opción.</p>
           <div class="acciones">
-            <button type="button" class="sec" data-testid="btn-borrador" (click)="guardarBorrador()">Guardar borrador</button>
             <button type="button" class="pri" data-testid="btn-enviar" (click)="enviar()">Enviar</button>
             <button type="button" class="sec" data-testid="btn-cancelar" (click)="cancelar()">Cancelar</button>
           </div>
         </fieldset>
       </form>
 
-      <div class="lateral">
-        @if (resultado(); as r) {
-          <div class="card resultado" data-testid="resultado-envio">
-            <h3>{{ r.requerimiento.numero }}</h3>
-            <p>Estado: <strong>{{ r.requerimiento | estadoFlujo }}</strong></p>
-            <p>
-              Existencia en sede: <strong>{{ r.existencia }}</strong> de {{ r.requerimiento.item.cantidad }} solicitadas (informativo).
-              La solicitud queda <strong>Pendiente</strong> de firmas; Compras valida las existencias en la revisión.
-            </p>
-            <button type="button" class="sec" data-testid="btn-expediente" (click)="contexto.abrirExpediente(r.requerimiento.id)">Ver expediente</button>
-            <button type="button" class="sec" data-testid="btn-nueva" (click)="nueva()">Nueva solicitud</button>
-          </div>
-        }
-        @if (productoSeleccionado() || resultado()) {
-          <app-stock-panel [productoId]="form().productoId" [sedeId]="sedeId()" />
-        } @else {
-          <p class="vacio">Selecciona un insumo para ver existencias y antecedentes de compra.</p>
-        }
-      </div>
     </div>
   </div>
 </div>

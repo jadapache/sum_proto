@@ -12,6 +12,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { ItemsSolicitudComponent } from '../items-solicitud/items-solicitud.component';
 import { GuiaEtapaComponent } from '../guia-etapa/guia-etapa.component';
 
 type Pestana = 'timeline' | 'documentos' | 'relacionados';
@@ -23,11 +24,12 @@ const ENTIDADES_RELACIONADAS = ['RFQ', 'COTIZACION', 'OC', 'RECEPCION'];
  * Solo lectura salvo para el actor con acción vigente; nunca elimina documentos (RULE-026).
  */
 import { EstadoFlujoPipe } from '../estado-flujo.pipe';
+import { resumenItems } from '../../domain/items-requerimiento';
 
 @Component({
   selector: 'app-expediente-drawer',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent, EstadoFlujoPipe],
+  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent, EstadoFlujoPipe, ItemsSolicitudComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expediente-drawer.component.html',
   styleUrl: './expediente-drawer.component.css'
@@ -66,7 +68,7 @@ export class ExpedienteDrawerComponent {
   readonly insumo = computed(() => {
     const r = this.req();
     if (!r) return '';
-    return r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '';
+    return resumenItems(r, (id) => this.catalogo.producto(id)?.nombre);
   });
   readonly servicio = computed(() => {
     const r = this.req();

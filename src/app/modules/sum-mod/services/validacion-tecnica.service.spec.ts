@@ -21,7 +21,7 @@ const docs = (o: Partial<DatosDocumentacion> = {}): DatosDocumentacion => ({
 });
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  item: { productoId: null, descripcionNuevo: 'Insumo nuevo', presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
+  items: [{ productoId: null, descripcionNuevo: 'Insumo nuevo', presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 };
 async function code(f: () => unknown): Promise<string> {
   try { await f(); } catch (e) { return (e as ServicioError).code; }

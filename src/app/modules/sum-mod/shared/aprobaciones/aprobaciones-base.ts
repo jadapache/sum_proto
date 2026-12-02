@@ -15,12 +15,15 @@ import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { etiquetaEstado } from '../../domain/migracion-estados';
+import { cantidadTotal, resumenItems } from '../../domain/items-requerimiento';
 
 export interface FilaAprobacion {
   req: Requerimiento;
   insumo: string;
   servicio: string;
   existencia: number;
+  /** Cantidad total de las líneas. */
+  cantidad: number;
 }
 
 interface ModalAccion {
@@ -108,9 +111,10 @@ export abstract class AprobacionesBase {
       .filter((r) => this.exp.puedeVer(r, actor))
       .map((r) => ({
         req: r,
-        insumo: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '',
+        insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre),
         servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '',
-        existencia: r.item.productoId ? this.inventario.existenciaTotal(r.item.productoId, r.sedeId) : 0
+        cantidad: cantidadTotal(r),
+        existencia: r.items.reduce((a, i) => a + (i.productoId ? this.inventario.existenciaTotal(i.productoId, r.sedeId) : 0), 0)
       }));
   }
 

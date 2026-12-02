@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { ACTOR_NOMBRE, DecisionAprobacion } from '../models/enums';
+import { FirmaSolicitud } from '../domain/pdf-solicitud';
 import { Aprobacion, Requerimiento } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
 import { CorreoOutboxService } from './correo-outbox.service';
@@ -73,6 +74,7 @@ export class AprobacionFlujoService {
       { nivel, observacion: obs || null, motivo: obs || null }
     );
     await this.registrar(r, 'REQUERIMIENTO', nivel, cfg.rol, accion, obs, nuevo.estado);
+    await this.reqs.documentarFormato(nuevo, this.firmasDe(nuevo.id), `Firma nivel ${nivel}: ${cfg.nombre}`);
     // La última firma (Analista Junior de Calidad) pasa la solicitud a Aprobado y avisa a Compras (D-014).
     if (nuevo.etapa === 'APROBADO') this.notificarCompras(nuevo);
     return nuevo;
@@ -107,6 +109,12 @@ export class AprobacionFlujoService {
       asunto: `Solicitud ${r.numero} firmada: queda Aprobada`,
       cuerpo: `La solicitud ${r.numero} completó las firmas electrónicas y está lista para validar existencias u homólogo.`
     });
+  }
+
+  private firmasDe(requerimientoId: string): FirmaSolicitud[] {
+    return this._registros()
+      .filter((a) => a.requerimientoId === requerimientoId && a.tipo === 'REQUERIMIENTO' && a.decision === 'APROBADO')
+      .map((a) => ({ nivel: a.nivel, cargo: '', usuario: a.usuario ?? '', fecha: a.fecha ?? '' }));
   }
 
   restablecer(): void {

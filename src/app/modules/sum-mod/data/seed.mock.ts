@@ -2,15 +2,17 @@
  * DATOS MOCK (D-002, A29). Valores ficticios para demo; NO provienen del legado ni lo representan
  * (Q-003 pendiente). Reemplazables por un export puntual de solo lectura.
  */
-import { ActorId, SedeId } from '../models/enums';
+import { ActorId, ImpactoClinico, SedeId } from '../models/enums';
 import { NivelAprobacionConfig } from '../models/requerimiento.model';
 
 export interface Ubicacion { id: number; nombre: string; sedeId: SedeId }
-export interface Prioridad { id: number; nombre: string }
+export interface Prioridad { id: number; nombre: string; impacto: ImpactoClinico }
 export interface Presentacion { id: number; nombre: string }
 /** Solo insumos médicos (IdProductoTipo = 3, RULE-024). */
 export interface ProductoMock { id: number; codigo: string; nombre: string; tipoProducto: number; activo: boolean; presentacionId: number }
-export interface StockBodega { productoId: number; bodegaId: string; sedeId: SedeId; existencia: number; minimo: number }
+export interface StockBodega { productoId: number; bodegaId: string; sedeId: SedeId; existencia: number; minimo: number;
+  /** Bodega de consignación: no cuenta como existencia local. */
+  consignacion?: boolean }
 export interface AntecedenteCompra { productoId: number; fecha: string; proveedor: string; valorUnitario: number; ocNumero: string }
 export interface UsuarioMock { usuario: string; nombre: string; actor: ActorId; ubicacionId: number | null }
 
@@ -21,11 +23,20 @@ export const UBICACIONES: Ubicacion[] = [
   { id: 4, nombre: 'Consulta Externa', sedeId: 'IMAP' }
 ];
 
+/** Prioridades del legado (combobox Prioridad de la solicitud); `impacto` es el impacto clínico equivalente. */
 export const PRIORIDADES: Prioridad[] = [
-  { id: 1, nombre: 'Alta' },
-  { id: 2, nombre: 'Media' },
-  { id: 3, nombre: 'Baja' }
+  { id: 1, nombre: 'Antes de 6 Horas', impacto: 'ALTO' },
+  { id: 2, nombre: 'Crítico 1 hora', impacto: 'ALTO' },
+  { id: 3, nombre: 'Crítico 3 días', impacto: 'ALTO' },
+  { id: 4, nombre: 'Crítico 6 horas', impacto: 'ALTO' },
+  { id: 5, nombre: 'Inmediato', impacto: 'ALTO' },
+  { id: 6, nombre: 'Neonatos - Primera Vez', impacto: 'ALTO' },
+  { id: 7, nombre: 'Otros Días', impacto: 'BAJO' },
+  { id: 8, nombre: 'Resultado Crítico', impacto: 'ALTO' },
+  { id: 9, nombre: 'Un Día', impacto: 'MEDIO' }
 ];
+/** Prioridad por defecto del formulario: «Un Día». */
+export const PRIORIDAD_POR_DEFECTO = 9;
 
 export const PRESENTACIONES: Presentacion[] = [
   { id: 1, nombre: 'Unidad' },
@@ -39,14 +50,27 @@ export const PRODUCTOS: ProductoMock[] = [
   { id: 1003, codigo: 'INS-0003', nombre: 'Catéter venoso central 7 Fr', tipoProducto: 3, activo: true, presentacionId: 1 },
   { id: 1004, codigo: 'INS-0004', nombre: 'Sutura Vicryl 3-0', tipoProducto: 3, activo: true, presentacionId: 2 },
   // Fuera de alcance a propósito para probar RULE-024 (medicamento, tipo ≠ 3)
-  { id: 2001, codigo: 'MED-0001', nombre: 'Paracetamol 500 mg', tipoProducto: 1, activo: true, presentacionId: 2 }
+  { id: 2001, codigo: 'MED-0001', nombre: 'Paracetamol 500 mg', tipoProducto: 1, activo: true, presentacionId: 2 },
+  { id: 2002, codigo: 'MED-0002', nombre: 'Ceftriaxona 1 g', tipoProducto: 1, activo: true, presentacionId: 2 },
+  { id: 3001, codigo: 'BDV-0001', nombre: 'Monitor de signos vitales', tipoProducto: 4, activo: true, presentacionId: 1 },
+  { id: 4001, codigo: 'REA-0001', nombre: 'Reactivo glucosa 100 ml', tipoProducto: 5, activo: true, presentacionId: 1 }
+];
+
+/** Atención de paciente (mock): al ingresar el número en una solicitud por cirugía se traen estos datos. */
+export interface AtencionPaciente { numero: string; nombre: string; cedula: string; diagnosticoPrincipal: string }
+export const ATENCIONES: AtencionPaciente[] = [
+  { numero: '100234', nombre: 'María Fernanda Rojas Pardo', cedula: '52114337', diagnosticoPrincipal: 'K80.0 Colelitiasis con colecistitis aguda' },
+  { numero: '100235', nombre: 'Carlos Andrés Mejía Ruiz', cedula: '80456123', diagnosticoPrincipal: 'I25.1 Enfermedad aterosclerótica del corazón' },
+  { numero: '100236', nombre: 'Luz Marina Cárdenas', cedula: '41667890', diagnosticoPrincipal: 'M17.1 Gonartrosis primaria unilateral' }
 ];
 
 export const STOCK: StockBodega[] = [
   { productoId: 1001, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 500, minimo: 100 },
   { productoId: 1002, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 40, minimo: 60 },
   { productoId: 1003, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 0, minimo: 5 },
-  { productoId: 1004, bodegaId: 'ICV-ALM', sedeId: 'ICV', existencia: 25, minimo: 10 }
+  { productoId: 1004, bodegaId: 'ICV-ALM', sedeId: 'ICV', existencia: 25, minimo: 10 },
+  { productoId: 1001, bodegaId: 'CSH-CONS', sedeId: 'HIC', existencia: 120, minimo: 0, consignacion: true },
+  { productoId: 1003, bodegaId: 'CSH-CONS', sedeId: 'HIC', existencia: 8, minimo: 0, consignacion: true }
 ];
 
 export const ANTECEDENTES: AntecedenteCompra[] = [

@@ -13,7 +13,7 @@ import { firmarTodas } from '../../testing/firmas';
 
 const datos = (productoId: number | null, ubicacionId = 1): DatosRequerimiento => ({
   sedeId: ubicacionId === 3 ? 'ICV' : 'HIC', ubicacionId, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  item: { productoId, descripcionNuevo: productoId ? null : 'Insumo nuevo', presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
+  items: [{ productoId, descripcionNuevo: productoId ? null : 'Insumo nuevo', presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 });
 
 describe('Bandejas de solicitudes (TASK-009)', () => {

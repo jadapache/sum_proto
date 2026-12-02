@@ -55,7 +55,7 @@ export class CatalogacionService {
       throw new ServicioError('ESTADO_INVALIDO', `Solo se continúa desde ADJUDICADO (actual: ${r.estado}).`);
     }
     const usuario = this.usuarios.actual().usuario;
-    const productoId = r.item.productoId;
+    const productoId = r.items[0]?.productoId;
     if (productoId == null) {
       return this.reqs.aplicar(requerimientoId, 'continuar', { tieneCodigoActivo: false }, usuario, { ruta: 'CATALOGACION' });
     }

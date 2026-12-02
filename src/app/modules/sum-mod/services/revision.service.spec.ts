@@ -11,7 +11,7 @@ import { firmarTodas } from '../testing/firmas';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
+  items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 };
 
 function code(fn: () => unknown): string {
@@ -99,5 +99,25 @@ describe('RevisionService (En Revisión, D-011)', () => {
     const otra = reqs.crear(datos).id;
     u.cambiar('compras');
     expect(code(() => rev.validar(otra, 'EXISTENCIA', true))).toBe('ESTADO_INVALIDO');
+  });
+
+  it('validación por línea: solo se aprueba con todas las líneas y se valida en cada una para verificar', async () => {
+    u.cambiar('solicitante');
+    const d: DatosRequerimiento = { ...datos, items: [...datos.items] };
+    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    const id2 = reqs.crear(d).id;
+    reqs.enviar(id2);
+    await firmarTodas(id2);
+    u.cambiar('compras');
+    rev.validar(id2, 'EXISTENCIA', true, '', 0);
+    u.cambiar('coordinacion');
+    rev.validar(id2, 'EXISTENCIA', true, '', 0);
+    expect(rev.estadoLinea(id2, 'EXISTENCIA', 0).aprobada).toBe(true);
+    expect(rev.estadoLinea(id2, 'EXISTENCIA', 1).aprobada).toBe(false);
+    expect(rev.estado(id2, 'EXISTENCIA').aprobada).toBe(false);
+    u.cambiar('compras');
+    expect(() => rev.validar(id2, 'EXISTENCIA', true, '', 5)).toThrow();
+    reqs.asignarTipoCompra(id2, 2);
+    expect(() => rev.cerrar(id2, 'COTIZACION')).toThrow(/cada insumo/);
   });
 });

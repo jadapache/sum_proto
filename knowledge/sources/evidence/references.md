@@ -15,3 +15,4 @@
 | EVIDENCE-F11 | video-frames/sheet_11.jpg | 10:00 Fin: búsqueda sin resultados |
 | EVIDENCE-D01 | screenshots/flujograma-spec-v3.png | Flujograma integrado de la spec V3 |
 | EVIDENCE-DB* | ../00-discovery/mssql-query-evidence.md | Consultas DBHub (texto) |
+| EVIDENCE-D02 | formatos/R-DCS-101-01-v7.xls | Formato físico R-DCS 101-01 v7 (solicitud de insumos): base de la grilla y del PDF firmado |

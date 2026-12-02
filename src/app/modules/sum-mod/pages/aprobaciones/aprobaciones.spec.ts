@@ -10,7 +10,7 @@ import { AprobacionesAprobacionReqComponent, AprobacionesSolicitudComponent } fr
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Necesidad', impactoClinico: 'ALTO',
-  item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
+  items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 };
 
 describe('Aprobaciones (TASK-011, UI-L-05, D-014)', () => {

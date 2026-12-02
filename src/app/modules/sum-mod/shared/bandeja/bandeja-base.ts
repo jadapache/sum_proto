@@ -10,6 +10,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
+import { resumenItems } from '../../domain/items-requerimiento';
 
 export interface FilaBandeja {
   req: Requerimiento;
@@ -84,7 +85,7 @@ export abstract class BandejaBase {
   });
 
   protected nombreInsumo(r: Requerimiento): string {
-    return r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '';
+    return resumenItems(r, (id) => this.catalogo.producto(id)?.nombre);
   }
 
   /** Filtros en edición: se aplican a la lista al pulsar Buscar (o Enter), como en appqas. Siguen a los aplicados. */

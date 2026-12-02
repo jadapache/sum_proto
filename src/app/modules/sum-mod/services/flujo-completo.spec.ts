@@ -25,8 +25,8 @@ import { firmarTodas } from '../testing/firmas';
 const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const nuevo: DatosRequerimiento = {
-  sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Insumo nuevo para cirugía', impactoClinico: 'ALTO',
-  item: { productoId: null, descripcionNuevo: 'Cateter de prueba', presentacionId: 1, cantidad: 10, modalidadConsumo: 'PUNTUAL' }
+  sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Insumo nuevo para quirófano', impactoClinico: 'ALTO',
+  items: [{ productoId: null, descripcionNuevo: 'Cateter de prueba', presentacionId: 1, cantidad: 10, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 };
 const ofertaDe = (proveedorId: number, valorUnitario: number) => ({
   proveedorId, valorUnitario, ivaPct: 19, descuentoPct: 0, formaPago: 'Contado', tiempoEntregaDias: 5, garantia: '12 meses', validezDias: 30
@@ -139,7 +139,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
   it('insumo existente: al cerrar ofertas va directo a comparativo (TEST-012)', async () => {
     const cot = TestBed.inject(CotizacionService), flujo = TestBed.inject(AprobacionFlujoService);
     u.cambiar('solicitante');
-    const id = reqs.crear({ ...nuevo, item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' } }).id;
+    const id = reqs.crear({ ...nuevo, items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }] }).id;
     reqs.enviar(id);
     await firmarTodas(id);
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
@@ -149,8 +149,8 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     expect(cot.cerrarOfertas(id).etapa).toBe('EN_COMPARATIVO');
   });
 
-  it('deep link: el slug de Crear solicitud abre el formulario (TEST-046)', () => {
-    const r = resolveFormBySlugs('suministros', 'crear-solicitud');
-    expect(r?.formDef.id).toBe('mnu_sum_proc_soli_soli');
+  it('deep link: el slug de Crear Requisición abre el formulario (TEST-046)', () => {
+    const r = resolveFormBySlugs('compras', 'crear-requisicion', 'sum');
+    expect(r?.formDef.id).toBe('mnu_sum_proc_comp_creq');
   });
 });

@@ -51,8 +51,8 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 4 }).actores).toEqual(['ACT-14']);
   });
 
-  it('BORRADOR lleva a Crear solicitud; una solicitud cancelada ya no tiene siguiente paso', () => {
-    expect(guiaEtapa('BORRADOR', ctx).opcion?.ruta).toBe('Suministros › Crear solicitud');
+  it('BORRADOR lleva a Crear Requisición; una solicitud cancelada ya no tiene siguiente paso', () => {
+    expect(guiaEtapa('BORRADOR', ctx).opcion?.ruta).toBe('Suministros › Compras › Crear Requisición');
     const c = guiaEtapa('BORRADOR', { ...ctx, cancelada: true });
     expect(c.cierre).toBe(true);
     expect(c.opcion).toBeNull();
@@ -64,5 +64,11 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     expect(guiaEtapa('EN_COMPARATIVO', ctx).opcion?.pestana).toBe('Comparativo');
     expect(guiaEtapa('PENDIENTE_APROB_SOBRECOSTO', ctx).opcion?.pestana).toBe('Sobrecosto');
     expect(guiaEtapa('OC_ENVIADA', ctx).opcion?.pestana).toBe('Recepción');
+  });
+
+  it('el resumen es una línea: a la espera de la firma del nivel vigente', () => {
+    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 1 }).resumen).toBe('A la espera de firma del Especialista');
+    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 2 }).resumen).toBe('A la espera de firma del Jefe del Servicio');
+    expect(guiaEtapa('ENVIADO', ctx).resumen).toBe('En proceso por el sistema');
   });
 });

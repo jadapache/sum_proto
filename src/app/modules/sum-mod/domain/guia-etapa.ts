@@ -1,4 +1,4 @@
-import { ActorId, Etapa } from '../models/enums';
+import { ACTOR_NOMBRE, ActorId, Etapa } from '../models/enums';
 import { EtapasRequerimiento } from './etapas-requerimiento';
 
 /** Opción del menú donde continuar con el requerimiento (solo informativa: no abre pantallas, Q-032). */
@@ -12,6 +12,8 @@ export interface OpcionMenu {
 export interface GuiaEtapa {
   /** Mensaje para el usuario. */
   mensaje: string;
+  /** Versión de una línea: «A la espera de firma del Especialista», o el cierre. */
+  resumen: string;
   /** Siguiente etapa del proceso (o cierre). */
   siguiente: string;
   /** Actores a quienes corresponde actuar; vacío en estados terminales. */
@@ -37,21 +39,27 @@ const REQ = 'Requisiciones';
  */
 export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
   const actores = EtapasRequerimiento.actorPendiente(estado, ctx.nivelAprobacionActual);
-  const g = (mensaje: string, siguiente: string, opcion: OpcionMenu | null, cierre = false): GuiaEtapa => ({
-    mensaje, siguiente, actores, opcion, cierre
+  const g = (mensaje: string, siguiente: string, opcion: OpcionMenu | null, cierre = false, accion = ''): GuiaEtapa => ({
+    mensaje,
+    resumen: cierre
+      ? mensaje
+      : actores.length && !actores.every((x) => ACTOR_NOMBRE[x] === 'Sistema')
+        ? `A la espera de ${accion ? accion + ' ' : ''}${actores.map((a) => ACTOR_NOMBRE[a]).join(' / ')}`
+        : 'En proceso por el sistema',
+    siguiente, actores, opcion, cierre
   });
 
   if (ctx.cancelada) return g('La solicitud fue cancelada por el Servicio; no tiene más etapas.', 'Cancelada', null, true);
 
   switch (estado) {
     case 'BORRADOR':
-      return g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${SUM} › Crear solicitud` });
+      return g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${SUM} › Compras › Crear Requisición` });
     case 'ENVIADO':
       return g('El sistema está registrando la solicitud; pasará solo a firmas.', 'Evaluación de existencia', null);
     case 'PENDIENTE_APROBACION': {
       const n = ctx.nivelAprobacionActual;
       const firmante = n === 2 ? 'el Jefe del Servicio' : n === 3 ? 'Gerencia' : n === 4 ? 'el Analista Junior de Calidad' : 'el Especialista';
-      return g(`Espera la firma de ${firmante}.`, `Firma (nivel ${n ?? 1} de 4)`, { ruta: `${SUM} › Aprobar solicitud` });
+      return g(`Espera la firma de ${firmante}.`, `Firma (nivel ${n ?? 1} de 4)`, { ruta: `${SUM} › Aprobar solicitud` }, false, 'firma del');
     }
     case 'APROBADO':
       return ctx.tipoCompraId == null

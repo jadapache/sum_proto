@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AprobacionesBase } from '../../shared/aprobaciones/aprobaciones-base';
 import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
 import { FiltrosListaComponent } from '../../shared/lista/filtros-lista.component';
+import { ItemsSolicitudComponent } from '../../shared/items-solicitud/items-solicitud.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 
 /**
@@ -12,7 +13,7 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 @Component({
   selector: 'app-aprobaciones-solicitud',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent, ItemsSolicitudComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
@@ -25,7 +26,7 @@ export class AprobacionesSolicitudComponent extends AprobacionesBase {
 @Component({
   selector: 'app-aprobaciones-req-apr',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent],
+  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent, ItemsSolicitudComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'

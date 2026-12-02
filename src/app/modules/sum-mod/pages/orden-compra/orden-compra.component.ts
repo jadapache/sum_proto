@@ -41,7 +41,7 @@ import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-dupl
           <div class="content-card tarjeta-req" data-testid="fila-oc">
             <div class="req-cab">
               <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
-              <span class="meta">{{ f.insumo }} · Cant. {{ f.req.item.cantidad }} · {{ f.proveedor }}</span>
+              <span class="meta">{{ f.insumo }} · Cant. {{ f.req.items[0].cantidad }} · {{ f.proveedor }}</span>
               @if (f.homologo) { <span class="chip" data-testid="chip-homologo">Por homólogo</span> }
               <span class="espacio"></span>
               @if (f.oc) { <span class="chip" data-testid="chip-borrador">Borrador</span> }
@@ -142,7 +142,7 @@ export class OrdenCompraComponent {
       const oc = this.svc.ordenDe(req.id);
       const provId = oc?.proveedorId;
       return {
-        req, homologo: this.svc.esHomologo(req.id), oc: oc?.estado === 'BORRADOR' ? oc : undefined, insumo: prod?.nombre ?? req.item.descripcionNuevo ?? '',
+        req, homologo: this.svc.esHomologo(req.id), oc: oc?.estado === 'BORRADOR' ? oc : undefined, insumo: prod?.nombre ?? req.items[0]?.descripcionNuevo ?? '',
         proveedor: provId ? this.cot.proveedor(provId)?.nombre ?? String(provId) : this.svc.esHomologo(req.id) ? 'A definir (homólogo)' : 'Se hereda del comparativo'
       };
     });

@@ -13,7 +13,7 @@ import { firmarTodas } from '../testing/firmas';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-  item: { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
+  items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 };
 
 async function code(p: Promise<unknown>): Promise<string> {
@@ -48,6 +48,26 @@ describe('AprobacionFlujoService', () => {
     }
     expect(flujo.historial(id).map((a) => [a.nivel, a.decision, a.usuario])).toEqual(CADENA.map(([usr, n]) => [n, 'APROBADO', usr]));
     expect(TestBed.inject(ExpedienteService).documentosDe(id).filter((d) => d.tipo === 'APROBACION_NIVEL')).toHaveLength(4);
+  });
+
+  it('R-DCS 101-01: un solo documento en el expediente con una versión por envío y por firma, y el bloque Firmas LEN', async () => {
+    const exp = TestBed.inject(ExpedienteService);
+    await reqs.registrarFormulario(reqs.obtener(id));
+    for (const [usr, nivel] of CADENA) {
+      u.cambiar(usr);
+      await flujo.decidir(id, nivel, 'APROBAR');
+    }
+    const docs = exp.documentosDe(id).filter((d) => d.tipo === 'FORMULARIO_REQUERIMIENTO');
+    expect(docs).toHaveLength(1);
+    expect(docs[0].titulo).toContain('R-DCS 101-01');
+    const versiones = exp.versionesDe(docs[0].id);
+    expect(versiones.map((v) => v.version)).toEqual([1, 2, 3, 4, 5]);
+    const texto = (b: ArrayBuffer | null) => new TextDecoder().decode(b!);
+    expect(texto(await exp.leerBinario(versiones[0]))).toContain('Pendiente');
+    const ultimo = texto(await exp.leerBinario(versiones[4]));
+    expect(ultimo).toContain('FIRMAS LEN');
+    expect(ultimo).not.toContain('Pendiente');
+    expect(ultimo).toContain('FIRMADO por calidad');
   });
 
   it('las firmas no se saltan el orden: el Jefe no firma antes que el Especialista', async () => {

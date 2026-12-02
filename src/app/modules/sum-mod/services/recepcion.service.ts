@@ -97,6 +97,6 @@ export class RecepcionService {
 
   /** Bodega de la sede con el producto o, si no tiene existencias sembradas, `<sede>-ALM`. */
   private bodegaPorDefecto(productoId: number, sede: string): string {
-    return this.inventario.stock(productoId).find((s) => s.sedeId === sede)?.bodegaId ?? `${sede}-ALM`;
+    return this.inventario.stock(productoId).find((s) => s.sedeId === sede && !s.consignacion)?.bodegaId ?? `${sede}-ALM`;
   }
 }

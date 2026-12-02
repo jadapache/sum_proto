@@ -1,27 +1,30 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId } from '../../models/enums';
-import { FormSolicitud as FormState } from '../../models/form-solicitud';
+import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
+import { mencionaCirugia } from '../../domain/cirugia';
+import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { StockPanelComponent } from '../../shared/stock-panel/stock-panel.component';
+import { PRIORIDAD_POR_DEFECTO } from '../../data/seed.mock';
 import { CatalogoService } from '../../services/catalogo.service';
-import { DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
+import { InventarioService } from '../../services/inventario.service';
+import { DatosItem, DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 
 /**
- * UI-L-02 Crear solicitud (FEATURE-001, FEATURE-002/003). Registrado en mnu_sum_proc_soli_soli
+ * UI-L-02 Crear solicitud (FEATURE-001, FEATURE-002/003). Registrado en mnu_sum_proc_comp_creq («Crear Requisición»)
  * y mnu_req_proc_csl (D-003): un solo formulario. Modo corrección (FEATURE-029) vía
  * `RequerimientoContextService.edicionId`. Las reglas se validan también en el servicio.
  */
-import { EstadoFlujoPipe } from '../../shared/estado-flujo.pipe';
 import { etiquetaEstado } from '../../domain/migracion-estados';
+
+const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones', 'nombrePaciente', 'precioEstimado', 'formaFacturacion', 'cantidadMensual'];
 
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [StockPanelComponent, ExpedienteDrawerComponent, EstadoFlujoPipe],
+  imports: [ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'
@@ -29,12 +32,16 @@ import { etiquetaEstado } from '../../domain/migracion-estados';
 export class CrearSolicitudComponent {
   private readonly svc = inject(RequerimientoService);
   private readonly catalogo = inject(CatalogoService);
+  private readonly inventario = inject(InventarioService);
   readonly contexto = inject(RequerimientoContextService);
   readonly usuarios = inject(UsuarioService);
 
   readonly ubicaciones = this.catalogo.ubicaciones();
   readonly prioridades = this.catalogo.prioridades();
   readonly presentaciones = this.catalogo.presentaciones();
+  readonly tiposProducto = TIPOS_PRODUCTO;
+  readonly solicitudesPor = SOLICITUD_POR;
+  readonly formasFacturacion = FORMAS_FACTURACION;
 
   readonly form = signal<FormState>(this.formInicial());
   readonly errores = signal<string[]>([]);
@@ -46,17 +53,32 @@ export class CrearSolicitudComponent {
   readonly sedeId = computed<SedeId>(
     () => this.ubicaciones.find((u) => u.id === this.form().ubicacionId)?.sedeId ?? 'HIC'
   );
+  /** Fila de la grilla cuyo buscador está activo (la que muestra el desplegable y el panel de antecedentes). */
+  readonly activa = signal(0);
+  /** Desplegable del buscador de la fila activa: código, nombre, existencia local y existencias en consignación. */
   readonly resultadosBusqueda = computed(() => {
-    const f = this.form();
-    return !f.esNuevo && f.busqueda.trim() && !f.productoId ? this.catalogo.insumos(f.busqueda) : [];
+    const l = this.form().lineas[this.activa()];
+    if (!l || l.esNuevo || !l.busqueda.trim() || l.productoId) return [];
+    const sede = this.sedeId();
+    return this.catalogo.productos(codigoTipoProducto(this.form().tipoProducto), l.busqueda).map((producto) => ({
+      producto,
+      local: this.inventario.existenciaTotal(producto.id, sede),
+      consignacion: this.inventario.existenciaConsignacion(producto.id, sede),
+      ultimaCompra: [...this.inventario.antecedentes(producto.id)].sort((a, b) => b.fecha.localeCompare(a.fecha))[0] ?? null
+    }));
   });
+  /** El panel de la atención aparece cuando la justificación menciona una cirugía. */
+  readonly esCirugia = computed(() => mencionaCirugia(this.form().justificacion));
+  /** Datos del paciente de la atención ingresada. */
+  readonly atencion = computed(() => (this.esCirugia() ? this.catalogo.atencion(this.form().numeroAtencion) : null));
+  readonly productoActivoId = computed(() => this.form().lineas[this.activa()]?.productoId ?? null);
   readonly productoSeleccionado = computed(() => {
-    const id = this.form().productoId;
+    const id = this.productoActivoId();
     return id ? this.catalogo.producto(id) ?? null : null;
   });
   readonly enModoCorreccion = computed(() => !!this.contexto.edicionId());
   /** Bloquea el formulario tras enviar o si el estado ya no es BORRADOR. */
-  readonly bloqueado = computed(() => !this.puedeActuar() || !!this.resultado());
+  readonly bloqueado = computed(() => !this.puedeActuar());
 
   constructor() {
     this.restaurar();
@@ -74,56 +96,189 @@ export class CrearSolicitudComponent {
     });
   }
 
-  /** Cambia campos del formulario; los cambios del usuario se autoguardan (A22). */
-  set(parcial: Partial<FormState>, autoguardar = true): void {
-    this.form.update((f) => ({ ...f, ...parcial }));
+  /**
+   * Cambia campos del formulario; los cambios del usuario se autoguardan (A22). Los campos de insumo
+   * (busqueda, cantidad, etc.) se aplican a la fila activa de la grilla.
+   */
+  set(parcial: Partial<FormState & LineaForm>, autoguardar = true): void {
+    const linea: Partial<LineaForm> = {};
+    const general: Partial<FormState> = {};
+    for (const [k, v] of Object.entries(parcial)) {
+      if (CAMPOS_LINEA.includes(k as keyof LineaForm)) (linea as Record<string, unknown>)[k] = v;
+      else (general as Record<string, unknown>)[k] = v;
+    }
+    if (Object.keys(general).length) this.form.update((f) => ({ ...f, ...general }));
+    if (Object.keys(linea).length) this.actualizarLinea(this.activa(), linea, false);
     if (autoguardar) this.autoguardar();
+  }
+
+  /** Edita una fila de la grilla; al identificar el insumo de la última fila se agrega otra vacía debajo. */
+  actualizarLinea(i: number, parcial: Partial<LineaForm>, autoguardar = true): void {
+    this.form.update((f) => {
+      let lineas = f.lineas.map((l, k) => (k === i ? { ...l, ...parcial } : l));
+      if (this.identificada(lineas[lineas.length - 1])) lineas = [...lineas, lineaVacia()];
+      return { ...f, lineas };
+    });
+    if (autoguardar) this.autoguardar();
+  }
+
+  activar(i: number): void {
+    this.activa.set(i);
+  }
+
+  private identificada(l: LineaForm | undefined): boolean {
+    return !!l && (!!l.productoId || !!l.descripcionNuevo.trim());
+  }
+
+  /** ¿La fila tiene algún dato? Las filas vacías no se envían. */
+  private tieneDatos(l: LineaForm): boolean {
+    return !!(l.productoId || l.busqueda.trim() || l.descripcionNuevo.trim() || l.cantidad != null || l.especificaciones.trim());
   }
 
   /** Guarda el estado del formulario en el servicio de contexto para restaurarlo al volver. */
   private autoguardar(): void {
-    if (this.resultado()) return;
     this.contexto.borradorFormulario.set({ form: this.form(), borradorId: this.borradorId() });
   }
 
-  onTexto(campo: 'busqueda' | 'descripcionNuevo' | 'justificacion', e: Event): void {
-    const v = (e.target as HTMLInputElement | HTMLTextAreaElement).value;
-    this.set(campo === 'busqueda' ? { busqueda: v, productoId: null } : { [campo]: v });
+  onJustificacion(e: Event): void {
+    this.set({ justificacion: (e.target as HTMLTextAreaElement).value });
   }
 
-  onNumero(campo: 'ubicacionId' | 'prioridadId' | 'presentacionId', e: Event): void {
+  onNumero(campo: 'ubicacionId' | 'prioridadId', e: Event): void {
     this.set({ [campo]: Number((e.target as HTMLSelectElement).value) });
   }
 
-  onCantidad(e: Event): void {
-    const v = (e.target as HTMLInputElement).value;
-    this.set({ cantidad: v === '' ? null : Number(v) });
+  onNumeroAtencion(e: Event): void {
+    this.set({ numeroAtencion: (e.target as HTMLInputElement).value.trim() });
   }
 
-  onSelect(campo: 'origen' | 'modalidadConsumo' | 'impactoClinico', e: Event): void {
+  /** Cambia el tipo de producto: los productos ya elegidos de otro tipo se descartan. */
+  onTipoProducto(e: Event): void {
+    const tipo = (e.target as HTMLSelectElement).value as TipoProductoSolicitud;
+    this.form.update((f) => ({
+      ...f,
+      tipoProducto: tipo,
+      lineas: f.lineas.map((l) => (l.productoId || l.busqueda ? { ...l, productoId: null, busqueda: '' } : l))
+    }));
+    this.autoguardar();
+  }
+
+  onSelect(campo: 'solicitudPor', e: Event): void {
     this.set({ [campo]: (e.target as HTMLSelectElement).value } as Partial<FormState>);
   }
 
-  onNuevo(e: Event): void {
-    const nuevo = (e.target as HTMLInputElement).checked;
-    this.set({ esNuevo: nuevo, productoId: null, busqueda: '', descripcionNuevo: '' });
+  onNombrePaciente(i: number, e: Event): void {
+    this.actualizarLinea(i, { nombrePaciente: (e.target as HTMLInputElement).value });
   }
 
-  elegirProducto(id: number): void {
+  onFacturacion(i: number, forma: FormaFacturacion): void {
+    this.actualizarLinea(i, { formaFacturacion: forma });
+  }
+
+  /** «Producto para consumo constante»: Sí = modalidad Constante (pide cantidad mensual); No = Puntual. */
+  onConstante(i: number, si: boolean): void {
+    this.actualizarLinea(i, si ? { modalidadConsumo: 'CONSTANTE' } : { modalidadConsumo: 'PUNTUAL', cantidadMensual: null });
+  }
+
+  onPrecio(i: number, e: Event): void {
+    const v = (e.target as HTMLInputElement).value;
+    this.actualizarLinea(i, { precioEstimado: v === '' ? null : Number(v) });
+  }
+
+  onCantidadMensual(i: number, e: Event): void {
+    const v = (e.target as HTMLInputElement).value;
+    this.actualizarLinea(i, { cantidadMensual: v === '' ? null : Number(v) });
+  }
+
+  onBusqueda(i: number, e: Event): void {
+    this.activa.set(i);
+    this.actualizarLinea(i, { busqueda: (e.target as HTMLInputElement).value, productoId: null });
+  }
+
+  onDescripcion(i: number, e: Event): void {
+    this.activa.set(i);
+    this.actualizarLinea(i, { descripcionNuevo: (e.target as HTMLInputElement).value });
+  }
+
+  onEspecificaciones(i: number, e: Event): void {
+    this.actualizarLinea(i, { especificaciones: (e.target as HTMLInputElement).value });
+  }
+
+  onCantidad(i: number, e: Event): void {
+    const v = (e.target as HTMLInputElement).value;
+    this.actualizarLinea(i, { cantidad: v === '' ? null : Number(v) });
+  }
+
+  readonly presAbierta = signal<number | null>(null);
+  readonly presQuery = signal('');
+  readonly presentacionesFiltradas = computed(() => {
+    const q = this.presQuery().trim().toLowerCase();
+    return q ? this.presentaciones.filter((p) => p.nombre.toLowerCase().includes(q)) : this.presentaciones;
+  });
+
+  abrirPresentacion(i: number): void {
+    this.presQuery.set('');
+    this.presAbierta.set(i);
+  }
+
+  cerrarPresentacion(): void {
+    this.presAbierta.set(null);
+  }
+
+  onPresQuery(e: Event): void {
+    this.presQuery.set((e.target as HTMLInputElement).value);
+  }
+
+  elegirPresentacion(i: number, id: number): void {
+    this.actualizarLinea(i, { presentacionId: id });
+    this.presAbierta.set(null);
+  }
+
+  onNuevo(i: number, e: Event): void {
+    this.activa.set(i);
+    this.actualizarLinea(i, { esNuevo: (e.target as HTMLInputElement).checked, productoId: null, busqueda: '', descripcionNuevo: '' });
+  }
+
+  /** Elige el producto del desplegable en la fila indicada (por defecto, la activa). */
+  elegirProducto(id: number, i = this.activa()): void {
     const p = this.catalogo.producto(id);
     if (!p) return;
-    this.set({ productoId: p.id, busqueda: `${p.codigo} — ${p.nombre}`, presentacionId: p.presentacionId });
+    if (this.form().lineas.some((l, k) => k !== i && l.productoId === id)) {
+      this.errores.set(['insumo']);
+      this.mensaje.set({ tipo: 'error', texto: 'Ese insumo ya está en la lista: ajusta la cantidad de su fila.' });
+      return;
+    }
+    this.errores.set([]);
+    this.mensaje.set(null);
+    this.actualizarLinea(i, { productoId: p.id, busqueda: `${p.codigo} — ${p.nombre}`, presentacionId: p.presentacionId });
+  }
+
+  quitarLinea(indice: number): void {
+    this.form.update((f) => {
+      const lineas = f.lineas.filter((_, i) => i !== indice);
+      return { ...f, lineas: lineas.length ? lineas : [lineaVacia()] };
+    });
+    this.activa.set(0);
+    this.autoguardar();
+  }
+
+  /** Marca en rojo un campo de la fila solo si hay error de ese campo, la fila tiene datos y el campo está vacío. */
+  marca(l: LineaForm, campo: 'insumo' | 'cantidad' | 'modalidadConsumo' | 'cantidadMensual' | 'formaFacturacion'): boolean {
+    if (!this.errores().includes(campo)) return false;
+    if (!this.tieneDatos(l) && this.form().lineas.filter((x) => this.tieneDatos(x)).length > 0) return false;
+    if (campo === 'insumo') return !this.identificada(l);
+    if (campo === 'cantidad') return !(l.cantidad && l.cantidad > 0);
+    if (campo === 'formaFacturacion') return !l.formaFacturacion;
+    if (campo === 'cantidadMensual') return l.modalidadConsumo === 'CONSTANTE' && !(l.cantidadMensual && l.cantidadMensual > 0);
+    return !l.modalidadConsumo;
+  }
+
+  nombrePresentacion(id: number): string {
+    return this.presentaciones.find((p) => p.id === id)?.nombre ?? '';
   }
 
   tieneError(campo: string): boolean {
     return this.errores().includes(campo);
-  }
-
-  guardarBorrador(): void {
-    this.ejecutar(() => {
-      this.guardar();
-      this.mensaje.set({ tipo: 'ok', texto: `Borrador guardado (${this.svc.obtener(this.borradorId()!).numero}).` });
-    });
   }
 
   async enviar(): Promise<void> {
@@ -135,13 +290,14 @@ export class CrearSolicitudComponent {
     if (!res) return;
     const r: ResultadoEnvio = res;
     this.resultado.set(r);
-    this.contexto.edicionId.set(null);
-    this.contexto.borradorFormulario.set(null);
+    this.reiniciar(false);
     this.mensaje.set({
       tipo: 'ok',
       texto: `${r.requerimiento.numero} enviado. Estado: ${etiquetaEstado(r.requerimiento.estado, !!r.requerimiento.cancelacion)}.`
     });
     await this.documentarEnvio(r.requerimiento, r.existencia);
+    // El formulario queda limpio y se muestra el expediente de la solicitud enviada.
+    this.contexto.abrirExpediente(r.requerimiento.id);
   }
 
   cancelar(): void {
@@ -153,10 +309,6 @@ export class CrearSolicitudComponent {
       }
       this.reiniciar(false);
     });
-  }
-
-  nueva(): void {
-    this.reiniciar(true);
   }
 
   // ---- internos ----
@@ -192,16 +344,27 @@ export class CrearSolicitudComponent {
       sedeId: this.sedeId(),
       ubicacionId: f.ubicacionId,
       prioridadId: f.prioridadId,
-      origen: f.origen,
+      origen: 'NECESIDAD',
+      solicitudPor: f.solicitudPor,
+      tipoProducto: f.tipoProducto,
+      numeroAtencion: this.esCirugia() ? f.numeroAtencion : null,
       justificacion: f.justificacion,
-      impactoClinico: f.impactoClinico as ImpactoClinico,
-      item: {
-        productoId: f.esNuevo ? null : f.productoId,
-        descripcionNuevo: f.esNuevo ? f.descripcionNuevo : null,
-        presentacionId: f.presentacionId,
-        cantidad: f.cantidad ?? 0,
-        modalidadConsumo: f.modalidadConsumo as ModalidadConsumo
-      }
+      impactoClinico: this.catalogo.prioridades().find((p) => p.id === f.prioridadId)?.impacto ?? 'MEDIO',
+      // Las filas vacías de la grilla no se envían; sin ninguna fila con datos se valida una vacía.
+      items: (f.lineas.some((l) => this.tieneDatos(l)) ? f.lineas.filter((l) => this.tieneDatos(l)) : [lineaVacia()]).map(
+        (l): DatosItem => ({
+          productoId: l.esNuevo ? null : l.productoId,
+          descripcionNuevo: l.esNuevo ? l.descripcionNuevo : null,
+          presentacionId: l.presentacionId,
+          cantidad: l.cantidad ?? 0,
+          modalidadConsumo: l.modalidadConsumo as ModalidadConsumo,
+          especificaciones: l.especificaciones,
+          nombrePaciente: l.nombrePaciente.trim() || this.atencion()?.nombre || null,
+          precioEstimado: l.precioEstimado,
+          formaFacturacion: l.formaFacturacion || undefined,
+          cantidadMensual: l.modalidadConsumo === 'CONSTANTE' ? l.cantidadMensual : null
+        })
+      )
     };
   }
 
@@ -219,15 +382,24 @@ export class CrearSolicitudComponent {
       const r = this.svc.obtener(id);
       if (r.etapa !== 'BORRADOR' || r.cancelacion) return;
       this.borradorId.set(r.id);
-      this.resultado.set(null);
       const guardado = this.contexto.borradorFormulario();
+      const aLinea = (i: Requerimiento['items'][number]): LineaForm => {
+        const p = i.productoId ? this.catalogo.producto(i.productoId) : undefined;
+        return {
+          busqueda: p ? `${p.codigo} — ${p.nombre}` : '',
+          productoId: i.productoId, esNuevo: i.esNuevo, descripcionNuevo: i.descripcionNuevo ?? '',
+          presentacionId: i.presentacionId, cantidad: i.cantidad, modalidadConsumo: i.modalidadConsumo,
+          especificaciones: i.especificaciones ?? '',
+          nombrePaciente: i.nombrePaciente ?? '', precioEstimado: i.precioEstimado ?? null, formaFacturacion: i.formaFacturacion ?? '', cantidadMensual: i.cantidadMensual ?? null
+        };
+      };
       this.form.set(guardado?.borradorId === r.id ? guardado.form : {
-        ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
-        busqueda: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : '',
-        productoId: r.item.productoId, esNuevo: r.item.esNuevo, descripcionNuevo: r.item.descripcionNuevo ?? '',
-        presentacionId: r.item.presentacionId, cantidad: r.item.cantidad, modalidadConsumo: r.item.modalidadConsumo,
-        justificacion: r.justificacion, impactoClinico: r.impactoClinico
+        ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, solicitudPor: r.solicitudPor ?? 'NUEVO',
+        tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? '',
+        justificacion: r.justificacion,
+        lineas: [...r.items.map(aLinea), lineaVacia()]
       });
+      this.activa.set(0);
     } catch {
       this.mensaje.set({ tipo: 'error', texto: 'No se encontró el requerimiento a corregir.' });
     }
@@ -236,10 +408,10 @@ export class CrearSolicitudComponent {
   private reiniciar(limpiarMensaje: boolean): void {
     this.form.set(this.formInicial());
     this.borradorId.set(null);
-    this.resultado.set(null);
     this.errores.set([]);
     this.contexto.edicionId.set(null);
     this.contexto.borradorFormulario.set(null);
+    this.activa.set(0);
     if (limpiarMensaje) this.mensaje.set(null);
     const u = this.usuarios.actual();
     if (u.ubicacionId) this.set({ ubicacionId: u.ubicacionId }, false);
@@ -248,8 +420,8 @@ export class CrearSolicitudComponent {
   private formInicial(): FormState {
     return {
       ubicacionId: this.usuarios?.actual().ubicacionId ?? 1,
-      prioridadId: 2, origen: 'NECESIDAD', busqueda: '', productoId: null, esNuevo: false,
-      descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', justificacion: '', impactoClinico: ''
+      prioridadId: PRIORIDAD_POR_DEFECTO, solicitudPor: 'NUEVO', tipoProducto: 'INSUMO', numeroAtencion: '', justificacion: '',
+      lineas: [lineaVacia()]
     };
   }
 
