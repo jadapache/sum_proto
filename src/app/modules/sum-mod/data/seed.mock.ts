@@ -41,7 +41,18 @@ export const PRODUCTOS: ProductoMock[] = [
   { id: 1003, codigo: 'INS-0003', nombre: 'Catéter venoso central 7 Fr', tipoProducto: 3, activo: true, presentacionId: 1 },
   { id: 1004, codigo: 'INS-0004', nombre: 'Sutura Vicryl 3-0', tipoProducto: 3, activo: true, presentacionId: 2 },
   // Fuera de alcance a propósito para probar RULE-024 (medicamento, tipo ≠ 3)
-  { id: 2001, codigo: 'MED-0001', nombre: 'Paracetamol 500 mg', tipoProducto: 1, activo: true, presentacionId: 2 }
+  { id: 2001, codigo: 'MED-0001', nombre: 'Paracetamol 500 mg', tipoProducto: 1, activo: true, presentacionId: 2 },
+  { id: 2002, codigo: 'MED-0002', nombre: 'Ceftriaxona 1 g', tipoProducto: 1, activo: true, presentacionId: 2 },
+  { id: 3001, codigo: 'BDV-0001', nombre: 'Monitor de signos vitales', tipoProducto: 4, activo: true, presentacionId: 1 },
+  { id: 4001, codigo: 'REA-0001', nombre: 'Reactivo glucosa 100 ml', tipoProducto: 5, activo: true, presentacionId: 1 }
+];
+
+/** Atención de paciente (mock): al ingresar el número en una solicitud por cirugía se traen estos datos. */
+export interface AtencionPaciente { numero: string; nombre: string; cedula: string; diagnosticoPrincipal: string }
+export const ATENCIONES: AtencionPaciente[] = [
+  { numero: '100234', nombre: 'María Fernanda Rojas Pardo', cedula: '52114337', diagnosticoPrincipal: 'K80.0 Colelitiasis con colecistitis aguda' },
+  { numero: '100235', nombre: 'Carlos Andrés Mejía Ruiz', cedula: '80456123', diagnosticoPrincipal: 'I25.1 Enfermedad aterosclerótica del corazón' },
+  { numero: '100236', nombre: 'Luz Marina Cárdenas', cedula: '41667890', diagnosticoPrincipal: 'M17.1 Gonartrosis primaria unilateral' }
 ];
 
 export const STOCK: StockBodega[] = [

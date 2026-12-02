@@ -1,4 +1,4 @@
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento } from './enums';
+import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, TipoProductoSolicitud } from './enums';
 
 /** Fila de la grilla de insumos solicitados (R-DCS 101-01), editable directamente en el formulario. */
 export interface LineaForm {
@@ -23,6 +23,9 @@ export interface FormSolicitud {
   ubicacionId: number;
   prioridadId: number;
   origen: OrigenRequerimiento;
+  tipoProducto: TipoProductoSolicitud;
+  /** Número de la atención del paciente (solo con observación Cirugía). */
+  numeroAtencion: string;
   justificacion: string;
   impactoClinico: ImpactoClinico | '';
   /** Filas de la grilla; siempre queda una fila vacía al final para seguir agregando. */

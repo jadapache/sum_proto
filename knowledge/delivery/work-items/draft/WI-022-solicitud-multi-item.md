@@ -25,3 +25,9 @@ Decisión: D-014 (RM-013). Una solicitud = una RFQ = una OC; el proveedor cotiza
 - La grilla del formulario es editable directamente: una fila por insumo, con una fila vacía al final que se suma al completar la anterior (sin botón "Agregar").
 - Columna y campo renombrados como el formato: "Nombre del producto requerido".
 - El desplegable del buscador muestra Código, Nombre, **Existencia Local** (todas las bodegas de la sede, sin Bodega Consignación) y **Existencias Consignación** (solo Bodega Consignación). La existencia que decide la ruta de la solicitud es la local.
+
+## Tipo de producto y observación Cirugía (cambioFuncional.md)
+- Combobox **Tipo de producto** (Insumo, Medicamento, Bien devolutivo, Reactivo): filtra el buscador por el tipo del catálogo; el servicio rechaza productos de otro tipo (PRODUCTO_FUERA_ALCANCE). Por defecto Insumo.
+- Buscador tipo *like* con comodín: `Cat*7` lista los catéteres de 7 Fr.
+- Campo **Observación** (antes «Origen») con la opción **Cirugía**: despliega un panel con el número de la atención y trae Nombre, Cédula y Diagnóstico principal del paciente (mock `ATENCIONES`: 100234, 100235, 100236). Sin atención válida no se envía; los datos del paciente quedan en la solicitud y se ven en el expediente.
+- Supuesto: «observación» se resolvió extendiendo el campo Origen con la opción Cirugía.

@@ -32,10 +32,18 @@
                 }
               </select>
             </label>
-            <label>Origen
-              <select (change)="onSelect('origen', $event)">
+            <label>Tipo de producto
+              <select data-testid="tipo-producto" (change)="onTipoProducto($event)">
+                @for (tp of tiposProducto; track tp.id) {
+                  <option [value]="tp.id" [selected]="form().tipoProducto === tp.id">{{ tp.nombre }}</option>
+                }
+              </select>
+            </label>
+            <label>Observación
+              <select data-testid="observacion" (change)="onSelect('origen', $event)">
                 <option value="NECESIDAD" [selected]="form().origen === 'NECESIDAD'">Necesidad del servicio</option>
                 <option value="ALERTA_ROTACION" [selected]="form().origen === 'ALERTA_ROTACION'">Alerta de rotación</option>
+                <option value="CIRUGIA" [selected]="form().origen === 'CIRUGIA'">Cirugía</option>
               </select>
             </label>
             <label>Impacto clínico
@@ -48,8 +56,27 @@
             </label>
           </div>
 
+          @if (form().origen === 'CIRUGIA') {
+            <section class="panel-atencion" data-testid="panel-atencion">
+              <label>Número de la atención
+                <input type="text" inputmode="numeric" data-testid="numero-atencion" placeholder="Ej: 100234" [class.invalido]="tieneError('numeroAtencion')"
+                  [value]="form().numeroAtencion" (input)="onNumeroAtencion($event)" />
+              </label>
+              @if (atencion(); as a) {
+                <dl class="paciente" data-testid="datos-paciente">
+                  <div><dt>Nombre</dt><dd>{{ a.nombre }}</dd></div>
+                  <div><dt>Cédula</dt><dd>{{ a.cedula }}</dd></div>
+                  <div><dt>Diagnóstico principal</dt><dd>{{ a.diagnosticoPrincipal }}</dd></div>
+                </dl>
+              } @else if (form().numeroAtencion) {
+                <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención {{ form().numeroAtencion }}.</p>
+              } @else {
+                <p class="vacio">Ingresa el número de la atención para traer los datos del paciente.</p>
+              }
+            </section>
+          }
+
           <div data-testid="grid-lineas">
-            <div class="etiqueta">Insumos solicitados · Formato R-DCS 101-01 — escribe directamente en la tabla; al completar una fila aparece otra</div>
             <table class="grid-items editable">
               <thead>
                 <tr>

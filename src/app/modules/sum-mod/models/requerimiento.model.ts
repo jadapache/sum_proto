@@ -1,9 +1,11 @@
+import type { AtencionPaciente } from '../data/seed.mock';
 import {
   DecisionAprobacion,
   Etapa,
   ImpactoClinico,
   ModalidadConsumo,
   OrigenRequerimiento,
+  TipoProductoSolicitud,
   SedeId,
   TipoAprobacion
 } from './enums';
@@ -30,6 +32,10 @@ export interface Requerimiento {
   sedeId: SedeId;
   prioridadId: number;
   origen: OrigenRequerimiento;
+  /** Tipo de producto de la solicitud; sin valor equivale a Insumo (datos anteriores). */
+  tipoProducto?: TipoProductoSolicitud;
+  /** Atención del paciente vinculada cuando la observación es Cirugía (datos del paciente al momento de solicitar). */
+  atencion?: AtencionPaciente | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
   /** Estado oficial: Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orden de Compra o Recibido (D-014). */

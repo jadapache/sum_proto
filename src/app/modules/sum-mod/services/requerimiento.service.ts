@@ -5,7 +5,7 @@ import {
 } from '../domain/etapas-requerimiento';
 import { cantidadTotal } from '../domain/items-requerimiento';
 import { estadoDeEtapa, EstadoAnterior, migrarEstado } from '../domain/migracion-estados';
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS, Etapa } from '../models/enums';
+import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS, Etapa, TipoProductoSolicitud, codigoTipoProducto } from '../models/enums';
 import { Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
 import { CatalogoService } from './catalogo.service';
@@ -24,6 +24,10 @@ export interface DatosRequerimiento {
   ubicacionId: number;
   prioridadId: number;
   origen: OrigenRequerimiento;
+  /** Por defecto Insumo. */
+  tipoProducto?: TipoProductoSolicitud;
+  /** Obligatorio cuando el origen es Cirugía: debe existir la atención. */
+  numeroAtencion?: string | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
   /** Insumos solicitados (grid R-DCS 101-01): al menos uno. */
@@ -107,6 +111,8 @@ export class RequerimientoService {
       sedeId: datos.sedeId,
       prioridadId: datos.prioridadId,
       origen: datos.origen,
+      tipoProducto: datos.tipoProducto ?? 'INSUMO',
+      atencion: this.atencionDe(datos),
       justificacion: datos.justificacion.trim(),
       impactoClinico: datos.impactoClinico,
       estado: 'SOLICITADO',
@@ -147,6 +153,7 @@ export class RequerimientoService {
     const nuevo: Requerimiento = {
       ...actual,
       ubicacionId: datos.ubicacionId, sedeId: datos.sedeId, prioridadId: datos.prioridadId, origen: datos.origen,
+      tipoProducto: datos.tipoProducto ?? 'INSUMO', atencion: this.atencionDe(datos),
       justificacion: datos.justificacion.trim(), impactoClinico: datos.impactoClinico, items: datos.items.map((i) => this.armarItem(i)),
       fechaModifica: new Date().toISOString()
     };
@@ -310,10 +317,18 @@ export class RequerimientoService {
     }
     for (const productoId of codificados) {
       const p = this.catalogo.producto(productoId);
-      if (!p || p.tipoProducto !== 3) {
-        throw new ServicioError('PRODUCTO_FUERA_ALCANCE', 'Solo se permiten insumos médicos (tipo 3).', ['insumo']);
+      if (!p || p.tipoProducto !== codigoTipoProducto(d.tipoProducto)) {
+        throw new ServicioError('PRODUCTO_FUERA_ALCANCE', 'El producto no corresponde al tipo de producto de la solicitud.', ['insumo']);
       }
     }
+    if (d.origen === 'CIRUGIA' && !this.catalogo.atencion(d.numeroAtencion ?? '')) {
+      throw new ServicioError('VALIDACION', 'La observación Cirugía exige un número de atención existente.', ['numeroAtencion']);
+    }
+  }
+
+  /** Datos del paciente de la atención, solo cuando la observación es Cirugía. */
+  private atencionDe(d: DatosRequerimiento) {
+    return d.origen === 'CIRUGIA' ? this.catalogo.atencion(d.numeroAtencion ?? '') : null;
   }
 
   private armarItem(d: DatosItem): RequerimientoItem {
@@ -332,6 +347,7 @@ export class RequerimientoService {
   private aDatos(r: Requerimiento): DatosRequerimiento {
     return {
       sedeId: r.sedeId, ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
+      tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? null,
       justificacion: r.justificacion, impactoClinico: r.impactoClinico, items: r.items.map((i) => ({ ...i }))
     };
   }

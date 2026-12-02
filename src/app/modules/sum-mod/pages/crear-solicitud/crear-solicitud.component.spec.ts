@@ -163,6 +163,59 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
   });
 
+  it('combobox de tipo de producto: Insumo, Medicamento, Bien devolutivo y Reactivo filtran el buscador', () => {
+    const opciones = [...f.nativeElement.querySelectorAll('[data-testid="tipo-producto"] option')].map((o) => (o as HTMLElement).textContent!.trim());
+    expect(opciones).toEqual(['Insumo', 'Medicamento', 'Bien devolutivo', 'Reactivo']);
+    c.set({ busqueda: 'parace' });
+    expect(c.resultadosBusqueda()).toHaveLength(0);
+    const sel = q('[data-testid="tipo-producto"]') as HTMLSelectElement;
+    sel.value = 'MEDICAMENTO';
+    sel.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    c.set({ busqueda: 'parace' });
+    expect(c.resultadosBusqueda().map((r) => r.producto.codigo)).toEqual(['MED-0001']);
+  });
+
+  it('cambiar el tipo de producto descarta el producto ya elegido de otro tipo', () => {
+    c.elegirProducto(1001);
+    const sel = q('[data-testid="tipo-producto"]') as HTMLSelectElement;
+    sel.value = 'REACTIVO';
+    sel.dispatchEvent(new Event('change'));
+    expect(c.form().lineas[0].productoId).toBeNull();
+    expect(c.form().tipoProducto).toBe('REACTIVO');
+  });
+
+  it('el filtro del buscador admite comodín: Cat*7 lista los catéteres de 7 Fr', () => {
+    c.set({ busqueda: 'Cat*7' });
+    expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1003]);
+    c.set({ busqueda: 'gu*talla' });
+    expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
+  });
+
+  it('observación Cirugía: despliega el panel de atención y trae el paciente; sin atención no se envía', async () => {
+    expect(q('[data-testid="panel-atencion"]')).toBeNull();
+    const sel = q('[data-testid="observacion"]') as HTMLSelectElement;
+    sel.value = 'CIRUGIA';
+    sel.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    expect(q('[data-testid="panel-atencion"]')).toBeTruthy();
+    llenar(1001, 2);
+    await c.enviar();
+    f.detectChanges();
+    expect(q('[data-testid="numero-atencion"]')!.classList.contains('invalido')).toBe(true);
+    expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
+    const inp = q('[data-testid="numero-atencion"]') as HTMLInputElement;
+    inp.value = '100234';
+    inp.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
+    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('52114337');
+    await c.enviar();
+    const r = c.resultado()!.requerimiento;
+    expect(r.origen).toBe('CIRUGIA');
+    expect(r.atencion?.nombre).toBe('María Fernanda Rojas Pardo');
+  });
+
   it('guardar borrador no envía; guardar de nuevo edita el mismo REQ', () => {
     llenar(1001, 5);
     click('[data-testid="btn-borrador"]');

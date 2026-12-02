@@ -50,3 +50,8 @@ button.sec { background: #fff; color: #24354e; border: 1px solid #dee1e4; }
 .chip { margin-left: 6px; padding: 1px 6px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 10px; }
 .acciones.izq { justify-content: flex-start; }
 button.peq { height: 26px; padding: 0 10px; }
+.panel-atencion { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; padding: 10px 12px; border: 1px solid #bae6fd; background: #f0f9ff; border-radius: 8px; }
+.panel-atencion label { flex: 0 0 200px; }
+.paciente { display: flex; gap: 24px; flex-wrap: wrap; margin: 0; font-size: 12px; }
+.paciente dt { font-size: 11px; color: #475569; }
+.paciente dd { margin: 2px 0 0; font-weight: 600; color: #0f172a; }

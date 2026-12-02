@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId } from '../../models/enums';
+import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
@@ -37,6 +37,7 @@ export class CrearSolicitudComponent {
   readonly ubicaciones = this.catalogo.ubicaciones();
   readonly prioridades = this.catalogo.prioridades();
   readonly presentaciones = this.catalogo.presentaciones();
+  readonly tiposProducto = TIPOS_PRODUCTO;
 
   readonly form = signal<FormState>(this.formInicial());
   readonly errores = signal<string[]>([]);
@@ -55,13 +56,15 @@ export class CrearSolicitudComponent {
     const l = this.form().lineas[this.activa()];
     if (!l || l.esNuevo || !l.busqueda.trim() || l.productoId) return [];
     const sede = this.sedeId();
-    return this.catalogo.insumos(l.busqueda).map((producto) => ({
+    return this.catalogo.productos(codigoTipoProducto(this.form().tipoProducto), l.busqueda).map((producto) => ({
       producto,
       local: this.inventario.existenciaTotal(producto.id, sede),
       consignacion: this.inventario.existenciaConsignacion(producto.id, sede),
       ultimaCompra: [...this.inventario.antecedentes(producto.id)].sort((a, b) => b.fecha.localeCompare(a.fecha))[0] ?? null
     }));
   });
+  /** Datos del paciente de la atención ingresada (solo con observación Cirugía). */
+  readonly atencion = computed(() => (this.form().origen === 'CIRUGIA' ? this.catalogo.atencion(this.form().numeroAtencion) : null));
   readonly productoActivoId = computed(() => this.form().lineas[this.activa()]?.productoId ?? null);
   readonly productoSeleccionado = computed(() => {
     const id = this.productoActivoId();
@@ -137,6 +140,21 @@ export class CrearSolicitudComponent {
 
   onNumero(campo: 'ubicacionId' | 'prioridadId', e: Event): void {
     this.set({ [campo]: Number((e.target as HTMLSelectElement).value) });
+  }
+
+  onNumeroAtencion(e: Event): void {
+    this.set({ numeroAtencion: (e.target as HTMLInputElement).value.trim() });
+  }
+
+  /** Cambia el tipo de producto: los productos ya elegidos de otro tipo se descartan. */
+  onTipoProducto(e: Event): void {
+    const tipo = (e.target as HTMLSelectElement).value as TipoProductoSolicitud;
+    this.form.update((f) => ({
+      ...f,
+      tipoProducto: tipo,
+      lineas: f.lineas.map((l) => (l.productoId || l.busqueda ? { ...l, productoId: null, busqueda: '' } : l))
+    }));
+    this.autoguardar();
   }
 
   onSelect(campo: 'origen' | 'impactoClinico', e: Event): void {
@@ -286,6 +304,8 @@ export class CrearSolicitudComponent {
       ubicacionId: f.ubicacionId,
       prioridadId: f.prioridadId,
       origen: f.origen,
+      tipoProducto: f.tipoProducto,
+      numeroAtencion: f.origen === 'CIRUGIA' ? f.numeroAtencion : null,
       justificacion: f.justificacion,
       impactoClinico: f.impactoClinico as ImpactoClinico,
       // Las filas vacías de la grilla no se envían; sin ninguna fila con datos se valida una vacía.
@@ -328,6 +348,7 @@ export class CrearSolicitudComponent {
       };
       this.form.set(guardado?.borradorId === r.id ? guardado.form : {
         ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
+        tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? '',
         justificacion: r.justificacion, impactoClinico: r.impactoClinico,
         lineas: [...r.items.map(aLinea), lineaVacia()]
       });
@@ -352,7 +373,7 @@ export class CrearSolicitudComponent {
   private formInicial(): FormState {
     return {
       ubicacionId: this.usuarios?.actual().ubicacionId ?? 1,
-      prioridadId: 2, origen: 'NECESIDAD', justificacion: '', impactoClinico: '',
+      prioridadId: 2, origen: 'NECESIDAD', tipoProducto: 'INSUMO', numeroAtencion: '', justificacion: '', impactoClinico: '',
       lineas: [lineaVacia()]
     };
   }
