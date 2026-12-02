@@ -67,7 +67,7 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
 
     it('Ctrl+D abre la consulta con «Pendientes de mi acción» ya activo', () => {
       const ctx = TestBed.inject(RequerimientoContextService);
-      ctx.filtrosConsulta.set({ ...FILTROS_VACIOS, q: 'otra cosa', estado: 'EN_REVISION' });
+      ctx.filtrosConsulta.set({ ...FILTROS_VACIOS, q: 'otra cosa', estado: 'APROBADO' });
       const e = presionar(CTRL_D);
       expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_cons_soli', 'Solicitudes pendientes');
       expect(ctx.filtrosConsulta()).toEqual({ ...FILTROS_VACIOS, pendientes: true });

@@ -25,7 +25,8 @@ const casos: Caso[] = [
   { tr: 'TR-06', origen: 'PENDIENTE_APROBACION', evento: 'aprobar', ctx: { nivelActual: 1, nivelesActivos: [1, 2] }, destino: 'PENDIENTE_APROBACION' },
   { tr: 'TR-07', origen: 'PENDIENTE_APROBACION', evento: 'aprobar', ctx: { nivelActual: 2, nivelesActivos: [1, 2] }, destino: 'APROBADO' },
   { tr: 'TR-10a', origen: 'APROBADO', evento: 'asignarTipoCompra', ctx: { tipoCompraId: 1 }, destino: 'APROBADO' },
-  { tr: 'TR-10', origen: 'APROBADO', evento: 'enviarRFQ', ctx: { rfqValida: true, tipoCompraId: 1 }, destino: 'EN_COTIZACION' },
+  { tr: 'TR-10d', origen: 'APROBADO', evento: 'verificar', ctx: { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: 1 }, destino: 'VERIFICADO' },
+  { tr: 'TR-10', origen: 'VERIFICADO', evento: 'enviarRFQ', ctx: { rfqValida: true, tipoCompraId: 1 }, destino: 'EN_COTIZACION' },
   { tr: 'TR-11', origen: 'EN_COTIZACION', evento: 'cerrarRecepcionOfertas', ctx: { cantidadOfertas: 2, esInsumoNuevo: true }, destino: 'EN_VALIDACION_TECNICA' },
   { tr: 'TR-12', origen: 'EN_COTIZACION', evento: 'cerrarRecepcionOfertas', ctx: { cantidadOfertas: 1, esInsumoNuevo: false }, destino: 'EN_COMPARATIVO' },
   { tr: 'TR-13', origen: 'EN_VALIDACION_TECNICA', evento: 'otorgarAval', ctx: { documentosSanitariosCompletos: true }, destino: 'EN_COMPARATIVO' },
@@ -62,11 +63,11 @@ describe('EtapasRequerimiento (A16/A17)', () => {
     expect(r.destino).toBe(destino);
   });
 
-  it('cubre las transiciones vigentes (sin TR-08/TR-09, con TR-02b)', () => {
+  it('cubre las transiciones vigentes (sin TR-08/TR-09, con TR-02b y TR-10d)', () => {
     const ids = new Set(casos.map((c) => c.tr));
     const definidos = new Set(SM.transiciones.map((t) => t.id));
     expect([...definidos].sort()).toEqual([...ids].sort());
-    expect(definidos.size).toBe(26);
+    expect(definidos.size).toBe(27);
   });
 
   it('rechaza eventos no permitidos en el estado (p. ej. aprobar un BORRADOR)', () => {
@@ -112,7 +113,15 @@ describe('EtapasRequerimiento (A16/A17)', () => {
   });
 
   it('TR-10 exige tipo de compra (RULE-030)', () => {
-    expect(error(() => SM.transicionar('APROBADO', 'enviarRFQ', { rfqValida: true, tipoCompraId: null })).code).toBe('CONDICION_NO_CUMPLIDA');
+    expect(error(() => SM.transicionar('VERIFICADO', 'enviarRFQ', { rfqValida: true, tipoCompraId: null })).code).toBe('CONDICION_NO_CUMPLIDA');
+  });
+
+  it('TR-10d: Verificado exige Compras, Coordinación y tipo de compra; la RFQ no sale de Aprobado', () => {
+    const ok = { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: 1 };
+    for (const falta of ['verificadoCompras', 'verificadoCoordinacion', 'tipoCompraId'] as const) {
+      expect(error(() => SM.transicionar('APROBADO', 'verificar', { ...ok, [falta]: falta === 'tipoCompraId' ? null : false })).code).toBe('CONDICION_NO_CUMPLIDA');
+    }
+    expect(error(() => SM.transicionar('APROBADO', 'enviarRFQ', { rfqValida: true, tipoCompraId: 1 })).code).toBe('TRANSICION_NO_PERMITIDA');
   });
 
   it('TR-15 exige justificación y selección ≠ menor (RULE-011)', () => {
@@ -143,9 +152,11 @@ describe('EtapasRequerimiento (A16/A17)', () => {
   });
 
   describe('actor pendiente (RULE-028, D-005)', () => {
-    it('nivel 1 = Profesional Junior de Compras, nivel 2 = Gerencia', () => {
-      expect(SM.actorPendiente('PENDIENTE_APROBACION', 1)).toEqual(['ACT-10']);
-      expect(SM.actorPendiente('PENDIENTE_APROBACION', 2)).toEqual(['ACT-04']);
+    it('1 Especialista, 2 Jefe del Servicio, 3 Gerencia, 4 Analista Junior de Calidad (D-014)', () => {
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 1)).toEqual(['ACT-12']);
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 2)).toEqual(['ACT-13']);
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 3)).toEqual(['ACT-04']);
+      expect(SM.actorPendiente('PENDIENTE_APROBACION', 4)).toEqual(['ACT-14']);
     });
     it('todo estado no terminal tiene actor pendiente', () => {
       expect(SM.actorPendiente('EN_COTIZACION')).toEqual(['ACT-05', 'ACT-10']);

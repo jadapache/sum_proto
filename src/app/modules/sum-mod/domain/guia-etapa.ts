@@ -50,13 +50,15 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
       return g('El sistema está registrando la solicitud; pasará solo a firmas.', 'Evaluación de existencia', null);
     case 'PENDIENTE_APROBACION': {
       const n = ctx.nivelAprobacionActual;
-      if (n === 2) return g('Espera la aprobación de Gerencia.', 'Aprobación (nivel 2)', { ruta: `${SUM} › Aprobar solicitud` });
-      return g('Espera el visto bueno del Profesional Junior de Compras.', 'Visto bueno (nivel 1)', { ruta: `${SUM} › Visto bueno solicitudes` });
+      const firmante = n === 2 ? 'el Jefe del Servicio' : n === 3 ? 'Gerencia' : n === 4 ? 'el Analista Junior de Calidad' : 'el Especialista';
+      return g(`Espera la firma de ${firmante}.`, `Firma (nivel ${n ?? 1} de 4)`, { ruta: `${SUM} › Aprobar solicitud` });
     }
     case 'APROBADO':
       return ctx.tipoCompraId == null
-        ? g('Compras debe asignar el tipo de compra antes de enviar la RFQ.', 'Tipo de compra', { ruta: `${REQ} › Tipo de Compra` })
-        : g('Compras puede enviar la solicitud de cotización (RFQ) a los proveedores.', 'Envío de la RFQ', { ruta: `${SUM} › Cotizaciones`, pestana: 'RFQ' });
+        ? g('Compras debe asignar el tipo de compra y, con la Coord. de Planeación, verificar la solicitud.', 'Tipo de compra', { ruta: `${REQ} › Tipo de Compra` })
+        : g('Compras y la Coord. de Planeación e Insumos Médicos deben verificar la solicitud (existencias y homólogo).', 'Verificación', { ruta: `${SUM} › Revisión de solicitudes` });
+    case 'VERIFICADO':
+      return g('Verificada: Compras puede enviar la solicitud de cotización (RFQ) a los proveedores.', 'Envío de la RFQ', { ruta: `${SUM} › Cotizaciones`, pestana: 'RFQ' });
     case 'EN_COTIZACION':
       return g('Registra las ofertas de los proveedores invitados y cierra la recepción.', 'Registro de ofertas', { ruta: `${SUM} › Cotizaciones`, pestana: 'Ofertas' });
     case 'EN_VALIDACION_TECNICA':

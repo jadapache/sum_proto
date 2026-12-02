@@ -30,7 +30,7 @@ export interface Requerimiento {
   origen: OrigenRequerimiento;
   justificacion: string;
   impactoClinico: ImpactoClinico;
-  /** Estado oficial: Pendiente, En Revisión, Cotización, Enviado o Recibido (D-011). */
+  /** Estado oficial: Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orden de Compra o Recibido (D-014). */
   estado: EstadoFlujo;
   /** Paso interno dentro del estado (p. ej. comparativo, OC emitida). */
   etapa: Etapa;

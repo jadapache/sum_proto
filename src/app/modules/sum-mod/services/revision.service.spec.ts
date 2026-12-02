@@ -7,6 +7,7 @@ import { DatosRequerimiento, RequerimientoService } from './requerimiento.servic
 import { RevisionService } from './revision.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
+import { firmarTodas } from '../testing/firmas';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -33,10 +34,7 @@ describe('RevisionService (En Revisión, D-011)', () => {
     id = reqs.crear(datos).id;
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('junior');
-    await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia');
-    await flujo.decidir(id, 2, 'APROBAR'); // última firma → En Revisión
+    await firmarTodas(id); // última firma → Aprobado
     u.cambiar('compras');
   });
 
@@ -76,8 +74,16 @@ describe('RevisionService (En Revisión, D-011)', () => {
     expect(rev.cerrar(id, 'HOMOLOGO').etapa).toBe('EN_ORDEN_COMPRA');
   });
 
-  it('cotización no cambia el estado: sigue En Revisión para tipo de compra y RFQ', () => {
-    expect(rev.cerrar(id, 'COTIZACION').etapa).toBe('APROBADO');
+  it('cotización exige tipo de compra y la validación de Compras y de la Coordinación; entonces queda Verificada', () => {
+    expect(code(() => rev.cerrar(id, 'COTIZACION'))).toBe('VALIDACION'); // sin validaciones ni tipo de compra
+    rev.validar(id, 'EXISTENCIA', false);
+    reqs.asignarTipoCompra(id, 2);
+    expect(code(() => rev.cerrar(id, 'COTIZACION'))).toBe('VALIDACION'); // falta la Coordinación
+    u.cambiar('coordinacion');
+    rev.validar(id, 'EXISTENCIA', false);
+    u.cambiar('compras');
+    const r = rev.cerrar(id, 'COTIZACION');
+    expect(r).toMatchObject({ etapa: 'VERIFICADO', estado: 'VERIFICADO' });
   });
 
   it('solo Compras y la Coordinación validan; solo Compras cierra y confirma', () => {

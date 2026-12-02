@@ -16,6 +16,8 @@ import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { revisarOferta } from '../testing/revision-oferta';
+import { verificar } from '../testing/verificacion';
+import { firmarTodas } from '../testing/firmas';
 
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const pasado = new Date(Date.now() - 864e5 * 2).toISOString().slice(0, 10);
@@ -43,9 +45,9 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
     }).id;
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
+    await firmarTodas(id);
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, { proveedorId: 2, valorUnitario: 100, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });
     cot.cerrarOfertas(id);

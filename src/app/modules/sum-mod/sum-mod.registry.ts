@@ -4,7 +4,7 @@ import { FormDefinition } from '../../core/shell/form-registry';
 import { FILTROS_VACIOS } from './domain/bandeja';
 import { RequerimientoContextService } from './services/requerimiento-context.service';
 import { ConsultaSolicitudesComponent } from './pages/consulta-solicitudes/consulta-solicitudes.component';
-import { AprobacionesNivel1Component, AprobacionesNivel2Component } from './pages/aprobaciones/aprobaciones.variantes';
+import { AprobacionesSolicitudComponent } from './pages/aprobaciones/aprobaciones.variantes';
 import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-recepcion.component';
 import { ActualizaProductosComponent } from './pages/actualiza-productos/actualiza-productos.component';
 import { OrdenCompraComponent } from './pages/orden-compra/orden-compra.component';
@@ -40,17 +40,10 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
     width: 1100,
     height: 640
   },
-  mnu_sum_proc_soli_vsol: {
-    id: 'mnu_sum_proc_soli_vsol',
-    title: 'Visto bueno',
-    component: AprobacionesNivel1Component,
-    width: 1100,
-    height: 640
-  },
   mnu_sum_proc_soli_asol: {
     id: 'mnu_sum_proc_soli_asol',
     title: 'Aprobar solicitud',
-    component: AprobacionesNivel2Component,
+    component: AprobacionesSolicitudComponent,
     width: 1100,
     height: 640
   }

@@ -42,7 +42,7 @@ const LADO_COMPRAS: readonly ActorId[] = ['ACT-05', 'ACT-10'];
 const COORDINACION: ActorId = 'ACT-11';
 
 /**
- * En Revisión (D-011): Compras valida existencias con la Coord. de Planeación e Insumos Médicos, confirma con el
+ * Aprobado → Verificado (D-014): Compras valida existencias con la Coord. de Planeación e Insumos Médicos, confirma con el
  * servicio y decide la salida: existencias (Recibido), homólogo (Enviado) o cotización.
  */
 @Injectable({ providedIn: 'root' })
@@ -52,7 +52,7 @@ export class RevisionService {
   private readonly _registros = signal<RevisionRegistro[]>(leerJson<RevisionRegistro[]>(CLAVE, []));
   readonly registros = this._registros.asReadonly();
 
-  /** Solicitudes en En Revisión (equivale a APROBADO sin tipo de compra ni RFQ). */
+  /** Solicitudes Aprobadas por verificar (etapa APROBADO). */
   enRevision(): Requerimiento[] {
     return this.reqs.activas().filter((r) => r.etapa === 'APROBADO');
   }
@@ -96,13 +96,30 @@ export class RevisionService {
 
   /**
    * Cierra la revisión por una de las tres salidas. Existencias → Recibido; homólogo → Enviado (orden de compra);
-   * cotización → queda listo para tipo de compra y RFQ (no cambia de estado aquí).
+   * cotización → Verificado (exige validación de Compras y de Coordinación, y el tipo de compra asignado).
    */
   cerrar(id: string, camino: CaminoRevision): Requerimiento {
     this.exigirCompras();
     this.exigirEnRevision(id);
     if (camino === 'COTIZACION') {
-      return this.reqs.obtener(id);
+      const reg = this.registroDe(id);
+      const falta: string[] = [];
+      if (!reg.validaciones.some((v) => LADO_COMPRAS.includes(v.actor))) falta.push('la validación de Compras');
+      if (!reg.validaciones.some((v) => v.actor === COORDINACION)) falta.push('la validación de la Coord. de Planeación e Insumos Médicos');
+      if (this.reqs.obtener(id).tipoCompraId == null) falta.push('el tipo de compra (Requisiciones › Tipo de Compra)');
+      if (falta.length) throw new ServicioError('VALIDACION', `Para verificar la solicitud falta: ${falta.join('; ')}.`);
+      const lado = (ok: (a: ActorId) => boolean) => reg.validaciones.some((v) => ok(v.actor));
+      return this.reqs.aplicar(
+        id,
+        'verificar',
+        {
+          verificadoCompras: lado((a) => LADO_COMPRAS.includes(a)),
+          verificadoCoordinacion: lado((a) => a === COORDINACION),
+          tipoCompraId: this.reqs.obtener(id).tipoCompraId ?? null
+        },
+        undefined,
+        { camino }
+      );
     }
     const tipo: TipoValidacion = camino;
     const reg = this.registroDe(id);
@@ -144,7 +161,7 @@ export class RevisionService {
 
   private exigirEnRevision(id: string): void {
     if (this.reqs.obtener(id).etapa !== 'APROBADO' || this.reqs.obtener(id).cancelacion) {
-      throw new ServicioError('ESTADO_INVALIDO', 'La solicitud no está En Revisión.');
+      throw new ServicioError('ESTADO_INVALIDO', 'La solicitud no está Aprobada por verificar.');
     }
   }
 }

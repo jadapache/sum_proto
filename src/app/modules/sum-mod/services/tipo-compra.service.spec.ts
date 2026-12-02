@@ -8,6 +8,7 @@ import { InventarioService } from './inventario.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
+import { firmarTodas } from '../testing/firmas';
 
 const datos = (productoId: number, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -26,17 +27,17 @@ describe('Tipo de compra (TEST-040, RULE-030)', () => {
     reqs = TestBed.inject(RequerimientoService); u = TestBed.inject(UsuarioService);
     id = reqs.crear(datos(1003, 2)).id; reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
-    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
+    await firmarTodas(id);
   });
 
-  it('RFQ sin tipo de compra → TIPO_COMPRA_REQUERIDO; con tipo asignado por Compras → EN_COTIZACION', async () => {
+  it('Verificar sin tipo de compra → VALIDACION; con tipo asignado por Compras → EN_COTIZACION', async () => {
     u.cambiar('compras');
     expect(reqs.obtener(id).etapa).toBe('APROBADO');
-    expect(await code(() => reqs.aplicar(id, 'enviarRFQ', { rfqValida: true, tipoCompraId: reqs.obtener(id).tipoCompraId }))).toBe('TIPO_COMPRA_REQUERIDO');
+    expect(await code(() => reqs.aplicar(id, 'verificar', { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: reqs.obtener(id).tipoCompraId }))).toBe('VALIDACION');
     const a = reqs.asignarTipoCompra(id, 2);
     expect(a.tipoCompraId).toBe(2);
     expect(a.etapa).toBe('APROBADO');
+    reqs.aplicar(id, 'verificar', { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: a.tipoCompraId });
     expect(reqs.aplicar(id, 'enviarRFQ', { rfqValida: true, tipoCompraId: a.tipoCompraId }).etapa).toBe('EN_COTIZACION');
   });
 

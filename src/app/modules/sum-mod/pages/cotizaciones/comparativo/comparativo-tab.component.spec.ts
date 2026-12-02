@@ -7,6 +7,8 @@ import { DemoService } from '../../../services/demo.service';
 import { DatosRequerimiento, RequerimientoService } from '../../../services/requerimiento.service';
 import { UsuarioService } from '../../../services/usuario.service';
 import { ComparativoTabComponent } from './comparativo-tab.component';
+import { verificar } from '../../../testing/verificacion';
+import { firmarTodas } from '../../../testing/firmas';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -33,9 +35,9 @@ describe('ComparativoTabComponent (revisión de la oferta, D-011)', () => {
     reqs = TestBed.inject(RequerimientoService); u = TestBed.inject(UsuarioService);
     const cot = TestBed.inject(CotizacionService), flujo = TestBed.inject(AprobacionFlujoService);
     id = reqs.crear(datos).id; reqs.enviar(id);
-    u.cambiar('junior'); await flujo.decidir(id, 1, 'APROBAR');
-    u.cambiar('gerencia'); await flujo.decidir(id, 2, 'APROBAR');
+    await firmarTodas(id);
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    verificar(id);
     await cot.enviarRfq(id, [1, 2]);
     await cot.registrarOferta(id, oferta(1, 120));
     await cot.registrarOferta(id, oferta(2, 100));

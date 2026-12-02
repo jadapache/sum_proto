@@ -17,8 +17,8 @@ Recorrido reproducible del prototipo de punta a punta. Todo corre en el navegado
 | # | Rol | Opción del menú | Acción | Resultado esperado |
 |---|---|---|---|---|
 | 1 | Servicio solicitante | Suministros › Crear solicitud | Completar los campos obligatorios con un **insumo no codificado** (por descripción, p. ej. «Catéter de prueba»), cantidad 10. Enviar. | REQ-ID `REQ-AAAA-NNNNN`; queda **Pendiente** (firmas). |
-| 2 | Profesional Junior CDA | Suministros › Visto bueno solicitudes | Abrir la solicitud → Aprobar. | Pasa al nivel 2 (Gerencia). |
-| 3 | Gerencia | Suministros › Aprobar solicitud | Aprobar. | `APROBADO`. |
+| 2 | Especialista, Jefe del Servicio, Gerencia y Analista Junior de Calidad (en este orden) | Suministros › Aprobar solicitud | Con cada rol, abrir la solicitud → Aprobar. | Tras la cuarta firma queda `APROBADO`. |
+| 3 | Profesional Junior de Compras | Suministros › Solicitudes por verificar | Con las cuatro firmas, inicia la validación de existencias/homólogo (ver paso siguiente). | La solicitud sigue `APROBADO` hasta verificarla. |
 | 4 | Compras | Requisiciones › Tipo de Compra | Asignar un tipo de compra (catálogo provisional). | El tipo queda asignado; sin él la RFQ se bloquea (`TIPO_COMPRA_REQUERIDO`). |
 | 5 | Compras | Suministros › Cotizaciones › **RFQ** | Elegir los 3 proveedores → Enviar RFQ. | `EN_COTIZACION`; 3 correos simulados. |
 | 5b | Compras | Cotizaciones › **Ofertas** | Registrar una oferta por proveedor, p. ej. valor unitario 120, 100 y 110. Probar el proveedor «no invitado» (`PROVEEDOR_NO_INVITADO`) y **Cerrar ofertas** antes de registrar (`SIN_OFERTAS`). Luego Cerrar ofertas. | Insumo nuevo → `EN_VALIDACION_TECNICA`. |
@@ -36,15 +36,15 @@ Recorrido reproducible del prototipo de punta a punta. Todo corre en el navegado
 ## Recorrido B — Insumo existente y bloqueo por duplicidad
 
 1. **Servicio solicitante**: crear una solicitud de *Sutura Vicryl 3-0* para la sede HIC (la existencia sembrada está en ICV) y enviarla → aprobación.
-2. Repetir aprobaciones (CDA, Gerencia), tipo de compra, RFQ, oferta, cierre de ofertas (va directo a `EN_COMPARATIVO`, sin validación técnica) y adjudicar la oferta de menor valor.
+2. Repetir las cuatro firmas, tipo de compra, RFQ, oferta, cierre de ofertas (va directo a `EN_COMPARATIVO`, sin validación técnica) y adjudicar la oferta de menor valor.
 3. **Compras**: Actualiza productos → Continuar (asocia el proveedor, `EN_ORDEN_COMPRA`).
 4. **Compras**: Orden de compra → Preparar → Emitir con sede **HIC**: se muestra el **modal de OC duplicada** (`OC-DEMO-0150`, «Proveedor Demo C», 60 pendientes). Cambiar la sede de entrega a **ICV** y emitir.
 
 ## Recorrido C — Existencias o homólogo (sin cotización)
 
-1. **Servicio solicitante**: solicitar un insumo (p. ej. *Guantes de nitrilo talla M*) y completar las firmas (Profesional Junior de Compras y Gerencia) → En Revisión.
-2. **Compras** y **Coord. de Planeación e Insumos Médicos**: validar existencias; Compras registra la confirmación del servicio (puede ser por WhatsApp, con nota) → cierra por existencias (Recibido).
-3. Si no hay existencia pero hay homólogo: validarlo igual y cerrar por homólogo → Orden de compra, con proveedor y valor definidos por Compras (sin cotización ni adjudicación) → Enviado.
+1. **Servicio solicitante**: solicitar un insumo (p. ej. *Guantes de nitrilo talla M*) y completar las cuatro firmas (Especialista, Jefe del Servicio, Gerencia y Analista Junior de Calidad) → Aprobado.
+2. **Compras** y **Coord. de Planeación e Insumos Médicos**: validar existencias; Compras registra la confirmación del servicio (puede ser por WhatsApp, con nota) → cierra por existencias (Recibido). Para cotizar, además asigna el tipo de compra (Requisiciones) y elige «Cotizar»: la solicitud queda Verificada y solo entonces se envía la RFQ.
+3. Si no hay existencia pero hay homólogo: validarlo igual y cerrar por homólogo → Orden de compra, con proveedor y valor definidos por Compras (sin cotización ni adjudicación) → Orden de Compra.
 
 ## Recorrido D — Cancelación (opcional)
 

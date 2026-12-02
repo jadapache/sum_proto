@@ -53,7 +53,10 @@ export abstract class AprobacionesBase {
   readonly usuarios = inject(UsuarioService);
   readonly ctx = inject(RequerimientoContextService);
 
-  abstract readonly nivel: number;
+  /** Nivel de firma del rol actual (D-014); sin nivel, el rol solo consulta. */
+  get nivel(): number | null {
+    return this.config.niveles().find((n) => n.activo && n.rol === this.usuarios.actor())?.nivel ?? null;
+  }
   abstract readonly titulo: string;
   abstract readonly breadcrumb: string;
 
@@ -64,15 +67,15 @@ export abstract class AprobacionesBase {
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   readonly procesando = signal(false);
 
-  readonly cfg = computed(() => this.config.niveles().find((n) => n.nivel === this.nivel));
-  readonly activo = computed(() => !!this.cfg()?.activo);
-  readonly rolRequerido = computed(() => {
-    const rol = this.cfg()?.rol;
-    return rol ? ACTOR_NOMBRE[rol as keyof typeof ACTOR_NOMBRE] ?? rol : '';
-  });
-  readonly puedeFirmar = computed(() => this.activo() && this.cfg()!.rol === this.usuarios.actor());
-  /** Gerencia (nivel 2) también atiende la pestaña Sobrecosto. */
-  readonly tieneSobrecosto = computed(() => this.nivel === 2);
+  readonly activo = computed(() => this.config.niveles().some((n) => n.activo));
+  /** Firmantes en orden (D-014), para el aviso de solo lectura. */
+  readonly rolRequerido = computed(() =>
+    this.config.niveles().filter((n) => n.activo).sort((a, b) => a.nivel - b.nivel)
+      .map((n) => ACTOR_NOMBRE[n.rol as keyof typeof ACTOR_NOMBRE] ?? n.rol).join(', ')
+  );
+  readonly puedeFirmar = computed(() => this.nivel !== null);
+  /** Gerencia también atiende la pestaña Sobrecosto; el resto la ve en solo lectura. */
+  readonly tieneSobrecosto = computed(() => true);
 
   readonly pendientes = computed<FilaAprobacion[]>(() => this.filas(this.flujo.pendientes(this.nivel)));
   readonly sobrecostos = computed<FilaAprobacion[]>(() => this.filas(this.flujo.pendientesSobrecosto()));
@@ -168,7 +171,7 @@ export abstract class AprobacionesBase {
       const num = this.reqs.obtener(m.id).numero;
       const r = m.sobrecosto
         ? await this.flujo.decidirSobrecosto(m.id, m.accion as 'APROBAR' | 'RECHAZAR', this.observacion())
-        : await this.flujo.decidir(m.id, this.nivel, 'APROBAR', this.observacion());
+        : await this.flujo.decidir(m.id, this.nivel ?? 0, 'APROBAR', this.observacion());
       this.mensaje.set({ tipo: 'ok', texto: `${num}: ${VERBO[m.accion]} registrado. Estado: ${etiquetaEstado(r.estado, !!r.cancelacion)}.` });
       this.seleccionId.set(null);
       this.modal.set(null);

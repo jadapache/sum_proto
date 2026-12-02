@@ -1,7 +1,7 @@
 import { ActorId, Etapa } from '../models/enums';
 
 /**
- * Etapas del requerimiento (A17 TR-01..26 adaptadas a D-011): pasos internos dentro de los cinco estados
+ * Etapas del requerimiento (A17 TR-01..26 adaptadas a D-011): pasos internos dentro de los siete estados
  * oficiales de `flujo-compras.ts`. La cancelación no es una etapa: conserva la etapa y marca el cierre.
  * Lógica pura: no persiste ni tiene efectos; los servicios aplican el resultado y registran
  * el evento de trazabilidad (RULE-023) y el documento de expediente (RULE-027).
@@ -13,6 +13,7 @@ export type EventoRequerimiento =
   | 'stockEvaluado'
   | 'aprobar'
   | 'asignarTipoCompra'
+  | 'verificar'
   | 'confirmarExistencia'
   | 'confirmarHomologo'
   | 'enviarRFQ'
@@ -42,7 +43,7 @@ export interface ContextoTransicion {
   nivelesActivos?: readonly number[];
   // TR-02b/17: motivo/observación obligatorios
   motivo?: string;
-  // TR-10b/10c (En Revisión, D-011): validado por Compras y Coord. de Planeación, confirmado por el servicio
+  // TR-10b/10c (Aprobado, D-011): validado por Compras y Coord. de Planeación, confirmado por el servicio
   existenciaValidada?: boolean;
   homologoValidado?: boolean;
   servicioConfirmo?: boolean;
@@ -50,6 +51,9 @@ export interface ContextoTransicion {
   tipoCompraId?: number | null;
   // TR-10 (RULE-005, RULE-006, RULE-030)
   rfqValida?: boolean;
+  /** `verificar` (WI-021): validación de Compras y de la Coord. de Planeación e Insumos Médicos. */
+  verificadoCompras?: boolean;
+  verificadoCoordinacion?: boolean;
   // TR-11/12
   cantidadOfertas?: number;
   esInsumoNuevo?: boolean;
@@ -118,7 +122,7 @@ interface DefTransicion {
 const conTexto = (s?: string): boolean => !!s && s.trim().length > 0;
 const SIEMPRE = (): boolean => true;
 
-const NIVELES_POR_DEFECTO: readonly number[] = [1, 2];
+const NIVELES_POR_DEFECTO: readonly number[] = [1, 2, 3, 4];
 
 function siguienteNivel(ctx: ContextoTransicion): number | null {
   const niveles = [...(ctx.nivelesActivos ?? NIVELES_POR_DEFECTO)].sort((a, b) => a - b);
@@ -131,27 +135,29 @@ const TRANSICIONES: readonly DefTransicion[] = [
   { id: 'TR-01', origen: ['BORRADOR'], evento: 'enviar', condicion: (c) => c.datosCompletos === true, destino: 'ENVIADO', actor: ['ACT-01'] },
   // D-011: solo el Servicio cancela (marca de cierre) antes de emitir la OC; fuera de Borrador exige motivo. Nunca se rechaza ni se devuelve.
   { id: 'TR-02', origen: ['BORRADOR'], evento: 'cancelar', condicion: SIEMPRE, destino: null, actor: ['ACT-01'] },
-  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION', 'APROBADO', 'EN_COTIZACION', 'EN_VALIDACION_TECNICA', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: null, actor: ['ACT-01'] },
+  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION', 'APROBADO', 'VERIFICADO', 'EN_COTIZACION', 'EN_VALIDACION_TECNICA', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: null, actor: ['ACT-01'] },
   {
     id: 'TR-04', origen: ['ENVIADO'], evento: 'stockEvaluado',
-    condicion: SIEMPRE, // D-011: el stock ya no desvía a Despacho; Compras valida existencias en En Revisión.
+    condicion: SIEMPRE, // D-011: el stock ya no desvía a Despacho; Compras valida existencias en Aprobado.
     destino: 'PENDIENTE_APROBACION', actor: ['ACT-08']
   },
   {
     id: 'TR-06', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) !== null,
-    destino: 'PENDIENTE_APROBACION', actor: ['ACT-10']
+    destino: 'PENDIENTE_APROBACION', actor: ['ACT-12', 'ACT-13', 'ACT-04']
   },
   {
     id: 'TR-07', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) === null,
-    destino: 'APROBADO', actor: ['ACT-04']
+    destino: 'APROBADO', actor: ['ACT-14']
   },
   { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05', 'ACT-10'] },
-  // En Revisión (APROBADO): existencias confirmadas → atendida; homólogo confirmado → orden de compra.
+  // Aprobado: existencias confirmadas → atendida; homólogo confirmado → orden de compra.
   { id: 'TR-10b', origen: ['APROBADO'], evento: 'confirmarExistencia', condicion: (c) => c.existenciaValidada === true && c.servicioConfirmo === true, destino: 'ATENDIDO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
   { id: 'TR-10c', origen: ['APROBADO'], evento: 'confirmarHomologo', condicion: (c) => c.homologoValidado === true && c.servicioConfirmo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
-  { id: 'TR-10', origen: ['APROBADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05', 'ACT-10'] },
+  // WI-021: Verificado = Compras y Coordinación validaron (con tipo de compra asignado); solo entonces se cotiza.
+  { id: 'TR-10d', origen: ['APROBADO'], evento: 'verificar', condicion: (c) => c.verificadoCompras === true && c.verificadoCoordinacion === true && c.tipoCompraId != null, destino: 'VERIFICADO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
+  { id: 'TR-10', origen: ['VERIFICADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05', 'ACT-10'] },
   {
     id: 'TR-11', origen: ['EN_COTIZACION'], evento: 'cerrarRecepcionOfertas',
     condicion: (c) => (c.cantidadOfertas ?? 0) >= 1 && c.esInsumoNuevo === true,
@@ -257,10 +263,13 @@ export class EtapasRequerimiento {
       case 'BORRADOR': return ['ACT-01'];
       case 'ENVIADO': return ['ACT-08'];
       case 'PENDIENTE_APROBACION':
-        // Nivel 1 = Visto bueno CDA; nivel 2 = Gerencia (D-005).
-        if (nivelAprobacion === 2) return ['ACT-04'];
-        return ['ACT-10'];
+        // D-014: 1 Especialista, 2 Jefe del Servicio, 3 Gerencia, 4 Analista Junior de Calidad.
+        if (nivelAprobacion === 2) return ['ACT-13'];
+        if (nivelAprobacion === 3) return ['ACT-04'];
+        if (nivelAprobacion === 4) return ['ACT-14'];
+        return ['ACT-12'];
       case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
+      case 'VERIFICADO': return ['ACT-05', 'ACT-10'];
       case 'EN_COTIZACION': return ['ACT-05', 'ACT-10'];
       case 'EN_VALIDACION_TECNICA': return ['ACT-05', 'ACT-10', 'ACT-01'];
       case 'EN_COMPARATIVO': return ['ACT-05', 'ACT-10', 'ACT-11', 'ACT-12'];

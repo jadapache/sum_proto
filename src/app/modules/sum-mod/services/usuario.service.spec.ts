@@ -18,7 +18,7 @@ describe('UsuarioService (rol simulado)', () => {
 
   it('hay un usuario demo por actor', () => {
     const u = TestBed.inject(UsuarioService);
-    expect(u.usuarios.map((x) => x.actor)).toEqual(['ACT-01', 'ACT-02', 'ACT-04', 'ACT-05', 'ACT-10', 'ACT-11', 'ACT-12']);
+    expect(u.usuarios.map((x) => x.actor)).toEqual(['ACT-01', 'ACT-02', 'ACT-04', 'ACT-05', 'ACT-10', 'ACT-11', 'ACT-12', 'ACT-13', 'ACT-14']);
   });
 
   it('cambiar actualiza el actor y el usuario actual', () => {
@@ -52,9 +52,9 @@ describe('UsuarioService (rol simulado)', () => {
     expect(TestBed.inject(UsuarioService).actor()).toBe('ACT-01');
   });
 
-  it('solo el servicio solicitante tiene ubicación asignada (RULE-025)', () => {
+  it('solo el servicio solicitante y su jefe tienen ubicación asignada (RULE-025)', () => {
     const u = TestBed.inject(UsuarioService);
     expect(u.usuarios.find((x) => x.actor === 'ACT-01')?.ubicacionId).not.toBeNull();
-    expect(u.usuarios.filter((x) => x.actor !== 'ACT-01').every((x) => x.ubicacionId === null)).toBe(true);
+    expect(u.usuarios.filter((x) => x.actor !== 'ACT-01' && x.actor !== 'ACT-13').every((x) => x.ubicacionId === null)).toBe(true); // el Jefe del Servicio también ve solo su ubicación
   });
 });

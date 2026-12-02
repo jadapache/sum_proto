@@ -72,10 +72,10 @@ describe('ExpedienteService', () => {
     reqs.enviar(r.id);
     const e = exp.encabezado(reqs.obtener(r.id), Date.now() + 3_600_000);
     expect(e.etapaActual).toBe('PENDIENTE_APROBACION');
-    expect(e.actorPendienteNombre).toBe('Profesional Junior de Compras');
+    expect(e.actorPendienteNombre).toBe('Especialista');
     expect(e.tiempoEnEtapaMs).toBeGreaterThanOrEqual(3_600_000 - 5);
     reqs.aplicar(r.id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
-    expect(exp.encabezado(reqs.obtener(r.id)).actorPendienteNombre).toBe('Gerencia');
+    expect(exp.encabezado(reqs.obtener(r.id)).actorPendienteNombre).toBe('Jefe del Servicio');
   });
 
   it('TEST-035 / RULE-025: todos los actores internos ven; el solicitante solo su ubicación', () => {
