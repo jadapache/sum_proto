@@ -49,7 +49,6 @@
           </div>
 
           <div data-testid="grid-lineas">
-            <datalist id="lista-presentaciones">@for (pr of presentaciones; track pr.id) { <option [value]="pr.nombre"></option> }</datalist>
             <table class="grid-items editable">
               <thead>
                 <tr>
@@ -108,9 +107,20 @@
                       <input type="number" min="1" data-testid="cantidad" [class.invalido]="marca(l, 'cantidad')"
                         [value]="l.cantidad ?? ''" (focus)="activar(i)" (input)="onCantidad(i, $event)" />
                     </td>
-                    <td>
-                      <input type="text" list="lista-presentaciones" data-testid="presentacion" placeholder="Presentación" autocomplete="off"
-                        [value]="nombrePresentacion(l.presentacionId)" (focus)="activar(i)" (change)="onPresentacion(i, $event)" />
+                    <td class="celda-producto">
+                      <input type="text" autocomplete="off" data-testid="presentacion" [placeholder]="nombrePresentacion(l.presentacionId)"
+                        [value]="presAbierta() === i ? presQuery() : nombrePresentacion(l.presentacionId)"
+                        (focus)="activar(i); abrirPresentacion(i)" (input)="onPresQuery($event)" (blur)="cerrarPresentacion()" />
+                      @if (presAbierta() === i) {
+                        <div class="resultados res-pres" data-testid="resultados-presentacion" (mousedown)="$event.preventDefault()">
+                          <div class="res-fila res-cab"><span>Presentación</span></div>
+                          @for (pr of presentacionesFiltradas(); track pr.id) {
+                            <button type="button" class="res-fila" (click)="elegirPresentacion(i, pr.id)"><span>{{ pr.nombre }}</span></button>
+                          } @empty {
+                            <p class="vacio">Sin resultados.</p>
+                          }
+                        </div>
+                      }
                     </td>
                     @for (ff of formasFacturacion; track ff.id) {
                       <td class="c" [class.celda-invalida]="marca(l, 'formaFacturacion')">

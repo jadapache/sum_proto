@@ -64,3 +64,6 @@ button.peq { height: 26px; padding: 0 10px; }
 .grid-items.editable th { font-size: 11px; }
 .grid-items.editable th.col-cant, .grid-items.editable td input[data-testid="cantidad"] { width: 64px; }
 .grid-items.editable input[data-testid="presentacion"] { width: 110px; }
+.res-pres { min-width: 170px; }
+.res-pres .res-fila { grid-template-columns: 1fr; }
+.grid-items.editable input[data-testid="cantidad-mensual"] { width: 64px; }

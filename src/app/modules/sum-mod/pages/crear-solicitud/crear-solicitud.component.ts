@@ -209,15 +209,29 @@ export class CrearSolicitudComponent {
     this.actualizarLinea(i, { cantidad: v === '' ? null : Number(v) });
   }
 
-  onPresentacion(i: number, e: Event): void {
-    const input = e.target as HTMLInputElement;
-    const q = input.value.trim().toLowerCase();
-    const p = this.presentaciones.find((x) => x.nombre.toLowerCase() === q);
-    if (!p) {
-      input.value = this.nombrePresentacion(this.form().lineas[i].presentacionId);
-      return;
-    }
-    this.actualizarLinea(i, { presentacionId: p.id });
+  readonly presAbierta = signal<number | null>(null);
+  readonly presQuery = signal('');
+  readonly presentacionesFiltradas = computed(() => {
+    const q = this.presQuery().trim().toLowerCase();
+    return q ? this.presentaciones.filter((p) => p.nombre.toLowerCase().includes(q)) : this.presentaciones;
+  });
+
+  abrirPresentacion(i: number): void {
+    this.presQuery.set('');
+    this.presAbierta.set(i);
+  }
+
+  cerrarPresentacion(): void {
+    this.presAbierta.set(null);
+  }
+
+  onPresQuery(e: Event): void {
+    this.presQuery.set((e.target as HTMLInputElement).value);
+  }
+
+  elegirPresentacion(i: number, id: number): void {
+    this.actualizarLinea(i, { presentacionId: id });
+    this.presAbierta.set(null);
   }
 
   onNuevo(i: number, e: Event): void {
