@@ -48,7 +48,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
       u.cambiar('solicitante'); await vt.decidirAval(id, 'OTORGAR', 'Conforme');
       u.cambiar('compras');
     }
-    if (reqs.obtener(id).estado === 'EN_COMPARATIVO') {
+    if (reqs.obtener(id).etapa === 'EN_COMPARATIVO') {
       revisarOferta(id, o.id);
       await comp.seleccionar(id, o.id);
     }
@@ -64,15 +64,15 @@ describe('CatalogacionService (TEST-020..023)', () => {
 
   it('insumo nuevo adjudicado → continuar lo pasa a EN_CATALOGACION (TR-18)', async () => {
     const id = await adjudicado(null);
-    expect(reqs.obtener(id).estado).toBe('ADJUDICADO');
-    expect(cat.continuar(id).estado).toBe('EN_CATALOGACION');
+    expect(reqs.obtener(id).etapa).toBe('ADJUDICADO');
+    expect(cat.continuar(id).etapa).toBe('EN_CATALOGACION');
   });
 
   it('crea código: producto activo en 4 sedes + proveedor + EN_ORDEN_COMPRA + expediente (TEST-020)', async () => {
     const id = await adjudicado(null); cat.continuar(id);
     u.cambiar('compras');
     const p = await cat.crearCodigo(id, datos());
-    expect(reqs.obtener(id).estado).toBe('EN_ORDEN_COMPRA');
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     expect(cat.sedesDe(p.id).map((s) => s.sedeId).sort()).toEqual(['COM', 'HIC', 'ICV', 'IMAP']);
     expect(cat.sedesDe(p.id).every((s) => s.activo)).toBe(true);
     expect(cat.proveedoresDe(p.id).map((x) => x.proveedorId)).toEqual([2]);
@@ -87,7 +87,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
     // Simula pérdida de soportes sanitarios y aval
     TestBed.inject(ValidacionTecnicaService).restablecer();
     expect(await code(() => cat.crearCodigo(id, datos()))).toBe('PRECONDICION_NO_CUMPLIDA');
-    expect(reqs.obtener(id).estado).toBe('EN_CATALOGACION');
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION');
     expect(cat.productos()).toHaveLength(0);
   });
 
@@ -101,7 +101,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
     expect(await code(() => cat.crearCodigo(b, datos({ codigo: 'INS-9002' })))).toBe('CODIGO_DUPLICADO'); // mismo código de barras
     expect(await code(() => cat.crearCodigo(b, datos({ codigo: 'ins-0001', codigoBarras: null })))).toBe('CODIGO_DUPLICADO'); // existente en el catálogo
     try { await cat.crearCodigo(b, datos({ codigoBarras: null })); } catch (e) { expect((e as ServicioError).message).toContain('Insumo nuevo'); }
-    expect(reqs.obtener(b).estado).toBe('EN_CATALOGACION');
+    expect(reqs.obtener(b).etapa).toBe('EN_CATALOGACION');
   });
 
   it('falla en una sede → rollback total (TEST-022)', async () => {
@@ -117,15 +117,15 @@ describe('CatalogacionService (TEST-020..023)', () => {
     expect(cat.productos()).toHaveLength(0);
     expect(cat.sedes()).toHaveLength(0);
     expect(cat.proveedores()).toHaveLength(0);
-    expect(reqs.obtener(id).estado).toBe('EN_CATALOGACION');
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION');
     expect(localStorage.getItem('sum.catalogacion.productos.v1')).toBeNull();
   });
 
   it('insumo existente: continuar asocia el proveedor adjudicado → EN_ORDEN_COMPRA (TEST-023)', async () => {
     const id = await adjudicado(1003);
-    expect(reqs.obtener(id).estado).toBe('ADJUDICADO');
+    expect(reqs.obtener(id).etapa).toBe('ADJUDICADO');
     const r = cat.continuar(id);
-    expect(r.estado).toBe('EN_ORDEN_COMPRA');
+    expect(r.etapa).toBe('EN_ORDEN_COMPRA');
     expect(cat.proveedoresDe(1003).map((p) => p.proveedorId)).toEqual([2]);
   });
 

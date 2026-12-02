@@ -54,7 +54,7 @@ describe('RevisionService (En Revisión, D-011)', () => {
     expect(code(() => rev.cerrar(id, 'EXISTENCIA'))).toBe('VALIDACION'); // falta el servicio
     expect(code(() => rev.confirmarServicio(id, 'WHATSAPP', ' '))).toBe('OBSERVACION_REQUERIDA');
     rev.confirmarServicio(id, 'WHATSAPP', 'Servicio confirma por WhatsApp');
-    expect(rev.cerrar(id, 'EXISTENCIA').estado).toBe('ATENDIDO'); // Recibido
+    expect(rev.cerrar(id, 'EXISTENCIA').etapa).toBe('ATENDIDO'); // Recibido
   });
 
   it('una validación «No hay» de la Coordinación impide cerrar por existencias', () => {
@@ -73,11 +73,11 @@ describe('RevisionService (En Revisión, D-011)', () => {
     rev.validar(id, 'HOMOLOGO', true);
     u.cambiar('junior');
     rev.confirmarServicio(id, 'TELEFONO', 'Servicio acepta el homólogo');
-    expect(rev.cerrar(id, 'HOMOLOGO').estado).toBe('EN_ORDEN_COMPRA');
+    expect(rev.cerrar(id, 'HOMOLOGO').etapa).toBe('EN_ORDEN_COMPRA');
   });
 
   it('cotización no cambia el estado: sigue En Revisión para tipo de compra y RFQ', () => {
-    expect(rev.cerrar(id, 'COTIZACION').estado).toBe('APROBADO');
+    expect(rev.cerrar(id, 'COTIZACION').etapa).toBe('APROBADO');
   });
 
   it('solo Compras y la Coordinación validan; solo Compras cierra y confirma', () => {

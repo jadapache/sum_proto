@@ -36,7 +36,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     f.detectChanges();
     const res = q('[data-testid="resultado-envio"]')!;
     expect(res.textContent).toMatch(/REQ-\d{4}-00001/);
-    expect(res.textContent).toContain('PENDIENTE_APROBACION');
+    expect(res.textContent).toContain('Pendiente');
     expect(res.textContent).toContain('Pendiente');
     expect(q('app-stock-panel')).toBeTruthy();
     // RULE-027: el formulario quedó en el expediente
@@ -59,7 +59,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
   it('TEST-004: sin existencia → PENDIENTE_APROBACION', async () => {
     llenar(1003, 2);
     await c.enviar();
-    expect(c.resultado()!.requerimiento.estado).toBe('PENDIENTE_APROBACION');
+    expect(c.resultado()!.requerimiento.etapa).toBe('PENDIENTE_APROBACION');
     expect(c.resultado()!.ruta).toBe('APROBACION');
   });
 
@@ -67,7 +67,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     llenar(1002, 100); // existencia 40
     await c.enviar();
     f.detectChanges();
-    expect(c.resultado()!.requerimiento.estado).toBe('PENDIENTE_APROBACION');
+    expect(c.resultado()!.requerimiento.etapa).toBe('PENDIENTE_APROBACION');
     expect(q('[data-testid="resultado-envio"]')!.textContent).toContain('40');
   });
 
@@ -91,7 +91,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     click('[data-testid="btn-borrador"]');
     const svc = TestBed.inject(RequerimientoService);
     expect(svc.lista()).toHaveLength(1);
-    expect(svc.lista()[0].estado).toBe('BORRADOR');
+    expect(svc.lista()[0].etapa).toBe('BORRADOR');
     c.set({ cantidad: 7 });
     click('[data-testid="btn-borrador"]');
     expect(svc.lista()).toHaveLength(1);
@@ -102,7 +102,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     llenar(1001, 5);
     c.guardarBorrador();
     c.cancelar();
-    expect(TestBed.inject(RequerimientoService).lista()[0].estado).toBe('CANCELADO');
+    expect(TestBed.inject(RequerimientoService).lista()[0].cancelacion).not.toBeNull();
   });
 
   it('solo el Servicio solicitante puede actuar (UI y servicio)', () => {

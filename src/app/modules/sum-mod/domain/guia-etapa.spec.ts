@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ESTADOS_REQUERIMIENTO, ESTADOS_TERMINALES } from '../models/enums';
+import { ETAPAS, ETAPAS_TERMINALES } from '../models/enums';
 import { guiaEtapa } from './guia-etapa';
 
-const ctx = { tipoCompraId: null, nivelAprobacionActual: null, devuelto: false };
+const ctx = { tipoCompraId: null, nivelAprobacionActual: null, cancelada: false };
 
 describe('guiaEtapa (mensajes guía entre etapas)', () => {
   it('cubre todos los estados con mensaje y siguiente etapa', () => {
-    for (const e of ESTADOS_REQUERIMIENTO) {
+    for (const e of ETAPAS) {
       const g = guiaEtapa(e, ctx);
       expect(g.mensaje.length, e).toBeGreaterThan(10);
       expect(g.siguiente.length, e).toBeGreaterThan(0);
@@ -14,7 +14,7 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
   });
 
   it('los estados terminales muestran cierre, sin opción de menú ni actor', () => {
-    for (const e of ESTADOS_TERMINALES) {
+    for (const e of ETAPAS_TERMINALES) {
       const g = guiaEtapa(e, ctx);
       expect(g.cierre, e).toBe(true);
       expect(g.opcion, e).toBeNull();
@@ -23,7 +23,7 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
   });
 
   it('los estados no terminales indican la opción del menú, salvo cuando actúa el sistema', () => {
-    for (const e of ESTADOS_REQUERIMIENTO.filter((x) => !ESTADOS_TERMINALES.includes(x) && x !== 'ENVIADO')) {
+    for (const e of ETAPAS.filter((x) => !ETAPAS_TERMINALES.includes(x) && x !== 'ENVIADO')) {
       const g = guiaEtapa(e, ctx);
       expect(g.cierre, e).toBe(false);
       expect(g.opcion?.ruta, e).toMatch(/^(Suministros|Requisiciones) › /);
@@ -45,12 +45,13 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     const n2 = guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 2 });
     expect(n2.opcion?.ruta).toBe('Suministros › Aprobar solicitud');
     expect(n2.actores).toEqual(['ACT-04']);
-    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 3 }).siguiente).toContain('nivel 3');
   });
 
-  it('BORRADOR devuelto lleva a Solicitudes devueltas', () => {
+  it('BORRADOR lleva a Crear solicitud; una solicitud cancelada ya no tiene siguiente paso', () => {
     expect(guiaEtapa('BORRADOR', ctx).opcion?.ruta).toBe('Suministros › Crear solicitud');
-    expect(guiaEtapa('BORRADOR', { ...ctx, devuelto: true }).opcion?.ruta).toBe('Requisiciones › Actualizar Solicitudes Devueltas');
+    const c = guiaEtapa('BORRADOR', { ...ctx, cancelada: true });
+    expect(c.cierre).toBe(true);
+    expect(c.opcion).toBeNull();
   });
 
   it('las etapas de cotización apuntan a su pestaña', () => {

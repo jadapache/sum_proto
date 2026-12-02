@@ -1,7 +1,8 @@
-import { ActorId, EstadoRequerimiento } from '../models/enums';
+import { ActorId, Etapa } from '../models/enums';
 
 /**
- * Máquina de estados del requerimiento (A16 state-machine, A17 workflow-transitions TR-01..26).
+ * Etapas del requerimiento (A17 TR-01..26 adaptadas a D-011): pasos internos dentro de los cinco estados
+ * oficiales de `flujo-compras.ts`. La cancelación no es una etapa: conserva la etapa y marca el cierre.
  * Lógica pura: no persiste ni tiene efectos; los servicios aplican el resultado y registran
  * el evento de trazabilidad (RULE-023) y el documento de expediente (RULE-027).
  */
@@ -10,7 +11,6 @@ export type EventoRequerimiento =
   | 'enviar'
   | 'cancelar'
   | 'stockEvaluado'
-  | 'despachar'
   | 'aprobar'
   | 'asignarTipoCompra'
   | 'confirmarExistencia'
@@ -37,8 +37,6 @@ export interface ContextoTransicion {
   // TR-03/04
   existencia?: number;
   cantidadSolicitada?: number;
-  // TR-05
-  cantidadDespachada?: number;
   // TR-06/07: niveles activos configurados (RULE-029), p. ej. [1, 2]
   nivelActual?: number;
   nivelesActivos?: readonly number[];
@@ -83,7 +81,7 @@ export class TransicionError extends Error {
   constructor(
     readonly code: CodigoErrorTransicion,
     message: string,
-    readonly estado: EstadoRequerimiento,
+    readonly estado: Etapa,
     readonly evento: EventoRequerimiento
   ) {
     super(message);
@@ -93,24 +91,27 @@ export class TransicionError extends Error {
 
 export interface ResultadoTransicion {
   transicionId: string;
-  origen: EstadoRequerimiento;
-  destino: EstadoRequerimiento;
+  origen: Etapa;
+  destino: Etapa;
   evento: EventoRequerimiento;
   /** Actor que ejecuta la transición (A17). */
   actor: readonly ActorId[];
   /** Nivel de firma vigente tras la transición (solo aprobación). */
   nivelAprobacion?: number | null;
+  /** `cancelar`: la etapa no cambia; la solicitud queda cerrada con la marca de cancelación. */
+  cancelacion?: boolean;
 }
 
 interface DefTransicion {
   id: string;
-  origen: readonly EstadoRequerimiento[];
+  origen: readonly Etapa[];
   evento: EventoRequerimiento;
   /** Devuelve el destino o un error de guarda. Permite varias definiciones por (origen, evento). */
   condicion: (ctx: ContextoTransicion) => boolean;
   /** Si la condición falla con este código, se reporta en lugar de CONDICION_NO_CUMPLIDA. */
   errorSiFalla?: CodigoErrorTransicion;
-  destino: EstadoRequerimiento;
+  /** `null`: conserva la etapa (cancelación). */
+  destino: Etapa | null;
   actor: readonly ActorId[];
 }
 
@@ -128,28 +129,18 @@ function siguienteNivel(ctx: ContextoTransicion): number | null {
 /** Tabla A17. Las transiciones con el mismo (origen, evento) se excluyen mutuamente por condición. */
 const TRANSICIONES: readonly DefTransicion[] = [
   { id: 'TR-01', origen: ['BORRADOR'], evento: 'enviar', condicion: (c) => c.datosCompletos === true, destino: 'ENVIADO', actor: ['ACT-01'] },
-  { id: 'TR-02', origen: ['BORRADOR'], evento: 'cancelar', condicion: SIEMPRE, destino: 'CANCELADO', actor: ['ACT-01'] },
-  // D-011: solo el Servicio cancela; en Pendiente (en firma) exige motivo. Nunca se rechaza ni se devuelve.
-  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: 'CANCELADO', actor: ['ACT-01'] },
-  {
-    id: 'TR-03', origen: ['ENVIADO'], evento: 'stockEvaluado',
-    condicion: (c) => c.existencia !== undefined && c.cantidadSolicitada !== undefined && c.existencia >= c.cantidadSolicitada,
-    destino: 'EN_DESPACHO', actor: ['ACT-08']
-  },
+  // D-011: solo el Servicio cancela (marca de cierre) antes de emitir la OC; fuera de Borrador exige motivo. Nunca se rechaza ni se devuelve.
+  { id: 'TR-02', origen: ['BORRADOR'], evento: 'cancelar', condicion: SIEMPRE, destino: null, actor: ['ACT-01'] },
+  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION', 'APROBADO', 'EN_COTIZACION', 'EN_VALIDACION_TECNICA', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: null, actor: ['ACT-01'] },
   {
     id: 'TR-04', origen: ['ENVIADO'], evento: 'stockEvaluado',
-    condicion: (c) => c.existencia !== undefined && c.cantidadSolicitada !== undefined && c.existencia < c.cantidadSolicitada,
+    condicion: SIEMPRE, // D-011: el stock ya no desvía a Despacho; Compras valida existencias en En Revisión.
     destino: 'PENDIENTE_APROBACION', actor: ['ACT-08']
-  },
-  {
-    id: 'TR-05', origen: ['EN_DESPACHO'], evento: 'despachar',
-    condicion: (c) => c.cantidadDespachada !== undefined && c.cantidadDespachada === c.cantidadSolicitada,
-    destino: 'ATENDIDO', actor: ['ACT-02']
   },
   {
     id: 'TR-06', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) !== null,
-    destino: 'PENDIENTE_APROBACION', actor: ['ACT-10', 'ACT-09']
+    destino: 'PENDIENTE_APROBACION', actor: ['ACT-10']
   },
   {
     id: 'TR-07', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
@@ -203,18 +194,18 @@ const TRANSICIONES: readonly DefTransicion[] = [
   }
 ];
 
-export class RequerimientoStateMachine {
+export class EtapasRequerimiento {
   /** Transiciones definidas (para pruebas y documentación). */
   static readonly transiciones = TRANSICIONES;
 
   /** Eventos que, desde un estado, tienen al menos una transición definida. */
-  static eventosDisponibles(estado: EstadoRequerimiento): EventoRequerimiento[] {
+  static eventosDisponibles(estado: Etapa): EventoRequerimiento[] {
     return [...new Set(TRANSICIONES.filter((t) => t.origen.includes(estado)).map((t) => t.evento))];
   }
 
   /** Aplica el evento. Lanza TransicionError si no está permitido o no se cumple la condición. */
   static transicionar(
-    estado: EstadoRequerimiento,
+    estado: Etapa,
     evento: EventoRequerimiento,
     ctx: ContextoTransicion = {}
   ): ResultadoTransicion {
@@ -244,11 +235,12 @@ export class RequerimientoStateMachine {
     const resultado: ResultadoTransicion = {
       transicionId: aplicable.id,
       origen: estado,
-      destino: aplicable.destino,
+      destino: aplicable.destino ?? estado,
       evento,
       actor: aplicable.actor
     };
 
+    if (aplicable.destino === null) resultado.cancelacion = true;
     if (aplicable.id === 'TR-04') {
       resultado.nivelAprobacion = (ctx.nivelesActivos ?? NIVELES_POR_DEFECTO)[0];
     } else if (aplicable.id === 'TR-06') {
@@ -260,15 +252,13 @@ export class RequerimientoStateMachine {
   }
 
   /** Actor pendiente a mostrar en el expediente (RULE-028, columna Actor de A16). */
-  static actorPendiente(estado: EstadoRequerimiento, nivelAprobacion?: number | null): readonly ActorId[] {
+  static actorPendiente(estado: Etapa, nivelAprobacion?: number | null): readonly ActorId[] {
     switch (estado) {
       case 'BORRADOR': return ['ACT-01'];
       case 'ENVIADO': return ['ACT-08'];
-      case 'EN_DESPACHO': return ['ACT-02'];
       case 'PENDIENTE_APROBACION':
-        // Nivel 1 = Visto bueno CDA; nivel 2 = Gerencia (D-005); niveles adicionales = ACT-09.
+        // Nivel 1 = Visto bueno CDA; nivel 2 = Gerencia (D-005).
         if (nivelAprobacion === 2) return ['ACT-04'];
-        if (nivelAprobacion != null && nivelAprobacion > 2) return ['ACT-09'];
         return ['ACT-10'];
       case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
       case 'EN_COTIZACION': return ['ACT-05', 'ACT-10'];
@@ -282,7 +272,7 @@ export class RequerimientoStateMachine {
       case 'OC_ENVIADA': return ['ACT-02'];
       case 'ERROR_ENVIO': return ['ACT-05'];
       case 'RECEPCION_PARCIAL': return ['ACT-02'];
-      default: return []; // terminales: ATENDIDO, RECHAZADO, CERRADO, CANCELADO
+      default: return []; // terminales: ATENDIDO, CERRADO
     }
   }
 }

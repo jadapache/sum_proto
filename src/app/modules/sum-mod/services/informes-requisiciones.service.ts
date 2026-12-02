@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { CeldaCsv, aCsv } from '../domain/csv-export';
 import { aplicarFiltros, FiltrosBandeja, FILTROS_VACIOS } from '../domain/bandeja';
-import { EstadoRequerimiento, SedeId } from '../models/enums';
+import { Etapa, SedeId } from '../models/enums';
 import { Requerimiento } from '../models/requerimiento.model';
 import { CatalogacionService } from './catalogacion.service';
 import { CatalogoService } from './catalogo.service';
@@ -41,8 +41,7 @@ export interface Informe {
   totales: FilaInforme | null;
 }
 
-const CERRADOS: readonly EstadoRequerimiento[] = ['CERRADO', 'ATENDIDO'];
-const ANULADOS: readonly EstadoRequerimiento[] = ['RECHAZADO', 'CANCELADO'];
+const CERRADOS: readonly Etapa[] = ['CERRADO', 'ATENDIDO'];
 
 /**
  * Informes de Requisiciones (solo lectura sobre `RequerimientoService`): consolidado por producto y por
@@ -96,9 +95,9 @@ export class InformesRequisicionesService {
       grupo: nombre,
       requerimientos: l.length,
       cantidad: l.reduce((a, r) => a + r.item.cantidad, 0),
-      enCurso: l.filter((r) => !CERRADOS.includes(r.estado) && !ANULADOS.includes(r.estado)).length,
-      cerrados: l.filter((r) => CERRADOS.includes(r.estado)).length,
-      anulados: l.filter((r) => ANULADOS.includes(r.estado)).length
+      enCurso: l.filter((r) => !CERRADOS.includes(r.etapa) && !r.cancelacion).length,
+      cerrados: l.filter((r) => CERRADOS.includes(r.etapa) && !r.cancelacion).length,
+      anulados: l.filter((r) => !!r.cancelacion).length
     });
     const filas = [...grupos.entries()].sort(([a], [b]) => a.localeCompare(b, 'es')).map(([n, l]) => fila(n, l));
     return {
@@ -132,7 +131,7 @@ export class InformesRequisicionesService {
     const extra: ColumnaInforme[] = [
       { clave: 'sede', titulo: 'Sede' }, { clave: 'origen', titulo: 'Origen' }, { clave: 'impacto', titulo: 'Impacto clínico' },
       { clave: 'modalidad', titulo: 'Modalidad de consumo' }, { clave: 'solicitante', titulo: 'Solicitante' },
-      { clave: 'tipoCompra', titulo: 'Tipo de compra' }, { clave: 'oc', titulo: 'OC' }, { clave: 'devuelto', titulo: 'Devuelto' },
+      { clave: 'tipoCompra', titulo: 'Tipo de compra' }, { clave: 'oc', titulo: 'OC' }, { clave: 'cancelada', titulo: 'Cancelto' },
       { clave: 'justificacion', titulo: 'Justificación' }
     ];
     const porNumero = new Map(lista.map((r) => [r.numero, r]));
@@ -145,7 +144,7 @@ export class InformesRequisicionesService {
         return {
           ...f, sede: r.sedeId, origen: r.origen, impacto: r.impactoClinico, modalidad: r.item.modalidadConsumo, solicitante: r.solicitanteUsuario,
           tipoCompra: this.catalogo.tiposCompra().find((t) => t.id === r.tipoCompraId)?.nombre ?? '',
-          oc: this.ordenes.ordenDe(r.id)?.numero ?? '', devuelto: r.devuelto ? 'Sí' : 'No', justificacion: r.justificacion
+          oc: this.ordenes.ordenDe(r.id)?.numero ?? '', cancelada: r.cancelacion ? 'Sí' : 'No', justificacion: r.justificacion
         };
       })
     };

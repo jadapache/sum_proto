@@ -36,7 +36,7 @@ describe('RequerimientoService', () => {
   it('crea en BORRADOR con REQ-ID único y evento de trazabilidad (RULE-023)', () => {
     const a = svc.crear(datos());
     const b = svc.crear(datos());
-    expect(a.estado).toBe('BORRADOR');
+    expect(a.etapa).toBe('BORRADOR');
     expect(a.numero).toMatch(/^REQ-\d{4}-00001$/);
     expect(b.numero).toMatch(/-00002$/);
     expect(traza.porRequerimiento(a.id)).toHaveLength(1);
@@ -67,7 +67,7 @@ describe('RequerimientoService', () => {
 
   it('cancelar desde BORRADOR → CANCELADO; luego no se puede enviar', () => {
     const r = svc.crear(datos());
-    expect(svc.cancelar(r.id).estado).toBe('CANCELADO');
+    expect(svc.cancelar(r.id).cancelacion).toMatchObject({ actor: 'ACT-01' });
     expect(code(() => svc.enviar(r.id))).toBe('ESTADO_INVALIDO');
   });
 
@@ -77,10 +77,10 @@ describe('RequerimientoService', () => {
     it('se edita en Pendiente mientras no se haya firmado el primer nivel', () => {
       const r = sinStock();
       svc.enviar(r.id);
-      expect(svc.obtener(r.id).estado).toBe('PENDIENTE_APROBACION');
+      expect(svc.obtener(r.id).etapa).toBe('PENDIENTE_APROBACION');
       expect(svc.editable(svc.obtener(r.id))).toBe(true);
       expect(svc.editar(r.id, datos({ productoId: 1002, cantidad: 80 })).item.cantidad).toBe(80);
-      expect(svc.obtener(r.id).estado).toBe('PENDIENTE_APROBACION');
+      expect(svc.obtener(r.id).etapa).toBe('PENDIENTE_APROBACION');
     });
 
     it('tras la primera firma ya no se edita', () => {
@@ -95,7 +95,7 @@ describe('RequerimientoService', () => {
       const r = sinStock();
       svc.enviar(r.id);
       expect(code(() => svc.cancelar(r.id, ' '))).toBe('OBSERVACION_REQUERIDA');
-      expect(svc.cancelar(r.id, 'Ya no se requiere').estado).toBe('CANCELADO');
+      expect(svc.cancelar(r.id, 'Ya no se requiere').cancelacion?.motivo).toBe('Ya no se requiere');
     });
 
     it('otro rol no puede cancelar', () => {
@@ -111,7 +111,7 @@ describe('RequerimientoService', () => {
     const res = svc.enviar(r.id);
     expect(res.existencia).toBeGreaterThanOrEqual(10);
     expect(res.ruta).toBe('APROBACION');
-    expect(res.requerimiento.estado).toBe('PENDIENTE_APROBACION');
+    expect(res.requerimiento.etapa).toBe('PENDIENTE_APROBACION');
     expect(traza.porRequerimiento(r.id).map((e) => e.transicionId)).toEqual([null, 'TR-01', 'TR-04']);
   });
 
@@ -119,13 +119,13 @@ describe('RequerimientoService', () => {
     const r = svc.crear(datos({ productoId: 1003, cantidad: 2 }));
     const res = svc.enviar(r.id);
     expect(res.ruta).toBe('APROBACION');
-    expect(res.requerimiento.estado).toBe('PENDIENTE_APROBACION');
+    expect(res.requerimiento.etapa).toBe('PENDIENTE_APROBACION');
     expect(res.requerimiento.nivelAprobacionActual).toBe(1);
   });
 
   it('existencia parcial se trata como insuficiente (Q-021 PROPUESTO)', () => {
     const r = svc.crear(datos({ productoId: 1002, cantidad: 100 }));
-    expect(svc.enviar(r.id).requerimiento.estado).toBe('PENDIENTE_APROBACION');
+    expect(svc.enviar(r.id).requerimiento.etapa).toBe('PENDIENTE_APROBACION');
   });
 
   it('insumo nuevo va a aprobación', () => {
@@ -133,13 +133,8 @@ describe('RequerimientoService', () => {
     expect(svc.enviar(r.id).ruta).toBe('APROBACION');
   });
 
-  it('el nivel inicial respeta niveles adicionales configurados', () => {
-    const ap = TestBed.inject(AprobacionService);
-    expect(ap.nivelesActivos()).toEqual([1, 2]);
-    ap.setActivo(3, true);
-    ap.setActivo(1, false); // niveles 1–2 no se pueden desactivar
-    expect(ap.nivelesActivos()).toEqual([1, 2, 3]);
-    ap.setActivo(3, false);
+  it('la aprobación tiene solo los niveles 1 y 2 (D-012)', () => {
+    expect(TestBed.inject(AprobacionService).nivelesActivos()).toEqual([1, 2]);
   });
 
   it('catálogo de insumos excluye medicamentos', () => {

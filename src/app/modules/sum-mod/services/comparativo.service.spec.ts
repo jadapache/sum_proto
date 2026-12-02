@@ -61,7 +61,7 @@ describe('ComparativoService (TEST-016..019)', () => {
 
   it('seleccionar la menor adjudica directamente, sin sobrecosto (TEST-016)', async () => {
     const r = await comp.seleccionar(id, ofertaIds[1]);
-    expect(r.estado).toBe('ADJUDICADO');
+    expect(r.etapa).toBe('ADJUDICADO');
     expect(comp.seleccionDe(id)?.esMenorValor).toBe(true);
     const tipos = TestBed.inject(ExpedienteService).documentosDe(id).map((d) => d.tipo);
     expect(tipos).toContain('COMPARATIVO');
@@ -70,12 +70,12 @@ describe('ComparativoService (TEST-016..019)', () => {
 
   it('seleccionar otra sin justificación → JUSTIFICACION_REQUERIDA (TEST-018)', async () => {
     expect(await code(() => comp.seleccionar(id, ofertaIds[0], '  '))).toBe('JUSTIFICACION_REQUERIDA');
-    expect(reqs.obtener(id).estado).toBe('EN_COMPARATIVO');
+    expect(reqs.obtener(id).etapa).toBe('EN_COMPARATIVO');
   });
 
   it('con justificación pasa a PENDIENTE_APROB_SOBRECOSTO y deja comparativo y justificación (TEST-017)', async () => {
     const r = await comp.seleccionar(id, ofertaIds[0], 'Mejor calidad');
-    expect(r.estado).toBe('PENDIENTE_APROB_SOBRECOSTO');
+    expect(r.etapa).toBe('PENDIENTE_APROB_SOBRECOSTO');
     const sel = comp.seleccionDe(id)!;
     expect(sel.esMenorValor).toBe(false);
     expect(sel.valorSeleccionado - sel.valorMenor).toBe(238);
@@ -87,11 +87,11 @@ describe('ComparativoService (TEST-016..019)', () => {
     const flujo = TestBed.inject(AprobacionFlujoService);
     await comp.seleccionar(id, ofertaIds[0], 'Mejor calidad');
     u.cambiar('gerencia');
-    expect((await flujo.decidirSobrecosto(id, 'RECHAZAR', 'Muy caro')).estado).toBe('EN_COMPARATIVO');
+    expect((await flujo.decidirSobrecosto(id, 'RECHAZAR', 'Muy caro')).etapa).toBe('EN_COMPARATIVO');
     u.cambiar('compras');
     await comp.seleccionar(id, ofertaIds[0], 'Insisto');
     u.cambiar('gerencia');
-    expect((await flujo.decidirSobrecosto(id, 'APROBAR')).estado).toBe('ADJUDICADO');
+    expect((await flujo.decidirSobrecosto(id, 'APROBAR')).etapa).toBe('ADJUDICADO');
   });
 
   it('solo Compras, solo en EN_COMPARATIVO y oferta propia', async () => {

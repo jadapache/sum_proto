@@ -62,7 +62,7 @@ describe('RevisionOfertaService (Cotización, D-011)', () => {
   it('con concepto de Coordinación y Especialista y confirmación del servicio, la selección procede', async () => {
     revisarOferta(id, ofertaIds[1]);
     expect(rev.estado(id, ofertaIds[1]).aprobada).toBe(true);
-    expect((await comp.seleccionar(id, ofertaIds[1])).estado).toBe('ADJUDICADO');
+    expect((await comp.seleccionar(id, ofertaIds[1])).etapa).toBe('ADJUDICADO');
   });
 
   it('un concepto desfavorable exige motivo y bloquea la oferta', async () => {
@@ -92,6 +92,6 @@ describe('RevisionOfertaService (Cotización, D-011)', () => {
   it('el Profesional Junior de Compras también selecciona la oferta', async () => {
     revisarOferta(id, ofertaIds[1]);
     u.cambiar('junior');
-    expect((await comp.seleccionar(id, ofertaIds[1])).estado).toBe('ADJUDICADO');
+    expect((await comp.seleccionar(id, ofertaIds[1])).etapa).toBe('ADJUDICADO');
   });
 });

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { carrilDe, progresoCarriles } from '../../domain/carril';
-import { RequerimientoStateMachine } from '../../domain/requerimiento-state-machine';
+import { EtapasRequerimiento } from '../../domain/etapas-requerimiento';
 import { desdeFile } from '../../domain/pdf';
 import { DocumentoExpediente, Requerimiento, VersionDocumento } from '../../models/requerimiento.model';
 import { CatalogoService } from '../../services/catalogo.service';
@@ -22,10 +22,12 @@ const ENTIDADES_RELACIONADAS = ['RFQ', 'COTIZACION', 'OC', 'RECEPCION'];
  * proceso incluye con `<app-expediente-drawer />`; se abre con `RequerimientoContextService.abrirExpediente`.
  * Solo lectura salvo para el actor con acción vigente; nunca elimina documentos (RULE-026).
  */
+import { EstadoFlujoPipe } from '../estado-flujo.pipe';
+
 @Component({
   selector: 'app-expediente-drawer',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent],
+  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expediente-drawer.component.html',
   styleUrl: './expediente-drawer.component.css'
@@ -70,8 +72,8 @@ export class ExpedienteDrawerComponent {
     const r = this.req();
     return r ? `${this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? ''} (${r.sedeId})` : '';
   });
-  readonly carriles = computed(() => (this.req() ? progresoCarriles(this.req()!.estado) : []));
-  readonly carril = computed(() => (this.req() ? carrilDe(this.req()!.estado) : ''));
+  readonly carriles = computed(() => (this.req() ? progresoCarriles(this.req()!.etapa) : []));
+  readonly carril = computed(() => (this.req() ? carrilDe(this.req()!.etapa) : ''));
   readonly eventos = computed(() => {
     const id = this.id();
     // depende de la señal para refrescar al registrar eventos
@@ -102,9 +104,9 @@ export class ExpedienteDrawerComponent {
   readonly puedeCargar = computed(() => {
     const r = this.req();
     if (!r) return false;
-    return RequerimientoStateMachine.actorPendiente(r.estado, r.nivelAprobacionActual).includes(this.usuarios.actor());
+    return EtapasRequerimiento.actorPendiente(r.etapa, r.nivelAprobacionActual).includes(this.usuarios.actor());
   });
-  readonly esTerminal = computed(() => !!this.req() && RequerimientoStateMachine.actorPendiente(this.req()!.estado).length === 0);
+  readonly esTerminal = computed(() => !!this.req() && (!!this.req()!.cancelacion || EtapasRequerimiento.actorPendiente(this.req()!.etapa).length === 0));
 
   cerrar(): void {
     this.cerrarVisor();

@@ -83,7 +83,7 @@ export class OfertasTabComponent {
   private form: Record<string, string> = { ivaPct: '19', descuentoPct: '0' };
 
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
-  readonly enCotizacion = computed(() => this.reqs.lista().filter((r) => r.estado === 'EN_COTIZACION'));
+  readonly enCotizacion = computed(() => this.reqs.activas().filter((r) => r.etapa === 'EN_COTIZACION'));
   readonly ofertas = computed(() => { const id = this.reqId(); return id ? this.cot.ofertas().filter((o) => o.requerimientoId === id) : []; });
   readonly invitados = computed(() => {
     const id = this.reqId();

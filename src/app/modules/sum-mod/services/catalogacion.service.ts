@@ -41,8 +41,8 @@ export class CatalogacionService {
   codigoDe(requerimientoId: string): ProductoCatalogado | undefined { return this._productos().find((p) => p.requerimientoId === requerimientoId); }
 
   /** Adjudicados esperando continuar (TR-18/19). */
-  adjudicados(): Requerimiento[] { return this.reqs.lista().filter((r) => r.estado === 'ADJUDICADO'); }
-  enCatalogacion(): Requerimiento[] { return this.reqs.lista().filter((r) => r.estado === 'EN_CATALOGACION'); }
+  adjudicados(): Requerimiento[] { return this.reqs.activas().filter((r) => r.etapa === 'ADJUDICADO'); }
+  enCatalogacion(): Requerimiento[] { return this.reqs.activas().filter((r) => r.etapa === 'EN_CATALOGACION'); }
 
   /**
    * TR-18/19 + FEATURE-017: desde ADJUDICADO. Insumo sin código → EN_CATALOGACION. Insumo con código
@@ -51,7 +51,7 @@ export class CatalogacionService {
   continuar(requerimientoId: string): Requerimiento {
     this.exigirActor(ACTORES_COMPRAS);
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'ADJUDICADO') {
+    if (r.etapa !== 'ADJUDICADO' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `Solo se continúa desde ADJUDICADO (actual: ${r.estado}).`);
     }
     const usuario = this.usuarios.actual().usuario;
@@ -80,7 +80,7 @@ export class CatalogacionService {
   async crearCodigo(requerimientoId: string, datos: DatosCodigo): Promise<ProductoCatalogado> {
     this.exigirActor(ACTORES_COMPRAS);
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'EN_CATALOGACION') {
+    if (r.etapa !== 'EN_CATALOGACION' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `El código se crea en EN_CATALOGACION (actual: ${r.estado}).`);
     }
     this.exigirPrecondiciones(requerimientoId);

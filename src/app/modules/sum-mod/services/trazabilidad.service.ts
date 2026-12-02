@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
-import { EstadoRequerimiento } from '../models/enums';
+import { Etapa } from '../models/enums';
 import { EventoTrazabilidad } from '../models/requerimiento.model';
 
 const CLAVE = 'sum.trazabilidad.v1';
@@ -14,8 +14,8 @@ export class TrazabilidadService {
 
   registrar(e: {
     requerimientoId: string;
-    estadoAnterior: EstadoRequerimiento | null;
-    estadoNuevo: EstadoRequerimiento;
+    estadoAnterior: Etapa | null;
+    estadoNuevo: Etapa;
     evento: string;
     transicionId?: string | null;
     usuario: string;

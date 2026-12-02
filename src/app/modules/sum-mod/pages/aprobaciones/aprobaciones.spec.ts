@@ -8,7 +8,7 @@ import { DatosRequerimiento, RequerimientoService } from '../../services/requeri
 import { UsuarioService } from '../../services/usuario.service';
 import {
   AprobacionesAprobacionReqComponent, AprobacionesNivel1Component, AprobacionesNivel2Component,
-  AprobacionesPreAprobacionComponent, AprobacionesVistoBuenoReqComponent
+  AprobacionesVistoBuenoReqComponent
 } from './aprobaciones.variantes';
 
 const datos: DatosRequerimiento = {
@@ -23,7 +23,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      imports: [AprobacionesNivel1Component, AprobacionesNivel2Component, AprobacionesVistoBuenoReqComponent, AprobacionesAprobacionReqComponent, AprobacionesPreAprobacionComponent]
+      imports: [AprobacionesNivel1Component, AprobacionesNivel2Component, AprobacionesVistoBuenoReqComponent, AprobacionesAprobacionReqComponent]
     });
     await TestBed.inject(DemoService).restablecer();
     reqs = TestBed.inject(RequerimientoService);
@@ -117,7 +117,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
     click(f, '[data-testid="btn-aprobar"]');
     click(f, '[data-testid="modal-confirmar"]');
     await settle(f);
-    expect(reqs.obtener(id).estado).toBe('APROBADO');
+    expect(reqs.obtener(id).etapa).toBe('APROBADO');
   });
 
   it('TEST-019 (UI): Gerencia rechaza el sobrecosto desde la pestaña y vuelve a EN_COMPARATIVO', async () => {
@@ -138,17 +138,7 @@ describe('Aprobaciones (TASK-011, UI-L-05)', () => {
     ta.value = 'Excede'; ta.dispatchEvent(new Event('input')); f.detectChanges();
     click(f, '[data-testid="modal-confirmar"]');
     await settle(f);
-    expect(reqs.obtener(id).estado).toBe('EN_COMPARATIVO');
-  });
-
-  it('niveles adicionales inactivos muestran "Nivel no activo para insumos médicos"; activos funcionan', () => {
-    u.cambiar('gerencia');
-    let f = montar(AprobacionesPreAprobacionComponent);
-    expect(q(f, '[data-testid="nivel-inactivo"]')!.textContent).toContain('Nivel no activo para insumos médicos');
-    TestBed.inject(AprobacionService).setActivo(3, true);
-    f = montar(AprobacionesPreAprobacionComponent);
-    expect(q(f, '[data-testid="nivel-inactivo"]')).toBeNull();
-    expect(q(f, '[data-testid="sin-pendientes"]')).toBeTruthy();
+    expect(reqs.obtener(id).etapa).toBe('EN_COMPARATIVO');
   });
 
   it('Requisiciones › Aprobación comparte nivel 2 con Suministros › Aprobar solicitud', () => {

@@ -16,7 +16,7 @@ Recorrido reproducible del prototipo de punta a punta. Todo corre en el navegado
 
 | # | Rol | Opción del menú | Acción | Resultado esperado |
 |---|---|---|---|---|
-| 1 | Servicio solicitante | Suministros › Crear solicitud | Completar los campos obligatorios con un **insumo no codificado** (por descripción, p. ej. «Catéter de prueba»), cantidad 10. Enviar. | REQ-ID `REQ-AAAA-NNNNN`; sin existencia → `PENDIENTE_APROBACION`. |
+| 1 | Servicio solicitante | Suministros › Crear solicitud | Completar los campos obligatorios con un **insumo no codificado** (por descripción, p. ej. «Catéter de prueba»), cantidad 10. Enviar. | REQ-ID `REQ-AAAA-NNNNN`; queda **Pendiente** (firmas). |
 | 2 | Profesional Junior CDA | Suministros › Visto bueno solicitudes | Abrir la solicitud → Aprobar. | Pasa al nivel 2 (Gerencia). |
 | 3 | Gerencia | Suministros › Aprobar solicitud | Aprobar. | `APROBADO`. |
 | 4 | Compras | Requisiciones › Tipo de Compra | Asignar un tipo de compra (catálogo provisional). | El tipo queda asignado; sin él la RFQ se bloquea (`TIPO_COMPRA_REQUERIDO`). |
@@ -40,16 +40,16 @@ Recorrido reproducible del prototipo de punta a punta. Todo corre en el navegado
 3. **Compras**: Actualiza productos → Continuar (asocia el proveedor, `EN_ORDEN_COMPRA`).
 4. **Compras**: Orden de compra → Preparar → Emitir con sede **HIC**: se muestra el **modal de OC duplicada** (`OC-DEMO-0150`, «Proveedor Demo C», 60 pendientes). Cambiar la sede de entrega a **ICV** y emitir.
 
-## Recorrido C — Existencia suficiente (despacho, sin compra)
+## Recorrido C — Existencias o homólogo (sin cotización)
 
-1. **Servicio solicitante**: solicitar *Guantes de nitrilo talla M* (existencia 500 en HIC) → `EN_DESPACHO`.
-2. **Bodega/Almacén**: Transacciones de inventario › Despacho → Despachar → `ATENDIDO` (sin RFQ).
+1. **Servicio solicitante**: solicitar un insumo (p. ej. *Guantes de nitrilo talla M*) y completar las firmas (Profesional Junior de Compras y Gerencia) → En Revisión.
+2. **Compras** y **Coord. de Planeación e Insumos Médicos**: validar existencias; Compras registra la confirmación del servicio (puede ser por WhatsApp, con nota) → cierra por existencias (Recibido).
+3. Si no hay existencia pero hay homólogo: validarlo igual y cerrar por homólogo → Orden de compra, con proveedor y valor definidos por Compras (sin cotización ni adjudicación) → Enviado.
 
-## Recorrido D — Devolución y rechazo (opcional)
+## Recorrido D — Cancelación (opcional)
 
-- **Devolución**: CDA devuelve con motivo → el solicitante corrige y reenvía desde Requisiciones › Actualizar Solicitudes Devueltas.
-- **Rechazo**: CDA rechaza con motivo → `RECHAZADO` (terminal).
-- Los **niveles de aprobación adicionales** (PreAprobación, V.B. Dirección, Presidencia, Costos y Presupuesto) existen en el modelo y están inactivos; no hay pantalla para activarlos, por lo que solo se demuestran con las pruebas automáticas (TEST-039).
+- Con *Servicio solicitante*, cancelar con motivo antes de emitir la OC: la solicitud conserva su último estado y queda cerrada con la marca de cancelación. No existen devolución ni rechazo (D-011).
+- Los **niveles de aprobación adicionales** existen en el modelo y están inactivos; no hay pantalla para activarlos, por lo que solo se demuestran con las pruebas automáticas (TEST-039).
 
 ## Informes
 

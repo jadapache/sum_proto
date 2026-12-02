@@ -1,13 +1,15 @@
 /** Enums del dominio (A16 state-machine, A19 data-dictionary, A14 actores). */
 
-export const ESTADOS_REQUERIMIENTO = [
+/**
+ * Etapas internas del requerimiento: pasos dentro de los cinco estados oficiales (D-011, ver `flujo-compras.ts`).
+ * El estado vigente es siempre uno de los cinco; la etapa solo indica el paso en curso (p. ej. comparativo, OC emitida).
+ */
+export const ETAPAS = [
   'BORRADOR',
   'ENVIADO',
-  'EN_DESPACHO',
-  'ATENDIDO',
   'PENDIENTE_APROBACION',
   'APROBADO',
-  'RECHAZADO',
+  'ATENDIDO',
   'EN_COTIZACION',
   'EN_VALIDACION_TECNICA',
   'EN_COMPARATIVO',
@@ -19,18 +21,12 @@ export const ESTADOS_REQUERIMIENTO = [
   'OC_ENVIADA',
   'ERROR_ENVIO',
   'RECEPCION_PARCIAL',
-  'CERRADO',
-  'CANCELADO'
+  'CERRADO'
 ] as const;
-export type EstadoRequerimiento = (typeof ESTADOS_REQUERIMIENTO)[number];
+export type Etapa = (typeof ETAPAS)[number];
 
-/** Estados terminales (A16: STATE-004, 007, 019, 020). */
-export const ESTADOS_TERMINALES: readonly EstadoRequerimiento[] = [
-  'ATENDIDO',
-  'RECHAZADO',
-  'CERRADO',
-  'CANCELADO'
-];
+/** Etapas finales: la solicitud queda Recibida (la cancelación es una marca, no una etapa). */
+export const ETAPAS_TERMINALES: readonly Etapa[] = ['ATENDIDO', 'CERRADO'];
 
 /** Actores (A14). */
 export const ACTORES = [
@@ -39,7 +35,6 @@ export const ACTORES = [
   'ACT-04',
   'ACT-05',
   'ACT-08',
-  'ACT-09',
   'ACT-10',
   'ACT-11',
   'ACT-12'
@@ -54,7 +49,6 @@ export const ACTOR_NOMBRE: Record<ActorId, string> = {
   'ACT-04': 'Gerencia',
   'ACT-05': 'Auxiliar de Compras',
   'ACT-08': 'Sistema',
-  'ACT-09': 'Dirección / Presidencia / Costos y Presupuesto',
   'ACT-10': 'Profesional Junior de Compras',
   'ACT-11': 'Coord. Planeación e Insumos Médicos',
   'ACT-12': 'Especialista'

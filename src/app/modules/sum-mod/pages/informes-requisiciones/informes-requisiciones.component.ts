@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { descargarCsv } from '../../domain/csv-export';
-import { ESTADOS_REQUERIMIENTO, EstadoRequerimiento, SedeId } from '../../models/enums';
+import { FiltroEstado, OPCIONES_ESTADO } from '../../domain/bandeja';
+import { SedeId } from '../../models/enums';
 import { CatalogoService } from '../../services/catalogo.service';
 import {
   FILTROS_INFORME_VACIOS, FiltrosInforme, InformesRequisicionesService, TipoInforme, TITULOS_INFORME
@@ -45,7 +46,7 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
             <label for="f-estado">Estado</label>
             <select id="f-estado" data-testid="f-estado" (change)="set('estado', $event)">
               <option value="">Todos</option>
-              @for (e of estados; track e) { <option [value]="e" [selected]="e === borrador().estado">{{ e }}</option> }
+              @for (e of estados; track e.valor) { <option [value]="e.valor" [selected]="e.valor === borrador().estado">{{ e.etiqueta }}</option> }
             </select>
             <div class="pf-campo__pie"></div>
           </div>
@@ -99,7 +100,7 @@ export class InformesRequisicionesComponent {
   private readonly catalogo = inject(CatalogoService);
 
   readonly tipo = input<TipoInforme>('listado');
-  readonly estados = ESTADOS_REQUERIMIENTO;
+  readonly estados = OPCIONES_ESTADO;
   readonly sedes: SedeId[] = ['HIC', 'ICV', 'IMAP', 'COM'];
   readonly ubicaciones = this.catalogo.ubicaciones();
   /** Filtros aplicados al informe; lo escrito queda en el borrador hasta pulsar «Generar informe» (o Enter). */
@@ -125,7 +126,7 @@ export class InformesRequisicionesComponent {
 
   set(campo: keyof FiltrosInforme, e: Event): void {
     const v = (e.target as HTMLInputElement | HTMLSelectElement).value;
-    this.editar({ [campo]: campo === 'ubicacionId' ? (v === '' ? null : Number(v)) : campo === 'estado' ? (v as EstadoRequerimiento | '') : v });
+    this.editar({ [campo]: campo === 'ubicacionId' ? (v === '' ? null : Number(v)) : campo === 'estado' ? (v as FiltroEstado) : v });
   }
 
   editar(parcial: Partial<FiltrosInforme>): void {

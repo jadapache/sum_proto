@@ -1,29 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { EstadoRequerimiento } from '../models/enums';
+import { Etapa } from '../models/enums';
 import {
   ContextoTransicion,
   EventoRequerimiento,
-  RequerimientoStateMachine as SM,
+  EtapasRequerimiento as SM,
   TransicionError
-} from './requerimiento-state-machine';
+} from './etapas-requerimiento';
 
 interface Caso {
   tr: string;
-  origen: EstadoRequerimiento;
+  origen: Etapa;
   evento: EventoRequerimiento;
   ctx: ContextoTransicion;
-  destino: EstadoRequerimiento;
+  destino: Etapa;
 }
 
 const casos: Caso[] = [
   { tr: 'TR-01', origen: 'BORRADOR', evento: 'enviar', ctx: { datosCompletos: true }, destino: 'ENVIADO' },
-  { tr: 'TR-02', origen: 'BORRADOR', evento: 'cancelar', ctx: {}, destino: 'CANCELADO' },
+  { tr: 'TR-02', origen: 'BORRADOR', evento: 'cancelar', ctx: {}, destino: 'BORRADOR' },
   { tr: 'TR-10b', origen: 'APROBADO', evento: 'confirmarExistencia', ctx: { existenciaValidada: true, servicioConfirmo: true }, destino: 'ATENDIDO' },
   { tr: 'TR-10c', origen: 'APROBADO', evento: 'confirmarHomologo', ctx: { homologoValidado: true, servicioConfirmo: true }, destino: 'EN_ORDEN_COMPRA' },
-  { tr: 'TR-02b', origen: 'PENDIENTE_APROBACION', evento: 'cancelar', ctx: { motivo: 'Ya no se requiere' }, destino: 'CANCELADO' },
-  { tr: 'TR-03', origen: 'ENVIADO', evento: 'stockEvaluado', ctx: { existencia: 10, cantidadSolicitada: 10 }, destino: 'EN_DESPACHO' },
+  { tr: 'TR-02b', origen: 'PENDIENTE_APROBACION', evento: 'cancelar', ctx: { motivo: 'Ya no se requiere' }, destino: 'PENDIENTE_APROBACION' },
   { tr: 'TR-04', origen: 'ENVIADO', evento: 'stockEvaluado', ctx: { existencia: 3, cantidadSolicitada: 10 }, destino: 'PENDIENTE_APROBACION' },
-  { tr: 'TR-05', origen: 'EN_DESPACHO', evento: 'despachar', ctx: { cantidadDespachada: 5, cantidadSolicitada: 5 }, destino: 'ATENDIDO' },
   { tr: 'TR-06', origen: 'PENDIENTE_APROBACION', evento: 'aprobar', ctx: { nivelActual: 1, nivelesActivos: [1, 2] }, destino: 'PENDIENTE_APROBACION' },
   { tr: 'TR-07', origen: 'PENDIENTE_APROBACION', evento: 'aprobar', ctx: { nivelActual: 2, nivelesActivos: [1, 2] }, destino: 'APROBADO' },
   { tr: 'TR-10a', origen: 'APROBADO', evento: 'asignarTipoCompra', ctx: { tipoCompraId: 1 }, destino: 'APROBADO' },
@@ -57,7 +55,7 @@ function error(fn: () => unknown): TransicionError {
   throw new Error('Se esperaba TransicionError');
 }
 
-describe('RequerimientoStateMachine (A16/A17)', () => {
+describe('EtapasRequerimiento (A16/A17)', () => {
   it.each(casos)('$tr: $origen --$evento--> $destino', ({ tr, origen, evento, ctx, destino }) => {
     const r = SM.transicionar(origen, evento, ctx);
     expect(r.transicionId).toBe(tr);
@@ -68,7 +66,7 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
     const ids = new Set(casos.map((c) => c.tr));
     const definidos = new Set(SM.transiciones.map((t) => t.id));
     expect([...definidos].sort()).toEqual([...ids].sort());
-    expect(definidos.size).toBe(28);
+    expect(definidos.size).toBe(26);
   });
 
   it('rechaza eventos no permitidos en el estado (p. ej. aprobar un BORRADOR)', () => {
@@ -77,7 +75,7 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
   });
 
   it('los estados terminales no admiten ningún evento', () => {
-    for (const estado of ['ATENDIDO', 'RECHAZADO', 'CERRADO', 'CANCELADO'] as const) {
+    for (const estado of ['ATENDIDO', 'CERRADO'] as const) {
       expect(SM.eventosDisponibles(estado)).toEqual([]);
       expect(SM.actorPendiente(estado)).toEqual([]);
     }
@@ -85,10 +83,6 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
 
   it('TR-01 exige datos completos (RULE-001)', () => {
     expect(error(() => SM.transicionar('BORRADOR', 'enviar', { datosCompletos: false })).code).toBe('CONDICION_NO_CUMPLIDA');
-  });
-
-  it('TR-05 no atiende si el despacho es parcial', () => {
-    expect(error(() => SM.transicionar('EN_DESPACHO', 'despachar', { cantidadDespachada: 2, cantidadSolicitada: 5 })).code).toBe('CONDICION_NO_CUMPLIDA');
   });
 
   it.each([
@@ -102,10 +96,17 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
       expect(SM.eventosDisponibles('PENDIENTE_APROBACION').sort()).toEqual(['aprobar', 'cancelar']);
     });
 
+    it('la cancelación también procede en En Revisión y en Cotización, pero no después de emitir la OC', () => {
+      expect(SM.transicionar('APROBADO', 'cancelar', { motivo: 'x' }).cancelacion).toBe(true);
+      expect(SM.transicionar('EN_COMPARATIVO', 'cancelar', { motivo: 'x' }).cancelacion).toBe(true);
+      expect(SM.eventosDisponibles('OC_EMITIDA')).not.toContain('cancelar');
+    });
+
     it('TR-02b: cancelar en Pendiente exige motivo y lo ejecuta solo el Servicio', () => {
       expect(error(() => SM.transicionar('PENDIENTE_APROBACION', 'cancelar', { motivo: ' ' })).code).toBe('MOTIVO_OBLIGATORIO');
       const r = SM.transicionar('PENDIENTE_APROBACION', 'cancelar', { motivo: 'Ya no se requiere' });
-      expect(r.destino).toBe('CANCELADO');
+      expect(r.destino).toBe('PENDIENTE_APROBACION'); // la etapa se conserva
+      expect(r.cancelacion).toBe(true);
       expect(r.actor).toEqual(['ACT-01']);
     });
   });
@@ -142,10 +143,9 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
   });
 
   describe('actor pendiente (RULE-028, D-005)', () => {
-    it('nivel 1 = CDA, nivel 2 = Gerencia, adicional = ACT-09', () => {
+    it('nivel 1 = Profesional Junior de Compras, nivel 2 = Gerencia', () => {
       expect(SM.actorPendiente('PENDIENTE_APROBACION', 1)).toEqual(['ACT-10']);
       expect(SM.actorPendiente('PENDIENTE_APROBACION', 2)).toEqual(['ACT-04']);
-      expect(SM.actorPendiente('PENDIENTE_APROBACION', 3)).toEqual(['ACT-09']);
     });
     it('todo estado no terminal tiene actor pendiente', () => {
       expect(SM.actorPendiente('EN_COTIZACION')).toEqual(['ACT-05', 'ACT-10']);

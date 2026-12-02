@@ -68,8 +68,8 @@ export class RfqTabComponent {
   readonly filas = computed(() => {
     const actor = this.usuarios.actor();
     return this.reqs
-      .lista()
-      .filter((r) => r.estado === 'APROBADO' && this.exp.puedeVer(r, actor))
+      .activas()
+      .filter((r) => r.etapa === 'APROBADO' && this.exp.puedeVer(r, actor))
       .map((r) => ({
         req: r,
         insumo: r.item.productoId ? this.catalogo.producto(r.item.productoId)?.nombre ?? '' : r.item.descripcionNuevo ?? '',

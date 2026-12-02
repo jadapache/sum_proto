@@ -40,7 +40,7 @@ export class CotizacionService {
   async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'APROBADO') {
+    if (r.etapa !== 'APROBADO' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `La RFQ solo se envía con el requerimiento APROBADO (actual: ${r.estado}).`);
     }
     if (r.tipoCompraId == null) {
@@ -82,7 +82,7 @@ export class CotizacionService {
   async registrarOferta(requerimientoId: string, datos: DatosOferta): Promise<Oferta> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'EN_COTIZACION') {
+    if (r.etapa !== 'EN_COTIZACION' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `Solo se registran ofertas en EN_COTIZACION (actual: ${r.estado}).`);
     }
     const rfq = this.rfqDe(requerimientoId);
@@ -102,7 +102,7 @@ export class CotizacionService {
     escribirJson(CLAVE_OFERTAS, this._ofertas());
     const prov = this.proveedor(datos.proveedorId)!;
     this.traza.registrar({
-      requerimientoId, estadoAnterior: r.estado, estadoNuevo: r.estado, evento: 'registrarOferta', usuario,
+      requerimientoId, estadoAnterior: r.etapa, estadoNuevo: r.etapa, evento: 'registrarOferta', usuario,
       detalle: { proveedorId: prov.id, valorUnitario: datos.valorUnitario }
     });
     await this.expediente.registrarDocumentoSistema(
@@ -120,7 +120,7 @@ export class CotizacionService {
   cerrarOfertas(requerimientoId: string): Requerimiento {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'EN_COTIZACION') {
+    if (r.etapa !== 'EN_COTIZACION' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `Solo se cierran ofertas en EN_COTIZACION (actual: ${r.estado}).`);
     }
     const n = this.ofertasDe(requerimientoId).length;

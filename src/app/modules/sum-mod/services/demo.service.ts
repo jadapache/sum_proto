@@ -11,7 +11,6 @@ import { OrdenCompraService } from './orden-compra.service';
 import { CatalogacionService } from './catalogacion.service';
 import { ComparativoService } from './comparativo.service';
 import { ValidacionTecnicaService } from './validacion-tecnica.service';
-import { DespachoService } from './despacho.service';
 import { InventarioService } from './inventario.service';
 import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
@@ -27,7 +26,6 @@ export class DemoService {
   private readonly aprobacion = inject(AprobacionService);
   private readonly usuarios = inject(UsuarioService);
   private readonly flujo = inject(AprobacionFlujoService);
-  private readonly despacho = inject(DespachoService);
   private readonly inventario = inject(InventarioService);
   private readonly cotizacion = inject(CotizacionService);
   private readonly outbox = inject(CorreoOutboxService);
@@ -46,7 +44,6 @@ export class DemoService {
     this.aprobacion.restablecer();
     this.usuarios.restablecer();
     this.flujo.restablecer();
-    this.despacho.restablecer();
     this.inventario.restablecer();
     this.cotizacion.restablecer();
     this.outbox.restablecer();

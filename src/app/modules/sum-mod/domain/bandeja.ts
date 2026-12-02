@@ -1,10 +1,20 @@
-import { RequerimientoStateMachine } from './requerimiento-state-machine';
-import { ActorId, EstadoRequerimiento } from '../models/enums';
+import { EtapasRequerimiento } from './etapas-requerimiento';
+import { ActorId } from '../models/enums';
+import { ESTADOS_FLUJO, ESTADO_FLUJO_ETIQUETA, EstadoFlujo } from './flujo-compras';
 import { EventoTrazabilidad, Requerimiento } from '../models/requerimiento.model';
+
+export type FiltroEstado = EstadoFlujo | 'CANCELADA' | '';
+
+/** Opciones del filtro de estado: los cinco estados y las canceladas. */
+export const OPCIONES_ESTADO: readonly { valor: Exclude<FiltroEstado, ''>; etiqueta: string }[] = [
+  ...ESTADOS_FLUJO.map((valor) => ({ valor, etiqueta: ESTADO_FLUJO_ETIQUETA[valor] })),
+  { valor: 'CANCELADA', etiqueta: 'Cancelada' }
+];
 
 export interface FiltrosBandeja {
   q: string;
-  estado: EstadoRequerimiento | '';
+  /** Estado oficial o `CANCELADA` (marca de cierre). */
+  estado: FiltroEstado;
   /** yyyy-MM-dd (fecha de registro) */
   desde: string;
   hasta: string;
@@ -21,7 +31,7 @@ const EVENTOS_FIRMA = ['aprobar', 'rechazar', 'devolver'];
  * solicitante solo actúa sobre solicitudes de su ubicación.
  */
 export function pendienteDeMiAccion(r: Requerimiento, actor: ActorId, ubicacionId: number | null): boolean {
-  if (!RequerimientoStateMachine.actorPendiente(r.estado, r.nivelAprobacionActual).includes(actor)) return false;
+  if (r.cancelacion || !EtapasRequerimiento.actorPendiente(r.etapa, r.nivelAprobacionActual).includes(actor)) return false;
   return actor !== 'ACT-01' || ubicacionId === null || ubicacionId === r.ubicacionId;
 }
 
@@ -42,7 +52,7 @@ export function aplicarFiltros(
   const q = f.q.trim().toLowerCase();
   return lista.filter((r) => {
     if (q && !r.numero.toLowerCase().includes(q) && !textoInsumo(r).toLowerCase().includes(q)) return false;
-    if (f.estado && r.estado !== f.estado) return false;
+    if (f.estado === 'CANCELADA' ? !r.cancelacion : f.estado && (!!r.cancelacion || r.estado !== f.estado)) return false;
     const dia = r.fechaRegistro.slice(0, 10);
     if (f.desde && dia < f.desde) return false;
     if (f.hasta && dia > f.hasta) return false;

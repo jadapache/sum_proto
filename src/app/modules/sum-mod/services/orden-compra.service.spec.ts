@@ -87,7 +87,7 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     oc.generarBorrador(id);
     expect(await codigo(() => oc.emitir(id, params({ modalidadPago: ' ' })))).toBe('VALIDACION');
     expect(await codigo(() => oc.emitir(id, params({ direccionEntrega: '' })))).toBe('VALIDACION');
-    expect(reqs.obtener(id).estado).toBe('EN_ORDEN_COMPRA');
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
   });
 
   it('emite: OC_EMITIDA, número OC-AAAA-NNNNN y evento en bitácora', async () => {
@@ -96,7 +96,7 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     const e = await oc.emitir(id, params());
     expect(e.estado).toBe('EMITIDA');
     expect(e.numero).toMatch(/^OC-\d{4}-00001$/);
-    expect(reqs.obtener(id).estado).toBe('OC_EMITIDA');
+    expect(reqs.obtener(id).etapa).toBe('OC_EMITIDA');
     expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((x) => x.evento === 'emitirOC')).toBe(true);
     expect(await codigo(() => oc.emitir(id, params()))).toBe('ESTADO_INVALIDO');
   });
@@ -112,7 +112,7 @@ describe('OrdenCompraService (TEST-024..027)', () => {
       expect(err.code).toBe('OC_DUPLICADA');
       expect(err.detalle as DetalleOcDuplicada).toMatchObject({ ocNumero: 'OC-DEMO-0150', proveedor: 'Proveedor Demo C', cantidadPendiente: 60 });
     }
-    expect(reqs.obtener(id).estado).toBe('EN_ORDEN_COMPRA');
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     // En otra sede no hay OC abierta
     oc.generarBorrador(id, 'ICV');
     expect((await oc.emitir(id, params({ sedeEntregaId: 'ICV' }))).estado).toBe('EMITIDA');

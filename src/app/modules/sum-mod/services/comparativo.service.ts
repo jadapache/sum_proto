@@ -39,7 +39,7 @@ export class ComparativoService {
 
   /** Requerimientos con ofertas cerradas, listos para comparar. */
   pendientes(): Requerimiento[] {
-    return this.reqs.lista().filter((r) => r.estado === 'EN_COMPARATIVO');
+    return this.reqs.activas().filter((r) => r.etapa === 'EN_COMPARATIVO');
   }
 
   seleccionDe(requerimientoId: string): SeleccionComparativo | undefined {
@@ -78,7 +78,7 @@ export class ComparativoService {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Compras puede seleccionar la oferta.');
     }
     const r = this.reqs.obtener(requerimientoId);
-    if (r.estado !== 'EN_COMPARATIVO') {
+    if (r.etapa !== 'EN_COMPARATIVO' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `La selección se hace en EN_COMPARATIVO (actual: ${r.estado}).`);
     }
     const filas = this.filas(requerimientoId);

@@ -21,37 +21,39 @@ El prototipo admite navegación para cualquiera de los submenús de los módulos
   - Visto bueno y Aprobar solicitud, con pestaña Sobrecosto (`soli_vsol`, `soli_asol`).
   - Cotizaciones, con pestañas RFQ, Ofertas, Validación técnica y Comparativo (`comp_coti`).
   - Orden de compra, con modal de duplicidad y bloque de envío con reintentos (`comp_orde`).
-  - Transacciones de inventario: pestañas Despacho y Recepción (`inve_tran`).
+  - Transacciones de inventario: Recepción (`inve_tran`; ya no hay Despacho).
   - Actualiza productos: código, activación multisede y asociación de proveedor (`conf_actp`).
-- **Requisiciones (`req-mod`)** — 15 opciones `mnu_req_*` que **reutilizan los mismos componentes y datos** de `sum-mod` (D-004): crear y consultar solicitudes, niveles de aprobación, solicitudes devueltas, tipo de compra, Tabulaciones (comparativo) y los 4 informes con exportación CSV.
+- **Requisiciones (`req-mod`)** — 15 opciones `mnu_req_*` que **reutilizan los mismos componentes y datos** de `sum-mod` (D-004): crear y consultar solicitudes, niveles de aprobación 1 y 2, tipo de compra, Tabulaciones (comparativo) y los 4 informes con exportación CSV.
 - **Admisiones (`adm-mod`)**: Gestión de citas, Alertas de admisiones, Atención del paciente.
 - **Contratos (`con-mod`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
 - **Administración de Aplicación (`apl-mod`)**: División política internacional, Documentos y valores de pago, Numeración.
 
-### Proceso de compra (máquina de estados)
+### Proceso de compra (cinco estados, D-011)
 
 ```
-BORRADOR → ENVIADO → EN_DESPACHO → ATENDIDO                       (hay existencia)
-                   → PENDIENTE_APROBACION → APROBADO → EN_COTIZACION
-                     → [EN_VALIDACION_TECNICA, si el insumo es nuevo] → EN_COMPARATIVO
-                     → [PENDIENTE_APROB_SOBRECOSTO] → ADJUDICADO
-                     → [EN_CATALOGACION] → EN_ORDEN_COMPRA → OC_EMITIDA → OC_ENVIADA | ERROR_ENVIO
-                     → RECEPCION_PARCIAL → CERRADO
+Pendiente → En Revisión → Cotización → Enviado → Recibido
+ (firmas)    (existencias,   (RFQ, ofertas,   (OC emitida  (ingreso en
+              homólogo o      revisión,         y enviada)   Bodega)
+              cotización)     adjudicación)
 ```
 
-Terminales: `ATENDIDO`, `CERRADO`, `RECHAZADO`, `CANCELADO`. La máquina de estados (`domain/requerimiento-state-machine.ts`) es lógica pura; los servicios persisten el resultado y registran la trazabilidad.
+- **Pendiente**: la solicitud recibe las firmas (Profesional Junior de Compras y Gerencia); la última la pasa a En Revisión.
+- **En Revisión**: Compras valida existencias o homólogo con la Coord. de Planeación e Insumos Médicos y confirma con el servicio. Salidas: existencias (Recibido), homólogo (OC, Enviado) o cotización.
+- **Cotización**: la oferta no se selecciona sin concepto favorable de la Coord. y del Especialista y confirmación del servicio.
+- No hay devolución ni rechazo. Solo el Servicio solicitante cancela, antes de emitir la OC, y la cancelación es una marca de cierre, no un estado.
+- Las pantallas muestran estos cinco nombres; internamente el sistema conserva el estado detallado (visible al pasar el cursor sobre la etiqueta). `Requerimiento.estado` es siempre uno de los cinco (`domain/flujo-compras.ts`); `etapa` guarda el paso interno dentro del estado (`domain/etapas-requerimiento.ts`) y `domain/migracion-estados.ts` los relaciona y migra los datos guardados con el modelo anterior de 20 estados. Son lógica pura; los servicios persisten el resultado y registran la trazabilidad.
 
 ### Roles (demo)
 
 | Rol | Actúa en |
 |---|---|
-| Servicio solicitante | Crear/enviar solicitudes, aval técnico (solo ve su ubicación) |
-| Bodega/Almacén | Despacho y recepción |
-| Profesional Junior CDA | Visto bueno (nivel 1) |
-| Gerencia | Aprobación (nivel 2) y sobrecosto |
-| Compras | Tipo de compra, RFQ, ofertas, comparativo, orden de compra y envío |
-| Analista de Códigos | Documentación sanitaria y creación de códigos |
-| Dirección/Presidencia | Niveles de aprobación adicionales (inactivos por defecto) |
+| Servicio solicitante | Crear/enviar y cancelar solicitudes, aval técnico (solo ve su ubicación) |
+| Profesional Junior de Compras | Firma de nivel 1 (Pendiente) y opera la cotización y la OC con el Auxiliar |
+| Gerencia | Firma de nivel 2 (Pendiente) y aprobación de sobrecosto |
+| Auxiliar de Compras | En Revisión, tipo de compra, RFQ, ofertas, comparativo, creación de códigos, OC y envío |
+| Coord. de Planeación e Insumos Médicos | Validación de existencias/homólogo y concepto sobre las ofertas |
+| Especialista | Concepto técnico sobre las ofertas |
+| Bodega/Almacén | Recepción de la mercancía (Enviado → Recibido) |
 
 ## Datos y persistencia
 

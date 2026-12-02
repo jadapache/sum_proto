@@ -10,11 +10,6 @@
         Solo el Servicio solicitante puede crear solicitudes. Cambia el rol demo en la barra superior.
       </div>
     }
-    @if (devuelto(); as d) {
-      <div class="msg aviso" data-testid="aviso-devuelto">
-        Solicitud devuelta{{ d.nivel ? ' en el nivel ' + d.nivel : '' }}: <strong>{{ d.motivo }}</strong>. Corrige y vuelve a enviar.
-      </div>
-    }
     @if (mensaje(); as m) {
       <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
     }
@@ -120,7 +115,7 @@
         @if (resultado(); as r) {
           <div class="card resultado" data-testid="resultado-envio">
             <h3>{{ r.requerimiento.numero }}</h3>
-            <p>Estado: <strong>{{ r.requerimiento.estado }}</strong></p>
+            <p>Estado: <strong>{{ r.requerimiento | estadoFlujo }}</strong></p>
             <p>
               Existencia en sede: <strong>{{ r.existencia }}</strong> de {{ r.requerimiento.item.cantidad }} solicitadas (informativo).
               La solicitud queda <strong>Pendiente</strong> de firmas; Compras valida las existencias en la revisión.

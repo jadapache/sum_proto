@@ -1,8 +1,9 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import {
-  ContextoTransicion, EventoRequerimiento, RequerimientoStateMachine, ResultadoTransicion, TransicionError
-} from '../domain/requerimiento-state-machine';
+  ContextoTransicion, EventoRequerimiento, EtapasRequerimiento, ResultadoTransicion, TransicionError
+} from '../domain/etapas-requerimiento';
+import { estadoDeEtapa, EstadoAnterior, migrarEstado } from '../domain/migracion-estados';
 import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS } from '../models/enums';
 import { Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
@@ -39,6 +40,26 @@ export interface ResultadoEnvio {
   ruta: 'DESPACHO' | 'APROBACION';
 }
 
+/**
+ * Lee datos guardados antes de D-011 (estado de 20 valores, marcas de devolución) y los lleva al modelo vigente:
+ * estado oficial + etapa + marca de cancelación. Los datos ya vigentes pasan sin cambios.
+ */
+export function migrarRequerimientos(datos: unknown[]): Requerimiento[] {
+  return datos.map((d) => {
+    const { devuelto: _d, motivoDevolucion: _m, nivelDevolucion: _n, ...r } = d as Record<string, unknown>;
+    if (typeof r['etapa'] === 'string') return r as unknown as Requerimiento;
+    const m = migrarEstado(r['estado'] as EstadoAnterior);
+    return {
+      ...r,
+      estado: m.estado,
+      etapa: m.etapa,
+      cancelacion: m.cancelada
+        ? { fecha: String(r['fechaModifica'] ?? ''), motivo: 'Migrada del modelo anterior', actor: 'ACT-01', usuario: String(r['solicitanteUsuario'] ?? '') }
+        : null
+    } as unknown as Requerimiento;
+  });
+}
+
 @Injectable({ providedIn: 'root' })
 export class RequerimientoService {
   private readonly traza = inject(TrazabilidadService);
@@ -48,8 +69,10 @@ export class RequerimientoService {
   private readonly usuarios = inject(UsuarioService);
   private readonly expediente = inject(ExpedienteService);
 
-  private readonly _lista = signal<Requerimiento[]>(leerJson<Requerimiento[]>(CLAVE, []));
+  private readonly _lista = signal<Requerimiento[]>(migrarRequerimientos(leerJson<unknown[]>(CLAVE, [])));
   readonly lista = this._lista.asReadonly();
+  /** Solicitudes no canceladas: las que aún admiten trabajo en las pantallas de proceso. */
+  readonly activas = computed(() => this._lista().filter((r) => !r.cancelacion));
 
   obtener(id: string): Requerimiento {
     const r = this._lista().find((x) => x.id === id);
@@ -72,14 +95,13 @@ export class RequerimientoService {
       origen: datos.origen,
       justificacion: datos.justificacion.trim(),
       impactoClinico: datos.impactoClinico,
-      estado: 'BORRADOR',
+      estado: 'PENDIENTE',
+      etapa: 'BORRADOR',
+      cancelacion: null,
       item: this.armarItem(datos),
       solicitanteUsuario: usuario,
       fechaRegistro: ahora,
       fechaModifica: ahora,
-      devuelto: false,
-      motivoDevolucion: null,
-      nivelDevolucion: null,
       tipoCompraId: null,
       nivelAprobacionActual: null
     };
@@ -93,8 +115,9 @@ export class RequerimientoService {
 
   /** ¿Se puede editar? En BORRADOR, o en Pendiente mientras no haya firmado el primer nivel (D-011). */
   editable(r: Requerimiento): boolean {
-    if (r.estado === 'BORRADOR') return true;
-    if (r.estado !== 'PENDIENTE_APROBACION') return false;
+    if (r.cancelacion) return false;
+    if (r.etapa === 'BORRADOR') return true;
+    if (r.etapa !== 'PENDIENTE_APROBACION') return false;
     const primero = [...this.aprobacion.nivelesActivos()].sort((a, b) => a - b)[0];
     return r.nivelAprobacionActual === primero;
   }
@@ -104,7 +127,7 @@ export class RequerimientoService {
     this.exigirServicioSolicitante();
     const actual = this.obtener(id);
     if (!this.editable(actual)) {
-      throw new ServicioError('ESTADO_INVALIDO', `No se puede editar un requerimiento en ${actual.estado} una vez iniciadas las firmas.`);
+      throw new ServicioError('ESTADO_INVALIDO', `No se puede editar un requerimiento en ${actual.etapa} una vez iniciadas las firmas.`);
     }
     this.validar(datos);
     const nuevo: Requerimiento = {
@@ -115,7 +138,7 @@ export class RequerimientoService {
     };
     this.reemplazar(nuevo);
     this.traza.registrar({
-      requerimientoId: id, estadoAnterior: actual.estado, estadoNuevo: actual.estado, evento: 'editar',
+      requerimientoId: id, estadoAnterior: actual.etapa, estadoNuevo: actual.etapa, evento: 'editar',
       usuario: this.usuarios.actual().usuario
     });
     return nuevo;
@@ -168,7 +191,8 @@ export class RequerimientoService {
     }
     let res: ResultadoTransicion;
     try {
-      res = RequerimientoStateMachine.transicionar(actual.estado, evento, ctx);
+      if (actual.cancelacion) throw new ServicioError('ESTADO_INVALIDO', 'La solicitud está cancelada.');
+      res = EtapasRequerimiento.transicionar(actual.etapa, evento, ctx);
     } catch (e) {
       if (e instanceof TransicionError) {
         throw new ServicioError(
@@ -178,15 +202,21 @@ export class RequerimientoService {
       }
       throw e;
     }
+    const ahora = new Date().toISOString();
     const nuevo: Requerimiento = {
       ...actual,
-      estado: res.destino,
-      fechaModifica: new Date().toISOString(),
+      // Homólogo confirmado: la OC se prepara ya en Enviado (flujo-compras). Los estados solo avanzan.
+      estado: evento === 'confirmarHomologo' ? 'ENVIADO' : estadoDeEtapa(res.destino),
+      etapa: res.destino,
+      cancelacion: res.cancelacion
+        ? { fecha: ahora, motivo: (ctx.motivo ?? '').trim(), actor: this.usuarios.actor(), usuario }
+        : actual.cancelacion,
+      fechaModifica: ahora,
       nivelAprobacionActual: res.nivelAprobacion !== undefined ? res.nivelAprobacion : actual.nivelAprobacionActual
     };
     this.reemplazar(nuevo);
     this.traza.registrar({
-      requerimientoId: id, estadoAnterior: actual.estado, estadoNuevo: res.destino, evento,
+      requerimientoId: id, estadoAnterior: actual.etapa, estadoNuevo: res.destino, evento,
       transicionId: res.transicionId, usuario, detalle
     });
     return nuevo;
@@ -215,7 +245,7 @@ export class RequerimientoService {
         `REQ-ID: ${r.numero}`, `Sede: ${r.sedeId}`, `Prioridad: ${r.prioridadId}`, `Origen: ${r.origen}`,
         `Insumo: ${r.item.productoId ?? r.item.descripcionNuevo}`, `Cantidad: ${r.item.cantidad}`,
         `Modalidad: ${r.item.modalidadConsumo}`, `Impacto clinico: ${r.impactoClinico}`,
-        `Justificacion: ${r.justificacion}`, `Existencia evaluada: ${existencia}`, `Estado: ${r.estado}`
+        `Justificacion: ${r.justificacion}`, `Existencia evaluada: ${existencia}`, `Estado: ${r.etapa}`
       ]
     );
   }
@@ -223,7 +253,7 @@ export class RequerimientoService {
 
   /** "Actualizar": relee el almacenamiento local (p. ej. cambios hechos en otra pestaña). */
   recargar(): void {
-    this._lista.set(leerJson<Requerimiento[]>(CLAVE, []));
+    this._lista.set(migrarRequerimientos(leerJson<unknown[]>(CLAVE, [])));
   }
 
   restablecer(): void {

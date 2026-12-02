@@ -38,11 +38,11 @@ describe('AprobacionFlujoService', () => {
 
   it('TEST-006: CDA y Gerencia aprueban → APROBADO; cada decisión queda registrada y en el expediente', async () => {
     u.cambiar('junior');
-    expect((await flujo.decidir(id, 1, 'APROBAR')).estado).toBe('PENDIENTE_APROBACION');
+    expect((await flujo.decidir(id, 1, 'APROBAR')).etapa).toBe('PENDIENTE_APROBACION');
     expect(reqs.obtener(id).nivelAprobacionActual).toBe(2);
     u.cambiar('gerencia');
     const r = await flujo.decidir(id, 2, 'APROBAR');
-    expect(r.estado).toBe('APROBADO');
+    expect(r.etapa).toBe('APROBADO');
     expect(flujo.historial(id).map((a) => [a.nivel, a.decision, a.usuario])).toEqual([[1, 'APROBADO', 'junior'], [2, 'APROBADO', 'gerencia']]);
     expect(TestBed.inject(ExpedienteService).documentosDe(id).filter((d) => d.tipo === 'APROBACION_NIVEL')).toHaveLength(2);
   });
@@ -51,7 +51,7 @@ describe('AprobacionFlujoService', () => {
     u.cambiar('junior');
     expect(await code(flujo.decidir(id, 1, 'RECHAZAR' as never, 'No procede'))).toBe('ESTADO_INVALIDO');
     expect(await code(flujo.decidir(id, 1, 'DEVOLVER' as never, 'Falta'))).toBe('ESTADO_INVALIDO');
-    expect(reqs.obtener(id).estado).toBe('PENDIENTE_APROBACION');
+    expect(reqs.obtener(id).etapa).toBe('PENDIENTE_APROBACION');
     expect(flujo.historial(id)).toHaveLength(0);
   });
 
@@ -84,20 +84,6 @@ describe('AprobacionFlujoService', () => {
     expect(await code(flujo.decidir(id, 1, 'APROBAR'))).toBe('ESTADO_INVALIDO'); // segunda bandeja, mismo nivel
   });
 
-  it('TEST-039: con un nivel adicional activo sigue PENDIENTE_APROBACION hasta su firma', async () => {
-    const cfg = TestBed.inject(AprobacionService);
-    cfg.setActivo(6, true); // V.B. Costos y Presupuesto
-    const id2 = reqs.crear(datos).id;
-    reqs.enviar(id2);
-    u.cambiar('junior');
-    await flujo.decidir(id2, 1, 'APROBAR');
-    u.cambiar('gerencia');
-    expect((await flujo.decidir(id2, 2, 'APROBAR')).estado).toBe('PENDIENTE_APROBACION');
-    expect(reqs.obtener(id2).nivelAprobacionActual).toBe(6);
-    u.cambiar('solicitante');
-    expect(flujo.puedeFirmar(6)).toBe(false); // Presidencia ya no es rol de la demo: nadie firma el nivel 6
-  });
-
   it('un nivel inactivo no admite firma', async () => {
     u.cambiar('gerencia');
     expect(await code(flujo.decidir(id, 3, 'APROBAR'))).toBe('ESTADO_INVALIDO');
@@ -119,9 +105,9 @@ describe('AprobacionFlujoService', () => {
       await aSobrecosto();
       expect(flujo.pendientesSobrecosto()).toHaveLength(1);
       expect(await code(flujo.decidirSobrecosto(id, 'RECHAZAR', ''))).toBe('OBSERVACION_REQUERIDA');
-      expect((await flujo.decidirSobrecosto(id, 'RECHAZAR', 'Excede presupuesto')).estado).toBe('EN_COMPARATIVO');
+      expect((await flujo.decidirSobrecosto(id, 'RECHAZAR', 'Excede presupuesto')).etapa).toBe('EN_COMPARATIVO');
       reqs.aplicar(id, 'solicitarSobrecosto', { seleccionEsMenorValor: false, justificacion: 'Otra' });
-      expect((await flujo.decidirSobrecosto(id, 'APROBAR')).estado).toBe('ADJUDICADO');
+      expect((await flujo.decidirSobrecosto(id, 'APROBAR')).etapa).toBe('ADJUDICADO');
       expect(flujo.historial(id).filter((a) => a.tipo === 'SOBRECOSTO')).toHaveLength(2);
     });
 

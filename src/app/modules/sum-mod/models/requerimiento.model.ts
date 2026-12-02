@@ -1,12 +1,13 @@
 import {
   DecisionAprobacion,
-  EstadoRequerimiento,
+  Etapa,
   ImpactoClinico,
   ModalidadConsumo,
   OrigenRequerimiento,
   SedeId,
   TipoAprobacion
 } from './enums';
+import { EstadoFlujo, MarcaCancelacion } from '../domain/flujo-compras';
 
 /** A19: Requerimiento / RequerimientoItem. PROPUESTO: 1 ítem por requerimiento (A29). */
 export interface RequerimientoItem {
@@ -29,15 +30,16 @@ export interface Requerimiento {
   origen: OrigenRequerimiento;
   justificacion: string;
   impactoClinico: ImpactoClinico;
-  estado: EstadoRequerimiento;
+  /** Estado oficial: Pendiente, En Revisión, Cotización, Enviado o Recibido (D-011). */
+  estado: EstadoFlujo;
+  /** Paso interno dentro del estado (p. ej. comparativo, OC emitida). */
+  etapa: Etapa;
+  /** Marca de cierre por cancelación (solo el Servicio); no cambia el estado. */
+  cancelacion: MarcaCancelacion | null;
   item: RequerimientoItem;
   solicitanteUsuario: string;
   fechaRegistro: string;
   fechaModifica: string;
-  /** Marca de devolución (FEATURE-029). */
-  devuelto: boolean;
-  motivoDevolucion: string | null;
-  nivelDevolucion: number | null;
   /** Obligatorio antes de enviar RFQ (RULE-030). */
   tipoCompraId: number | null;
   /** Nivel de firma vigente mientras el estado es PENDIENTE_APROBACION. */
@@ -69,8 +71,8 @@ export interface NivelAprobacionConfig {
 export interface EventoTrazabilidad {
   id: string;
   requerimientoId: string;
-  estadoAnterior: EstadoRequerimiento | null;
-  estadoNuevo: EstadoRequerimiento;
+  estadoAnterior: Etapa | null;
+  estadoNuevo: Etapa;
   evento: string;
   transicionId: string | null;
   usuario: string;
@@ -81,7 +83,7 @@ export interface EventoTrazabilidad {
 /** A19: Expediente documental (D-006, RULE-025..028, RULE-031). */
 export interface Expediente {
   requerimientoId: string;
-  etapaActual: EstadoRequerimiento;
+  etapaActual: Etapa;
   actorPendienteRol: string | null;
   actorPendienteUsuario: string | null;
   desde: string;
