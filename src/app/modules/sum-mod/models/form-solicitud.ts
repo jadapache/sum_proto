@@ -1,4 +1,4 @@
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, TipoProductoSolicitud } from './enums';
+import { FormaFacturacion, ImpactoClinico, ModalidadConsumo, SolicitudPor, TipoProductoSolicitud } from './enums';
 
 /** Fila de la grilla de insumos solicitados (R-DCS 101-01), editable directamente en el formulario. */
 export interface LineaForm {
@@ -12,19 +12,24 @@ export interface LineaForm {
   modalidadConsumo: ModalidadConsumo | '';
   /** Marca y especificaciones. */
   especificaciones: string;
+  /** Si se deja vacío, se usa el paciente de la atención. */
+  nombrePaciente: string;
+  formaFacturacion: FormaFacturacion;
+  /** Solo con modalidad Constante. */
+  cantidadMensual: number | null;
 }
 
 export function lineaVacia(): LineaForm {
-  return { busqueda: '', productoId: null, esNuevo: false, descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', especificaciones: '' };
+  return { busqueda: '', productoId: null, esNuevo: false, descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', especificaciones: '', nombrePaciente: '', formaFacturacion: 'CONSUMO', cantidadMensual: null };
 }
 
 /** Estado del formulario Crear solicitud (no es un Requerimiento hasta que se guarda/envía). */
 export interface FormSolicitud {
   ubicacionId: number;
   prioridadId: number;
-  origen: OrigenRequerimiento;
+  solicitudPor: SolicitudPor;
   tipoProducto: TipoProductoSolicitud;
-  /** Número de la atención del paciente (solo con observación Cirugía). */
+  /** Número de la atención del paciente (solo si la justificación menciona una cirugía). */
   numeroAtencion: string;
   justificacion: string;
   impactoClinico: ImpactoClinico | '';

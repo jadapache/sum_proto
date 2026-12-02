@@ -85,7 +85,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(f.nativeElement.querySelectorAll('[data-testid="linea"]').length).toBe(2); // la fila llena + una vacía
     c.activar(1);
     c.elegirProducto(1003);
-    c.set({ cantidad: 2, modalidadConsumo: 'CONSTANTE', especificaciones: ' Marca X ref. 12 ' });
+    c.set({ cantidad: 2, modalidadConsumo: 'CONSTANTE', cantidadMensual: 4, especificaciones: ' Marca X ref. 12 ', formaFacturacion: 'VENTA_PACIENTE', nombrePaciente: ' Paciente Z ' });
     c.activar(2);
     c.set({ esNuevo: true, descripcionNuevo: 'Insumo nuevo X', cantidad: 4, modalidadConsumo: 'PUNTUAL' });
     await c.enviar();
@@ -93,6 +93,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     const r = c.resultado()!.requerimiento;
     expect(r.items.map((i) => [i.productoId, i.cantidad, i.esNuevo])).toEqual([[1001, 10, false], [1003, 2, false], [null, 4, true]]);
     expect(r.items.map((i) => i.especificaciones)).toEqual([null, 'Marca X ref. 12', null]);
+    expect(r.items.map((i) => [i.formaFacturacion, i.cantidadMensual, i.nombrePaciente])).toEqual([['CONSUMO', null, null], ['VENTA_PACIENTE', 4, 'Paciente Z'], ['CONSUMO', null, null]]);
     expect(f.nativeElement.querySelectorAll('[data-testid="fila-item"]').length).toBe(3);
     expect(c.resultado()!.existencias).toHaveLength(3);
   });
@@ -192,14 +193,45 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
   });
 
-  it('observación Cirugía: despliega el panel de atención y trae el paciente; sin atención no se envía', async () => {
-    expect(q('[data-testid="panel-atencion"]')).toBeNull();
-    const sel = q('[data-testid="observacion"]') as HTMLSelectElement;
-    sel.value = 'CIRUGIA';
+  it('«Solicitud por:» reemplaza a Observación y solo ofrece Baja y Nuevo', () => {
+    const opciones = [...f.nativeElement.querySelectorAll('[data-testid="solicitud-por"] option')].map((o) => (o as HTMLElement).textContent!.trim());
+    expect(opciones).toEqual(['Nuevo', 'Baja']);
+    expect(f.nativeElement.textContent).not.toContain('Observación');
+    const sel = q('[data-testid="solicitud-por"]') as HTMLSelectElement;
+    sel.value = 'BAJA';
     sel.dispatchEvent(new Event('change'));
+    expect(c.form().solicitudPor).toBe('BAJA');
+  });
+
+  it('la cantidad mensual solo se pide con modalidad Constante y es obligatoria', async () => {
+    c.elegirProducto(1001);
+    c.set({ cantidad: 5, modalidadConsumo: 'CONSTANTE', impactoClinico: 'ALTO', justificacion: 'x' });
+    f.detectChanges();
+    expect(q('[data-testid="cantidad-mensual"]')).toBeTruthy();
+    await c.enviar();
+    f.detectChanges();
+    expect(q('[data-testid="cantidad-mensual"]')!.classList.contains('invalido')).toBe(true);
+    expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
+    c.set({ modalidadConsumo: 'PUNTUAL' });
+    f.detectChanges();
+    expect(q('[data-testid="cantidad-mensual"]')).toBeNull();
+  });
+
+  it('la grilla trae Nombre del paciente y Forma de facturación', () => {
+    const cab = q('[data-testid="grid-lineas"] thead')!.textContent!;
+    expect(cab).toContain('Nombre del paciente');
+    expect(cab).toContain('Forma de facturación');
+    expect(cab).toContain('Cantidad mensual');
+    const opciones = [...f.nativeElement.querySelectorAll('[data-testid="facturacion"] option')].map((o) => (o as HTMLElement).textContent!.trim());
+    expect(opciones).toEqual(['Consumo', 'Venta a paciente']);
+  });
+
+  it('justificación con la palabra cirugía: despliega el panel de atención, trae el paciente y lo copia a la grilla', async () => {
+    expect(q('[data-testid="panel-atencion"]')).toBeNull();
+    llenar(1001, 2);
+    c.set({ justificacion: 'Material para CIRUGÍA programada' });
     f.detectChanges();
     expect(q('[data-testid="panel-atencion"]')).toBeTruthy();
-    llenar(1001, 2);
     await c.enviar();
     f.detectChanges();
     expect(q('[data-testid="numero-atencion"]')!.classList.contains('invalido')).toBe(true);
@@ -209,11 +241,11 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     inp.dispatchEvent(new Event('input'));
     f.detectChanges();
     expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
-    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('52114337');
+    expect((q('[data-testid="nombre-paciente"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
     await c.enviar();
     const r = c.resultado()!.requerimiento;
-    expect(r.origen).toBe('CIRUGIA');
     expect(r.atencion?.nombre).toBe('María Fernanda Rojas Pardo');
+    expect(r.items[0].nombrePaciente).toBe('María Fernanda Rojas Pardo');
   });
 
   it('guardar borrador no envía; guardar de nuevo edita el mismo REQ', () => {

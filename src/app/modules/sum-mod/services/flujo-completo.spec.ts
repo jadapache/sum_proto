@@ -25,7 +25,7 @@ import { firmarTodas } from '../testing/firmas';
 const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const nuevo: DatosRequerimiento = {
-  sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Insumo nuevo para cirugía', impactoClinico: 'ALTO',
+  sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Insumo nuevo para quirófano', impactoClinico: 'ALTO',
   items: [{ productoId: null, descripcionNuevo: 'Cateter de prueba', presentacionId: 1, cantidad: 10, modalidadConsumo: 'PUNTUAL' }]
 };
 const ofertaDe = (proveedorId: number, valorUnitario: number) => ({

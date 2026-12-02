@@ -60,8 +60,15 @@ export const ACTOR_NOMBRE: Record<ActorId, string> = {
 };
 
 export type SedeId = 'HIC' | 'ICV' | 'IMAP' | 'COM';
-/** Observación de la solicitud; «Cirugía» exige el número de la atención del paciente. */
-export type OrigenRequerimiento = 'NECESIDAD' | 'ALERTA_ROTACION' | 'CIRUGIA';
+export type OrigenRequerimiento = 'NECESIDAD' | 'ALERTA_ROTACION';
+
+/** «Solicitud por:» del formato R-DCS 101-01. */
+export const SOLICITUD_POR = [{ id: 'NUEVO', nombre: 'Nuevo' }, { id: 'BAJA', nombre: 'Baja' }] as const;
+export type SolicitudPor = (typeof SOLICITUD_POR)[number]['id'];
+
+/** Forma de facturación de cada insumo solicitado. */
+export const FORMAS_FACTURACION = [{ id: 'CONSUMO', nombre: 'Consumo' }, { id: 'VENTA_PACIENTE', nombre: 'Venta a paciente' }] as const;
+export type FormaFacturacion = (typeof FORMAS_FACTURACION)[number]['id'];
 
 /** Tipo de producto de la solicitud (combobox de Crear solicitud) y su código en el catálogo (`tipoProducto`). */
 export const TIPOS_PRODUCTO = [

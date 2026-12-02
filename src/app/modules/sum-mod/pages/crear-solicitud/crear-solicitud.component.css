@@ -55,3 +55,5 @@ button.peq { height: 26px; padding: 0 10px; }
 .paciente { display: flex; gap: 24px; flex-wrap: wrap; margin: 0; font-size: 12px; }
 .paciente dt { font-size: 11px; color: #475569; }
 .paciente dd { margin: 2px 0 0; font-weight: 600; color: #0f172a; }
+.na { color: #94a3b8; }
+.grid-items.editable th, .grid-items.editable td { padding: 4px 5px; }

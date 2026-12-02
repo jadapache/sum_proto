@@ -83,6 +83,10 @@ export class RevisionSolicitudesComponent {
         especificaciones: i.especificaciones ?? '',
         presentacion: this.catalogo.presentaciones().find((p) => p.id === i.presentacionId)?.nombre ?? '',
         cantidad: i.cantidad,
+        modalidad: i.modalidadConsumo === 'CONSTANTE' ? 'Constante' : 'Puntual',
+        cantidadMensual: i.cantidadMensual ?? null,
+        facturacion: i.formaFacturacion === 'VENTA_PACIENTE' ? 'Venta a paciente' : 'Consumo',
+        paciente: i.nombrePaciente ?? '',
         existenciaSede: i.productoId ? this.inventario.existenciaTotal(i.productoId, r.sedeId) : 0,
         existencia: this.revision.estadoLinea(r.id, 'EXISTENCIA', n),
         homologo: this.revision.estadoLinea(r.id, 'HOMOLOGO', n)

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
+import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
+import { mencionaCirugia } from '../../domain/cirugia';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
@@ -17,7 +18,7 @@ import { UsuarioService } from '../../services/usuario.service';
  */
 import { etiquetaEstado } from '../../domain/migracion-estados';
 
-const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones'];
+const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones', 'nombrePaciente', 'formaFacturacion', 'cantidadMensual'];
 
 @Component({
   selector: 'app-crear-solicitud',
@@ -38,6 +39,8 @@ export class CrearSolicitudComponent {
   readonly prioridades = this.catalogo.prioridades();
   readonly presentaciones = this.catalogo.presentaciones();
   readonly tiposProducto = TIPOS_PRODUCTO;
+  readonly solicitudesPor = SOLICITUD_POR;
+  readonly formasFacturacion = FORMAS_FACTURACION;
 
   readonly form = signal<FormState>(this.formInicial());
   readonly errores = signal<string[]>([]);
@@ -63,8 +66,10 @@ export class CrearSolicitudComponent {
       ultimaCompra: [...this.inventario.antecedentes(producto.id)].sort((a, b) => b.fecha.localeCompare(a.fecha))[0] ?? null
     }));
   });
-  /** Datos del paciente de la atención ingresada (solo con observación Cirugía). */
-  readonly atencion = computed(() => (this.form().origen === 'CIRUGIA' ? this.catalogo.atencion(this.form().numeroAtencion) : null));
+  /** El panel de la atención aparece cuando la justificación menciona una cirugía. */
+  readonly esCirugia = computed(() => mencionaCirugia(this.form().justificacion));
+  /** Datos del paciente de la atención ingresada. */
+  readonly atencion = computed(() => (this.esCirugia() ? this.catalogo.atencion(this.form().numeroAtencion) : null));
   readonly productoActivoId = computed(() => this.form().lineas[this.activa()]?.productoId ?? null);
   readonly productoSeleccionado = computed(() => {
     const id = this.productoActivoId();
@@ -157,8 +162,21 @@ export class CrearSolicitudComponent {
     this.autoguardar();
   }
 
-  onSelect(campo: 'origen' | 'impactoClinico', e: Event): void {
+  onSelect(campo: 'solicitudPor' | 'impactoClinico', e: Event): void {
     this.set({ [campo]: (e.target as HTMLSelectElement).value } as Partial<FormState>);
+  }
+
+  onNombrePaciente(i: number, e: Event): void {
+    this.actualizarLinea(i, { nombrePaciente: (e.target as HTMLInputElement).value });
+  }
+
+  onFacturacion(i: number, e: Event): void {
+    this.actualizarLinea(i, { formaFacturacion: (e.target as HTMLSelectElement).value as FormaFacturacion });
+  }
+
+  onCantidadMensual(i: number, e: Event): void {
+    const v = (e.target as HTMLInputElement).value;
+    this.actualizarLinea(i, { cantidadMensual: v === '' ? null : Number(v) });
   }
 
   onBusqueda(i: number, e: Event): void {
@@ -217,11 +235,12 @@ export class CrearSolicitudComponent {
   }
 
   /** Marca en rojo un campo de la fila solo si hay error de ese campo, la fila tiene datos y el campo está vacío. */
-  marca(l: LineaForm, campo: 'insumo' | 'cantidad' | 'modalidadConsumo'): boolean {
+  marca(l: LineaForm, campo: 'insumo' | 'cantidad' | 'modalidadConsumo' | 'cantidadMensual'): boolean {
     if (!this.errores().includes(campo)) return false;
     if (!this.tieneDatos(l) && this.form().lineas.filter((x) => this.tieneDatos(x)).length > 0) return false;
     if (campo === 'insumo') return !this.identificada(l);
     if (campo === 'cantidad') return !(l.cantidad && l.cantidad > 0);
+    if (campo === 'cantidadMensual') return l.modalidadConsumo === 'CONSTANTE' && !(l.cantidadMensual && l.cantidadMensual > 0);
     return !l.modalidadConsumo;
   }
 
@@ -303,9 +322,10 @@ export class CrearSolicitudComponent {
       sedeId: this.sedeId(),
       ubicacionId: f.ubicacionId,
       prioridadId: f.prioridadId,
-      origen: f.origen,
+      origen: 'NECESIDAD',
+      solicitudPor: f.solicitudPor,
       tipoProducto: f.tipoProducto,
-      numeroAtencion: f.origen === 'CIRUGIA' ? f.numeroAtencion : null,
+      numeroAtencion: this.esCirugia() ? f.numeroAtencion : null,
       justificacion: f.justificacion,
       impactoClinico: f.impactoClinico as ImpactoClinico,
       // Las filas vacías de la grilla no se envían; sin ninguna fila con datos se valida una vacía.
@@ -316,7 +336,10 @@ export class CrearSolicitudComponent {
           presentacionId: l.presentacionId,
           cantidad: l.cantidad ?? 0,
           modalidadConsumo: l.modalidadConsumo as ModalidadConsumo,
-          especificaciones: l.especificaciones
+          especificaciones: l.especificaciones,
+          nombrePaciente: l.nombrePaciente.trim() || this.atencion()?.nombre || null,
+          formaFacturacion: l.formaFacturacion,
+          cantidadMensual: l.modalidadConsumo === 'CONSTANTE' ? l.cantidadMensual : null
         })
       )
     };
@@ -343,11 +366,12 @@ export class CrearSolicitudComponent {
           busqueda: p ? `${p.codigo} — ${p.nombre}` : '',
           productoId: i.productoId, esNuevo: i.esNuevo, descripcionNuevo: i.descripcionNuevo ?? '',
           presentacionId: i.presentacionId, cantidad: i.cantidad, modalidadConsumo: i.modalidadConsumo,
-          especificaciones: i.especificaciones ?? ''
+          especificaciones: i.especificaciones ?? '',
+          nombrePaciente: i.nombrePaciente ?? '', formaFacturacion: i.formaFacturacion ?? 'CONSUMO', cantidadMensual: i.cantidadMensual ?? null
         };
       };
       this.form.set(guardado?.borradorId === r.id ? guardado.form : {
-        ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
+        ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, solicitudPor: r.solicitudPor ?? 'NUEVO',
         tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? '',
         justificacion: r.justificacion, impactoClinico: r.impactoClinico,
         lineas: [...r.items.map(aLinea), lineaVacia()]
@@ -373,7 +397,7 @@ export class CrearSolicitudComponent {
   private formInicial(): FormState {
     return {
       ubicacionId: this.usuarios?.actual().ubicacionId ?? 1,
-      prioridadId: 2, origen: 'NECESIDAD', tipoProducto: 'INSUMO', numeroAtencion: '', justificacion: '', impactoClinico: '',
+      prioridadId: 2, solicitudPor: 'NUEVO', tipoProducto: 'INSUMO', numeroAtencion: '', justificacion: '', impactoClinico: '',
       lineas: [lineaVacia()]
     };
   }

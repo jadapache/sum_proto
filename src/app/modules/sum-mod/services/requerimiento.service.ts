@@ -5,7 +5,8 @@ import {
 } from '../domain/etapas-requerimiento';
 import { cantidadTotal } from '../domain/items-requerimiento';
 import { estadoDeEtapa, EstadoAnterior, migrarEstado } from '../domain/migracion-estados';
-import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS, Etapa, TipoProductoSolicitud, codigoTipoProducto } from '../models/enums';
+import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS, Etapa, TipoProductoSolicitud, codigoTipoProducto, SolicitudPor, FormaFacturacion } from '../models/enums';
+import { mencionaCirugia } from '../domain/cirugia';
 import { Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
 import { CatalogoService } from './catalogo.service';
@@ -26,7 +27,9 @@ export interface DatosRequerimiento {
   origen: OrigenRequerimiento;
   /** Por defecto Insumo. */
   tipoProducto?: TipoProductoSolicitud;
-  /** Obligatorio cuando el origen es Cirugía: debe existir la atención. */
+  /** «Solicitud por:» Nuevo o Baja (por defecto Nuevo). */
+  solicitudPor?: SolicitudPor;
+  /** Obligatorio cuando la justificación menciona una cirugía: debe existir la atención. */
   numeroAtencion?: string | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
@@ -41,6 +44,9 @@ export interface DatosItem {
   cantidad: number;
   modalidadConsumo: ModalidadConsumo;
   especificaciones?: string | null;
+  nombrePaciente?: string | null;
+  formaFacturacion?: FormaFacturacion;
+  cantidadMensual?: number | null;
 }
 
 export interface ResultadoEnvio {
@@ -111,6 +117,7 @@ export class RequerimientoService {
       sedeId: datos.sedeId,
       prioridadId: datos.prioridadId,
       origen: datos.origen,
+      solicitudPor: datos.solicitudPor ?? 'NUEVO',
       tipoProducto: datos.tipoProducto ?? 'INSUMO',
       atencion: this.atencionDe(datos),
       justificacion: datos.justificacion.trim(),
@@ -153,7 +160,7 @@ export class RequerimientoService {
     const nuevo: Requerimiento = {
       ...actual,
       ubicacionId: datos.ubicacionId, sedeId: datos.sedeId, prioridadId: datos.prioridadId, origen: datos.origen,
-      tipoProducto: datos.tipoProducto ?? 'INSUMO', atencion: this.atencionDe(datos),
+      solicitudPor: datos.solicitudPor ?? 'NUEVO', tipoProducto: datos.tipoProducto ?? 'INSUMO', atencion: this.atencionDe(datos),
       justificacion: datos.justificacion.trim(), impactoClinico: datos.impactoClinico, items: datos.items.map((i) => this.armarItem(i)),
       fechaModifica: new Date().toISOString()
     };
@@ -305,6 +312,7 @@ export class RequerimientoService {
     for (const i of d.items ?? []) {
       if (!(i.cantidad > 0)) faltan.push('cantidad');
       if (!i.modalidadConsumo) faltan.push('modalidadConsumo');
+      if (i.modalidadConsumo === 'CONSTANTE' && !(i.cantidadMensual && i.cantidadMensual > 0)) faltan.push('cantidadMensual');
       if (!i.presentacionId) faltan.push('presentacionId');
       if (!i.productoId && !i.descripcionNuevo?.trim()) faltan.push('insumo');
     }
@@ -321,14 +329,14 @@ export class RequerimientoService {
         throw new ServicioError('PRODUCTO_FUERA_ALCANCE', 'El producto no corresponde al tipo de producto de la solicitud.', ['insumo']);
       }
     }
-    if (d.origen === 'CIRUGIA' && !this.catalogo.atencion(d.numeroAtencion ?? '')) {
-      throw new ServicioError('VALIDACION', 'La observación Cirugía exige un número de atención existente.', ['numeroAtencion']);
+    if (mencionaCirugia(d.justificacion) && !this.catalogo.atencion(d.numeroAtencion ?? '')) {
+      throw new ServicioError('VALIDACION', 'La justificación menciona una cirugía: ingresa un número de atención existente.', ['numeroAtencion']);
     }
   }
 
-  /** Datos del paciente de la atención, solo cuando la observación es Cirugía. */
+  /** Datos del paciente de la atención, solo cuando la justificación menciona una cirugía. */
   private atencionDe(d: DatosRequerimiento) {
-    return d.origen === 'CIRUGIA' ? this.catalogo.atencion(d.numeroAtencion ?? '') : null;
+    return mencionaCirugia(d.justificacion) ? this.catalogo.atencion(d.numeroAtencion ?? '') : null;
   }
 
   private armarItem(d: DatosItem): RequerimientoItem {
@@ -340,6 +348,9 @@ export class RequerimientoService {
       presentacionId: d.presentacionId,
       modalidadConsumo: d.modalidadConsumo,
       especificaciones: d.especificaciones?.trim() || null,
+      nombrePaciente: d.nombrePaciente?.trim() || null,
+      formaFacturacion: d.formaFacturacion ?? 'CONSUMO',
+      cantidadMensual: d.modalidadConsumo === 'CONSTANTE' ? d.cantidadMensual ?? null : null,
       esNuevo: !productoId
     };
   }
@@ -347,7 +358,7 @@ export class RequerimientoService {
   private aDatos(r: Requerimiento): DatosRequerimiento {
     return {
       sedeId: r.sedeId, ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
-      tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? null,
+      solicitudPor: r.solicitudPor ?? 'NUEVO', tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? null,
       justificacion: r.justificacion, impactoClinico: r.impactoClinico, items: r.items.map((i) => ({ ...i }))
     };
   }

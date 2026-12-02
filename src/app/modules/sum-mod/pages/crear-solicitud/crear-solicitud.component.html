@@ -39,11 +39,11 @@
                 }
               </select>
             </label>
-            <label>Observación
-              <select data-testid="observacion" (change)="onSelect('origen', $event)">
-                <option value="NECESIDAD" [selected]="form().origen === 'NECESIDAD'">Necesidad del servicio</option>
-                <option value="ALERTA_ROTACION" [selected]="form().origen === 'ALERTA_ROTACION'">Alerta de rotación</option>
-                <option value="CIRUGIA" [selected]="form().origen === 'CIRUGIA'">Cirugía</option>
+            <label>Solicitud por:
+              <select data-testid="solicitud-por" (change)="onSelect('solicitudPor', $event)">
+                @for (sp of solicitudesPor; track sp.id) {
+                  <option [value]="sp.id" [selected]="form().solicitudPor === sp.id">{{ sp.nombre }}</option>
+                }
               </select>
             </label>
             <label>Impacto clínico
@@ -56,32 +56,12 @@
             </label>
           </div>
 
-          @if (form().origen === 'CIRUGIA') {
-            <section class="panel-atencion" data-testid="panel-atencion">
-              <label>Número de la atención
-                <input type="text" inputmode="numeric" data-testid="numero-atencion" placeholder="Ej: 100234" [class.invalido]="tieneError('numeroAtencion')"
-                  [value]="form().numeroAtencion" (input)="onNumeroAtencion($event)" />
-              </label>
-              @if (atencion(); as a) {
-                <dl class="paciente" data-testid="datos-paciente">
-                  <div><dt>Nombre</dt><dd>{{ a.nombre }}</dd></div>
-                  <div><dt>Cédula</dt><dd>{{ a.cedula }}</dd></div>
-                  <div><dt>Diagnóstico principal</dt><dd>{{ a.diagnosticoPrincipal }}</dd></div>
-                </dl>
-              } @else if (form().numeroAtencion) {
-                <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención {{ form().numeroAtencion }}.</p>
-              } @else {
-                <p class="vacio">Ingresa el número de la atención para traer los datos del paciente.</p>
-              }
-            </section>
-          }
-
           <div data-testid="grid-lineas">
             <table class="grid-items editable">
               <thead>
                 <tr>
                   <th>#</th><th>Nombre del producto requerido</th><th>Marca y especificaciones</th><th>Presentación</th>
-                  <th class="n">Cantidad</th><th>Modalidad de consumo</th><th></th>
+                  <th class="n">Cantidad</th><th>Modalidad de consumo</th><th class="n">Cantidad mensual</th><th>Forma de facturación</th><th>Nombre del paciente</th><th></th>
                 </tr>
               </thead>
               <tbody>
@@ -136,6 +116,25 @@
                         <option value="PUNTUAL" [selected]="l.modalidadConsumo === 'PUNTUAL'">Puntual</option>
                       </select>
                     </td>
+                    <td class="n">
+                      @if (l.modalidadConsumo === 'CONSTANTE') {
+                        <input type="number" min="1" data-testid="cantidad-mensual" placeholder="Mensual" [class.invalido]="marca(l, 'cantidadMensual')"
+                          [value]="l.cantidadMensual ?? ''" (focus)="activar(i)" (input)="onCantidadMensual(i, $event)" />
+                      } @else {
+                        <span class="na">—</span>
+                      }
+                    </td>
+                    <td>
+                      <select data-testid="facturacion" (focus)="activar(i)" (change)="onFacturacion(i, $event)">
+                        @for (ff of formasFacturacion; track ff.id) {
+                          <option [value]="ff.id" [selected]="l.formaFacturacion === ff.id">{{ ff.nombre }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td>
+                      <input type="text" data-testid="nombre-paciente" maxlength="200" placeholder="Nombre del paciente"
+                        [value]="l.nombrePaciente || (atencion()?.nombre ?? '')" (focus)="activar(i)" (input)="onNombrePaciente(i, $event)" />
+                    </td>
                     <td>
                       @if (form().lineas.length > 1) {
                         <button type="button" class="sec peq" data-testid="quitar-linea" (click)="quitarLinea(i)">Quitar</button>
@@ -151,6 +150,26 @@
             <textarea rows="3" maxlength="2000" data-testid="justificacion" [class.invalido]="tieneError('justificacion')"
               [value]="form().justificacion" (input)="onJustificacion($event)"></textarea>
           </label>
+
+          @if (esCirugia()) {
+            <section class="panel-atencion" data-testid="panel-atencion">
+              <label>Número de la atención
+                <input type="text" inputmode="numeric" data-testid="numero-atencion" placeholder="Ej: 100234" [class.invalido]="tieneError('numeroAtencion')"
+                  [value]="form().numeroAtencion" (input)="onNumeroAtencion($event)" />
+              </label>
+              @if (atencion(); as a) {
+                <dl class="paciente" data-testid="datos-paciente">
+                  <div><dt>Nombre</dt><dd>{{ a.nombre }}</dd></div>
+                  <div><dt>Cédula</dt><dd>{{ a.cedula }}</dd></div>
+                  <div><dt>Diagnóstico principal</dt><dd>{{ a.diagnosticoPrincipal }}</dd></div>
+                </dl>
+              } @else if (form().numeroAtencion) {
+                <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención {{ form().numeroAtencion }}.</p>
+              } @else {
+                <p class="vacio">Ingresa el número de la atención para traer los datos del paciente.</p>
+              }
+            </section>
+          }
 
           <p class="vacio" data-testid="nota-autoguardado">Los cambios del formulario se conservan automáticamente si cambias de opción.</p>
           <div class="acciones">

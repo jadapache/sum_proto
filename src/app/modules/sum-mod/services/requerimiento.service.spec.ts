@@ -13,7 +13,7 @@ function datos(over: Partial<DatosItem> = {}, extra: Partial<DatosRequerimiento>
   return {
     sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Necesidad del servicio',
     impactoClinico: 'ALTO',
-    items: [{ productoId: 1001, presentacionId: 3, cantidad: 10, modalidadConsumo: 'CONSTANTE', ...over }],
+    items: [{ productoId: 1001, presentacionId: 3, cantidad: 10, cantidadMensual: 10, modalidadConsumo: 'CONSTANTE', ...over }],
     ...extra
   };
 }
@@ -146,7 +146,7 @@ describe('RequerimientoService', () => {
 
   describe('solicitud con varios insumos (R-DCS 101-01, WI-022)', () => {
     const dos = (): DatosRequerimiento => datos({}, { items: [
-      { productoId: 1001, presentacionId: 3, cantidad: 10, modalidadConsumo: 'CONSTANTE' },
+      { productoId: 1001, presentacionId: 3, cantidad: 10, cantidadMensual: 10, modalidadConsumo: 'CONSTANTE' },
       { productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL' }
     ] });
 

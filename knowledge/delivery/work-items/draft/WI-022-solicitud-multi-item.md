@@ -31,3 +31,8 @@ Decisión: D-014 (RM-013). Una solicitud = una RFQ = una OC; el proveedor cotiza
 - Buscador tipo *like* con comodín: `Cat*7` lista los catéteres de 7 Fr.
 - Campo **Observación** (antes «Origen») con la opción **Cirugía**: despliega un panel con el número de la atención y trae Nombre, Cédula y Diagnóstico principal del paciente (mock `ATENCIONES`: 100234, 100235, 100236). Sin atención válida no se envía; los datos del paciente quedan en la solicitud y se ven en el expediente.
 - Supuesto: «observación» se resolvió extendiendo el campo Origen con la opción Cirugía.
+
+## Ajustes de captura (formato R-DCS 101-01)
+- El campo «Observación» se reemplaza por **«Solicitud por:»** con solo Nuevo y Baja (el dato `origen` anterior queda fijo en «Necesidad»).
+- El panel de la atención del paciente aparece cuando la **Justificación** contiene «cirugía» (sin distinguir mayúsculas ni tildes); sin un número de atención existente no se envía.
+- Nuevas columnas por insumo: **Nombre del paciente** (por defecto el de la atención), **Forma de facturación** (Consumo / Venta a paciente) y **Cantidad mensual**, obligatoria cuando la modalidad es Constante. Se ven también en la revisión y en el expediente.

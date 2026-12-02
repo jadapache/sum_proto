@@ -2,9 +2,11 @@ import type { AtencionPaciente } from '../data/seed.mock';
 import {
   DecisionAprobacion,
   Etapa,
+  FormaFacturacion,
   ImpactoClinico,
   ModalidadConsumo,
   OrigenRequerimiento,
+  SolicitudPor,
   TipoProductoSolicitud,
   SedeId,
   TipoAprobacion
@@ -20,6 +22,11 @@ export interface RequerimientoItem {
   modalidadConsumo: ModalidadConsumo;
   /** Marca y especificaciones del producto solicitado (R-DCS 101-01). */
   especificaciones?: string | null;
+  /** Paciente al que se destina el insumo (atención de cirugía). */
+  nombrePaciente?: string | null;
+  formaFacturacion?: FormaFacturacion;
+  /** Cantidad mensual: obligatoria con modalidad Constante. */
+  cantidadMensual?: number | null;
   /** Calculado: true si no hay productoId (RULE-007). */
   esNuevo: boolean;
 }
@@ -32,9 +39,11 @@ export interface Requerimiento {
   sedeId: SedeId;
   prioridadId: number;
   origen: OrigenRequerimiento;
+  /** «Solicitud por:» Nuevo o Baja; sin valor equivale a Nuevo. */
+  solicitudPor?: SolicitudPor;
   /** Tipo de producto de la solicitud; sin valor equivale a Insumo (datos anteriores). */
   tipoProducto?: TipoProductoSolicitud;
-  /** Atención del paciente vinculada cuando la observación es Cirugía (datos del paciente al momento de solicitar). */
+  /** Atención del paciente vinculada cuando la justificación menciona una cirugía (datos del paciente al momento de solicitar). */
   atencion?: AtencionPaciente | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
