@@ -13,6 +13,8 @@ export type EventoRequerimiento =
   | 'despachar'
   | 'aprobar'
   | 'asignarTipoCompra'
+  | 'confirmarExistencia'
+  | 'confirmarHomologo'
   | 'enviarRFQ'
   | 'cerrarRecepcionOfertas'
   | 'otorgarAval'
@@ -42,6 +44,10 @@ export interface ContextoTransicion {
   nivelesActivos?: readonly number[];
   // TR-02b/17: motivo/observación obligatorios
   motivo?: string;
+  // TR-10b/10c (En Revisión, D-011): validado por Compras y Coord. de Planeación, confirmado por el servicio
+  existenciaValidada?: boolean;
+  homologoValidado?: boolean;
+  servicioConfirmo?: boolean;
   // TR-10a
   tipoCompraId?: number | null;
   // TR-10 (RULE-005, RULE-006, RULE-030)
@@ -151,6 +157,9 @@ const TRANSICIONES: readonly DefTransicion[] = [
     destino: 'APROBADO', actor: ['ACT-04']
   },
   { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05'] },
+  // En Revisión (APROBADO): existencias confirmadas → atendida; homólogo confirmado → orden de compra.
+  { id: 'TR-10b', origen: ['APROBADO'], evento: 'confirmarExistencia', condicion: (c) => c.existenciaValidada === true && c.servicioConfirmo === true, destino: 'ATENDIDO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
+  { id: 'TR-10c', origen: ['APROBADO'], evento: 'confirmarHomologo', condicion: (c) => c.homologoValidado === true && c.servicioConfirmo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
   { id: 'TR-10', origen: ['APROBADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05'] },
   {
     id: 'TR-11', origen: ['EN_COTIZACION'], evento: 'cerrarRecepcionOfertas',
@@ -261,7 +270,7 @@ export class RequerimientoStateMachine {
         if (nivelAprobacion === 2) return ['ACT-04'];
         if (nivelAprobacion != null && nivelAprobacion > 2) return ['ACT-09'];
         return ['ACT-03'];
-      case 'APROBADO': return ['ACT-05'];
+      case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
       case 'EN_COTIZACION': return ['ACT-05'];
       case 'EN_VALIDACION_TECNICA': return ['ACT-06', 'ACT-01'];
       case 'EN_COMPARATIVO': return ['ACT-05'];

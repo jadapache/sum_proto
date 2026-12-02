@@ -18,6 +18,8 @@ interface Caso {
 const casos: Caso[] = [
   { tr: 'TR-01', origen: 'BORRADOR', evento: 'enviar', ctx: { datosCompletos: true }, destino: 'ENVIADO' },
   { tr: 'TR-02', origen: 'BORRADOR', evento: 'cancelar', ctx: {}, destino: 'CANCELADO' },
+  { tr: 'TR-10b', origen: 'APROBADO', evento: 'confirmarExistencia', ctx: { existenciaValidada: true, servicioConfirmo: true }, destino: 'ATENDIDO' },
+  { tr: 'TR-10c', origen: 'APROBADO', evento: 'confirmarHomologo', ctx: { homologoValidado: true, servicioConfirmo: true }, destino: 'EN_ORDEN_COMPRA' },
   { tr: 'TR-02b', origen: 'PENDIENTE_APROBACION', evento: 'cancelar', ctx: { motivo: 'Ya no se requiere' }, destino: 'CANCELADO' },
   { tr: 'TR-03', origen: 'ENVIADO', evento: 'stockEvaluado', ctx: { existencia: 10, cantidadSolicitada: 10 }, destino: 'EN_DESPACHO' },
   { tr: 'TR-04', origen: 'ENVIADO', evento: 'stockEvaluado', ctx: { existencia: 3, cantidadSolicitada: 10 }, destino: 'PENDIENTE_APROBACION' },
@@ -66,7 +68,7 @@ describe('RequerimientoStateMachine (A16/A17)', () => {
     const ids = new Set(casos.map((c) => c.tr));
     const definidos = new Set(SM.transiciones.map((t) => t.id));
     expect([...definidos].sort()).toEqual([...ids].sort());
-    expect(definidos.size).toBe(26);
+    expect(definidos.size).toBe(28);
   });
 
   it('rechaza eventos no permitidos en el estado (p. ej. aprobar un BORRADOR)', () => {

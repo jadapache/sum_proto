@@ -6,6 +6,7 @@ import { DemoService } from '../../services/demo.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { DatosRequerimiento, RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { enviarADespacho } from '../../testing/despacho';
 import { MisSolicitudesComponent } from '../mis-solicitudes/mis-solicitudes.component';
 import { ConsultaSolicitudesComponent } from './consulta-solicitudes.component';
 
@@ -28,7 +29,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     ctx = TestBed.inject(RequerimientoContextService);
     ctx.filtrosConsulta.set({ ...FILTROS_VACIOS });
     ctx.filtrosMis.set({ ...FILTROS_VACIOS });
-    const a = reqs.crear(datos(1001)); reqs.enviar(a.id);            // EN_DESPACHO
+    const a = reqs.crear(datos(1001)); enviarADespacho(reqs, a.id);  // EN_DESPACHO
     const b = reqs.crear(datos(1003)); reqs.enviar(b.id);            // PENDIENTE (CDA, nivel 1)
     const c = reqs.crear(datos(1003, 3)); reqs.enviar(c.id);         // otra ubicación (UCI)
     ids = { despacho: a.id, cda: b.id, otra: c.id };

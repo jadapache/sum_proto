@@ -1,0 +1,87 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-left">
+      <h2 class="page-title">Solicitudes en revisión</h2>
+      <div class="breadcrumbs">Suministros / Solicitudes / <span class="active-crumb">Solicitudes pendientes</span></div>
+    </div>
+    <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
+  </div>
+  <div class="content-body">
+    @if (mensaje(); as m) {
+      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
+    }
+    @if (!puedeValidar()) {
+      <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: validan el Auxiliar o Profesional Junior de Compras y la Coord. de Planeación e Insumos Médicos.</div>
+    }
+    <app-filtros-lista [vista]="vista" />
+    <app-tarjeta-resultados titulo="Solicitudes En Revisión" pista="Selecciona una para validar" vacio="No hay solicitudes en revisión." vacioTestid="sin-revision"
+      [total]="vista.filtradas().length" [(pagina)]="vista.pagina" [(porPagina)]="vista.porPagina">
+      <table class="data-table" data-testid="tabla-revision">
+        <thead><tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th>Cantidad</th></tr></thead>
+        <tbody>
+          @for (f of vista.visibles(); track f.req.id) {
+            <tr data-testid="fila-revision" [class.sel]="f.req.id === seleccionId()" (click)="seleccionar(f.req.id)">
+              <td><button type="button" class="link" (click)="abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
+              <td>{{ f.insumo }}</td>
+              <td>{{ f.servicio }}</td>
+              <td>{{ f.req.item.cantidad }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-tarjeta-resultados>
+
+    @if (seleccion(); as r) {
+      @if (detalle(); as d) {
+        <div class="content-card" data-testid="detalle-revision">
+          <h3 class="card-title">{{ r.numero }} — existencia en sede: {{ d.existenciaSede }} de {{ r.item.cantidad }}</h3>
+
+          @for (bloque of [{ tipo: 'EXISTENCIA', titulo: 'Existencias', e: d.existencia }, { tipo: 'HOMOLOGO', titulo: 'Homólogo', e: d.homologo }]; track bloque.tipo) {
+            <div class="campo" [attr.data-testid]="'bloque-' + bloque.tipo">
+              <strong>{{ bloque.titulo }}</strong>
+              <ul class="lista">
+                <li data-testid="val-compras">Auxiliar / Junior: {{ bloque.e.compras ? (bloque.e.compras.disponible ? 'Disponible' : 'No disponible') + ' — ' + bloque.e.compras.usuario : 'Pendiente' }}</li>
+                <li data-testid="val-coord">Coord. Planeación e Insumos Médicos: {{ bloque.e.coordinacion ? (bloque.e.coordinacion.disponible ? 'Disponible' : 'No disponible') + ' — ' + bloque.e.coordinacion.usuario : 'Pendiente' }}</li>
+              </ul>
+              @if (puedeValidar()) {
+                <div class="acciones">
+                  <button type="button" class="sec" [attr.data-testid]="'btn-hay-' + bloque.tipo" (click)="validar(bloque.tipo === 'EXISTENCIA' ? 'EXISTENCIA' : 'HOMOLOGO', true)">Hay</button>
+                  <button type="button" class="sec" [attr.data-testid]="'btn-nohay-' + bloque.tipo" (click)="validar(bloque.tipo === 'EXISTENCIA' ? 'EXISTENCIA' : 'HOMOLOGO', false)">No hay</button>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="campo" data-testid="bloque-servicio">
+            <strong>Confirmación del servicio</strong>
+            @if (d.confirmacion; as c) {
+              <p data-testid="confirmacion">{{ c.medio }} — {{ c.nota }} ({{ c.usuario }})</p>
+            } @else {
+              <p class="vacio">Sin confirmar.</p>
+            }
+            @if (puedeCerrar()) {
+              <div class="row-form">
+                <select data-testid="sel-medio" (change)="onMedio($event)">
+                  <option value="WHATSAPP" [selected]="medio() === 'WHATSAPP'">WhatsApp</option>
+                  <option value="CORREO" [selected]="medio() === 'CORREO'">Correo</option>
+                  <option value="TELEFONO" [selected]="medio() === 'TELEFONO'">Teléfono</option>
+                </select>
+                <textarea rows="2" data-testid="inp-nota" placeholder="Nota de la confirmación (evidencia)" [value]="nota()" (input)="onNota($event)"></textarea>
+                <button type="button" class="sec" data-testid="btn-confirmar-servicio" (click)="confirmarServicio()">Registrar confirmación</button>
+              </div>
+            }
+          </div>
+
+          @if (puedeCerrar()) {
+            <div class="acciones">
+              <button type="button" class="pri" data-testid="btn-cerrar-existencia" (click)="cerrar('EXISTENCIA')">Existencias confirmadas → Recibido</button>
+              <button type="button" class="pri" data-testid="btn-cerrar-homologo" (click)="cerrar('HOMOLOGO')">Homólogo confirmado → Enviado</button>
+              <button type="button" class="sec" data-testid="btn-cotizar" (click)="cerrar('COTIZACION')">Sin existencias ni homólogo → Cotización</button>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>
+<app-expediente-drawer />

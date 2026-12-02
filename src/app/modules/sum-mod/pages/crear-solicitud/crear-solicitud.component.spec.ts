@@ -30,14 +30,14 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   beforeEach(nuevo);
 
-  it('TEST-001: crear y enviar con stock suficiente → ENVIADO→EN_DESPACHO con REQ-ID y resultado de stock', async () => {
+  it('TEST-001: crear y enviar con stock suficiente → Pendiente de firmas (D-011) con REQ-ID y resultado de stock', async () => {
     llenar(1001, 10);
     await c.enviar();
     f.detectChanges();
     const res = q('[data-testid="resultado-envio"]')!;
     expect(res.textContent).toMatch(/REQ-\d{4}-00001/);
-    expect(res.textContent).toContain('EN_DESPACHO');
-    expect(res.textContent).toContain('despacho');
+    expect(res.textContent).toContain('PENDIENTE_APROBACION');
+    expect(res.textContent).toContain('Pendiente');
     expect(q('app-stock-panel')).toBeTruthy();
     // RULE-027: el formulario quedó en el expediente
     const reqId = TestBed.inject(RequerimientoService).lista()[0].id;

@@ -37,7 +37,7 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     expect(guiaEtapa('APROBADO', ctx).opcion?.ruta).toBe('Requisiciones › Tipo de Compra');
     const g = guiaEtapa('APROBADO', { ...ctx, tipoCompraId: 2 });
     expect(g.opcion).toEqual({ ruta: 'Suministros › Cotizaciones', pestana: 'RFQ' });
-    expect(g.actores).toEqual(['ACT-05']);
+    expect(g.actores).toEqual(['ACT-05', 'ACT-10', 'ACT-11']);
   });
 
   it('PENDIENTE_APROBACION depende del nivel', () => {

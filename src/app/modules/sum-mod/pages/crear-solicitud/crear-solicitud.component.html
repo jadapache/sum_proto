@@ -122,9 +122,8 @@
             <h3>{{ r.requerimiento.numero }}</h3>
             <p>Estado: <strong>{{ r.requerimiento.estado }}</strong></p>
             <p>
-              Existencia en sede: <strong>{{ r.existencia }}</strong> de {{ r.requerimiento.item.cantidad }} solicitadas →
-              @if (r.ruta === 'DESPACHO') { ruta de <strong>despacho</strong> (sin compra). }
-              @else { ruta de <strong>aprobación</strong>. }
+              Existencia en sede: <strong>{{ r.existencia }}</strong> de {{ r.requerimiento.item.cantidad }} solicitadas (informativo).
+              La solicitud queda <strong>Pendiente</strong> de firmas; Compras valida las existencias en la revisión.
             </p>
             <button type="button" class="sec" data-testid="btn-expediente" (click)="contexto.abrirExpediente(r.requerimiento.id)">Ver expediente</button>
             <button type="button" class="sec" data-testid="btn-nueva" (click)="nueva()">Nueva solicitud</button>

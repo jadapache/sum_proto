@@ -10,6 +10,7 @@ import { UsuarioService } from '../services/usuario.service';
 import { DespachoRecepcionComponent } from './despacho-recepcion/despacho-recepcion.component';
 import { SolicitudesDevueltasComponent } from './solicitudes-devueltas/solicitudes-devueltas.component';
 import { TipoCompraComponent } from './tipo-compra/tipo-compra.component';
+import { enviarADespacho } from '../testing/despacho';
 
 const datos = (productoId: number, cantidad: number): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
@@ -74,7 +75,7 @@ describe('Pantallas TASK-010/012/013', () => {
 
   describe('Despacho (TEST-003)', () => {
     it('Bodega despacha: EN_DESPACHO → ATENDIDO sin RFQ, descuenta existencia y refleja en la pantalla', async () => {
-      const r = reqs.crear(datos(1001, 10)); reqs.enviar(r.id);
+      const r = reqs.crear(datos(1001, 10)); enviarADespacho(reqs, r.id);
       u.cambiar('bodega');
       const f = TestBed.createComponent(DespachoRecepcionComponent);
       f.detectChanges();
@@ -92,7 +93,7 @@ describe('Pantallas TASK-010/012/013', () => {
     });
 
     it('cantidad distinta a la solicitada → error visible, sin cambios', async () => {
-      const r = reqs.crear(datos(1001, 10)); reqs.enviar(r.id);
+      const r = reqs.crear(datos(1001, 10)); enviarADespacho(reqs, r.id);
       u.cambiar('bodega');
       const f = TestBed.createComponent(DespachoRecepcionComponent);
       f.detectChanges();
@@ -106,7 +107,7 @@ describe('Pantallas TASK-010/012/013', () => {
     });
 
     it('otros roles: solo lectura', () => {
-      const r = reqs.crear(datos(1001, 10)); reqs.enviar(r.id);
+      const r = reqs.crear(datos(1001, 10)); enviarADespacho(reqs, r.id);
       const f = TestBed.createComponent(DespachoRecepcionComponent);
       f.detectChanges();
       click(f, '[data-testid="fila-despacho"]');

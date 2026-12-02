@@ -27,7 +27,7 @@ describe('SelectorRolComponent (TASK-006, combobox WI-014)', () => {
     const { f, el, trigger, q } = abrir();
     expect(trigger.getAttribute('role')).toBe('combobox');
     const opciones = el.querySelectorAll<HTMLElement>('[data-testid="rol-opcion"]');
-    expect(opciones.length).toBe(7);
+    expect(opciones.length).toBe(10);
 
     const u = TestBed.inject(UsuarioService);
     expect(u.actor()).toBe('ACT-01');

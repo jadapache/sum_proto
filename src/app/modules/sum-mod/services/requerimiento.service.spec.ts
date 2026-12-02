@@ -57,10 +57,11 @@ describe('RequerimientoService', () => {
     expect(r.item.esNuevo).toBe(true);
   });
 
-  it('solo se edita en BORRADOR', () => {
+  it('se edita en BORRADOR y deja de editarse con la primera firma', () => {
     const r = svc.crear(datos());
     expect(svc.editar(r.id, datos({ cantidad: 3 })).item.cantidad).toBe(3);
     svc.enviar(r.id);
+    svc.aplicar(r.id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
     expect(code(() => svc.editar(r.id, datos()))).toBe('ESTADO_INVALIDO');
   });
 
@@ -105,12 +106,13 @@ describe('RequerimientoService', () => {
     });
   });
 
-  it('RULE-003: stock suficiente → EN_DESPACHO (TR-01, TR-03)', () => {
+  it('D-011: con stock suficiente la solicitud también queda Pendiente de firmas (TR-01, TR-04)', () => {
     const r = svc.crear(datos({ productoId: 1001, cantidad: 10 }));
     const res = svc.enviar(r.id);
-    expect(res.ruta).toBe('DESPACHO');
-    expect(res.requerimiento.estado).toBe('EN_DESPACHO');
-    expect(traza.porRequerimiento(r.id).map((e) => e.transicionId)).toEqual([null, 'TR-01', 'TR-03']);
+    expect(res.existencia).toBeGreaterThanOrEqual(10);
+    expect(res.ruta).toBe('APROBACION');
+    expect(res.requerimiento.estado).toBe('PENDIENTE_APROBACION');
+    expect(traza.porRequerimiento(r.id).map((e) => e.transicionId)).toEqual([null, 'TR-01', 'TR-04']);
   });
 
   it('RULE-003: sin stock → PENDIENTE_APROBACION en nivel 1 (TR-04)', () => {
