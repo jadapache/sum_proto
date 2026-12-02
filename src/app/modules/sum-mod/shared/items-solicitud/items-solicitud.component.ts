@@ -18,7 +18,7 @@ import { InventarioService } from '../../services/inventario.service';
       <div class="etiqueta">Insumos solicitados ({{ filas().length }}) · Formato R-DCS 101-01</div>
       <table class="data-table" data-testid="tabla-items">
         <thead>
-          <tr><th>#</th><th>Nombre del producto requerido</th><th>Marca y especificaciones</th><th class="n-num">Precio estimado</th><th>Nombre del paciente</th><th class="n-num">Cantidad</th><th>Forma de facturación</th><th>Consumo constante</th><th class="n-num">Cant. mensual</th><th>Presentación</th>@if (conExistencia()) { <th class="n-num">Existencia en sede</th> }</tr>
+          <tr><th>#</th><th>Nombre del producto requerido</th><th>Marca y especificaciones</th><th class="n-num">Precio estimado</th><th>Nombre del paciente</th><th class="n-num">Cantidad</th><th>Presentación</th><th>Forma de facturación</th><th>Consumo constante</th><th class="n-num">Cant. mensual</th>@if (conExistencia()) { <th class="n-num">Existencia en sede</th> }</tr>
         </thead>
         <tbody>
           @for (f of filas(); track f.n) {
@@ -29,10 +29,10 @@ import { InventarioService } from '../../services/inventario.service';
               <td class="n-num">{{ f.precio === null ? '—' : (f.precio | number) }}</td>
               <td>{{ f.paciente }}</td>
               <td class="n-num">{{ f.cantidad | number }}</td>
+              <td>{{ f.presentacion }}</td>
               <td>{{ f.facturacion }}</td>
               <td>{{ f.modalidad }}</td>
               <td class="n-num">{{ f.cantidadMensual ?? '—' }}</td>
-              <td>{{ f.presentacion }}</td>
               @if (conExistencia()) { <td class="n-num">{{ f.existencia | number }}</td> }
             </tr>
           }

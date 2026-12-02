@@ -62,3 +62,5 @@ button.peq { height: 26px; padding: 0 10px; }
 .grid-items.editable td.celda-invalida { background: #fef2f2; }
 .grid-items.editable td.c input { margin: 0; }
 .grid-items.editable th { font-size: 11px; }
+.grid-items.editable th.col-cant, .grid-items.editable td input[data-testid="cantidad"] { width: 64px; }
+.grid-items.editable input[data-testid="presentacion"] { width: 110px; }

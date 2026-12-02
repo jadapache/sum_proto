@@ -210,7 +210,14 @@ export class CrearSolicitudComponent {
   }
 
   onPresentacion(i: number, e: Event): void {
-    this.actualizarLinea(i, { presentacionId: Number((e.target as HTMLSelectElement).value) });
+    const input = e.target as HTMLInputElement;
+    const q = input.value.trim().toLowerCase();
+    const p = this.presentaciones.find((x) => x.nombre.toLowerCase() === q);
+    if (!p) {
+      input.value = this.nombrePresentacion(this.form().lineas[i].presentacionId);
+      return;
+    }
+    this.actualizarLinea(i, { presentacionId: p.id });
   }
 
   onNuevo(i: number, e: Event): void {

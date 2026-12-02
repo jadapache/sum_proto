@@ -49,13 +49,14 @@
           </div>
 
           <div data-testid="grid-lineas">
+            <datalist id="lista-presentaciones">@for (pr of presentaciones; track pr.id) { <option [value]="pr.nombre"></option> }</datalist>
             <table class="grid-items editable">
               <thead>
                 <tr>
                   <th rowspan="2">#</th><th rowspan="2">Nombre del producto requerido</th><th rowspan="2">Marca y especificaciones del equipo solicitado</th>
-                  <th rowspan="2" class="n">Precio estimado</th><th rowspan="2">Nombre del Paciente</th><th rowspan="2" class="n">Cantidad</th>
+                  <th rowspan="2" class="n">Precio estimado</th><th rowspan="2">Nombre del Paciente</th><th rowspan="2" class="n col-cant">Cantidad</th><th rowspan="2">Presentación</th>
                   <th colspan="2" class="grupo">Forma de facturación</th><th colspan="3" class="grupo">Producto para Consumo constante</th>
-                  <th rowspan="2">Presentación</th><th rowspan="2"></th>
+                  <th rowspan="2"></th>
                 </tr>
                 <tr>
                   <th class="c">Venta a paciente</th><th class="c">Consumo</th><th class="c">SI</th><th class="c">NO</th><th class="n">Cant mensual</th>
@@ -107,6 +108,10 @@
                       <input type="number" min="1" data-testid="cantidad" [class.invalido]="marca(l, 'cantidad')"
                         [value]="l.cantidad ?? ''" (focus)="activar(i)" (input)="onCantidad(i, $event)" />
                     </td>
+                    <td>
+                      <input type="text" list="lista-presentaciones" data-testid="presentacion" placeholder="Presentación" autocomplete="off"
+                        [value]="nombrePresentacion(l.presentacionId)" (focus)="activar(i)" (change)="onPresentacion(i, $event)" />
+                    </td>
                     @for (ff of formasFacturacion; track ff.id) {
                       <td class="c" [class.celda-invalida]="marca(l, 'formaFacturacion')">
                         <input type="radio" [name]="'facturacion-' + i" [attr.data-testid]="'facturacion-' + ff.id" [attr.aria-label]="ff.nombre"
@@ -128,13 +133,6 @@
                       } @else {
                         <span class="na">—</span>
                       }
-                    </td>
-                    <td>
-                      <select data-testid="presentacion" (focus)="activar(i)" (change)="onPresentacion(i, $event)">
-                        @for (pr of presentaciones; track pr.id) {
-                          <option [value]="pr.id" [selected]="pr.id === l.presentacionId">{{ pr.nombre }}</option>
-                        }
-                      </select>
                     </td>
                     <td>
                       @if (form().lineas.length > 1) {
