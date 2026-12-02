@@ -56,13 +56,13 @@ export const ANTECEDENTES: AntecedenteCompra[] = [
 
 /** Un usuario por actor para la demo multi-rol (A14). */
 export const USUARIOS: UsuarioMock[] = [
-  { usuario: 'solicitante', nombre: 'Servicio solicitante (demo)', actor: 'ACT-01', ubicacionId: 1 },
-  { usuario: 'bodega', nombre: 'Bodega/Almacén (demo)', actor: 'ACT-02', ubicacionId: null },
-  { usuario: 'gerencia', nombre: 'Gerencia (demo)', actor: 'ACT-04', ubicacionId: null },
-  { usuario: 'compras', nombre: 'Auxiliar de Compras (demo)', actor: 'ACT-05', ubicacionId: null },
-  { usuario: 'junior', nombre: 'Profesional Junior de Compras (demo)', actor: 'ACT-10', ubicacionId: null },
-  { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos (demo)', actor: 'ACT-11', ubicacionId: null },
-  { usuario: 'especialista', nombre: 'Especialista (demo)', actor: 'ACT-12', ubicacionId: null }
+  { usuario: 'solicitante', nombre: 'Servicio solicitante', actor: 'ACT-01', ubicacionId: 1 },
+  { usuario: 'bodega', nombre: 'Bodega/Almacén', actor: 'ACT-02', ubicacionId: null },
+  { usuario: 'gerencia', nombre: 'Gerencia', actor: 'ACT-04', ubicacionId: null },
+  { usuario: 'compras', nombre: 'Auxiliar de Compras', actor: 'ACT-05', ubicacionId: null },
+  { usuario: 'junior', nombre: 'Profesional Junior de Compras', actor: 'ACT-10', ubicacionId: null },
+  { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos', actor: 'ACT-11', ubicacionId: null },
+  { usuario: 'especialista', nombre: 'Especialista', actor: 'ACT-12', ubicacionId: null }
 ];
 
 /** RULE-004/029 + D-005: niveles 1–2 activos; adicionales inactivos por defecto. */
