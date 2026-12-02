@@ -51,8 +51,8 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 4 }).actores).toEqual(['ACT-14']);
   });
 
-  it('BORRADOR lleva a Crear solicitud; una solicitud cancelada ya no tiene siguiente paso', () => {
-    expect(guiaEtapa('BORRADOR', ctx).opcion?.ruta).toBe('Suministros › Crear solicitud');
+  it('BORRADOR lleva a Crear Requisición; una solicitud cancelada ya no tiene siguiente paso', () => {
+    expect(guiaEtapa('BORRADOR', ctx).opcion?.ruta).toBe('Suministros › Compras › Crear Requisición');
     const c = guiaEtapa('BORRADOR', { ...ctx, cancelada: true });
     expect(c.cierre).toBe(true);
     expect(c.opcion).toBeNull();

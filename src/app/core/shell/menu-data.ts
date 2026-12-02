@@ -1310,7 +1310,7 @@ export const MENU_MODULES: MenuModule[] = [
           },
           {
             "id": "mnu_req_proc_csl",
-            "name": "Crear Solicitudes",
+            "name": "Crear Requisición",
             "orden": "02_01",
             "url": "/faces/publico/paginas/solicitud.jsp",
             "children": []
@@ -3898,13 +3898,6 @@ export const MENU_MODULES: MenuModule[] = [
                 ]
               },
               {
-                "id": "mnu_sum_proc_soli_soli",
-                "name": "Crear solicitud",
-                "orden": "",
-                "url": "",
-                "children": []
-              },
-              {
                 "id": "mnu_sum_proc_soli_bion",
                 "name": "Crear Solicitud Bionexo",
                 "orden": "",
@@ -3954,6 +3947,13 @@ export const MENU_MODULES: MenuModule[] = [
             "orden": "",
             "url": "",
             "children": [
+              {
+                "id": "mnu_sum_proc_soli_soli",
+                "name": "Crear Requisición",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
               {
                 "id": "mnu_sum_proc_comp_esoc",
                 "name": "Cambiar estado orden",

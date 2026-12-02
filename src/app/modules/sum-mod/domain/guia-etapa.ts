@@ -53,7 +53,7 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
 
   switch (estado) {
     case 'BORRADOR':
-      return g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${SUM} › Crear solicitud` });
+      return g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${SUM} › Compras › Crear Requisición` });
     case 'ENVIADO':
       return g('El sistema está registrando la solicitud; pasará solo a firmas.', 'Evaluación de existencia', null);
     case 'PENDIENTE_APROBACION': {
