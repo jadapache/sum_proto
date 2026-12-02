@@ -18,8 +18,8 @@ import { CrearSolicitudComponent } from './pages/crear-solicitud/crear-solicitud
  * `GenericModuleViewComponent`.
  */
 export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
-  mnu_sum_proc_soli_soli: {
-    id: 'mnu_sum_proc_soli_soli',
+  mnu_sum_proc_comp_creq: {
+    id: 'mnu_sum_proc_comp_creq',
     title: 'Crear requisición de insumos',
     component: CrearSolicitudComponent,
     width: 1100,
@@ -86,8 +86,8 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
  */
 export const SUM_MOD_ATAJOS: AtajoPantalla[] = [
   {
-    id: 'sum.crear-solicitud', modulo: 'sum', formId: 'mnu_sum_proc_soli_soli', titulo: 'Crear Requisición',
-    descripcion: 'Abrir Crear requisición de insumos', teclas: [{ tecla: 'Control+S' }]
+    id: 'sum.crear-solicitud', modulo: 'sum', formId: 'mnu_sum_proc_soli_soli', titulo: 'Crear solicitud',
+    descripcion: 'Crear solicitud (opción reservada: se implementará con el alcance de solicitudes)', teclas: [{ tecla: 'Control+S' }]
   },
   {
     id: 'sum.solicitudes-pendientes', modulo: 'sum', formId: 'mnu_sum_proc_soli_cons_soli', titulo: 'Solicitudes pendientes',

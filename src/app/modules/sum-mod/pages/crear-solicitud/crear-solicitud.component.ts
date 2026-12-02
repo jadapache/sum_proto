@@ -13,7 +13,7 @@ import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 
 /**
- * UI-L-02 Crear solicitud (FEATURE-001, FEATURE-002/003). Registrado en mnu_sum_proc_soli_soli
+ * UI-L-02 Crear solicitud (FEATURE-001, FEATURE-002/003). Registrado en mnu_sum_proc_comp_creq («Crear Requisición»)
  * y mnu_req_proc_csl (D-003): un solo formulario. Modo corrección (FEATURE-029) vía
  * `RequerimientoContextService.edicionId`. Las reglas se validan también en el servicio.
  */

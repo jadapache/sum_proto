@@ -59,9 +59,9 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
   });
 
   describe('acceso a pantallas de Suministros (legado)', () => {
-    it('Ctrl+S abre Crear Requisición y cancela el guardado del navegador', () => {
+    it('Ctrl+S abre Crear solicitud y cancela el guardado del navegador', () => {
       const e = presionar(CTRL_S);
-      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_soli', 'Crear Requisición');
+      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_soli', 'Crear solicitud');
       expect(e.defaultPrevented).toBe(true);
     });
 
@@ -219,7 +219,7 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
       expect(g.map((x) => x.titulo)).toEqual(['1. Transversales', '2. Módulo activo: Suministros', '3. Pantalla activa: ninguna']);
       expect(g[0].items.map((i) => i.tecla)).toEqual(['F1', 'Esc', 'Ctrl+B', 'F5']);
       expect(g[1].items.map((i) => [i.titulo, i.tecla])).toEqual([
-        ['Crear Requisición', 'Ctrl+S'], ['Solicitudes pendientes', 'Ctrl+D'], ['Orden de compra', 'Ctrl+O'], ['Transacciones de inventario', 'Alt+T']
+        ['Crear solicitud', 'Ctrl+S'], ['Solicitudes pendientes', 'Ctrl+D'], ['Orden de compra', 'Ctrl+O'], ['Transacciones de inventario', 'Alt+T']
       ]);
       expect(g[2].items).toEqual([]);
       expect(g[2].vacio).toContain('Sin ventana activa');

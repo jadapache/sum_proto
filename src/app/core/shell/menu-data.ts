@@ -3898,6 +3898,13 @@ export const MENU_MODULES: MenuModule[] = [
                 ]
               },
               {
+                "id": "mnu_sum_proc_soli_soli",
+                "name": "Crear solicitud",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
                 "id": "mnu_sum_proc_soli_bion",
                 "name": "Crear Solicitud Bionexo",
                 "orden": "",
@@ -3948,7 +3955,7 @@ export const MENU_MODULES: MenuModule[] = [
             "url": "",
             "children": [
               {
-                "id": "mnu_sum_proc_soli_soli",
+                "id": "mnu_sum_proc_comp_creq",
                 "name": "Crear Requisición",
                 "orden": "",
                 "url": "",
