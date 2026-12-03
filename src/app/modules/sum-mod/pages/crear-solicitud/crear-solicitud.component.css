@@ -79,3 +79,6 @@ button.peq { height: 26px; padding: 0 10px; }
 .celda-pres { width: auto; min-width: 0; max-width: none; }
 .celda-producto { min-width: 0; }
 .grid-items.editable th.c { font-size: 10px; }
+.icono-quitar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid #dee1e4; border-radius: 8px; background: #fff; color: #991b1b; cursor: pointer; }
+.icono-quitar:hover { background: #fef2f2; border-color: #fecaca; }
+.icono-quitar:focus-visible { outline: 2px solid #226cb6; }
