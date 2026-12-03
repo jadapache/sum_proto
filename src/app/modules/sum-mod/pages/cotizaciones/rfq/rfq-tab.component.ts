@@ -31,15 +31,29 @@ import { resumenItems } from '../../../domain/items-requerimiento';
         </div>
         <div>
           <div class="etiqueta">Proveedores a invitar ({{ (elegidos()[f.req.id] ?? []).length }} seleccionados)</div>
-          <div class="provs">
-            @for (p of proveedores; track p.id) {
-              <label class="prov" [class.sel]="(elegidos()[f.req.id] ?? []).includes(p.id)">
-                <input type="checkbox" data-testid="chk-proveedor" [disabled]="!puedeActuar()"
-                  [checked]="(elegidos()[f.req.id] ?? []).includes(p.id)" (change)="alternar(f.req.id, p.id)" />
-                <span><span class="nom">{{ p.nombre }}</span><span class="det">NIT {{ p.nit }} · {{ p.correo }}</span></span>
-              </label>
-            }
+          <div class="chips-prov" data-testid="proveedores-elegidos">
+            @for (p of seleccionados(f.req.id); track p.id) {
+              <span class="chip-prov" data-testid="chip-proveedor">{{ p.nombre }}
+                @if (puedeActuar()) { <button type="button" class="x" [attr.aria-label]="'Quitar ' + p.nombre" (click)="quitar(f.req.id, p.id)">×</button> }
+              </span>
+            } @empty { <span class="vacio">Aún no hay proveedores seleccionados.</span> }
           </div>
+          @if (puedeActuar()) {
+            <div class="selector-prov">
+              <input type="text" autocomplete="off" data-testid="buscar-proveedor" placeholder="Buscar proveedor por nombre, NIT o correo"
+                [value]="consulta()[f.req.id] ?? ''" (focus)="abierto.set(f.req.id)" (blur)="abierto.set(null)"
+                (input)="buscar(f.req.id, $event)" (keydown.enter)="agregarPrimero(f.req.id); $event.preventDefault()" />
+              @if (abierto() === f.req.id) {
+                <div class="lista-prov" data-testid="lista-proveedores" (mousedown)="$event.preventDefault()">
+                  @for (p of sugeridos(f.req.id); track p.id) {
+                    <button type="button" class="opcion-prov" data-testid="opcion-proveedor" (click)="agregar(f.req.id, p.id)">
+                      <span class="nom">{{ p.nombre }}</span><span class="det">NIT {{ p.nit }} · {{ p.correo }}</span>
+                    </button>
+                  } @empty { <p class="vacio" data-testid="sin-proveedores">Sin proveedores que coincidan.</p> }
+                </div>
+              }
+            </div>
+          }
         </div>
         @if (puedeActuar()) {
           <div class="acciones">
@@ -51,7 +65,19 @@ import { resumenItems } from '../../../domain/items-requerimiento';
       <div class="content-card"><p class="vacio vacio-card" data-testid="sin-pendientes">No hay requerimientos aprobados pendientes de RFQ.</p></div>
     }
   `,
-  styleUrls: ['../../../shared/estilos/pantalla.css', '../cotizaciones.css']
+  styleUrls: ['../../../shared/estilos/pantalla.css', '../cotizaciones.css'],
+  styles: [`
+    .chips-prov { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip-prov { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border: 1px solid #226cb6; background: #f6faff; border-radius: 14px; font-size: 12px; color: #24354e; }
+    .chip-prov .x { border: 0; background: none; cursor: pointer; font-size: 14px; line-height: 1; color: #5e5e5e; padding: 0 4px; }
+    .selector-prov { position: relative; max-width: 520px; }
+    .selector-prov input { width: 100%; box-sizing: border-box; }
+    .lista-prov { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; max-height: 240px; overflow-y: auto; border: 1px solid #dee1e4; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+    .opcion-prov { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 12px; cursor: pointer; }
+    .opcion-prov:hover { background: #f1f5f9; }
+    .opcion-prov .nom { display: block; font-size: 12px; font-weight: 600; color: #24354e; }
+    .opcion-prov .det { font-size: 12px; color: #5e5e5e; }
+  `]
 })
 export class RfqTabComponent {
   private readonly reqs = inject(RequerimientoService);
@@ -63,6 +89,8 @@ export class RfqTabComponent {
 
   readonly proveedores = this.cot.proveedores();
   readonly elegidos = signal<Record<string, number[]>>({});
+  readonly consulta = signal<Record<string, string>>({});
+  readonly abierto = signal<string | null>(null);
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
 
@@ -78,11 +106,38 @@ export class RfqTabComponent {
       }));
   });
 
-  alternar(reqId: string, provId: number): void {
+  seleccionados(reqId: string) {
+    const ids = this.elegidos()[reqId] ?? [];
+    return ids.map((id) => this.proveedores.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p);
+  }
+
+  /** Autofiltro: sin tildes ni mayúsculas, por nombre, NIT o correo; no repite los ya elegidos. */
+  sugeridos(reqId: string) {
+    const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const q = norm((this.consulta()[reqId] ?? '').trim());
+    const ya = this.elegidos()[reqId] ?? [];
+    return this.proveedores.filter((p) => !ya.includes(p.id) && (!q || norm(`${p.nombre} ${p.nit} ${p.correo}`).includes(q)));
+  }
+
+  buscar(reqId: string, e: Event): void {
+    this.consulta.update((m) => ({ ...m, [reqId]: (e.target as HTMLInputElement).value }));
+  }
+
+  agregar(reqId: string, provId: number): void {
     this.elegidos.update((m) => {
       const act = m[reqId] ?? [];
-      return { ...m, [reqId]: act.includes(provId) ? act.filter((x) => x !== provId) : [...act, provId] };
+      return act.includes(provId) ? m : { ...m, [reqId]: [...act, provId] };
     });
+    this.consulta.update((m) => ({ ...m, [reqId]: '' }));
+  }
+
+  agregarPrimero(reqId: string): void {
+    const p = this.sugeridos(reqId)[0];
+    if (p) this.agregar(reqId, p.id);
+  }
+
+  quitar(reqId: string, provId: number): void {
+    this.elegidos.update((m) => ({ ...m, [reqId]: (m[reqId] ?? []).filter((x) => x !== provId) }));
   }
 
   async enviar(reqId: string): Promise<void> {
