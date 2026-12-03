@@ -44,6 +44,10 @@ export function lineasRdcs10101(d: DatosPdfSolicitud): string[] {
     `Servicio: ${d.servicio}    Solicitante: ${r.solicitanteUsuario}`,
     `Solicitud por: ${r.solicitudPor === 'BAJA' ? 'Baja' : 'Nuevo'}    Tipo de producto: ${r.tipoProducto ?? '-'}    Prioridad: ${d.prioridad}`
   ];
+  if (r.contactos) {
+    const c = r.contactos;
+    out.push(`Jefe del Servicio: ${c.jefeNombre} - Cel ${c.jefeCelular} - ${c.jefeCorreo}`, `Solicitante: ${c.solicitanteNombre} - Cel ${c.solicitanteCelular} - ${c.solicitanteCorreo}`);
+  }
   if (r.atencion) out.push(`Atencion ${r.atencion.numero}: ${r.atencion.nombre} - CC ${r.atencion.cedula} - ${r.atencion.diagnosticoPrincipal}`);
   out.push('', 'PRODUCTOS REQUERIDOS');
   r.items.forEach((i, n) => {

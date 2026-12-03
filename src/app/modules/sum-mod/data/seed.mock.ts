@@ -3,7 +3,7 @@
  * (Q-003 pendiente). Reemplazables por un export puntual de solo lectura.
  */
 import { ActorId, ImpactoClinico, NivelPrioridad, SedeId } from '../models/enums';
-import { NivelAprobacionConfig } from '../models/requerimiento.model';
+import { ContactoServicio, NivelAprobacionConfig } from '../models/requerimiento.model';
 
 export interface Ubicacion { id: number; nombre: string; sedeId: SedeId }
 export interface Prioridad { id: number; nombre: string; impacto: ImpactoClinico; nivel: NivelPrioridad }
@@ -112,3 +112,9 @@ export const TIPOS_COMPRA: TipoCompra[] = [
   { id: 2, nombre: 'Cotización con proveedores (provisional)' },
   { id: 3, nombre: 'Compra urgente (provisional)' }
 ];
+
+/** Contacto de prueba precargado en Crear solicitud hasta integrar la tabla de Usuarios (Jefe del Servicio y solicitante). */
+export const CONTACTO_DEMO: ContactoServicio = {
+  jefeNombre: 'Julio Florez', jefeCelular: '3134231122', jefeCorreo: 'julioflorez@fcv.org',
+  solicitanteNombre: 'Julio Florez', solicitanteCelular: '3134231122', solicitanteCorreo: 'julioflorez@fcv.org'
+};

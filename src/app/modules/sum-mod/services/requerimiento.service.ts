@@ -8,7 +8,7 @@ import { cantidadTotal } from '../domain/items-requerimiento';
 import { estadoDeEtapa, EstadoAnterior, migrarEstado } from '../domain/migracion-estados';
 import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS, Etapa, TipoProductoSolicitud, codigoTipoProducto, SolicitudPor, FormaFacturacion } from '../models/enums';
 import { mencionaCirugia } from '../domain/cirugia';
-import { Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
+import { ContactoServicio, Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
 import { CatalogoService } from './catalogo.service';
 import { ExpedienteService } from './expediente.service';
@@ -34,6 +34,8 @@ export interface DatosRequerimiento {
   numeroAtencion?: string | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
+  /** Contacto del Jefe del Servicio y del solicitante (R-DCS 101-01). */
+  contactos?: ContactoServicio;
   /** Insumos solicitados (grid R-DCS 101-01): al menos uno. */
   items: DatosItem[];
 }
@@ -129,6 +131,7 @@ export class RequerimientoService {
       cancelacion: null,
       items: datos.items.map((i) => this.armarItem(i)),
       solicitanteUsuario: usuario,
+      contactos: datos.contactos,
       fechaRegistro: ahora,
       fechaModifica: ahora,
       tipoCompraId: null,
@@ -164,6 +167,7 @@ export class RequerimientoService {
       ubicacionId: datos.ubicacionId, sedeId: datos.sedeId, prioridadId: datos.prioridadId, origen: datos.origen,
       solicitudPor: datos.solicitudPor ?? 'NUEVO', tipoProducto: datos.tipoProducto ?? 'INSUMO', atencion: this.atencionDe(datos),
       justificacion: datos.justificacion.trim(), impactoClinico: datos.impactoClinico, items: datos.items.map((i) => this.armarItem(i)),
+      contactos: datos.contactos ?? actual.contactos,
       fechaModifica: new Date().toISOString()
     };
     this.reemplazar(nuevo);
@@ -319,6 +323,12 @@ export class RequerimientoService {
     if (!d.justificacion?.trim()) faltan.push('justificacion');
     if (d.justificacion && d.justificacion.length > 2000) faltan.push('justificacion');
     if (!d.impactoClinico) faltan.push('impactoClinico');
+    if (d.contactos) {
+      const c = d.contactos;
+      const correo = (v: string) => !v?.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+      if (!correo(c.jefeCorreo)) faltan.push('jefeCorreo');
+      if (!correo(c.solicitanteCorreo)) faltan.push('solicitanteCorreo');
+    }
     if (!d.items?.length) faltan.push('insumo');
     for (const i of d.items ?? []) {
       if (!(i.cantidad > 0)) faltan.push('cantidad');
@@ -372,7 +382,7 @@ export class RequerimientoService {
     return {
       sedeId: r.sedeId, ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, origen: r.origen,
       solicitudPor: r.solicitudPor ?? 'NUEVO', tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? null,
-      justificacion: r.justificacion, impactoClinico: r.impactoClinico, items: r.items.map((i) => ({ ...i, formaFacturacion: i.formaFacturacion ?? 'CONSUMO' }))
+      justificacion: r.justificacion, impactoClinico: r.impactoClinico, contactos: r.contactos, items: r.items.map((i) => ({ ...i, formaFacturacion: i.formaFacturacion ?? 'CONSUMO' }))
     };
   }
 

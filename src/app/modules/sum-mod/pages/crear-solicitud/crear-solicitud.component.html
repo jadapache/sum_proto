@@ -48,6 +48,35 @@
             </label>
           </div>
 
+          <div class="row">
+            <label>Nombre Jefe del Servicio
+              <input type="text" maxlength="80" data-testid="contacto-jefe-nombre" [class.invalido]="tieneError('jefeNombre')"
+                [value]="form().contactos?.jefeNombre ?? ''" (input)="onContacto('jefeNombre', $event)" />
+            </label>
+            <label>No. Celular Jefe del Servicio
+              <input type="text" maxlength="80" data-testid="contacto-jefe-celular" [class.invalido]="tieneError('jefeCelular')"
+                [value]="form().contactos?.jefeCelular ?? ''" (input)="onContacto('jefeCelular', $event)" />
+            </label>
+            <label>Mail Jefe del Servicio
+              <input type="text" maxlength="120" data-testid="contacto-jefe-correo" [class.invalido]="tieneError('jefeCorreo')"
+                [value]="form().contactos?.jefeCorreo ?? ''" (input)="onContacto('jefeCorreo', $event)" />
+            </label>
+          </div>
+          <div class="row">
+            <label>Nombre del solicitante
+              <input type="text" maxlength="80" data-testid="contacto-sol-nombre" [class.invalido]="tieneError('solicitanteNombre')"
+                [value]="form().contactos?.solicitanteNombre ?? ''" (input)="onContacto('solicitanteNombre', $event)" />
+            </label>
+            <label>No. Celular del solicitante
+              <input type="text" maxlength="80" data-testid="contacto-sol-celular" [class.invalido]="tieneError('solicitanteCelular')"
+                [value]="form().contactos?.solicitanteCelular ?? ''" (input)="onContacto('solicitanteCelular', $event)" />
+            </label>
+            <label>Mail del solicitante
+              <input type="text" maxlength="120" data-testid="contacto-sol-correo" [class.invalido]="tieneError('solicitanteCorreo')"
+                [value]="form().contactos?.solicitanteCorreo ?? ''" (input)="onContacto('solicitanteCorreo', $event)" />
+            </label>
+          </div>
+
           <div data-testid="grid-lineas">
             <table class="grid-items editable">
               <colgroup>
