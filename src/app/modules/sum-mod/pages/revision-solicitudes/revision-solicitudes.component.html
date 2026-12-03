@@ -86,23 +86,15 @@
             </table>
           </div>
 
-          <div class="campo" data-testid="bloque-servicio">
-            <strong>Confirmación del servicio</strong>
-            @if (d.confirmacion; as c) {
-              <p data-testid="confirmacion">{{ c.medio }} — {{ c.nota }} ({{ c.usuario }})</p>
+          <div class="campo" data-testid="bloque-correo">
+            <strong>Aviso al solicitante</strong>
+            @if (d.correoSolicitante; as correo) {
+              <p class="vacio">Correo registrado: <span data-testid="correo-solicitante">{{ correo }}</span>. Se envía solo si lo decides.</p>
+              @if (avisoPuede()) {
+                <button type="button" class="sec" data-testid="btn-enviar-correo" (click)="enviarCorreo()">Enviar correo al solicitante</button>
+              }
             } @else {
-              <p class="vacio">Sin confirmar.</p>
-            }
-            @if (puedeCerrar()) {
-              <div class="row-form">
-                <select data-testid="sel-medio" (change)="onMedio($event)">
-                  <option value="WHATSAPP" [selected]="medio() === 'WHATSAPP'">WhatsApp</option>
-                  <option value="CORREO" [selected]="medio() === 'CORREO'">Correo</option>
-                  <option value="TELEFONO" [selected]="medio() === 'TELEFONO'">Teléfono</option>
-                </select>
-                <textarea rows="2" data-testid="inp-nota" placeholder="Nota de la confirmación (evidencia)" [value]="nota()" (input)="onNota($event)"></textarea>
-                <button type="button" class="sec" data-testid="btn-confirmar-servicio" (click)="confirmarServicio()">Registrar confirmación</button>
-              </div>
+              <p class="vacio" data-testid="sin-correo">La requisición no tiene correo del solicitante registrado.</p>
             }
           </div>
 

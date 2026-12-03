@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
+import { CorreoOutboxService } from '../../services/correo-outbox.service';
 import { DemoService } from '../../services/demo.service';
 import { DatosRequerimiento, RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
@@ -100,7 +101,7 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     expect(q(f, '[data-testid="celda-EXISTENCIA-0"]')!.textContent).toContain('Pendiente');
   });
 
-  it('recorre existencias: validan Compras y Coordinación, confirma el servicio y cierra en Recibido', () => {
+  it('recorre existencias: validan Compras y Coordinación y cierra en Recibido, sin confirmación por otro medio', () => {
     const f = montar();
     click(f, '[data-testid="fila-revision"]');
     click(f, '[data-testid="btn-hay-EXISTENCIA-0"]');
@@ -111,16 +112,37 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     expect(q(f, '[data-testid="btn-cerrar-existencia"]')).toBeNull(); // la Coordinación no cierra
     u.cambiar('compras');
     f.detectChanges();
-    click(f, '[data-testid="btn-cerrar-existencia"]');
-    expect(q(f, '[data-testid="mensaje"]')!.classList.contains('error')).toBe(true); // falta confirmar al servicio
-    const nota = q(f, '[data-testid="inp-nota"]') as HTMLTextAreaElement;
-    nota.value = 'Confirmó por WhatsApp';
-    nota.dispatchEvent(new Event('input'));
-    click(f, '[data-testid="btn-confirmar-servicio"]');
-    expect(q(f, '[data-testid="confirmacion"]')!.textContent).toContain('Confirmó por WhatsApp');
+    expect(q(f, '[data-testid="sel-medio"]')).toBeNull();
+    expect(q(f, '[data-testid="btn-confirmar-servicio"]')).toBeNull();
     click(f, '[data-testid="btn-cerrar-existencia"]');
     expect(reqs.obtener(id).etapa).toBe('ATENDIDO');
     expect(f.nativeElement.querySelectorAll('[data-testid="fila-revision"]').length).toBe(0);
+  });
+
+  it('aviso al solicitante: el correo se envía solo al pulsar el botón, al correo registrado en la requisición', async () => {
+    u.cambiar('solicitante');
+    const conCorreo = reqs.crear({ ...datos, contactos: { jefeNombre: 'Julio Florez', jefeCelular: '3134231122', jefeCorreo: 'julioflorez@fcv.org', solicitanteNombre: 'Ana Ruiz', solicitanteCelular: '3001112233', solicitanteCorreo: 'ana.ruiz@fcv.org' } });
+    reqs.enviar(conCorreo.id);
+    await firmarTodas(conCorreo.id);
+    const outbox = TestBed.inject(CorreoOutboxService);
+    const base = outbox.correos().length; // correos automáticos previos del flujo de firmas
+    const f = montar();
+    u.cambiar('compras'); f.detectChanges();
+    const fila = [...f.nativeElement.querySelectorAll('[data-testid="fila-revision"]')].find((e) => (e as HTMLElement).textContent!.includes(conCorreo.numero)) as HTMLElement;
+    fila.click(); f.detectChanges();
+    expect(q(f, '[data-testid="correo-solicitante"]')!.textContent).toBe('ana.ruiz@fcv.org');
+    expect(outbox.correos()).toHaveLength(base); // abrir la solicitud no envía nada
+    click(f, '[data-testid="btn-enviar-correo"]');
+    expect(outbox.correos()).toHaveLength(base + 1);
+    expect(outbox.correos().at(-1)).toMatchObject({ destinatario: 'ana.ruiz@fcv.org', requerimientoId: conCorreo.id });
+    expect(q(f, '[data-testid="mensaje"]')!.textContent).toContain('ana.ruiz@fcv.org');
+  });
+
+  it('aviso al solicitante: sin correo registrado no hay botón de envío', () => {
+    const f = montar();
+    click(f, '[data-testid="fila-revision"]');
+    expect(q(f, '[data-testid="sin-correo"]')).toBeTruthy();
+    expect(q(f, '[data-testid="btn-enviar-correo"]')).toBeNull();
   });
 
   it('rediseño: la lista muestra la solicitud (no un insumo) y cada insumo lleva sus botones en su fila', async () => {

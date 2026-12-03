@@ -1,7 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
-import { ACTORES_COMPRAS, ActorId } from '../models/enums';
-import { ConfirmacionServicio } from './revision.service';
+import { ActorId } from '../models/enums';
 import { RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
@@ -22,14 +21,12 @@ export interface RevisionOfertaRegistro {
   requerimientoId: string;
   ofertaId: string;
   conceptos: ConceptoOferta[];
-  confirmacionServicio: ConfirmacionServicio | null;
 }
 
 export interface EstadoRevisionOferta {
   coordinacion: ConceptoOferta | null;
   especialista: ConceptoOferta | null;
-  confirmacionServicio: ConfirmacionServicio | null;
-  /** Coordinación y Especialista aprueban y el servicio confirma (D-011, Cotización). */
+  /** Coordinación y Especialista emiten concepto favorable en el sistema (D-011, Cotización). */
   aprobada: boolean;
 }
 
@@ -38,7 +35,7 @@ const ESPECIALISTA: ActorId = 'ACT-12';
 
 /**
  * Revisión de una oferta en Cotización (D-011): la Coord. de Planeación e Insumos Médicos y el Especialista
- * emiten su concepto y el servicio confirma (p. ej. por WhatsApp, con nota). Compras no puede seleccionar la
+ * emiten su concepto en el sistema. Compras no puede seleccionar la
  * oferta en el comparativo hasta que la revisión esté completa.
  */
 @Injectable({ providedIn: 'root' })
@@ -52,7 +49,7 @@ export class RevisionOfertaService {
   registroDe(requerimientoId: string, ofertaId: string): RevisionOfertaRegistro {
     return (
       this._registros().find((x) => x.requerimientoId === requerimientoId && x.ofertaId === ofertaId) ?? {
-        requerimientoId, ofertaId, conceptos: [], confirmacionServicio: null
+        requerimientoId, ofertaId, conceptos: []
       }
     );
   }
@@ -65,8 +62,7 @@ export class RevisionOfertaService {
     return {
       coordinacion,
       especialista,
-      confirmacionServicio: reg.confirmacionServicio,
-      aprobada: !!coordinacion?.aprobada && !!especialista?.aprobada && !!reg.confirmacionServicio
+      aprobada: !!coordinacion?.aprobada && !!especialista?.aprobada
     };
   }
 
@@ -84,21 +80,6 @@ export class RevisionOfertaService {
     const c: ConceptoOferta = { actor, aprobada, nota: nota.trim() || null, usuario, fecha: new Date().toISOString() };
     const reg = this.guardar(requerimientoId, ofertaId, (r) => ({ ...r, conceptos: [...r.conceptos, c] }));
     this.bitacora(requerimientoId, 'conceptoOferta', { ofertaId, actor, aprobada });
-    return reg;
-  }
-
-  /** Confirmación del servicio sobre la oferta (WhatsApp, correo o teléfono); la registra Compras con nota. */
-  confirmarServicio(requerimientoId: string, ofertaId: string, medio: ConfirmacionServicio['medio'], nota: string): RevisionOfertaRegistro {
-    if (!ACTORES_COMPRAS.includes(this.usuarios.actor())) {
-      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Auxiliar o el Profesional Junior de Compras registran la confirmación del servicio.');
-    }
-    this.exigirComparativo(requerimientoId);
-    if (!nota.trim()) {
-      throw new ServicioError('OBSERVACION_REQUERIDA', 'Registra la nota de la confirmación del servicio.');
-    }
-    const c: ConfirmacionServicio = { medio, nota: nota.trim(), usuario: this.usuarios.actual().usuario, fecha: new Date().toISOString() };
-    const reg = this.guardar(requerimientoId, ofertaId, (r) => ({ ...r, confirmacionServicio: c }));
-    this.bitacora(requerimientoId, 'confirmacionServicioOferta', { ofertaId, medio });
     return reg;
   }
 

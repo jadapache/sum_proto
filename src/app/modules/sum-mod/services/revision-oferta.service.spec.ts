@@ -74,21 +74,15 @@ describe('RevisionOfertaService (Cotización, D-011)', () => {
     u.cambiar('coordinacion');
     rev.emitirConcepto(id, ofertaIds[1], true);
     u.cambiar('compras');
-    rev.confirmarServicio(id, ofertaIds[1], 'CORREO', 'ok');
     expect(rev.estado(id, ofertaIds[1]).aprobada).toBe(false);
     expect(await code(() => comp.seleccionar(id, ofertaIds[1]))).toBe('REVISION_PENDIENTE');
   });
 
-  it('la confirmación del servicio exige nota', () => {
-    expect(() => rev.confirmarServicio(id, ofertaIds[0], 'WHATSAPP', ' ')).toThrow();
-  });
-
-  it('solo Coordinación y Especialista opinan; solo Compras confirma', () => {
+  it('solo Coordinación y Especialista opinan sobre la oferta', () => {
     u.cambiar('solicitante');
     expect(() => rev.emitirConcepto(id, ofertaIds[0], true)).toThrow();
-    expect(() => rev.confirmarServicio(id, ofertaIds[0], 'WHATSAPP', 'x')).toThrow();
-    u.cambiar('coordinacion');
-    expect(() => rev.confirmarServicio(id, ofertaIds[0], 'WHATSAPP', 'x')).toThrow();
+    u.cambiar('compras');
+    expect(() => rev.emitirConcepto(id, ofertaIds[0], true)).toThrow();
   });
 
   it('el Profesional Junior de Compras también selecciona la oferta', async () => {

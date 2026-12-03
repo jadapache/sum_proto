@@ -4,11 +4,12 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
 import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
 import { NIVELES_PRIORIDAD, TIPOS_PRODUCTO, ordenNivelPrioridad } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
+import { AvisoSolicitanteService } from '../../services/aviso-solicitante.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
-import { CaminoRevision, ConfirmacionServicio, RevisionService, TipoValidacion, ValidacionRevision } from '../../services/revision.service';
+import { CaminoRevision, RevisionService, TipoValidacion, ValidacionRevision } from '../../services/revision.service';
 import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
@@ -40,16 +41,16 @@ export class RevisionSolicitudesComponent {
   private readonly revision = inject(RevisionService);
   private readonly catalogo = inject(CatalogoService);
   private readonly inventario = inject(InventarioService);
+  private readonly aviso = inject(AvisoSolicitanteService);
   readonly usuarios = inject(UsuarioService);
   readonly ctx = inject(RequerimientoContextService);
 
   readonly seleccionId = signal<string | null>(null);
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
-  readonly medio = signal<ConfirmacionServicio['medio']>('WHATSAPP');
-  readonly nota = signal('');
 
   readonly actor = this.usuarios.actor;
   readonly puedeValidar = computed(() => ['ACT-05', 'ACT-10', 'ACT-11'].includes(this.actor()));
+  readonly avisoPuede = computed(() => this.actor() && this.aviso.puedeEnviar());
   readonly puedeCerrar = computed(() => ['ACT-05', 'ACT-10'].includes(this.actor()));
 
   readonly filas = computed(() => {
@@ -106,7 +107,6 @@ export class RevisionSolicitudesComponent {
   readonly detalle = computed(() => {
     const r = this.seleccion();
     if (!r) return null;
-    const reg = this.revision.registroDe(r.id);
     const sol = this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '';
     return {
       servicio: sol,
@@ -131,7 +131,7 @@ export class RevisionSolicitudesComponent {
       })),
       existencia: this.revision.estado(r.id, 'EXISTENCIA'),
       homologo: this.revision.estado(r.id, 'HOMOLOGO'),
-      confirmacion: reg.confirmacionServicio
+      correoSolicitante: this.aviso.destinatario(r)
     };
   });
 
@@ -152,11 +152,14 @@ export class RevisionSolicitudesComponent {
     });
   }
 
-  confirmarServicio(): void {
+  /** Aviso manual por correo al solicitante (a decisión del usuario; no se envía solo). */
+  enviarCorreo(): void {
     this.ejecutar((r) => {
-      this.revision.confirmarServicio(r.id, this.medio(), this.nota());
-      this.nota.set('');
-      return 'Confirmación del servicio registrada.';
+      const c = this.aviso.enviar(
+        r, `Solicitud ${r.numero}: avance de la revisión`,
+        `La solicitud ${r.numero} está en revisión de Compras. Estado de existencias y homólogo registrado en el sistema; no requiere confirmación por otro medio.`
+      );
+      return `Correo enviado a ${c.destinatario} (simulado).`;
     });
   }
 
@@ -169,14 +172,6 @@ export class RevisionSolicitudesComponent {
       this.seleccionId.set(null);
       return `${n.numero}: revisión cerrada por ${camino === 'EXISTENCIA' ? 'existencias' : 'homólogo'}.`;
     });
-  }
-
-  onNota(e: Event): void {
-    this.nota.set((e.target as HTMLTextAreaElement).value);
-  }
-
-  onMedio(e: Event): void {
-    this.medio.set((e.target as HTMLSelectElement).value as ConfirmacionServicio['medio']);
   }
 
   abrirExpediente(id: string): void {

@@ -49,9 +49,6 @@ describe('RevisionService (En Revisión, D-011)', () => {
     rev.validar(id, 'EXISTENCIA', true);
     expect(rev.estado(id, 'EXISTENCIA').aprobada).toBe(true);
     u.cambiar('compras');
-    expect(code(() => rev.cerrar(id, 'EXISTENCIA'))).toBe('VALIDACION'); // falta el servicio
-    expect(code(() => rev.confirmarServicio(id, 'WHATSAPP', ' '))).toBe('OBSERVACION_REQUERIDA');
-    rev.confirmarServicio(id, 'WHATSAPP', 'Servicio confirma por WhatsApp');
     expect(rev.cerrar(id, 'EXISTENCIA').etapa).toBe('ATENDIDO'); // Recibido
   });
 
@@ -60,7 +57,6 @@ describe('RevisionService (En Revisión, D-011)', () => {
     u.cambiar('coordinacion');
     rev.validar(id, 'EXISTENCIA', false);
     u.cambiar('compras');
-    rev.confirmarServicio(id, 'CORREO', 'ok');
     expect(rev.estado(id, 'EXISTENCIA').aprobada).toBe(false);
     expect(code(() => rev.cerrar(id, 'EXISTENCIA'))).toBe('VALIDACION');
   });
@@ -70,7 +66,6 @@ describe('RevisionService (En Revisión, D-011)', () => {
     u.cambiar('coordinacion');
     rev.validar(id, 'HOMOLOGO', true);
     u.cambiar('junior');
-    rev.confirmarServicio(id, 'TELEFONO', 'Servicio acepta el homólogo');
     expect(rev.cerrar(id, 'HOMOLOGO').etapa).toBe('EN_ORDEN_COMPRA');
   });
 
@@ -86,12 +81,11 @@ describe('RevisionService (En Revisión, D-011)', () => {
     expect(r).toMatchObject({ etapa: 'VERIFICADO', estado: 'VERIFICADO' });
   });
 
-  it('solo Compras y la Coordinación validan; solo Compras cierra y confirma', () => {
+  it('solo Compras y la Coordinación validan; solo Compras cierra', () => {
     u.cambiar('solicitante');
     expect(code(() => rev.validar(id, 'EXISTENCIA', true))).toBe('ROL_NO_AUTORIZADO');
     u.cambiar('coordinacion');
     expect(code(() => rev.cerrar(id, 'EXISTENCIA'))).toBe('ROL_NO_AUTORIZADO');
-    expect(code(() => rev.confirmarServicio(id, 'WHATSAPP', 'x'))).toBe('ROL_NO_AUTORIZADO');
   });
 
   it('no opera fuera de En Revisión', () => {

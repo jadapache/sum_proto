@@ -45,7 +45,6 @@ export interface ContextoTransicion {
   // TR-10b/10c (Aprobado, D-011): validado por Compras y Coord. de Planeación, confirmado por el servicio
   existenciaValidada?: boolean;
   homologoValidado?: boolean;
-  servicioConfirmo?: boolean;
   // TR-10a
   tipoCompraId?: number | null;
   // TR-10 (RULE-005, RULE-006, RULE-030)
@@ -152,8 +151,8 @@ const TRANSICIONES: readonly DefTransicion[] = [
   },
   { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05', 'ACT-10'] },
   // Aprobado: existencias confirmadas → atendida; homólogo confirmado → orden de compra.
-  { id: 'TR-10b', origen: ['APROBADO'], evento: 'confirmarExistencia', condicion: (c) => c.existenciaValidada === true && c.servicioConfirmo === true, destino: 'ATENDIDO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
-  { id: 'TR-10c', origen: ['APROBADO'], evento: 'confirmarHomologo', condicion: (c) => c.homologoValidado === true && c.servicioConfirmo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
+  { id: 'TR-10b', origen: ['APROBADO'], evento: 'confirmarExistencia', condicion: (c) => c.existenciaValidada === true, destino: 'ATENDIDO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
+  { id: 'TR-10c', origen: ['APROBADO'], evento: 'confirmarHomologo', condicion: (c) => c.homologoValidado === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
   // WI-021: Verificado = Compras y Coordinación validaron (con tipo de compra asignado); solo entonces se cotiza.
   { id: 'TR-10d', origen: ['APROBADO'], evento: 'verificar', condicion: (c) => c.verificadoCompras === true && c.verificadoCoordinacion === true && c.tipoCompraId != null, destino: 'VERIFICADO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
   { id: 'TR-10', origen: ['VERIFICADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05', 'ACT-10'] },

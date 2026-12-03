@@ -31,7 +31,7 @@ describe('OrdenCompraService: ruta por homólogo (D-011)', () => {
     await firmarTodas(id);
     u.cambiar('compras'); rev.validar(id, 'HOMOLOGO', true);
     u.cambiar('coordinacion'); rev.validar(id, 'HOMOLOGO', true);
-    u.cambiar('compras'); rev.confirmarServicio(id, 'WHATSAPP', 'Servicio acepta el homólogo');
+    u.cambiar('compras');
     rev.cerrar(id, 'HOMOLOGO');
   });
 

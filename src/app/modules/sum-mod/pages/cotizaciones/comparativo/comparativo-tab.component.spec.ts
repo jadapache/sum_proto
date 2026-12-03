@@ -54,7 +54,7 @@ describe('ComparativoTabComponent (revisión de la oferta, D-011)', () => {
     return f;
   }
 
-  it('recorre la revisión: conceptos de Coordinación y Especialista, confirmación del servicio y adjudicación', async () => {
+  it('recorre la revisión: conceptos de Coordinación y Especialista y adjudicación, sin confirmación por otro medio', async () => {
     const f = montar();
     expect(q(f, '[data-testid="revision-oferta"]')).toBeTruthy();
     click(f, '[data-testid="btn-seleccionar"]');
@@ -74,9 +74,8 @@ describe('ComparativoTabComponent (revisión de la oferta, D-011)', () => {
     expect(q(f, '[data-testid="concepto-esp"]')!.textContent).toContain('Favorable');
 
     u.cambiar('compras'); f.detectChanges();
-    escribir(f, '[data-testid="in-nota-servicio"]', 'Confirmó por WhatsApp');
-    click(f, '[data-testid="btn-confirmar-oferta"]');
-    expect(q(f, '[data-testid="confirmacion-oferta"]')!.textContent).toContain('Confirmó por WhatsApp');
+    expect(q(f, '[data-testid="in-nota-servicio"]')).toBeNull();
+    expect(q(f, '[data-testid="btn-confirmar-oferta"]')).toBeNull();
     click(f, '[data-testid="btn-seleccionar"]');
     await f.whenStable(); f.detectChanges();
     expect(reqs.obtener(id).etapa).toBe('ADJUDICADO');

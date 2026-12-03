@@ -1,7 +1,9 @@
 import { ACTORES_COMPRAS } from '../../../models/enums';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { BASES_MENOR_VALOR, BaseMenorValor } from '../../../models/comparativo.model';
+import { AvisoSolicitanteService } from '../../../services/aviso-solicitante.service';
 import { ComparativoService } from '../../../services/comparativo.service';
+import { RequerimientoService } from '../../../services/requerimiento.service';
 import { RequerimientoContextService } from '../../../services/requerimiento-context.service';
 import { ConceptoOferta, RevisionOfertaService } from '../../../services/revision-oferta.service';
 import { ServicioError } from '../../../services/servicio-error';
@@ -57,7 +59,6 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
               <ul class="lista">
                 <li data-testid="concepto-coord">Coord. Planeación e Insumos Médicos: {{ conceptoTexto(rv.coordinacion) }}</li>
                 <li data-testid="concepto-esp">Especialista: {{ conceptoTexto(rv.especialista) }}</li>
-                <li data-testid="confirmacion-oferta">Servicio: {{ rv.confirmacionServicio ? rv.confirmacionServicio.medio + ' — ' + rv.confirmacionServicio.nota : 'Sin confirmar' }}</li>
               </ul>
               @if (puedeConcepto()) {
                 <div class="form-oferta">
@@ -70,19 +71,16 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
                   </div>
                 </div>
               }
-              @if (puedeActuar()) {
-                <div class="form-oferta">
-                  <label class="campo">Medio
-                    <select data-testid="sel-medio-oferta" (change)="medio.set($any($event.target).value)">
-                      <option value="WHATSAPP">WhatsApp</option><option value="CORREO">Correo</option><option value="TELEFONO">Teléfono</option>
-                    </select>
-                  </label>
-                  <label class="campo ancho3">Nota de la confirmación del servicio
-                    <input data-testid="in-nota-servicio" [value]="nota()" (input)="nota.set($any($event.target).value)" />
-                  </label>
-                  <div class="acciones-form">
-                    <button type="button" class="sec" data-testid="btn-confirmar-oferta" (click)="confirmarServicio()">Registrar confirmación del servicio</button>
-                  </div>
+              @if (avisoSolicitante.puedeEnviar()) {
+                <div class="form-oferta" data-testid="bloque-correo-oferta">
+                  @if (correoSolicitante(); as correo) {
+                    <span class="campo ancho3">Correo registrado del solicitante: <strong data-testid="correo-solicitante">{{ correo }}</strong>. Se envía solo si lo decides.</span>
+                    <div class="acciones-form">
+                      <button type="button" class="sec" data-testid="btn-enviar-correo-oferta" (click)="enviarCorreo()">Enviar correo al solicitante</button>
+                    </div>
+                  } @else {
+                    <span class="campo ancho4" data-testid="sin-correo">La requisición no tiene correo del solicitante registrado.</span>
+                  }
                 </div>
               }
             </div>
@@ -133,9 +131,14 @@ export class ComparativoTabComponent {
   readonly seleccionEsMenor = computed(() => !!this.filas().find((f) => f.ofertaId === this.elegida())?.esMenor);
 
   readonly nota = signal('');
-  readonly medio = signal<'WHATSAPP' | 'CORREO' | 'TELEFONO'>('WHATSAPP');
+  readonly avisoSolicitante = inject(AvisoSolicitanteService);
+  private readonly reqs = inject(RequerimientoService);
+  readonly correoSolicitante = computed(() => {
+    const id = this.reqId();
+    return id ? this.avisoSolicitante.destinatario(this.reqs.obtener(id)) : null;
+  });
   readonly puedeConcepto = computed(() => ['ACT-11', 'ACT-12'].includes(this.usuarios.actor()));
-  /** Revisión (conceptos y confirmación del servicio) de la oferta elegida. */
+  /** Revisión (conceptos de Coordinación y Especialista) de la oferta elegida. */
   readonly revisionElegida = computed(() => {
     this.revision.registros();
     const id = this.reqId(), oferta = this.elegida();
@@ -154,11 +157,15 @@ export class ComparativoTabComponent {
     });
   }
 
-  confirmarServicio(): void {
-    this.ejecutar((id, oferta) => {
-      this.revision.confirmarServicio(id, oferta, this.medio(), this.nota());
-      this.nota.set('');
-      return 'Confirmación del servicio registrada.';
+  /** Aviso manual por correo al solicitante (a decisión del usuario; no se envía solo). */
+  enviarCorreo(): void {
+    this.ejecutar((id) => {
+      const r = this.reqs.obtener(id);
+      const c = this.avisoSolicitante.enviar(
+        r, `Solicitud ${r.numero}: revisión de ofertas`,
+        `La solicitud ${r.numero} tiene ofertas en revisión. Los conceptos de Coordinación y Especialista se registran en el sistema; no requiere confirmación por otro medio.`
+      );
+      return `Correo enviado a ${c.destinatario} (simulado).`;
     });
   }
 
