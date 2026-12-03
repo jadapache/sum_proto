@@ -18,13 +18,6 @@ import { CrearSolicitudComponent } from './pages/crear-solicitud/crear-solicitud
  * `GenericModuleViewComponent`.
  */
 export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
-  mnu_sum_proc_comp_creq: {
-    id: 'mnu_sum_proc_comp_creq',
-    title: 'Crear requisición de insumos',
-    component: CrearSolicitudComponent,
-    width: 1100,
-    height: 640
-  },
   mnu_sum_proc_soli_cons_soli: {
     id: 'mnu_sum_proc_soli_cons_soli',
     title: 'Consulta de solicitudes',

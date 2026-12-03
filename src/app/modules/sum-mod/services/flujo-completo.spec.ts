@@ -147,7 +147,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
   });
 
   it('deep link: el slug de Crear Requisición abre el formulario (TEST-046)', () => {
-    const r = resolveFormBySlugs('compras', 'crear-requisicion', 'sum');
-    expect(r?.formDef.id).toBe('mnu_sum_proc_comp_creq');
+    const r = resolveFormBySlugs('procesos', 'crear-requisicion', 'sum');
+    expect(r?.formDef.id).toBe('mnu_req_proc_csl');
   });
 });

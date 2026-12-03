@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { toSlug, getSlugForForm, resolveFormBySlugs } from './slug-router';
+import { MENU_MODULES } from '../menu-data';
 
 describe('slug-router', () => {
   it('should normalize strings into url-friendly slugs', () => {
@@ -31,10 +32,11 @@ describe('slug-router', () => {
     expect(resolveFormBySlugs('entorno', 'division-politica-internacional', 'sum')?.moduleCode).toBe('apl'); // cae al fallback sin romper
     expect(resolveFormBySlugs('entorno', 'division-politica-internacional')?.formDef.id).toBe('mnu_apl_ento_dipo');
   });
-  it('conserva el módulo activo en la ruta cuando la pantalla cuelga de varios módulos', () => {
-  const sum = getSlugForForm('mnu_sum_proc_soli_soli', 'Crear Requisición', 'sum');
-  expect(sum?.moduleCode).toBe('sum');
-  const req = getSlugForForm('mnu_req_proc_csl', 'Crear Requisición', 'req');
-  expect(req?.moduleCode).toBe('req');
+  it('Requisiciones no es un módulo: sus opciones cuelgan de Suministros › Procesos', () => {
+    expect(MENU_MODULES.some((m) => m.code === 'req')).toBe(false);
+    const crear = getSlugForForm('mnu_req_proc_csl', 'Crear Requisición', 'sum');
+    expect(crear?.moduleCode).toBe('sum');
+    expect(crear?.formSlug).toBe('crear-requisicion');
+    expect(getSlugForForm('mnu_req_info_cop', 'Consolidado por Producto', 'sum')?.moduleCode).toBe('sum');
   });
 });
