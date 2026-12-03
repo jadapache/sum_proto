@@ -1,4 +1,4 @@
-# WI-027 — Menú: «Requisiciones» como sección de Suministros
+# WI-026 — Menú: «Requisiciones» como sección de Suministros
 
 El módulo «Requisiciones» nunca fue especificado; se elimina como módulo.
 

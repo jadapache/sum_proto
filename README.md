@@ -23,7 +23,7 @@ El prototipo admite navegación para cualquiera de los submenús de los módulos
   - Orden de compra, con modal de duplicidad y bloque de envío con reintentos (`comp_orde`).
   - Transacciones de inventario: Recepción (`inve_tran`; ya no hay Despacho).
   - Actualiza productos: código, activación multisede y asociación de proveedor (`conf_actp`).
-- **Requisiciones (`req-mod`)** — 15 opciones `mnu_req_*` que **reutilizan los mismos componentes y datos** de `sum-mod` (D-004): crear y consultar solicitudes, niveles de aprobación 1 y 2, tipo de compra, Tabulaciones (comparativo) y los 4 informes con exportación CSV.
+- **Requisiciones** — no es un módulo: sus opciones `mnu_req_*` están en Suministros › Procesos › Requisiciones y sus 4 informes en Suministros › Procesos › Informes; reutilizan los componentes y datos de `sum-mod` (D-004).
 - **Admisiones (`adm-mod`)**: Gestión de citas, Alertas de admisiones, Atención del paciente.
 - **Contratos (`con-mod`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
 - **Administración de Aplicación (`apl-mod`)**: División política internacional, Documentos y valores de pago, Numeración.

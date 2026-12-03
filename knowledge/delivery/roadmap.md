@@ -109,10 +109,12 @@ Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orde
 | WI-022 | Solicitud multi-ítem: grid de insumos solicitados (formato R-DCS 101-01) |
 | WI-023 | Quitar la pestaña y la etapa «Validación técnica» del flujo de cotización (los soportes sanitarios se conservan al crear el código) |
 | WI-024 | Multi-ítem aguas abajo: RFQ, ofertas, OC, recepción y catalogación por línea |
-| WI-025 | Bandeja: prioridad, orden y filtro por tipo de producto |
-| WI-026 | Aprobación masiva y homólogo en solicitudes pendientes |
-| WI-027 | Expediente con etapas y badge de estado siempre visibles |
-| WI-028 | Formularios sin desplazamientos |
+| WI-025 | Selector de proveedores con búsqueda en RFQ y autofiltro en Ofertas |
+| WI-026 | Menú: sección «Requisiciones» en Suministros y sus informes en Informes (se elimina el módulo `req`) |
+| WI-027 | Bandeja del Prof. Junior: prioridad, orden por encabezado y filtro por tipo de producto |
+| WI-028 | Aprobación masiva y homólogo en solicitudes pendientes |
+| WI-029 | Expediente con etapas y badge de estado siempre visibles |
+| WI-030 | Formularios sin desplazamientos |
 
 ## Dependencias entre candidatos
 014A → 014B → 014C → 015 → 016A → 016B → 017 → 018 → 020; 019 depende de las pantallas 007–018; 021 independiente.
