@@ -130,9 +130,9 @@ export abstract class BandejaBase {
     return o?.clave !== clave ? 'none' : o.dir === 'asc' ? 'ascending' : 'descending';
   }
 
-  alternarTipo(id: string, marcado: boolean): void {
+  alternarTipo(id: string): void {
     const t = this.borrador().tipos;
-    this.editar({ tipos: marcado ? [...t.filter((x) => x !== id), id] : t.filter((x) => x !== id) });
+    this.editar({ tipos: t.includes(id) ? t.filter((x) => x !== id) : [...t, id] });
   }
 
   protected nombreInsumo(r: Requerimiento): string {

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
+import { MultiselectDropdownComponent } from '../../../../shared/components/filtros/multiselect-dropdown.component';
 import { PanelFiltrosComponent } from '../../../../shared/components/filtros/panel-filtros.component';
 import { FilaFiltrable, VistaLista } from './vista-lista';
 
@@ -8,7 +9,7 @@ import { FilaFiltrable, VistaLista } from './vista-lista';
   selector: 'app-filtros-lista',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PanelFiltrosComponent, CampoFechaComponent],
+  imports: [PanelFiltrosComponent, CampoFechaComponent, MultiselectDropdownComponent],
   template: `
     <app-panel-filtros textoBuscar="Buscar" [activos]="vista().activos()" (buscar)="vista().buscar()" (limpiar)="vista().limpiar()">
       <div class="pf-campo">
@@ -20,21 +21,11 @@ import { FilaFiltrable, VistaLista } from './vista-lista';
       <app-campo-fecha etiqueta="Fecha inicial" testid="f-desde" [value]="vista().borrador().desde" (valueChange)="vista().editar({ desde: $event })" />
       <app-campo-fecha etiqueta="Fecha final" testid="f-hasta" [value]="vista().borrador().hasta" (valueChange)="vista().editar({ hasta: $event })" />
       @if (tipos().length) {
-        <fieldset class="pf-campo pf-tipos" data-testid="f-tipos">
-          <legend>Tipo de producto</legend>
-          @for (t of tipos(); track t.id) {
-            <label class="pf-tipo"><input type="checkbox" [attr.data-testid]="'f-tipo-' + t.id" [checked]="vista().borrador().tipos.includes(t.id)"
-              (change)="vista().alternarTipo(t.id)" /> {{ t.nombre }}</label>
-          }
-        </fieldset>
+        <app-multiselect-dropdown etiqueta="Tipo de producto" testid="f-tipos" [opciones]="tipos()" [seleccion]="vista().borrador().tipos"
+          (alternar)="vista().alternarTipo($event)" />
       }
     </app-panel-filtros>
   `,
-  styles: [`
-    .pf-tipos { border: 0; padding: 0; margin: 0; }
-    .pf-tipos legend { font-size: 12px; color: #24354e; margin-bottom: 4px; padding: 0; }
-    .pf-tipo { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; font-size: 12px; }
-  `]
 })
 export class FiltrosListaComponent {
   readonly vista = input.required<VistaLista<FilaFiltrable>>();

@@ -80,11 +80,14 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     const f = montar();
     const num = (i: string) => reqs.obtener(i).numero;
     expect(numeros(f)).toHaveLength(3);
+    expect(q(f, '[data-testid="f-tipo-MEDICAMENTO"]')).toBeNull(); // desplegable cerrado
+    click(f, '[data-testid="f-tipos"]');
     click(f, '[data-testid="f-tipo-MEDICAMENTO"]');
     click(f, '[data-testid="f-tipo-REACTIVO"]');
     (q(f, 'app-panel-filtros button.pri, app-panel-filtros button[type="submit"], app-panel-filtros .btn-buscar') as HTMLElement | null)?.click();
     f.componentInstance.vista.buscar();
     f.detectChanges();
+    expect(q(f, '[data-testid="ms-resumen"]')!.textContent).toBe('Medicamento, Reactivo');
     expect(numeros(f).sort()).toEqual([num(med), num(rea)].sort());
   });
 
