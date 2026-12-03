@@ -42,7 +42,7 @@ export class OrdenCompraService {
 
   /** Producto codificado del requerimiento: el existente o el creado por catalogación (WI-005). */
   productoDe(r: Requerimiento): { id: number; nombre: string } | null {
-    const linea = r.items[0]; // hasta el WI-023 la OC cubre una sola línea
+    const linea = r.items[0]; // hasta el WI-024 la OC cubre una sola línea
     if (linea?.productoId != null) {
       const p = PRODUCTOS.find((x) => x.id === linea.productoId);
       return { id: linea.productoId, nombre: p?.nombre ?? String(linea.productoId) };

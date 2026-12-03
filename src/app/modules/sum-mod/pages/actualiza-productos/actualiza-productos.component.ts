@@ -1,4 +1,8 @@
 import { ACTORES_COMPRAS } from '../../models/enums';
+import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
+import { desdeFile, ArchivoEntrada } from '../../domain/pdf';
+import { NIVELES_RIESGO, NivelRiesgo, udiObligatorio } from '../../models/documentacion-sanitaria.model';
+import { DocumentacionSanitariaService } from '../../services/documentacion-sanitaria.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { CatalogacionService } from '../../services/catalogacion.service';
@@ -20,7 +24,7 @@ import { resumenItems } from '../../domain/items-requerimiento';
 @Component({
   selector: 'app-actualiza-productos',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [ExpedienteDrawerComponent, CampoFechaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', '../cotizaciones/cotizaciones.css'],
   template: `
@@ -60,6 +64,23 @@ import { resumenItems } from '../../domain/items-requerimiento';
                 <span class="meta">{{ f.insumo }} · proveedor adjudicado: {{ f.proveedor }}</span>
               </div>
               @if (esAnalista()) {
+                @if (!f.req.items[0].productoId) {
+                  <div class="form-oferta" data-testid="form-soportes" style="margin-top:0;padding-top:0;border-top:0">
+                    <p class="vacio ancho4" data-testid="estado-soportes">Soportes sanitarios (obligatorios para crear el código): {{ completa(f.req.id) ? 'completos' : 'incompletos' }}@if (doc(f.req.id); as d) { · riesgo {{ d.nivelRiesgo }} · INVIMA {{ d.invimaNumero }} (vigente hasta {{ d.invimaVigencia }}) }</p>
+                    <label class="campo">Nivel de riesgo
+                      <select data-testid="sel-riesgo" (change)="setRiesgo($event)">
+                        @for (n of niveles; track n) { <option [value]="n" [selected]="n === riesgo()">{{ n }}</option> }
+                      </select>
+                    </label>
+                    <label class="campo">Registro INVIMA<input data-testid="in-invima" (input)="set('invimaNumero', $event)" /></label>
+                    <app-campo-fecha etiqueta="Vigencia INVIMA" testid="in-vigencia" [value]="form['invimaVigencia'] ?? ''" (valueChange)="setValor('invimaVigencia', $event)" />
+                    <label class="campo">UDI @if (udiRequerido()) { (obligatorio) }<input data-testid="in-udi" (input)="set('udi', $event)" /></label>
+                    <label class="campo ancho2">Ficha técnica (PDF)<input data-testid="in-ficha" type="file" accept="application/pdf,.pdf" (change)="archivo($event)" /></label>
+                    <label class="prov ancho2"><input data-testid="chk-verificado" type="checkbox" (change)="verificado.set(!verificado())" />
+                      <span><span class="nom">Verificación manual en el portal INVIMA</span><span class="det">Registro verificado por el analista</span></span></label>
+                    <div class="acciones-form"><button type="button" class="btn-sec" data-testid="btn-cargar-doc" (click)="cargarSoportes(f.req.id)">Guardar soportes sanitarios</button></div>
+                  </div>
+                }
                 <div class="form-oferta" style="margin-top:0;padding-top:0;border-top:0">
                   <label class="campo">Código<input data-testid="in-codigo" (input)="set('codigo', $event)" /></label>
                   <label class="campo">Código de barras<input data-testid="in-barras" (input)="set('codigoBarras', $event)" /></label>
@@ -103,7 +124,13 @@ export class ActualizaProductosComponent {
 
   readonly sedes = SEDES_ACTIVACION.join(', ');
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
-  private form: Record<string, string> = {};
+  readonly form: Record<string, string> = {};
+  private readonly sanitaria = inject(DocumentacionSanitariaService);
+  readonly niveles = NIVELES_RIESGO;
+  readonly riesgo = signal<NivelRiesgo>('IIA');
+  readonly verificado = signal(false);
+  readonly udiRequerido = computed(() => udiObligatorio(this.riesgo()));
+  private ficha: ArchivoEntrada | null = null;
 
   readonly esAnalista = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   readonly puedeContinuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
@@ -124,6 +151,26 @@ export class ActualizaProductosComponent {
     return this.svc.proveedoresDe(id).map((p) => this.cot.proveedor(p.proveedorId)?.nombre ?? String(p.proveedorId)).join(', ');
   }
   set(campo: string, e: Event): void { this.form[campo] = (e.target as HTMLInputElement).value; }
+  setValor(campo: string, valor: string): void { this.form[campo] = valor; }
+  setRiesgo(e: Event): void { this.riesgo.set((e.target as HTMLSelectElement).value as NivelRiesgo); }
+  doc(id: string) { return this.sanitaria.documentaciones().find((d) => d.requerimientoId === id); }
+  completa(id: string): boolean { this.sanitaria.documentaciones(); return this.sanitaria.estaCompleta(id); }
+
+  async archivo(e: Event): Promise<void> {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    this.ficha = f ? await desdeFile(f) : null;
+  }
+
+  async cargarSoportes(id: string): Promise<void> {
+    this.mensaje.set(null);
+    try {
+      await this.sanitaria.cargarDocumentacion(id, {
+        nivelRiesgo: this.riesgo(), invimaNumero: this.form['invimaNumero'] ?? '', invimaVigencia: this.form['invimaVigencia'] ?? '',
+        invimaVerificado: this.verificado(), udi: this.form['udi'] ?? null, fichaTecnica: this.ficha as ArchivoEntrada
+      });
+      this.mensaje.set({ tipo: 'ok', texto: 'Soportes sanitarios guardados y agregados al expediente.' });
+    } catch (e) { this.error(e); }
+  }
 
   continuar(id: string): void {
     this.mensaje.set(null);

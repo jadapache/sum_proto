@@ -64,7 +64,7 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     expect(await code(() => cot.enviarRfq(id, []))).toBe('VALIDACION');
   });
 
-  it('una solicitud con varios insumos no se cotiza hasta el WI-023', async () => {
+  it('una solicitud con varios insumos no se cotiza hasta el WI-024', async () => {
     u.cambiar('solicitante');
     const d = datos(1003, 2);
     d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
@@ -114,12 +114,12 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     expect(cot.rfqDe(id)?.fechaCierre).not.toBeNull();
   });
 
-  it('insumo nuevo → EN_VALIDACION_TECNICA (TR-11)', async () => {
+  it('insumo nuevo también pasa directo a EN_COMPARATIVO: ya no hay validación técnica', async () => {
     const id = await aprobado(null);
     reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [1]);
     await cot.registrarOferta(id, oferta(1));
-    expect(cot.cerrarOfertas(id).etapa).toBe('EN_VALIDACION_TECNICA');
+    expect(cot.cerrarOfertas(id).etapa).toBe('EN_COMPARATIVO');
   });
 });

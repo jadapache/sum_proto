@@ -69,8 +69,6 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
       return g('Verificada: Compras puede enviar la solicitud de cotización (RFQ) a los proveedores.', 'Envío de la RFQ', { ruta: `${SUM} › Cotizaciones`, pestana: 'RFQ' });
     case 'EN_COTIZACION':
       return g('Registra las ofertas de los proveedores invitados y cierra la recepción.', 'Registro de ofertas', { ruta: `${SUM} › Cotizaciones`, pestana: 'Ofertas' });
-    case 'EN_VALIDACION_TECNICA':
-      return g('Insumo nuevo: el Auxiliar de Compras carga la documentación sanitaria y el Servicio solicitante otorga el aval.', 'Validación técnica y aval', { ruta: `${SUM} › Cotizaciones`, pestana: 'Validación técnica' });
     case 'EN_COMPARATIVO':
       return g('Compara las ofertas y selecciona la adjudicada.', 'Comparativo y adjudicación', { ruta: `${SUM} › Cotizaciones`, pestana: 'Comparativo' });
     case 'PENDIENTE_APROB_SOBRECOSTO':

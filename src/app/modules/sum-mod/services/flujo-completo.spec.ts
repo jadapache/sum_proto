@@ -9,6 +9,7 @@ import { CorreoOutboxService } from './correo-outbox.service';
 import { CotizacionService } from './cotizacion.service';
 import { DemoService } from './demo.service';
 import { EnvioOcService } from './envio-oc.service';
+import { DocumentacionSanitariaService } from './documentacion-sanitaria.service';
 import { ExpedienteService } from './expediente.service';
 import { OrdenCompraService } from './orden-compra.service';
 import { RecepcionService } from './recepcion.service';
@@ -16,7 +17,6 @@ import { DatosRequerimiento, RequerimientoService } from './requerimiento.servic
 import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
-import { ValidacionTecnicaService } from './validacion-tecnica.service';
 import { resolveFormBySlugs } from '../../../core/shell/services/slug-router';
 import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
@@ -52,7 +52,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
 
   it('insumo nuevo: de BORRADOR a CERRADO con trazabilidad y expediente completos', async () => {
     const cot = TestBed.inject(CotizacionService), comp = TestBed.inject(ComparativoService);
-    const vt = TestBed.inject(ValidacionTecnicaService), cat = TestBed.inject(CatalogacionService);
+    const cat = TestBed.inject(CatalogacionService);
     const oc = TestBed.inject(OrdenCompraService), envio = TestBed.inject(EnvioOcService), rcp = TestBed.inject(RecepcionService);
     const flujo = TestBed.inject(AprobacionFlujoService), exp = TestBed.inject(ExpedienteService);
 
@@ -78,14 +78,11 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     expect(reqs.obtener(id).etapa).toBe('EN_COTIZACION');
     expect(TestBed.inject(CorreoOutboxService).porRequerimiento(id).filter((c) => c.asunto.startsWith('Solicitud de cotización'))).toHaveLength(3);
 
-    // Ofertas; insumo nuevo → validación técnica (TEST-011)
+    // Ofertas; sin validación técnica: al cerrar la recepción pasa directo al comparativo (TEST-011)
     const ofertas = [];
     for (const o of [ofertaDe(1, 120), ofertaDe(2, 100), ofertaDe(3, 110)]) ofertas.push(await cot.registrarOferta(id, o));
-    expect(cot.cerrarOfertas(id).etapa).toBe('EN_VALIDACION_TECNICA');
+    expect(cot.cerrarOfertas(id).etapa).toBe('EN_COMPARATIVO');
     u.cambiar('compras');
-    await vt.cargarDocumentacion(id, { nivelRiesgo: 'IIB', invimaNumero: 'INV-77', invimaVigencia: futuro, invimaVerificado: true, udi: 'UDI-1', fichaTecnica: pdf });
-    u.cambiar('solicitante');
-    expect((await vt.decidirAval(id, 'OTORGAR', 'Conforme')).etapa).toBe('EN_COMPARATIVO');
 
     // TEST-017/019: sobrecosto; no se puede crear OC mientras está pendiente; Gerencia aprueba
     u.cambiar('compras');
@@ -98,7 +95,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     // Catalogación, OC, envío y recepción
     u.cambiar('compras');
     expect(cat.continuar(id).etapa).toBe('EN_CATALOGACION');
-    u.cambiar('compras');
+    await TestBed.inject(DocumentacionSanitariaService).cargarDocumentacion(id, { nivelRiesgo: 'IIB', invimaNumero: 'INV-77', invimaVigencia: futuro, invimaVerificado: true, udi: 'UDI-1', fichaTecnica: pdf });
     await cat.crearCodigo(id, { codigo: 'INS-9900', codigoBarras: '7700000009900', nombre: 'Cateter de prueba', presentacionId: 1 });
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     u.cambiar('compras');
@@ -113,7 +110,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     const eventos = TestBed.inject(TrazabilidadService).porRequerimiento(id);
     const estados = eventos.filter((e) => e.estadoNuevo !== e.estadoAnterior).map((e) => e.estadoNuevo);
     expect(estados).toEqual([
-      'BORRADOR', 'ENVIADO', 'PENDIENTE_APROBACION', 'APROBADO', 'VERIFICADO', 'EN_COTIZACION', 'EN_VALIDACION_TECNICA',
+      'BORRADOR', 'ENVIADO', 'PENDIENTE_APROBACION', 'APROBADO', 'VERIFICADO', 'EN_COTIZACION',
       'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA', 'OC_EMITIDA',
       'OC_ENVIADA', 'RECEPCION_PARCIAL', 'CERRADO'
     ]);
@@ -125,7 +122,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     const docs = exp.documentosDe(id);
     const tipos = new Set(docs.map((d) => d.tipo));
     for (const t of [
-      'FORMULARIO_REQUERIMIENTO', 'APROBACION_NIVEL', 'RFQ', 'COTIZACION', 'FICHA_TECNICA', 'REGISTRO_INVIMA', 'AVAL_TECNICO', 'COMPARATIVO',
+      'FORMULARIO_REQUERIMIENTO', 'APROBACION_NIVEL', 'RFQ', 'COTIZACION', 'FICHA_TECNICA', 'REGISTRO_INVIMA', 'COMPARATIVO',
       'JUSTIFICACION_SOBRECOSTO', 'APROBACION_SOBRECOSTO', 'CODIGO_PRODUCTO', 'ORDEN_COMPRA', 'RECEPCION'
     ]) expect(tipos.has(t), t).toBe(true);
     for (const d of docs) {

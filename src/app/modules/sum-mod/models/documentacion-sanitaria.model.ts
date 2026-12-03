@@ -23,11 +23,3 @@ export interface DocumentacionSanitaria {
   fecha: string;
 }
 
-/** FEATURE-010: decisión del aval técnico (Q-018 abierta: quién lo otorga). */
-export interface AvalTecnico {
-  requerimientoId: string;
-  decision: 'OTORGADO' | 'NEGADO';
-  observacion: string;
-  usuario: string;
-  fecha: string;
-}

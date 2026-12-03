@@ -1,15 +1,16 @@
 import 'fake-indexeddb/auto';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { AprobacionFlujoService } from './aprobacion-flujo.service';
 import { CotizacionService } from './cotizacion.service';
 import { DemoService } from './demo.service';
 import { ExpedienteService } from './expediente.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
-import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
-import { DatosDocumentacion, ValidacionTecnicaService } from './validacion-tecnica.service';
+import { DatosDocumentacion, DocumentacionSanitariaService } from './documentacion-sanitaria.service';
+import { CatalogacionService } from './catalogacion.service';
+import { ComparativoService } from './comparativo.service';
+import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
 import { firmarTodas } from '../testing/firmas';
 
@@ -28,26 +29,31 @@ async function code(f: () => unknown): Promise<string> {
   return 'NO_ERROR';
 }
 
-describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
-  let reqs: RequerimientoService, vt: ValidacionTecnicaService, u: UsuarioService, id: string;
+describe('DocumentacionSanitariaService (TEST-014, RULE-008)', () => {
+  let reqs: RequerimientoService, vt: DocumentacionSanitariaService, u: UsuarioService, id: string;
 
   beforeEach(async () => {
     TestBed.configureTestingModule({});
     await TestBed.inject(DemoService).restablecer();
-    reqs = TestBed.inject(RequerimientoService); vt = TestBed.inject(ValidacionTecnicaService); u = TestBed.inject(UsuarioService);
-    const cot = TestBed.inject(CotizacionService), flujo = TestBed.inject(AprobacionFlujoService);
+    reqs = TestBed.inject(RequerimientoService); vt = TestBed.inject(DocumentacionSanitariaService); u = TestBed.inject(UsuarioService);
+    const cot = TestBed.inject(CotizacionService);
     id = reqs.crear(datos).id; reqs.enviar(id);
     await firmarTodas(id);
     u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [1]);
-    await cot.registrarOferta(id, { proveedorId: 1, valorUnitario: 10, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });
+    const o = await cot.registrarOferta(id, { proveedorId: 1, valorUnitario: 10, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });
     cot.cerrarOfertas(id);
+    revisarOferta(id, o.id);
+    await TestBed.inject(ComparativoService).seleccionar(id, o.id);
+    TestBed.inject(CatalogacionService).continuar(id);
   });
 
-  it('insumo nuevo queda EN_VALIDACION_TECNICA (TEST-011)', () => {
-    expect(reqs.obtener(id).etapa).toBe('EN_VALIDACION_TECNICA');
-    expect(vt.pendientes().map((r) => r.id)).toEqual([id]);
+  it('los soportes solo se cargan en catalogación', async () => {
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION');
+    u.cambiar('compras');
+    await vt.cargarDocumentacion(id, docs());
+    expect(vt.estaCompleta(id)).toBe(true);
   });
 
   it('INVIMA vencido → INVIMA_VENCIDO (TEST-014)', async () => {
@@ -69,32 +75,17 @@ describe('ValidacionTecnicaService (TEST-013, TEST-014, TEST-015)', () => {
     expect(await code(() => vt.cargarDocumentacion(id, docs({ fichaTecnica: { ...pdf, nombre: 'x.txt' } })))).toBe('ARCHIVO_NO_PERMITIDO');
   });
 
-  it('aval con documentación incompleta → DOCUMENTACION_INCOMPLETA (TEST-013)', async () => {
-    u.cambiar('solicitante');
-    expect(await code(() => vt.decidirAval(id, 'OTORGAR', 'ok'))).toBe('DOCUMENTACION_INCOMPLETA');
-    expect(reqs.obtener(id).etapa).toBe('EN_VALIDACION_TECNICA');
-  });
-
-  it('aval exige observación y rol; negar mantiene el estado', async () => {
-    u.cambiar('compras'); await vt.cargarDocumentacion(id, docs());
+  it('sin soportes la documentación no está completa; INVIMA sin verificar tampoco', async () => {
+    expect(vt.estaCompleta(id)).toBe(false);
     u.cambiar('compras');
-    expect(await code(() => vt.decidirAval(id, 'OTORGAR', 'ok'))).toBe('ROL_NO_AUTORIZADO');
-    u.cambiar('solicitante');
-    expect(await code(() => vt.decidirAval(id, 'OTORGAR', ' '))).toBe('OBSERVACION_REQUERIDA');
-    await vt.decidirAval(id, 'NEGAR', 'No cumple');
-    expect(reqs.obtener(id).etapa).toBe('EN_VALIDACION_TECNICA');
-    expect(vt.avalesDe(id)[0].decision).toBe('NEGADO');
+    await vt.cargarDocumentacion(id, docs({ invimaVerificado: false }));
+    expect(vt.estaCompleta(id)).toBe(false);
   });
 
-  it('con docs completos el aval pasa a EN_COMPARATIVO y deja expediente y bitácora (TEST-015)', async () => {
+  it('deja la ficha y el registro INVIMA en el expediente y la bitácora', async () => {
     u.cambiar('compras'); await vt.cargarDocumentacion(id, docs());
-    expect(vt.estaCompleta(id)).toBe(true);
-    u.cambiar('solicitante');
-    const r = await vt.decidirAval(id, 'OTORGAR', 'Conforme');
-    expect(r.etapa).toBe('EN_COMPARATIVO');
     const tipos = TestBed.inject(ExpedienteService).documentosDe(id).map((d) => d.tipo);
-    expect(tipos).toEqual(expect.arrayContaining(['FICHA_TECNICA', 'REGISTRO_INVIMA', 'AVAL_TECNICO']));
-    expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((e) => e.evento === 'otorgarAval')).toBe(true);
+    expect(tipos).toEqual(expect.arrayContaining(['FICHA_TECNICA', 'REGISTRO_INVIMA']));
   });
 
   it('recargar documentación crea nueva versión de la ficha (RULE-026)', async () => {

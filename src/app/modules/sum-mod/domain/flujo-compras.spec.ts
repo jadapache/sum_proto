@@ -19,7 +19,7 @@ describe('flujo de compras: siete estados (D-014)', () => {
     expect(['BORRADOR', 'ENVIADO', 'PENDIENTE_APROBACION'].map((e) => estadoDeEtapa(e as never))).toEqual(['SOLICITADO', 'SOLICITADO', 'SOLICITADO']);
     expect(estadoDeEtapa('APROBADO')).toBe('APROBADO');
     expect(estadoDeEtapa('VERIFICADO')).toBe('VERIFICADO');
-    expect(['EN_COTIZACION', 'EN_VALIDACION_TECNICA', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO'].every((e) => estadoDeEtapa(e as never) === 'COTIZADO')).toBe(true);
+    expect(['EN_COTIZACION', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO'].every((e) => estadoDeEtapa(e as never) === 'COTIZADO')).toBe(true);
     expect(estadoDeEtapa('EN_CATALOGACION')).toBe('PRODUCTO_CREADO');
     expect(['EN_ORDEN_COMPRA', 'OC_EMITIDA', 'OC_ENVIADA', 'ERROR_ENVIO', 'RECEPCION_PARCIAL'].every((e) => estadoDeEtapa(e as never) === 'ORDEN_COMPRA')).toBe(true);
     expect(['ATENDIDO', 'CERRADO'].every((e) => estadoDeEtapa(e as never) === 'RECIBIDO')).toBe(true);
@@ -40,7 +40,7 @@ describe('flujo de compras: siete estados (D-014)', () => {
 describe('migración de los 20 estados anteriores', () => {
   const anteriores: EstadoAnterior[] = [
     'BORRADOR', 'ENVIADO', 'EN_DESPACHO', 'ATENDIDO', 'PENDIENTE_APROBACION', 'APROBADO', 'RECHAZADO', 'EN_COTIZACION',
-    'EN_VALIDACION_TECNICA', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION',
+    'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION',
     'EN_ORDEN_COMPRA', 'OC_EMITIDA', 'OC_ENVIADA', 'ERROR_ENVIO', 'RECEPCION_PARCIAL', 'CERRADO', 'CANCELADO'
   ];
 

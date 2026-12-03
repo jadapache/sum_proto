@@ -27,9 +27,7 @@ const casos: Caso[] = [
   { tr: 'TR-10a', origen: 'APROBADO', evento: 'asignarTipoCompra', ctx: { tipoCompraId: 1 }, destino: 'APROBADO' },
   { tr: 'TR-10d', origen: 'APROBADO', evento: 'verificar', ctx: { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: 1 }, destino: 'VERIFICADO' },
   { tr: 'TR-10', origen: 'VERIFICADO', evento: 'enviarRFQ', ctx: { rfqValida: true, tipoCompraId: 1 }, destino: 'EN_COTIZACION' },
-  { tr: 'TR-11', origen: 'EN_COTIZACION', evento: 'cerrarRecepcionOfertas', ctx: { cantidadOfertas: 2, esInsumoNuevo: true }, destino: 'EN_VALIDACION_TECNICA' },
-  { tr: 'TR-12', origen: 'EN_COTIZACION', evento: 'cerrarRecepcionOfertas', ctx: { cantidadOfertas: 1, esInsumoNuevo: false }, destino: 'EN_COMPARATIVO' },
-  { tr: 'TR-13', origen: 'EN_VALIDACION_TECNICA', evento: 'otorgarAval', ctx: { documentosSanitariosCompletos: true }, destino: 'EN_COMPARATIVO' },
+  { tr: 'TR-12', origen: 'EN_COTIZACION', evento: 'cerrarRecepcionOfertas', ctx: { cantidadOfertas: 1 }, destino: 'EN_COMPARATIVO' },
   { tr: 'TR-14', origen: 'EN_COMPARATIVO', evento: 'adjudicar', ctx: { seleccionEsMenorValor: true }, destino: 'ADJUDICADO' },
   { tr: 'TR-15', origen: 'EN_COMPARATIVO', evento: 'solicitarSobrecosto', ctx: { seleccionEsMenorValor: false, justificacion: 'Calidad' }, destino: 'PENDIENTE_APROB_SOBRECOSTO' },
   { tr: 'TR-16', origen: 'PENDIENTE_APROB_SOBRECOSTO', evento: 'aprobarSobrecosto', ctx: {}, destino: 'ADJUDICADO' },
@@ -67,7 +65,7 @@ describe('EtapasRequerimiento (A16/A17)', () => {
     const ids = new Set(casos.map((c) => c.tr));
     const definidos = new Set(SM.transiciones.map((t) => t.id));
     expect([...definidos].sort()).toEqual([...ids].sort());
-    expect(definidos.size).toBe(27);
+    expect(definidos.size).toBe(25);
   });
 
   it('rechaza eventos no permitidos en el estado (p. ej. aprobar un BORRADOR)', () => {
@@ -129,7 +127,7 @@ describe('EtapasRequerimiento (A16/A17)', () => {
     expect(error(() => SM.transicionar('EN_COMPARATIVO', 'solicitarSobrecosto', { seleccionEsMenorValor: true, justificacion: 'x' })).code).toBe('CONDICION_NO_CUMPLIDA');
   });
 
-  it('TR-11/12 exigen al menos una oferta', () => {
+  it('TR-12 exige al menos una oferta', () => {
     expect(error(() => SM.transicionar('EN_COTIZACION', 'cerrarRecepcionOfertas', { cantidadOfertas: 0, esInsumoNuevo: false })).code).toBe('CONDICION_NO_CUMPLIDA');
   });
 

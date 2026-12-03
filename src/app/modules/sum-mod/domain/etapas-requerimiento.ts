@@ -18,7 +18,6 @@ export type EventoRequerimiento =
   | 'confirmarHomologo'
   | 'enviarRFQ'
   | 'cerrarRecepcionOfertas'
-  | 'otorgarAval'
   | 'adjudicar'
   | 'solicitarSobrecosto'
   | 'aprobarSobrecosto'
@@ -135,7 +134,7 @@ const TRANSICIONES: readonly DefTransicion[] = [
   { id: 'TR-01', origen: ['BORRADOR'], evento: 'enviar', condicion: (c) => c.datosCompletos === true, destino: 'ENVIADO', actor: ['ACT-01'] },
   // D-011: solo el Servicio cancela (marca de cierre) antes de emitir la OC; fuera de Borrador exige motivo. Nunca se rechaza ni se devuelve.
   { id: 'TR-02', origen: ['BORRADOR'], evento: 'cancelar', condicion: SIEMPRE, destino: null, actor: ['ACT-01'] },
-  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION', 'APROBADO', 'VERIFICADO', 'EN_COTIZACION', 'EN_VALIDACION_TECNICA', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: null, actor: ['ACT-01'] },
+  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION', 'APROBADO', 'VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: null, actor: ['ACT-01'] },
   {
     id: 'TR-04', origen: ['ENVIADO'], evento: 'stockEvaluado',
     condicion: SIEMPRE, // D-011: el stock ya no desvía a Despacho; Compras valida existencias en Aprobado.
@@ -159,16 +158,10 @@ const TRANSICIONES: readonly DefTransicion[] = [
   { id: 'TR-10d', origen: ['APROBADO'], evento: 'verificar', condicion: (c) => c.verificadoCompras === true && c.verificadoCoordinacion === true && c.tipoCompraId != null, destino: 'VERIFICADO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
   { id: 'TR-10', origen: ['VERIFICADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05', 'ACT-10'] },
   {
-    id: 'TR-11', origen: ['EN_COTIZACION'], evento: 'cerrarRecepcionOfertas',
-    condicion: (c) => (c.cantidadOfertas ?? 0) >= 1 && c.esInsumoNuevo === true,
-    destino: 'EN_VALIDACION_TECNICA', actor: ['ACT-05', 'ACT-10']
-  },
-  {
     id: 'TR-12', origen: ['EN_COTIZACION'], evento: 'cerrarRecepcionOfertas',
-    condicion: (c) => (c.cantidadOfertas ?? 0) >= 1 && c.esInsumoNuevo === false,
+    condicion: (c) => (c.cantidadOfertas ?? 0) >= 1,
     destino: 'EN_COMPARATIVO', actor: ['ACT-05', 'ACT-10']
   },
-  { id: 'TR-13', origen: ['EN_VALIDACION_TECNICA'], evento: 'otorgarAval', condicion: (c) => c.documentosSanitariosCompletos === true, destino: 'EN_COMPARATIVO', actor: ['ACT-01'] },
   { id: 'TR-14', origen: ['EN_COMPARATIVO'], evento: 'adjudicar', condicion: (c) => c.seleccionEsMenorValor === true, destino: 'ADJUDICADO', actor: ['ACT-05', 'ACT-10'] },
   {
     id: 'TR-15', origen: ['EN_COMPARATIVO'], evento: 'solicitarSobrecosto',
@@ -271,7 +264,6 @@ export class EtapasRequerimiento {
       case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
       case 'VERIFICADO': return ['ACT-05', 'ACT-10'];
       case 'EN_COTIZACION': return ['ACT-05', 'ACT-10'];
-      case 'EN_VALIDACION_TECNICA': return ['ACT-05', 'ACT-10', 'ACT-01'];
       case 'EN_COMPARATIVO': return ['ACT-05', 'ACT-10', 'ACT-11', 'ACT-12'];
       case 'PENDIENTE_APROB_SOBRECOSTO': return ['ACT-04'];
       case 'ADJUDICADO': return ['ACT-05', 'ACT-10'];

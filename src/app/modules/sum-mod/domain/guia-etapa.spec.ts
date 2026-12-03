@@ -60,7 +60,6 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
 
   it('las etapas de cotización apuntan a su pestaña', () => {
     expect(guiaEtapa('EN_COTIZACION', ctx).opcion?.pestana).toBe('Ofertas');
-    expect(guiaEtapa('EN_VALIDACION_TECNICA', ctx).opcion?.pestana).toBe('Validación técnica');
     expect(guiaEtapa('EN_COMPARATIVO', ctx).opcion?.pestana).toBe('Comparativo');
     expect(guiaEtapa('PENDIENTE_APROB_SOBRECOSTO', ctx).opcion?.pestana).toBe('Sobrecosto');
     expect(guiaEtapa('OC_ENVIADA', ctx).opcion?.pestana).toBe('Recepción');
