@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
+import { MultiselectDropdownComponent } from '../../../../shared/components/filtros/multiselect-dropdown.component';
 import { PanelFiltrosComponent } from '../../../../shared/components/filtros/panel-filtros.component';
 import { FilaFiltrable, VistaLista } from './vista-lista';
 
@@ -8,7 +9,7 @@ import { FilaFiltrable, VistaLista } from './vista-lista';
   selector: 'app-filtros-lista',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PanelFiltrosComponent, CampoFechaComponent],
+  imports: [PanelFiltrosComponent, CampoFechaComponent, MultiselectDropdownComponent],
   template: `
     <app-panel-filtros textoBuscar="Buscar" [activos]="vista().activos()" (buscar)="vista().buscar()" (limpiar)="vista().limpiar()">
       <div class="pf-campo">
@@ -19,9 +20,15 @@ import { FilaFiltrable, VistaLista } from './vista-lista';
       </div>
       <app-campo-fecha etiqueta="Fecha inicial" testid="f-desde" [value]="vista().borrador().desde" (valueChange)="vista().editar({ desde: $event })" />
       <app-campo-fecha etiqueta="Fecha final" testid="f-hasta" [value]="vista().borrador().hasta" (valueChange)="vista().editar({ hasta: $event })" />
+      @if (tipos().length) {
+        <app-multiselect-dropdown etiqueta="Tipo de producto" testid="f-tipos" [opciones]="tipos()" [seleccion]="vista().borrador().tipos"
+          (alternar)="vista().alternarTipo($event)" />
+      }
     </app-panel-filtros>
-  `
+  `,
 })
 export class FiltrosListaComponent {
   readonly vista = input.required<VistaLista<FilaFiltrable>>();
+  /** Si se informan, se agrega el filtro de selección múltiple por tipo de producto. */
+  readonly tipos = input<readonly { id: string; nombre: string }[]>([]);
 }

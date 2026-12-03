@@ -21,7 +21,7 @@ export const TITULOS_INFORME: Record<TipoInforme, string> = {
   ampliado: 'Requisiciones ampliado'
 };
 
-export interface FiltrosInforme extends Omit<FiltrosBandeja, 'pendientes'> {
+export interface FiltrosInforme extends Omit<FiltrosBandeja, 'pendientes' | 'tipos'> {
   sedeId: SedeId | '';
   ubicacionId: number | null;
 }
@@ -62,7 +62,7 @@ export class InformesRequisicionesService {
   filtrar(f: FiltrosInforme = FILTROS_INFORME_VACIOS): Requerimiento[] {
     const actor = this.usuarios.actor();
     const visibles = this.reqs.lista().filter((r) => this.exp.puedeVer(r, actor));
-    return aplicarFiltros(visibles, { ...f, pendientes: false }, () => false, (r) => this.insumo(r))
+    return aplicarFiltros(visibles, { ...f, pendientes: false, tipos: [] }, () => false, (r) => this.insumo(r))
       .filter((r) => (!f.sedeId || r.sedeId === f.sedeId) && (f.ubicacionId == null || r.ubicacionId === f.ubicacionId));
   }
 

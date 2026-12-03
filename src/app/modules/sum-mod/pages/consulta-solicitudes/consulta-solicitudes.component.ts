@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, WritableSignal } from '@angular/cor
 import { FiltrosBandeja } from '../../domain/bandeja';
 import { BandejaBase } from '../../shared/bandeja/bandeja-base';
 import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
+import { MultiselectDropdownComponent } from '../../../../shared/components/filtros/multiselect-dropdown.component';
 import { PanelFiltrosComponent } from '../../../../shared/components/filtros/panel-filtros.component';
 import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
@@ -12,7 +13,7 @@ import { EstadoFlujoPipe } from '../../shared/estado-flujo.pipe';
 @Component({
   selector: 'app-consulta-solicitudes',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent, EstadoFlujoPipe],
+  imports: [MultiselectDropdownComponent, ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/bandeja/bandeja.component.html',
   styleUrl: '../../shared/bandeja/bandeja.component.css'

@@ -38,6 +38,59 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     return f;
   }
 
+  /** Crea y firma otra solicitud con la prioridad y el tipo de producto dados (queda en revisión). */
+  async function otra(prioridadId: number, tipoProducto: 'INSUMO' | 'MEDICAMENTO' | 'REACTIVO' = 'INSUMO'): Promise<string> {
+    u.cambiar('solicitante');
+    const productoId = tipoProducto === 'MEDICAMENTO' ? 2001 : tipoProducto === 'REACTIVO' ? 4001 : 1003;
+    const i = reqs.crear({ ...datos, prioridadId, tipoProducto, items: [{ ...datos.items[0], productoId }] }).id;
+    reqs.enviar(i);
+    await firmarTodas(i);
+    u.cambiar('compras');
+    return i;
+  }
+  const numeros = (f: ComponentFixture<unknown>) =>
+    [...f.nativeElement.querySelectorAll('[data-testid="fila-revision"] button.link')].map((b) => (b as HTMLElement).textContent!.trim());
+
+  it('muestra la prioridad y ordena por defecto: Crítico, Alto, Medio, Bajo', async () => {
+    const bajo = await otra(7), critico = await otra(5), medio = await otra(9);
+    const f = montar();
+    const num = (i: string) => reqs.obtener(i).numero;
+    // id (prioridad 1 = «Antes de 6 Horas» → Alto) más los tres creados arriba
+    expect(numeros(f)).toEqual([num(critico), num(id), num(medio), num(bajo)]);
+    expect([...f.nativeElement.querySelectorAll('[data-testid="prioridad"]')].map((e) => (e as HTMLElement).textContent!.trim()))
+      .toEqual(['Crítico', 'Alto', 'Medio', 'Bajo']);
+  });
+
+  it('el encabezado ordena: primer clic asc, segundo desc, tercero vuelve al orden por prioridad', async () => {
+    const critico = await otra(5);
+    const f = montar();
+    const num = (i: string) => reqs.obtener(i).numero;
+    click(f, '[data-testid="ord-solicitud"]');
+    expect(numeros(f)).toEqual([num(id), num(critico)]);
+    click(f, '[data-testid="ord-solicitud"]');
+    expect(numeros(f)).toEqual([num(critico), num(id)]);
+    click(f, '[data-testid="ord-solicitud"]');
+    expect(numeros(f)).toEqual([num(critico), num(id)]); // prioridad: Crítico primero
+    click(f, '[data-testid="ord-prioridad"]');
+    expect(numeros(f)).toEqual([num(id), num(critico)]); // asc → desc invierte
+  });
+
+  it('filtra por tipo de producto con selección múltiple', async () => {
+    const med = await otra(9, 'MEDICAMENTO'), rea = await otra(9, 'REACTIVO');
+    const f = montar();
+    const num = (i: string) => reqs.obtener(i).numero;
+    expect(numeros(f)).toHaveLength(3);
+    expect(q(f, '[data-testid="f-tipo-MEDICAMENTO"]')).toBeNull(); // desplegable cerrado
+    click(f, '[data-testid="f-tipos"]');
+    click(f, '[data-testid="f-tipo-MEDICAMENTO"]');
+    click(f, '[data-testid="f-tipo-REACTIVO"]');
+    (q(f, 'app-panel-filtros button.pri, app-panel-filtros button[type="submit"], app-panel-filtros .btn-buscar') as HTMLElement | null)?.click();
+    f.componentInstance.vista.buscar();
+    f.detectChanges();
+    expect(q(f, '[data-testid="ms-resumen"]')!.textContent).toBe('Medicamento, Reactivo');
+    expect(numeros(f).sort()).toEqual([num(med), num(rea)].sort());
+  });
+
   it('lista las solicitudes En Revisión y muestra el detalle al elegir una', () => {
     const f = montar();
     expect(f.nativeElement.querySelectorAll('[data-testid="fila-revision"]').length).toBe(1);

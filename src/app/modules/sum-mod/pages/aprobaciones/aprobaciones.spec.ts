@@ -120,6 +120,44 @@ describe('Aprobaciones (TASK-011, UI-L-05, D-014)', () => {
     expect(filas(b)).toBe(0);
   });
 
+  it('el detalle se abre en un panel lateral al elegir la fila y se cierra con Cerrar o sobre el velo', () => {
+    u.cambiar('especialista');
+    const f = montar(AprobacionesSolicitudComponent);
+    expect(q(f, '[data-testid="detalle"]')).toBeNull();
+    click(f, '[data-testid="fila-pendiente"]');
+    expect(q(f, 'aside.drawer[data-testid="detalle"]')).not.toBeNull();
+    click(f, '[data-testid="btn-cerrar-detalle"]');
+    expect(q(f, '[data-testid="detalle"]')).toBeNull();
+    click(f, '[data-testid="fila-pendiente"]');
+    click(f, '[data-testid="velo-detalle"]');
+    expect(q(f, '[data-testid="detalle"]')).toBeNull();
+  });
+
+  it('aprobación masiva: columna de casillas, marcar todas y aprobar las seleccionadas de una vez', async () => {
+    const id2 = reqs.crear(datos).id; reqs.enviar(id2);
+    u.cambiar('especialista');
+    const f = montar(AprobacionesSolicitudComponent);
+    expect(filas(f)).toBe(2);
+    expect(f.nativeElement.querySelectorAll('[data-testid="marcar-fila"]')).toHaveLength(2);
+    expect(q(f, '[data-testid="barra-masiva"]')).toBeNull();
+    click(f, '[data-testid="marcar-todas"]');
+    expect(q(f, '[data-testid="barra-masiva"]')!.textContent).toContain('2 solicitudes marcadas');
+    expect(q(f, '[data-testid="detalle"]')).toBeNull(); // marcar no abre el panel
+    click(f, '[data-testid="btn-aprobar-masivo"]');
+    expect(q(f, '[data-testid="modal-confirmacion"]')!.textContent).toContain('Aprobar 2 solicitudes');
+    click(f, '[data-testid="modal-confirmar"]');
+    await settle(f);
+    expect(q(f, '[data-testid="mensaje"]')!.textContent).toContain('2 de 2 solicitudes aprobadas');
+    expect(filas(f)).toBe(0);
+    expect(reqs.obtener(id).nivelAprobacionActual).not.toBe(1);
+  });
+
+  it('sin permiso de firma no hay casillas de aprobación masiva', () => {
+    u.cambiar('solicitante');
+    const f = montar(AprobacionesSolicitudComponent);
+    expect(q(f, '[data-testid="marcar-todas"]')).toBeNull();
+  });
+
   it('Gerencia: pestañas Solicitudes y Sobrecosto', () => {
     u.cambiar('gerencia');
     const f = montar(AprobacionesSolicitudComponent);

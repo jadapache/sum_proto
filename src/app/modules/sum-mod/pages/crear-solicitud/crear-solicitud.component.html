@@ -1,7 +1,7 @@
 <div class="page">
   <div class="page-header">
-    <h2>Crear requisición de insumos</h2>
-    <div class="crumbs">Suministros / Compras / <span>Crear Requisición</span></div>
+    <h2>Crear solicitud de insumos</h2>
+    <div class="crumbs">Requisiciones / Procesos / <span>Crear solicitud</span></div>
   </div>
 
   <div class="body">
@@ -50,6 +50,10 @@
 
           <div data-testid="grid-lineas">
             <table class="grid-items editable">
+              <colgroup>
+                <col style="width:3%" /><col style="width:17%" /><col style="width:13%" /><col style="width:8%" /><col style="width:10%" /><col style="width:6%" />
+                <col style="width:8%" /><col style="width:7%" /><col style="width:7%" /><col style="width:5%" /><col style="width:5%" /><col style="width:7%" /><col style="width:4%" />
+              </colgroup>
               <thead>
                 <tr>
                   <th rowspan="2">#</th><th rowspan="2">Nombre del producto requerido</th><th rowspan="2">Marca y especificaciones del equipo solicitado</th>
@@ -146,7 +150,9 @@
                     </td>
                     <td>
                       @if (form().lineas.length > 1) {
-                        <button type="button" class="sec peq" data-testid="quitar-linea" (click)="quitarLinea(i)">Quitar</button>
+                        <button type="button" class="icono-quitar" data-testid="quitar-linea" title="Quitar insumo" aria-label="Quitar insumo" (click)="quitarLinea(i)">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                        </button>
                       }
                     </td>
                   </tr>

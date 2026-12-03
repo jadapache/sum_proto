@@ -78,6 +78,15 @@ export const TIPOS_PRODUCTO = [
 ] as const;
 export type TipoProductoSolicitud = (typeof TIPOS_PRODUCTO)[number]['id'];
 export const codigoTipoProducto = (t: TipoProductoSolicitud | undefined | null): number => TIPOS_PRODUCTO.find((x) => x.id === (t ?? 'INSUMO'))!.codigo;
+/** Nivel de prioridad para ordenar bandejas (de mayor a menor urgencia). */
+export const NIVELES_PRIORIDAD = [
+  { id: 'CRITICO', nombre: 'Crítico' },
+  { id: 'ALTO', nombre: 'Alto' },
+  { id: 'MEDIO', nombre: 'Medio' },
+  { id: 'BAJO', nombre: 'Bajo' }
+] as const;
+export type NivelPrioridad = (typeof NIVELES_PRIORIDAD)[number]['id'];
+export const ordenNivelPrioridad = (n: NivelPrioridad): number => NIVELES_PRIORIDAD.findIndex((x) => x.id === n);
 /** Valores PROPUESTO (A19; pendientes de validar). */
 export type ImpactoClinico = 'ALTO' | 'MEDIO' | 'BAJO';
 export type ModalidadConsumo = 'CONSTANTE' | 'PUNTUAL';

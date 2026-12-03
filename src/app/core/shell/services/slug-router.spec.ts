@@ -32,9 +32,9 @@ describe('slug-router', () => {
     expect(resolveFormBySlugs('entorno', 'division-politica-internacional')?.formDef.id).toBe('mnu_apl_ento_dipo');
   });
   it('conserva el módulo activo en la ruta cuando la pantalla cuelga de varios módulos', () => {
-  const sum = getSlugForForm('mnu_sum_proc_soli_soli', 'Crear Requisición', 'sum');
+  const sum = getSlugForForm('mnu_sum_proc_soli_soli', 'Crear solicitud', 'sum');
   expect(sum?.moduleCode).toBe('sum');
-  const req = getSlugForForm('mnu_req_proc_csl', 'Crear Requisición', 'req');
+  const req = getSlugForForm('mnu_req_proc_csl', 'Crear solicitud', 'req');
   expect(req?.moduleCode).toBe('req');
   });
 });

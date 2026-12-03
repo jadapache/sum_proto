@@ -41,8 +41,9 @@ import { InventarioService } from '../../services/inventario.service';
     </div>
   `,
   styles: [`
+    .items-solicitud { overflow-x: auto; max-width: 100%; }
     .etiqueta { font-size: 12px; font-weight: 600; color: #24354e; margin: 4px 0; }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+    .data-table { width: 100%; min-width: 880px; border-collapse: collapse; font-size: 12px; background: #fff; }
     .data-table th, .data-table td { border: 1px solid #dee1e4; padding: 6px 8px; text-align: left; }
     .data-table th { background: #f1f5f9; color: #24354e; }
     .n-num { text-align: right !important; }

@@ -19,9 +19,11 @@ export interface FiltrosBandeja {
   desde: string;
   hasta: string;
   pendientes: boolean;
+  /** Tipos de producto elegidos (vacío = todos). */
+  tipos: string[];
 }
 
-export const FILTROS_VACIOS: FiltrosBandeja = { q: '', estado: '', desde: '', hasta: '', pendientes: false };
+export const FILTROS_VACIOS: FiltrosBandeja = { q: '', estado: '', desde: '', hasta: '', pendientes: false, tipos: [] };
 
 /** Incluye eventos históricos (rechazar/devolver) de datos creados con el modelo anterior (D-011). */
 const EVENTOS_FIRMA = ['aprobar', 'rechazar', 'devolver'];
@@ -57,6 +59,7 @@ export function aplicarFiltros(
     if (f.desde && dia < f.desde) return false;
     if (f.hasta && dia > f.hasta) return false;
     if (f.pendientes && !esPendiente(r)) return false;
+    if (f.tipos?.length && !f.tipos.includes(r.tipoProducto ?? 'INSUMO')) return false;
     return true;
   });
 }

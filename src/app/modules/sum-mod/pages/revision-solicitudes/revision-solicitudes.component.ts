@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
+import { NIVELES_PRIORIDAD, TIPOS_PRODUCTO, ordenNivelPrioridad } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
@@ -57,10 +58,46 @@ export class RevisionSolicitudesComponent {
       req: r,
       insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre),
       servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '',
-      lineas: r.items.length
+      lineas: r.items.length,
+      prioridad: this.prioridadDe(r),
+      tipo: TIPOS_PRODUCTO.find((t) => t.id === (r.tipoProducto ?? 'INSUMO'))!
     }));
   });
-  readonly vista = new VistaLista(() => this.filas());
+
+  readonly tiposProducto = TIPOS_PRODUCTO;
+
+  flecha(clave: string): string {
+    const d = this.vista.direccionDe(clave);
+    return d === 'asc' ? ' ▲' : d === 'desc' ? ' ▼' : '';
+  }
+
+  ariaSort(clave: string): 'ascending' | 'descending' | 'none' {
+    const d = this.vista.direccionDe(clave);
+    return d === 'asc' ? 'ascending' : d === 'desc' ? 'descending' : 'none';
+  }
+
+  private prioridadDe(r: Requerimiento) {
+    const p = this.catalogo.prioridades().find((x) => x.id === r.prioridadId);
+    const nivel = p?.nivel ?? 'BAJO';
+    return { nivel, nombre: p?.nombre ?? '', etiqueta: NIVELES_PRIORIDAD.find((n) => n.id === nivel)!.nombre };
+  }
+
+  /** Orden inicial: prioridad (Crítico, Alto, Medio, Bajo) y, a igual prioridad, la más antigua primero. */
+  readonly vista = new VistaLista(() => this.filas(), {
+    ordenInicial: { clave: 'prioridad', dir: 'asc' },
+    tipoDe: (f) => f.tipo.id,
+    comparadores: {
+      solicitud: (a, b) => a.req.numero.localeCompare(b.req.numero),
+      prioridad: (a, b) =>
+        ordenNivelPrioridad(a.prioridad.nivel) - ordenNivelPrioridad(b.prioridad.nivel) || a.req.fechaRegistro.localeCompare(b.req.fechaRegistro),
+      tipo: (a, b) => a.tipo.nombre.localeCompare(b.tipo.nombre),
+      servicio: (a, b) => a.servicio.localeCompare(b.servicio),
+      solicitante: (a, b) => a.req.solicitanteUsuario.localeCompare(b.req.solicitanteUsuario),
+      fecha: (a, b) => a.req.fechaRegistro.localeCompare(b.req.fechaRegistro),
+      insumos: (a, b) => a.lineas - b.lineas,
+      unidades: (a, b) => cantidadTotal(a.req) - cantidadTotal(b.req)
+    }
+  });
   readonly cantidadSolicitada = cantidadTotal;
 
   readonly seleccion = computed<Requerimiento | null>(() => this.filas().find((f) => f.req.id === this.seleccionId())?.req ?? null);
