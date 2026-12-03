@@ -30,6 +30,8 @@ interface ModalAccion {
   accion: AccionAprobacion;
   id: string;
   sobrecosto: boolean;
+  /** Aprobación masiva: ids de las solicitudes marcadas. */
+  ids?: string[];
 }
 
 const VERBO: Record<AccionAprobacion, string> = { APROBAR: 'Aprobar', RECHAZAR: 'Rechazar' };
@@ -69,6 +71,8 @@ export abstract class AprobacionesBase {
   readonly observacion = signal('');
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   readonly procesando = signal(false);
+  /** Solicitudes marcadas con casilla para la aprobación masiva. */
+  readonly marcadas = signal<string[]>([]);
 
   readonly activo = computed(() => this.config.niveles().some((n) => n.activo));
   /** Firmantes en orden (D-014), para el aviso de solo lectura. */
@@ -85,6 +89,15 @@ export abstract class AprobacionesBase {
   readonly lista = computed(() => (this.pestana() === 'sobrecosto' ? this.sobrecostos() : this.pendientes()));
   /** Filtros y paginación de la lista (patrón de appqas). */
   readonly vista = new VistaLista(() => this.lista());
+  /** Marcadas que siguen visibles en la lista actual. */
+  readonly marcadasVigentes = computed(() => {
+    const ids = new Set(this.lista().map((f) => f.req.id));
+    return this.marcadas().filter((id) => ids.has(id));
+  });
+  readonly todasMarcadas = computed(() => {
+    const v = this.vista.visibles();
+    return v.length > 0 && v.every((f) => this.marcadas().includes(f.req.id));
+  });
   readonly seleccionada = computed(() => this.lista().find((f) => f.req.id === this.seleccionId()) ?? null);
   readonly justificacionSobrecosto = computed(() => {
     const id = this.seleccionId();
@@ -125,7 +138,26 @@ export abstract class AprobacionesBase {
   setPestana(p: 'solicitudes' | 'sobrecosto'): void {
     this.pestana.set(p);
     this.seleccionId.set(null);
+    this.marcadas.set([]);
     this.mensaje.set(null);
+  }
+
+  alternarMarca(id: string): void {
+    this.marcadas.update((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  }
+
+  /** Marca o desmarca todas las filas de la página visible. */
+  marcarVisibles(marcar: boolean): void {
+    const ids = this.vista.visibles().map((f) => f.req.id);
+    this.marcadas.update((l) => (marcar ? [...new Set([...l, ...ids])] : l.filter((x) => !ids.includes(x))));
+  }
+
+  abrirModalMasivo(): void {
+    const ids = this.marcadasVigentes();
+    if (!ids.length || !this.puedeActuar()) return;
+    this.observacion.set('');
+    this.mensaje.set(null);
+    this.modal.set({ accion: 'APROBAR', id: ids[0], ids, sobrecosto: this.pestana() === 'sobrecosto' });
   }
 
   cerrarDetalle(): void {
@@ -175,6 +207,11 @@ export abstract class AprobacionesBase {
       return;
     }
     this.procesando.set(true);
+    if (m.ids) {
+      await this.aprobarMasivo(m.ids, m.sobrecosto);
+      this.procesando.set(false);
+      return;
+    }
     try {
       const num = this.reqs.obtener(m.id).numero;
       const r = m.sobrecosto
@@ -193,6 +230,30 @@ export abstract class AprobacionesBase {
     } finally {
       this.procesando.set(false);
     }
+  }
+
+  /** Aprueba una por una; cada firma se revalida en el servicio. Informa aprobadas y las que fallaron. */
+  private async aprobarMasivo(ids: string[], sobrecosto: boolean): Promise<void> {
+    const obs = this.observacion();
+    let ok = 0;
+    const fallos: string[] = [];
+    for (const id of ids) {
+      try {
+        if (sobrecosto) await this.flujo.decidirSobrecosto(id, 'APROBAR', obs);
+        else await this.flujo.decidir(id, this.nivel ?? 0, 'APROBAR', obs);
+        ok++;
+      } catch (e) {
+        if (!(e instanceof ServicioError)) throw e;
+        fallos.push(`${this.reqs.obtener(id).numero}: ${e.message}`);
+      }
+    }
+    this.marcadas.set([]);
+    this.seleccionId.set(null);
+    this.modal.set(null);
+    this.mensaje.set({
+      tipo: fallos.length ? 'error' : 'ok',
+      texto: `${ok} de ${ids.length} solicitudes aprobadas.${fallos.length ? ' No se pudo aprobar: ' + fallos.join(' · ') : ''}`
+    });
   }
 
   /** Botón "Actualizar". */
