@@ -107,8 +107,8 @@ Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orde
 |---|---|
 | WI-021 | Modelo: siete estados, cadena de cuatro firmas (Especialista, Jefe del Servicio, Gerencia, Analista Junior de Calidad), etapa Verificado y migración |
 | WI-022 | Solicitud multi-ítem: grid de insumos solicitados (formato R-DCS 101-01) |
-| WI-023 | Crear solicitud: formulario en la card, tipo de producto y buscador con existencias y antecedentes |
-| WI-024 | Atención del paciente (cirugía) y datos del solicitante |
+| WI-023 | Quitar la pestaña y la etapa «Validación técnica» del flujo de cotización (los soportes sanitarios se conservan al crear el código) |
+| WI-024 | Multi-ítem aguas abajo: RFQ, ofertas, OC, recepción y catalogación por línea |
 | WI-025 | Bandeja: prioridad, orden y filtro por tipo de producto |
 | WI-026 | Aprobación masiva y homólogo en solicitudes pendientes |
 | WI-027 | Expediente con etapas y badge de estado siempre visibles |

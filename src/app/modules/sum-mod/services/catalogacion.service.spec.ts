@@ -6,23 +6,23 @@ import { CatalogacionService } from './catalogacion.service';
 import { ComparativoService } from './comparativo.service';
 import { CotizacionService } from './cotizacion.service';
 import { DemoService } from './demo.service';
+import { DocumentacionSanitariaService } from './documentacion-sanitaria.service';
 import { ExpedienteService } from './expediente.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
-import { ValidacionTecnicaService } from './validacion-tecnica.service';
 import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
 import { firmarTodas } from '../testing/firmas';
 
-const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
-const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const req = (productoId: number | null): DatosRequerimiento => ({
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
   items: [productoId
     ? { productoId, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }
     : { productoId: null, descripcionNuevo: 'Insumo nuevo', presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
 });
+const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
+const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const oferta = { proveedorId: 2, valorUnitario: 10, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 };
 async function code(f: () => unknown): Promise<string> {
   try { await f(); } catch (e) { return (e as ServicioError).code; }
@@ -33,8 +33,8 @@ describe('CatalogacionService (TEST-020..023)', () => {
   let reqs: RequerimientoService, cat: CatalogacionService, u: UsuarioService;
 
   /** Lleva un requerimiento hasta ADJUDICADO (con o sin pasar por validación técnica según sea nuevo). */
-  async function adjudicado(productoId: number | null, conAval = true): Promise<string> {
-    const cot = TestBed.inject(CotizacionService), vt = TestBed.inject(ValidacionTecnicaService);
+  async function adjudicado(productoId: number | null): Promise<string> {
+    const cot = TestBed.inject(CotizacionService);
     const comp = TestBed.inject(ComparativoService), flujo = TestBed.inject(AprobacionFlujoService);
     u.cambiar('solicitante');
     const id = reqs.crear(req(productoId)).id; reqs.enviar(id);
@@ -44,17 +44,18 @@ describe('CatalogacionService (TEST-020..023)', () => {
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, oferta);
     cot.cerrarOfertas(id);
-    if (productoId === null && conAval) {
-      u.cambiar('compras');
-      await vt.cargarDocumentacion(id, { nivelRiesgo: 'IIB', invimaNumero: 'INV-1', invimaVigencia: futuro, invimaVerificado: true, udi: 'U1', fichaTecnica: pdf });
-      u.cambiar('solicitante'); await vt.decidirAval(id, 'OTORGAR', 'Conforme');
-      u.cambiar('compras');
-    }
     if (reqs.obtener(id).etapa === 'EN_COMPARATIVO') {
       revisarOferta(id, o.id);
       await comp.seleccionar(id, o.id);
     }
     return id;
+  }
+  /** Soportes sanitarios del insumo nuevo (RULE-008): requisito para crear el código. */
+  async function soportes(id: string): Promise<void> {
+    u.cambiar('compras');
+    await TestBed.inject(DocumentacionSanitariaService).cargarDocumentacion(id, {
+      nivelRiesgo: 'IIB', invimaNumero: 'INV-1', invimaVigencia: futuro, invimaVerificado: true, udi: 'U1', fichaTecnica: pdf
+    });
   }
   const datos = (o = {}) => ({ codigo: 'INS-9001', codigoBarras: '7700000000001', nombre: 'Insumo nuevo', presentacionId: 1, ...o });
 
@@ -72,7 +73,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
 
   it('crea código: producto activo en 4 sedes + proveedor + EN_ORDEN_COMPRA + expediente (TEST-020)', async () => {
     const id = await adjudicado(null); cat.continuar(id);
-    u.cambiar('compras');
+    await soportes(id);
     const p = await cat.crearCodigo(id, datos());
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     expect(cat.sedesDe(p.id).map((s) => s.sedeId).sort()).toEqual(['COM', 'HIC', 'ICV', 'IMAP']);
@@ -82,12 +83,20 @@ describe('CatalogacionService (TEST-020..023)', () => {
     expect(TestBed.inject(ExpedienteService).documentosDe(id).some((d) => d.tipo === 'CODIGO_PRODUCTO')).toBe(true);
   });
 
-  it('sin aval / soportes / adjudicación no se crea código (RULE-013, TEST-020)', async () => {
+  it('sin soportes sanitarios no se crea código (RULE-013, TEST-020)', async () => {
     const id = await adjudicado(null);
     cat.continuar(id);
     u.cambiar('compras');
-    // Simula pérdida de soportes sanitarios y aval
-    TestBed.inject(ValidacionTecnicaService).restablecer();
+    expect(await code(() => cat.crearCodigo(id, datos()))).toBe('PRECONDICION_NO_CUMPLIDA');
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION');
+    expect(cat.productos()).toHaveLength(0);
+  });
+
+  it('sin adjudicación no se crea código (RULE-013, TEST-020)', async () => {
+    const id = await adjudicado(null);
+    cat.continuar(id);
+    await soportes(id);
+    TestBed.inject(ComparativoService).restablecer();
     expect(await code(() => cat.crearCodigo(id, datos()))).toBe('PRECONDICION_NO_CUMPLIDA');
     expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION');
     expect(cat.productos()).toHaveLength(0);
@@ -95,10 +104,10 @@ describe('CatalogacionService (TEST-020..023)', () => {
 
   it('código o código de barras duplicado → CODIGO_DUPLICADO con el producto existente (TEST-021)', async () => {
     const a = await adjudicado(null); cat.continuar(a);
-    u.cambiar('compras');
+    await soportes(a);
     await cat.crearCodigo(a, datos());
     const b = await adjudicado(null); cat.continuar(b);
-    u.cambiar('compras');
+    await soportes(b);
     expect(await code(() => cat.crearCodigo(b, datos({ codigoBarras: null })))).toBe('CODIGO_DUPLICADO');
     expect(await code(() => cat.crearCodigo(b, datos({ codigo: 'INS-9002' })))).toBe('CODIGO_DUPLICADO'); // mismo código de barras
     expect(await code(() => cat.crearCodigo(b, datos({ codigo: 'ins-0001', codigoBarras: null })))).toBe('CODIGO_DUPLICADO'); // existente en el catálogo
@@ -108,7 +117,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
 
   it('falla en una sede → rollback total (TEST-022)', async () => {
     const id = await adjudicado(null); cat.continuar(id);
-    u.cambiar('compras');
+    await soportes(id);
     let n = 0;
     const orig = (cat as any).activarEnSede.bind(cat);
     vi.spyOn(cat as any, 'activarEnSede').mockImplementation((...a: unknown[]) => {
@@ -136,6 +145,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
     u.cambiar('solicitante');
     expect(await code(() => cat.continuar(id))).toBe('ROL_NO_AUTORIZADO');
     u.cambiar('compras'); cat.continuar(id);
+    await soportes(id);
     u.cambiar('solicitante');
     expect(await code(() => cat.crearCodigo(id, datos()))).toBe('ROL_NO_AUTORIZADO');
     u.cambiar('compras');

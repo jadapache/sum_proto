@@ -42,7 +42,7 @@ export class CotizacionService {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
     if (esMultiItem(r)) {
-      throw new ServicioError('ESTADO_INVALIDO', 'La cotización de solicitudes con varios insumos se habilita en el WI-023 (precios por línea).');
+      throw new ServicioError('ESTADO_INVALIDO', 'La cotización de solicitudes con varios insumos se habilita en el WI-024 (precios por línea).');
     }
     if (r.etapa === 'APROBADO' && r.tipoCompraId == null && !r.cancelacion) {
       throw new ServicioError('TIPO_COMPRA_REQUERIDO', 'Asigna el tipo de compra antes de verificar y cotizar (RULE-030).');

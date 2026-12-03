@@ -146,7 +146,7 @@ export class RevisionService {
       );
     }
     if (camino === 'HOMOLOGO' && esMultiItem(this.reqs.obtener(id))) {
-      throw new ServicioError('ESTADO_INVALIDO', 'La OC por homólogo de solicitudes con varios insumos se habilita en el WI-023.');
+      throw new ServicioError('ESTADO_INVALIDO', 'La OC por homólogo de solicitudes con varios insumos se habilita en el WI-024.');
     }
     const tipo: TipoValidacion = camino;
     const reg = this.registroDe(id);

@@ -5,11 +5,11 @@ import { DatosCodigo, ProductoCatalogado, ProductoProveedor, ProductoSede, SEDES
 import { SedeId, ACTORES_COMPRAS } from '../models/enums';
 import { Requerimiento } from '../models/requerimiento.model';
 import { ComparativoService } from './comparativo.service';
+import { DocumentacionSanitariaService } from './documentacion-sanitaria.service';
 import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
-import { ValidacionTecnicaService } from './validacion-tecnica.service';
 
 const CLAVE_PROD = 'sum.catalogacion.productos.v1';
 const CLAVE_SEDES = 'sum.catalogacion.sedes.v1';
@@ -24,8 +24,8 @@ const ID_INICIAL = 5001;
 @Injectable({ providedIn: 'root' })
 export class CatalogacionService {
   private readonly reqs = inject(RequerimientoService);
+  private readonly sanitaria = inject(DocumentacionSanitariaService);
   private readonly comparativo = inject(ComparativoService);
-  private readonly validacion = inject(ValidacionTecnicaService);
   private readonly expediente = inject(ExpedienteService);
   private readonly usuarios = inject(UsuarioService);
 
@@ -100,7 +100,7 @@ export class CatalogacionService {
     const producto: ProductoCatalogado = {
       id: this.siguienteId(), codigo, codigoBarras: barras, codLegal: codigo, codIac: codigo, nombre,
       tipoProducto: 3, presentacionId: datos.presentacionId,
-      nivelRiesgo: this.validacion.documentacionDe(requerimientoId)?.nivelRiesgo ?? null,
+      nivelRiesgo: this.sanitaria.documentacionDe(requerimientoId)?.nivelRiesgo ?? null,
       activo: true, requerimientoId, usuario, fecha: ahora
     };
 
@@ -139,12 +139,11 @@ export class CatalogacionService {
     this._sedes.update((l) => [...l, { productoId, sedeId, activo: true }]);
   }
 
-  /** RULE-013: adjudicación (con sobrecosto aprobado si aplica), soportes sanitarios y aval. */
+  /** RULE-013: adjudicación (con sobrecosto aprobado si aplica) y soportes sanitarios. */
   private exigirPrecondiciones(requerimientoId: string): void {
     const falta: string[] = [];
     if (!this.comparativo.seleccionDe(requerimientoId)) falta.push('adjudicación');
-    if (!this.validacion.documentacionDe(requerimientoId)) falta.push('soportes sanitarios');
-    if (this.validacion.avalesDe(requerimientoId).at(-1)?.decision !== 'OTORGADO') falta.push('aval técnico');
+    if (!this.sanitaria.estaCompleta(requerimientoId)) falta.push('soportes sanitarios');
     if (falta.length) {
       throw new ServicioError('PRECONDICION_NO_CUMPLIDA', `No se puede crear el código: falta ${falta.join(', ')} (RULE-013).`);
     }

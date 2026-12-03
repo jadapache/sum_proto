@@ -1,5 +1,5 @@
 import { SedeId } from './enums';
-import { NivelRiesgo } from './validacion-tecnica.model';
+import { NivelRiesgo } from './documentacion-sanitaria.model';
 
 /** Sedes donde se activa un código nuevo (RULE-015). */
 export const SEDES_ACTIVACION: readonly SedeId[] = ['HIC', 'ICV', 'IMAP', 'COM'];

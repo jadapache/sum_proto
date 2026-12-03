@@ -5,7 +5,6 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 import { ComparativoTabComponent } from './comparativo/comparativo-tab.component';
 import { OfertasTabComponent } from './ofertas/ofertas-tab.component';
 import { RfqTabComponent } from './rfq/rfq-tab.component';
-import { ValidacionTecnicaTabComponent } from './validacion-tecnica/validacion-tecnica-tab.component';
 
 interface PestanaCotizacion { id: string; titulo: string; componente: Type<unknown> }
 
@@ -16,7 +15,6 @@ interface PestanaCotizacion { id: string; titulo: string; componente: Type<unkno
 export const PESTANAS_COTIZACION: PestanaCotizacion[] = [
   { id: 'rfq', titulo: 'RFQ', componente: RfqTabComponent },
   { id: 'ofertas', titulo: 'Ofertas', componente: OfertasTabComponent },
-  { id: 'validacion-tecnica', titulo: 'Validación técnica', componente: ValidacionTecnicaTabComponent },
   { id: 'comparativo', titulo: 'Comparativo', componente: ComparativoTabComponent }
 ];
 

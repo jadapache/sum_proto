@@ -8,7 +8,7 @@ Decisión: D-014 (RM-013). Una solicitud = una RFQ = una OC; el proveedor cotiza
 - Grid de solo lectura `app-items-solicitud` en: aprobaciones, revisión de solicitudes, expediente y resultado de envío.
 - Existencias evaluadas por línea; informes y listados muestran el primer insumo + "(+N más)".
 
-## Fuera de alcance (WI-023 y siguientes)
+## Fuera de alcance (WI-023 y WI-024)
 - RFQ, ofertas, OC, recepción y catalogación por línea: hoy se bloquean con ESTADO_INVALIDO si la solicitud tiene varios insumos.
 - Quitar "Validación técnica", buscador de proveedores con autofiltro, plantilla R-DCS 101-01 imprimible/firmada.
 
