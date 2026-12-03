@@ -61,6 +61,28 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     expect(txt).toContain('Auxiliar de Compras');
   });
 
+  it('Solicitudes pendientes: columna de prioridad, orden por encabezado y filtro por tipo de producto', () => {
+    usuarios.cambiar('compras');
+    const f = montar(ConsultaSolicitudesComponent);
+    const el = f.nativeElement as HTMLElement;
+    const col = (t: string) => Array.from(el.querySelectorAll(t)).map((e) => e.textContent!.trim());
+    expect(col('[data-testid="prioridad"]')).toHaveLength(3);
+    expect(col('[data-testid="tipo-producto"]')[0]).toBe('Insumo');
+    const numeros = () => Array.from(el.querySelectorAll('[data-testid="abrir-expediente"]')).map((e) => e.textContent!.trim());
+    const click = (id: string) => { (el.querySelector(`[data-testid="${id}"]`) as HTMLElement).click(); f.detectChanges(); };
+    click('ord-req');
+    expect(numeros()).toEqual([...numeros()].sort());
+    click('ord-req');
+    expect(numeros()).toEqual([...numeros()].sort().reverse());
+    click('ord-req');
+    expect(el.querySelector('th[aria-sort="ascending"], th[aria-sort="descending"]')).toBeNull();
+    const c = f.componentInstance;
+    c.setFiltro({ tipos: ['MEDICAMENTO'] }); f.detectChanges();
+    expect(filas(f)).toBe(0);
+    c.setFiltro({ tipos: ['MEDICAMENTO', 'INSUMO'] }); f.detectChanges();
+    expect(filas(f)).toBe(3);
+  });
+
   it('filtros por texto, estado y fechas; el empty state aparece sin coincidencias', () => {
     const f = montar(ConsultaSolicitudesComponent);
     const c = f.componentInstance;

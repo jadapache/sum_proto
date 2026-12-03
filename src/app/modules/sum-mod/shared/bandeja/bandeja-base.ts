@@ -1,7 +1,7 @@
 import { Directive, WritableSignal, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FILTROS_VACIOS, FiltroEstado, FiltrosBandeja, OPCIONES_ESTADO, aplicarFiltros, diasEnEtapa, esMia, pendienteDeMiAccion } from '../../domain/bandeja';
 import { EtapasRequerimiento } from '../../domain/etapas-requerimiento';
-import { ACTOR_NOMBRE } from '../../models/enums';
+import { ACTOR_NOMBRE, NIVELES_PRIORIDAD, NivelPrioridad, TIPOS_PRODUCTO, ordenNivelPrioridad } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { CatalogoService } from '../../services/catalogo.service';
 import { ExpedienteService } from '../../services/expediente.service';
@@ -19,7 +19,22 @@ export interface FilaBandeja {
   actorPendiente: string;
   dias: number;
   pendienteDeMi: boolean;
+  prioridad: { nivel: NivelPrioridad; etiqueta: string };
+  tipo: string;
 }
+
+export type ClaveOrdenBandeja = 'req' | 'insumo' | 'servicio' | 'prioridad' | 'tipo' | 'estado' | 'actor' | 'dias';
+
+const COMPARADORES: Record<ClaveOrdenBandeja, (a: FilaBandeja, b: FilaBandeja) => number> = {
+  req: (a, b) => a.req.numero.localeCompare(b.req.numero),
+  insumo: (a, b) => a.insumo.localeCompare(b.insumo),
+  servicio: (a, b) => a.servicio.localeCompare(b.servicio),
+  prioridad: (a, b) => ordenNivelPrioridad(a.prioridad.nivel) - ordenNivelPrioridad(b.prioridad.nivel),
+  tipo: (a, b) => a.tipo.localeCompare(b.tipo),
+  estado: (a, b) => a.req.estado.localeCompare(b.req.estado),
+  actor: (a, b) => a.actorPendiente.localeCompare(b.actorPendiente),
+  dias: (a, b) => a.dias - b.dias
+};
 
 /**
  * Lógica común de las bandejas de solicitudes (UI-L-01 y Mis Solicitudes). Las variantes son
@@ -46,6 +61,9 @@ export abstract class BandejaBase {
   protected abstract filtrosSignal(): WritableSignal<FiltrosBandeja>;
 
   readonly estados = OPCIONES_ESTADO;
+  readonly tiposProducto = TIPOS_PRODUCTO;
+  /** Orden por encabezado; sin orden elegido, las más recientes primero. */
+  readonly orden = signal<{ clave: ClaveOrdenBandeja; dir: 'asc' | 'desc' } | null>(null);
   readonly error = signal<string | null>(null);
   private readonly ahora = signal(Date.now());
 
@@ -63,7 +81,7 @@ export abstract class BandejaBase {
       .filter((r) => this.exp.puedeVer(r, u.actor))
       .filter((r) => !this.soloMias || esMia(r, u.usuario, eventos));
     const pendiente = (r: Requerimiento) => pendienteDeMiAccion(r, u.actor, u.ubicacionId);
-    return aplicarFiltros(visibles, f, pendiente, (r) => this.nombreInsumo(r))
+    const filas = aplicarFiltros(visibles, f, pendiente, (r) => this.nombreInsumo(r))
       .map((r) => {
         const enc = this.exp.encabezado(r, ahora);
         const actores = EtapasRequerimiento.actorPendiente(r.etapa, r.nivelAprobacionActual);
@@ -73,16 +91,49 @@ export abstract class BandejaBase {
           servicio: this.catalogo.ubicaciones().find((x) => x.id === r.ubicacionId)?.nombre ?? '',
           actorPendiente: actores.map((a) => ACTOR_NOMBRE[a]).join(' / ') || '—',
           dias: diasEnEtapa(enc.desde, ahora),
-          pendienteDeMi: pendiente(r)
+          pendienteDeMi: pendiente(r),
+          prioridad: this.prioridadDe(r),
+          tipo: TIPOS_PRODUCTO.find((t) => t.id === (r.tipoProducto ?? 'INSUMO'))?.nombre ?? ''
         };
       })
       .sort((a, b) => b.req.fechaRegistro.localeCompare(a.req.fechaRegistro));
+    const o = this.orden();
+    if (!o) return filas;
+    const signo = o.dir === 'asc' ? 1 : -1;
+    return [...filas].sort((a, b) => signo * COMPARADORES[o.clave](a, b) || b.req.fechaRegistro.localeCompare(a.req.fechaRegistro));
   });
 
   readonly hayFiltros = computed(() => {
     const f = this.filtrosSignal()();
-    return !!(f.q || f.estado || f.desde || f.hasta || f.pendientes);
+    return !!(f.q || f.estado || f.desde || f.hasta || f.pendientes || f.tipos.length);
   });
+
+  private prioridadDe(r: Requerimiento): { nivel: NivelPrioridad; etiqueta: string } {
+    const nivel = this.catalogo.prioridades().find((x) => x.id === r.prioridadId)?.nivel ?? 'BAJO';
+    return { nivel, etiqueta: NIVELES_PRIORIDAD.find((n) => n.id === nivel)!.nombre };
+  }
+
+  /** Clic en el encabezado: asc → desc → vuelve al orden por defecto. */
+  ordenar(clave: ClaveOrdenBandeja): void {
+    const o = this.orden();
+    this.orden.set(!o || o.clave !== clave ? { clave, dir: 'asc' } : o.dir === 'asc' ? { clave, dir: 'desc' } : null);
+    this.pagina.set(1);
+  }
+
+  flecha(clave: ClaveOrdenBandeja): string {
+    const o = this.orden();
+    return o?.clave === clave ? (o.dir === 'asc' ? ' ▲' : ' ▼') : '';
+  }
+
+  ariaSort(clave: ClaveOrdenBandeja): 'ascending' | 'descending' | 'none' {
+    const o = this.orden();
+    return o?.clave !== clave ? 'none' : o.dir === 'asc' ? 'ascending' : 'descending';
+  }
+
+  alternarTipo(id: string, marcado: boolean): void {
+    const t = this.borrador().tipos;
+    this.editar({ tipos: marcado ? [...t.filter((x) => x !== id), id] : t.filter((x) => x !== id) });
+  }
 
   protected nombreInsumo(r: Requerimiento): string {
     return resumenItems(r, (id) => this.catalogo.producto(id)?.nombre);
@@ -103,7 +154,7 @@ export abstract class BandejaBase {
   /** Cantidad de filtros aplicados (se muestra con el panel plegado). */
   readonly activos = computed(() => {
     const f = this.filtrosSignal()();
-    return [f.q, f.estado, f.desde, f.hasta, f.pendientes].filter(Boolean).length;
+    return [f.q, f.estado, f.desde, f.hasta, f.pendientes, f.tipos.length].filter(Boolean).length;
   });
 
   /** Aplica de inmediato (uso programático: atajos, pruebas). */

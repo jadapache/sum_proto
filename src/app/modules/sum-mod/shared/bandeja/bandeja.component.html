@@ -34,6 +34,13 @@
       </div>
       <app-campo-fecha etiqueta="Fecha inicial" testid="f-desde" [value]="borrador().desde" (valueChange)="editar({ desde: $event })" />
       <app-campo-fecha etiqueta="Fecha final" testid="f-hasta" [value]="borrador().hasta" (valueChange)="editar({ hasta: $event })" />
+      <fieldset class="pf-campo pf-tipos" data-testid="f-tipos">
+        <legend>Tipo de producto</legend>
+        @for (t of tiposProducto; track t.id) {
+          <label class="pf-tipo"><input type="checkbox" [attr.data-testid]="'f-tipo-' + t.id" [checked]="borrador().tipos.includes(t.id)"
+            (change)="alternarTipo(t.id, $any($event.target).checked)" /> {{ t.nombre }}</label>
+        }
+      </fieldset>
     </app-panel-filtros>
 
     <app-tarjeta-resultados
@@ -45,12 +52,14 @@
       [(porPagina)]="porPagina">
       <table class="data-table" data-testid="bandeja-tabla">
         <thead>
-          <tr><th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th>Estado</th><th>Actor pendiente</th><th class="n">Días en etapa</th><th></th></tr>
+          <tr><th [attr.aria-sort]="ariaSort('req')"><button type="button" class="th-orden" data-testid="ord-req" (click)="ordenar('req')">REQ-ID{{ flecha('req') }}</button></th><th [attr.aria-sort]="ariaSort('prioridad')"><button type="button" class="th-orden" data-testid="ord-prioridad" (click)="ordenar('prioridad')">Prioridad{{ flecha('prioridad') }}</button></th><th [attr.aria-sort]="ariaSort('tipo')"><button type="button" class="th-orden" data-testid="ord-tipo" (click)="ordenar('tipo')">Tipo de producto{{ flecha('tipo') }}</button></th><th [attr.aria-sort]="ariaSort('insumo')"><button type="button" class="th-orden" data-testid="ord-insumo" (click)="ordenar('insumo')">Insumo{{ flecha('insumo') }}</button></th><th [attr.aria-sort]="ariaSort('servicio')"><button type="button" class="th-orden" data-testid="ord-servicio" (click)="ordenar('servicio')">Servicio{{ flecha('servicio') }}</button></th><th [attr.aria-sort]="ariaSort('estado')"><button type="button" class="th-orden" data-testid="ord-estado" (click)="ordenar('estado')">Estado{{ flecha('estado') }}</button></th><th [attr.aria-sort]="ariaSort('actor')"><button type="button" class="th-orden" data-testid="ord-actor" (click)="ordenar('actor')">Actor pendiente{{ flecha('actor') }}</button></th><th class="n" [attr.aria-sort]="ariaSort('dias')"><button type="button" class="th-orden" data-testid="ord-dias" (click)="ordenar('dias')">Días en etapa{{ flecha('dias') }}</button></th><th></th></tr>
         </thead>
         <tbody>
           @for (x of filasPagina(); track x.req.id) {
             <tr [class.mia]="x.pendienteDeMi">
               <td><button type="button" class="link" data-testid="abrir-expediente" (click)="abrir(x.req.id)">{{ x.req.numero }}</button></td>
+              <td><span class="chip prio" [attr.data-nivel]="x.prioridad.nivel" data-testid="prioridad">{{ x.prioridad.etiqueta }}</span></td>
+              <td data-testid="tipo-producto">{{ x.tipo }}</td>
               <td>{{ x.insumo }}</td>
               <td>{{ x.servicio }}</td>
               <td><span class="chip" [attr.data-estado]="x.req.etapa" [title]="x.req.etapa">{{ x.req | estadoFlujo }}</span></td>
