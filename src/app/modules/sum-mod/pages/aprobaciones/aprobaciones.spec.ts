@@ -120,6 +120,19 @@ describe('Aprobaciones (TASK-011, UI-L-05, D-014)', () => {
     expect(filas(b)).toBe(0);
   });
 
+  it('el detalle se abre en un panel lateral al elegir la fila y se cierra con Cerrar o sobre el velo', () => {
+    u.cambiar('especialista');
+    const f = montar(AprobacionesSolicitudComponent);
+    expect(q(f, '[data-testid="detalle"]')).toBeNull();
+    click(f, '[data-testid="fila-pendiente"]');
+    expect(q(f, 'aside.drawer[data-testid="detalle"]')).not.toBeNull();
+    click(f, '[data-testid="btn-cerrar-detalle"]');
+    expect(q(f, '[data-testid="detalle"]')).toBeNull();
+    click(f, '[data-testid="fila-pendiente"]');
+    click(f, '[data-testid="velo-detalle"]');
+    expect(q(f, '[data-testid="detalle"]')).toBeNull();
+  });
+
   it('Gerencia: pestañas Solicitudes y Sobrecosto', () => {
     u.cambiar('gerencia');
     const f = montar(AprobacionesSolicitudComponent);

@@ -34,7 +34,7 @@
       }
 
       <app-filtros-lista [vista]="vista" />
-      <div class="grid">
+      <div class="lista-ancha">
         <app-tarjeta-resultados [titulo]="pestana() === 'sobrecosto' ? 'Pendientes de aprobación de sobrecosto' : 'Pendientes de firma'" pista="Selecciona una fila" vacio="No hay solicitudes pendientes." vacioTestid="sin-pendientes"
           [total]="vista.filtradas().length" [(pagina)]="vista.pagina" [(porPagina)]="vista.porPagina">
             <table class="data-table" data-testid="tabla-pendientes">
@@ -50,60 +50,63 @@
             </table>
         </app-tarjeta-resultados>
 
-        <div class="content-card detalle" data-testid="detalle">
-          @if (seleccionada(); as s) {
-            <h3 class="card-title">{{ s.req.numero }}</h3>
-            <dl>
-              <dt>Insumos</dt><dd>{{ s.req.items.length }} {{ s.req.items.length === 1 ? 'línea' : 'líneas' }}</dd>
-              <dt>Servicio / sede</dt><dd>{{ s.servicio }} ({{ s.req.sedeId }})</dd>
-              <dt>Impacto clínico</dt><dd>{{ s.req.impactoClinico }}</dd>
-              <dt>Justificación</dt><dd>{{ s.req.justificacion }}</dd>
-              @if (pestana() === 'sobrecosto') {
-                <dt>Justificación del sobrecosto</dt>
-                <dd data-testid="just-sobrecosto">{{ justificacionSobrecosto() ?? 'Sin justificación registrada.' }}</dd>
-              }
-            </dl>
-            <app-items-solicitud [req]="s.req" [conExistencia]="true" />
-            @if (detalleComparativo(); as c) {
-              <h4>Comparativo</h4>
-              <table class="data-table" data-testid="comparativo-detalle">
-                <thead><tr><th>Proveedor</th><th class="n">Valor comparable</th><th></th></tr></thead>
-                <tbody>
-                  @for (f of c.filas; track f.ofertaId) {
-                    <tr [class.sel]="f.ofertaId === c.seleccion?.ofertaId">
-                      <td>{{ f.proveedor }}</td><td class="n">{{ f.valorComparable }}</td>
-                      <td>@if (f.esMenor) { <span class="chip">Menor valor</span> } @if (f.ofertaId === c.seleccion?.ofertaId) { <span class="chip">Seleccionada</span> }</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-              @if (c.seleccion; as s2) {
-                <p class="vacio" data-testid="sobrecosto-diferencia">Sobrecosto frente al menor valor: {{ s2.valorSeleccionado - s2.valorMenor }}</p>
-              }
-            }
-            @if (historial().length) {
-              <h4>Firmas anteriores</h4>
-              <ul class="lista">
-                @for (h of historial(); track h.fecha) { <li>Nivel {{ h.nivel }} — {{ h.decision }} — {{ h.usuario }}{{ h.observacion ? ' — ' + h.observacion : '' }}</li> }
-              </ul>
-            }
-            <div class="acciones">
-              <button type="button" class="sec" (click)="abrirExpediente(s.req.id)">Expediente</button>
-              @if (puedeActuar()) {
-                <button type="button" class="pri" data-testid="btn-aprobar" (click)="abrirModal('APROBAR')">Aprobar</button>
-                @if (pestana() === 'sobrecosto') {
-                  <button type="button" class="sec" data-testid="btn-rechazar" (click)="abrirModal('RECHAZAR')">Rechazar</button>
-                }
-              }
-            </div>
-          } @else {
-            <p class="vacio">Selecciona una solicitud para ver el detalle.</p>
-          }
-        </div>
       </div>
     }
   </div>
 </div>
+
+@if (seleccionada(); as s) {
+  <div class="velo" data-testid="velo-detalle" (click)="cerrarDetalle()"></div>
+  <aside class="drawer" role="dialog" aria-label="Detalle de la solicitud" data-testid="detalle">
+    <div class="drawer-top">
+      <h3 class="card-title">{{ s.req.numero }}</h3>
+      <button type="button" class="sec" data-testid="btn-cerrar-detalle" (click)="cerrarDetalle()">Cerrar</button>
+    </div>
+    <dl>
+      <dt>Insumos</dt><dd>{{ s.req.items.length }} {{ s.req.items.length === 1 ? 'línea' : 'líneas' }}</dd>
+      <dt>Servicio / sede</dt><dd>{{ s.servicio }} ({{ s.req.sedeId }})</dd>
+      <dt>Impacto clínico</dt><dd>{{ s.req.impactoClinico }}</dd>
+      <dt>Justificación</dt><dd>{{ s.req.justificacion }}</dd>
+      @if (pestana() === 'sobrecosto') {
+        <dt>Justificación del sobrecosto</dt>
+        <dd data-testid="just-sobrecosto">{{ justificacionSobrecosto() ?? 'Sin justificación registrada.' }}</dd>
+      }
+    </dl>
+    <app-items-solicitud [req]="s.req" [conExistencia]="true" />
+    @if (detalleComparativo(); as c) {
+      <h4>Comparativo</h4>
+      <table class="data-table" data-testid="comparativo-detalle">
+        <thead><tr><th>Proveedor</th><th class="n">Valor comparable</th><th></th></tr></thead>
+        <tbody>
+          @for (f of c.filas; track f.ofertaId) {
+            <tr [class.sel]="f.ofertaId === c.seleccion?.ofertaId">
+              <td>{{ f.proveedor }}</td><td class="n">{{ f.valorComparable }}</td>
+              <td>@if (f.esMenor) { <span class="chip">Menor valor</span> } @if (f.ofertaId === c.seleccion?.ofertaId) { <span class="chip">Seleccionada</span> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (c.seleccion; as s2) {
+        <p class="vacio" data-testid="sobrecosto-diferencia">Sobrecosto frente al menor valor: {{ s2.valorSeleccionado - s2.valorMenor }}</p>
+      }
+    }
+    @if (historial().length) {
+      <h4>Firmas anteriores</h4>
+      <ul class="lista">
+        @for (h of historial(); track h.fecha) { <li>Nivel {{ h.nivel }} — {{ h.decision }} — {{ h.usuario }}{{ h.observacion ? ' — ' + h.observacion : '' }}</li> }
+      </ul>
+    }
+    <div class="acciones">
+      <button type="button" class="sec" (click)="abrirExpediente(s.req.id)">Expediente</button>
+      @if (puedeActuar()) {
+        <button type="button" class="pri" data-testid="btn-aprobar" (click)="abrirModal('APROBAR')">Aprobar</button>
+        @if (pestana() === 'sobrecosto') {
+          <button type="button" class="sec" data-testid="btn-rechazar" (click)="abrirModal('RECHAZAR')">Rechazar</button>
+        }
+      }
+    </div>
+  </aside>
+}
 
 @if (modal()) {
   <div class="modal-backdrop" data-testid="modal-confirmacion">

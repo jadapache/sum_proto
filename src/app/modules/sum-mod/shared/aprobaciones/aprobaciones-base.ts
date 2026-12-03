@@ -128,6 +128,10 @@ export abstract class AprobacionesBase {
     this.mensaje.set(null);
   }
 
+  cerrarDetalle(): void {
+    this.seleccionId.set(null);
+  }
+
   seleccionar(id: string): void {
     this.seleccionId.set(id);
     this.mensaje.set(null);
