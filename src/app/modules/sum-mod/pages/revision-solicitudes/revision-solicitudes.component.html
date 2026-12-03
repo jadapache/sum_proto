@@ -13,15 +13,17 @@
     @if (!puedeValidar()) {
       <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: validan el Auxiliar o Profesional Junior de Compras y la Coord. de Planeación e Insumos Médicos.</div>
     }
-    <app-filtros-lista [vista]="vista" />
+    <app-filtros-lista [vista]="vista" [tipos]="tiposProducto" />
     <app-tarjeta-resultados titulo="Solicitudes por verificar" pista="Selecciona una para validar" vacio="No hay solicitudes en revisión." vacioTestid="sin-revision"
       [total]="vista.filtradas().length" [(pagina)]="vista.pagina" [(porPagina)]="vista.porPagina">
       <table class="data-table" data-testid="tabla-revision">
-        <thead><tr><th>Solicitud</th><th>Servicio</th><th>Solicitante</th><th>Fecha</th><th class="n-num">Insumos</th><th class="n-num">Unidades</th></tr></thead>
+        <thead><tr><th [attr.aria-sort]="ariaSort('solicitud')"><button type="button" class="th-orden" data-testid="ord-solicitud" (click)="vista.ordenar('solicitud')">Solicitud<span class="flecha">{{ flecha('solicitud') }}</span></button></th><th [attr.aria-sort]="ariaSort('prioridad')"><button type="button" class="th-orden" data-testid="ord-prioridad" (click)="vista.ordenar('prioridad')">Prioridad<span class="flecha">{{ flecha('prioridad') }}</span></button></th><th [attr.aria-sort]="ariaSort('tipo')"><button type="button" class="th-orden" data-testid="ord-tipo" (click)="vista.ordenar('tipo')">Tipo de producto<span class="flecha">{{ flecha('tipo') }}</span></button></th><th [attr.aria-sort]="ariaSort('servicio')"><button type="button" class="th-orden" data-testid="ord-servicio" (click)="vista.ordenar('servicio')">Servicio<span class="flecha">{{ flecha('servicio') }}</span></button></th><th [attr.aria-sort]="ariaSort('solicitante')"><button type="button" class="th-orden" data-testid="ord-solicitante" (click)="vista.ordenar('solicitante')">Solicitante<span class="flecha">{{ flecha('solicitante') }}</span></button></th><th [attr.aria-sort]="ariaSort('fecha')"><button type="button" class="th-orden" data-testid="ord-fecha" (click)="vista.ordenar('fecha')">Fecha<span class="flecha">{{ flecha('fecha') }}</span></button></th><th class="n-num" [attr.aria-sort]="ariaSort('insumos')"><button type="button" class="th-orden" data-testid="ord-insumos" (click)="vista.ordenar('insumos')">Insumos<span class="flecha">{{ flecha('insumos') }}</span></button></th><th class="n-num" [attr.aria-sort]="ariaSort('unidades')"><button type="button" class="th-orden" data-testid="ord-unidades" (click)="vista.ordenar('unidades')">Unidades<span class="flecha">{{ flecha('unidades') }}</span></button></th></tr></thead>
         <tbody>
           @for (f of vista.visibles(); track f.req.id) {
             <tr data-testid="fila-revision" [class.sel]="f.req.id === seleccionId()" (click)="seleccionar(f.req.id)">
               <td><button type="button" class="link" (click)="abrirExpediente(f.req.id)">{{ f.req.numero }}</button></td>
+              <td><span class="prio" [attr.data-nivel]="f.prioridad.nivel" data-testid="prioridad" [title]="f.prioridad.nombre">{{ f.prioridad.etiqueta }}</span></td>
+              <td data-testid="tipo-producto">{{ f.tipo.nombre }}</td>
               <td>{{ f.servicio }}</td>
               <td>{{ f.req.solicitanteUsuario }}</td>
               <td>{{ f.req.fechaRegistro | date: 'yyyy-MM-dd' }}</td>

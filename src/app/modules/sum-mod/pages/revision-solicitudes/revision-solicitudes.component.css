@@ -11,3 +11,11 @@
 .celda-val .acciones { display: flex; gap: 6px; margin-top: 6px; }
 .celda-val .acciones button { padding: 3px 12px; }
 .chip { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #e2e8f0; }
+.th-orden { border: 0; background: none; font: inherit; font-weight: 600; color: inherit; cursor: pointer; padding: 0; text-align: inherit; white-space: nowrap; }
+.th-orden:hover { color: #226cb6; }
+.flecha { font-size: 10px; }
+.prio { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.prio[data-nivel='CRITICO'] { background: #fee2e2; color: #991b1b; }
+.prio[data-nivel='ALTO'] { background: #ffedd5; color: #9a3412; }
+.prio[data-nivel='MEDIO'] { background: #fef9c3; color: #854d0e; }
+.prio[data-nivel='BAJO'] { background: #dcfce7; color: #166534; }
