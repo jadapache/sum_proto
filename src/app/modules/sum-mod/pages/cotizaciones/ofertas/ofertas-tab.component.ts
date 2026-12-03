@@ -44,13 +44,21 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
           </table>
           @if (puedeActuar()) {
             <div class="form-oferta" data-testid="form-oferta">
-              <label class="campo ancho2">Proveedor
-                <select data-testid="sel-proveedor" (change)="set('proveedorId', $event)">
-                  <option value="">Seleccione…</option>
-                  @for (p of invitados(); track p.id) { <option [value]="p.id">{{ p.nombre }}</option> }
-                  <option value="999">Proveedor no invitado (prueba)</option>
-                </select>
-              </label>
+              <div class="campo ancho2 selector-prov">
+                <label>Proveedor
+                  <input type="text" autocomplete="off" data-testid="sel-proveedor" placeholder="Buscar proveedor por nombre, NIT o correo"
+                    [value]="provAbierto() ? provConsulta() : nombreElegido()" (focus)="abrirProv()" (blur)="provAbierto.set(false)" (input)="onProvConsulta($event)" />
+                </label>
+                @if (provAbierto()) {
+                  <div class="lista-prov" data-testid="lista-proveedores" (mousedown)="$event.preventDefault()">
+                    @for (p of provSugeridos(); track p.id) {
+                      <button type="button" class="opcion-prov" data-testid="opcion-proveedor" (click)="elegirProv(p.id)">
+                        <span class="nom">{{ p.nombre }}</span><span class="det">{{ p.id === 999 ? 'Solo para pruebas' : 'NIT ' + p.nit + ' · ' + p.correo }}</span>
+                      </button>
+                    } @empty { <p class="vacio" data-testid="sin-proveedores">Sin proveedores que coincidan.</p> }
+                  </div>
+                }
+              </div>
               <label class="campo">Valor unitario<input data-testid="in-valor" type="number" min="0" (input)="set('valorUnitario', $event)" /></label>
               <label class="campo">Forma de pago<input data-testid="in-pago" placeholder="Ej. 30 días" (input)="set('formaPago', $event)" /></label>
               <label class="campo">IVA (%)<input data-testid="in-iva" type="number" min="0" max="100" value="19" (input)="set('ivaPct', $event)" /></label>
@@ -71,7 +79,16 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
       }
     </div>
   `,
-  styleUrls: ['../../../shared/estilos/pantalla.css', '../cotizaciones.css']
+  styleUrls: ['../../../shared/estilos/pantalla.css', '../cotizaciones.css'],
+  styles: [`
+    .selector-prov { position: relative; }
+    .selector-prov input { width: 100%; box-sizing: border-box; }
+    .lista-prov { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; max-height: 240px; overflow-y: auto; border: 1px solid #dee1e4; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+    .opcion-prov { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 12px; cursor: pointer; }
+    .opcion-prov:hover { background: #f1f5f9; }
+    .opcion-prov .nom { display: block; font-size: 12px; font-weight: 600; color: #24354e; }
+    .opcion-prov .det { font-size: 12px; color: #5e5e5e; }
+  `]
 })
 export class OfertasTabComponent {
   private readonly reqs = inject(RequerimientoService);
@@ -83,6 +100,10 @@ export class OfertasTabComponent {
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   private form: Record<string, string> = { ivaPct: '19', descuentoPct: '0' };
 
+  readonly provAbierto = signal(false);
+  readonly provConsulta = signal('');
+  readonly provElegido = signal<number | null>(null);
+
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   readonly enCotizacion = computed(() => this.reqs.activas().filter((r) => r.etapa === 'EN_COTIZACION'));
   readonly ofertas = computed(() => { const id = this.reqId(); return id ? this.cot.ofertas().filter((o) => o.requerimientoId === id) : []; });
@@ -92,9 +113,41 @@ export class OfertasTabComponent {
     return (rfq?.proveedorIds ?? []).map((p) => this.cot.proveedor(p)!).filter(Boolean);
   });
 
+  readonly nombreElegido = computed(() => {
+    const id = this.provElegido();
+    return id === null ? '' : id === 999 ? 'Proveedor no invitado (prueba)' : this.nombreProv(id);
+  });
+
+  /** Autofiltro entre los proveedores invitados a la RFQ (sin tildes ni mayúsculas); incluye el no invitado de prueba. */
+  readonly provSugeridos = computed(() => {
+    const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const q = norm(this.provConsulta().trim());
+    const lista = [...this.invitados(), { id: 999, nombre: 'Proveedor no invitado (prueba)', nit: '', correo: '' }];
+    return lista.filter((p) => !q || norm(`${p.nombre} ${p.nit} ${p.correo}`).includes(q));
+  });
+
+  abrirProv(): void {
+    this.provConsulta.set('');
+    this.provAbierto.set(true);
+  }
+
+  onProvConsulta(e: Event): void {
+    this.provConsulta.set((e.target as HTMLInputElement).value);
+  }
+
+  elegirProv(id: number): void {
+    this.provElegido.set(id);
+    this.form['proveedorId'] = String(id);
+    this.provAbierto.set(false);
+  }
+
   nombreProv(id: number): string { return this.cot.proveedor(id)?.nombre ?? String(id); }
 
-  elegir(e: Event): void { this.reqId.set((e.target as HTMLSelectElement).value || null); }
+  elegir(e: Event): void {
+    this.reqId.set((e.target as HTMLSelectElement).value || null);
+    this.provElegido.set(null);
+    delete this.form['proveedorId'];
+  }
   set(campo: string, e: Event): void { this.form[campo] = (e.target as HTMLInputElement).value; }
 
   async registrar(id: string): Promise<void> {
