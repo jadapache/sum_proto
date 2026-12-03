@@ -14,10 +14,10 @@ import { MisSolicitudesComponent } from '../sum-mod/pages/mis-solicitudes/mis-so
  * Ids de menú legado `mnu_req_*`.
  */
 export const REQ_MOD_FORMS: Record<string, FormDefinition> = {
-  // D-003: mismo formulario que Suministros > Crear Requisición.
+  // D-003: mismo formulario que Suministros > Crear solicitud.
   mnu_req_proc_csl: {
     id: 'mnu_req_proc_csl',
-    title: 'Crear Requisición',
+    title: 'Crear solicitud',
     component: CrearSolicitudComponent,
     width: 1100,
     height: 640

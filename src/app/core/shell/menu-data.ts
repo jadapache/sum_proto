@@ -1310,7 +1310,7 @@ export const MENU_MODULES: MenuModule[] = [
           },
           {
             "id": "mnu_req_proc_csl",
-            "name": "Crear Requisición",
+            "name": "Crear solicitud",
             "orden": "02_01",
             "url": "/faces/publico/paginas/solicitud.jsp",
             "children": []
@@ -3954,13 +3954,6 @@ export const MENU_MODULES: MenuModule[] = [
             "orden": "",
             "url": "",
             "children": [
-              {
-                "id": "mnu_sum_proc_comp_creq",
-                "name": "Crear Requisición",
-                "orden": "",
-                "url": "",
-                "children": []
-              },
               {
                 "id": "mnu_sum_proc_comp_esoc",
                 "name": "Cambiar estado orden",

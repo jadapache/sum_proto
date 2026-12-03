@@ -111,10 +111,9 @@ Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orde
 | WI-024 | Multi-ítem aguas abajo: RFQ, ofertas, OC, recepción y catalogación por línea |
 | WI-025 | Selector de proveedores con búsqueda en RFQ y autofiltro en Ofertas |
 | WI-026 | Bandejas: ajuste de opciones del menú, columna de prioridad, orden por encabezado y filtro por tipo de producto |
-| WI-027 | Ajustes propios del módulo «Requisiciones» (se conserva el módulo `req`) |
-| WI-028 | Aprobación masiva y homólogo en solicitudes pendientes |
-| WI-029 | Expediente con etapas y badge de estado siempre visibles |
-| WI-030 | Formularios sin desplazamientos |
+| WI-027 | Homólogo en solicitudes pendientes (la aprobación masiva se entregó en WI-026) |
+| WI-028 | Expediente con etapas y badge de estado siempre visibles |
+| WI-029 | Formularios sin desplazamientos |
 
 ## Dependencias entre candidatos
 014A → 014B → 014C → 015 → 016A → 016B → 017 → 018 → 020; 019 depende de las pantallas 007–018; 021 independiente.
