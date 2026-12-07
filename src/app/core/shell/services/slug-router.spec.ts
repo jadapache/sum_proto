@@ -31,10 +31,9 @@ describe('slug-router', () => {
     expect(resolveFormBySlugs('entorno', 'division-politica-internacional', 'sum')?.moduleCode).toBe('apl'); // cae al fallback sin romper
     expect(resolveFormBySlugs('entorno', 'division-politica-internacional')?.formDef.id).toBe('mnu_apl_ento_dipo');
   });
-  it('conserva el módulo activo en la ruta cuando la pantalla cuelga de varios módulos', () => {
-  const sum = getSlugForForm('mnu_sum_proc_soli_soli', 'Crear solicitud', 'sum');
-  expect(sum?.moduleCode).toBe('sum');
-  const req = getSlugForForm('mnu_req_proc_csl', 'Crear solicitud', 'req');
-  expect(req?.moduleCode).toBe('req');
+  it('Requisiciones ya no es un módulo: sus pantallas cuelgan de Suministros › Insumos e Informes', () => {
+    expect(getSlugForForm('mnu_sum_proc_soli_cons_soli', 'Requerimientos', 'sum')?.moduleCode).toBe('sum');
+    expect(getSlugForForm('mnu_sum_info_req', 'Requisiciones', 'sum')?.moduleCode).toBe('sum');
+    expect(getSlugForForm('mnu_req_proc_csl', 'Crear solicitud', 'req')?.moduleCode).not.toBe('req');
   });
 });

@@ -1242,183 +1242,6 @@ export const MENU_MODULES: MenuModule[] = [
     ]
   },
   {
-    "code": "req",
-    "name": "Requisiciones",
-    "items": [
-      {
-        "id": "mnu_req_inic",
-        "name": "Inicio",
-        "orden": "01",
-        "url": "",
-        "children": [
-          {
-            "id": "mnu_req_inic_act",
-            "name": "Actualizar contraseña",
-            "orden": "01_02",
-            "url": "/faces/publico/paginas/actualizarContrasenna.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_inic_actu",
-            "name": "Actualizar contraseña",
-            "orden": "NULL",
-            "url": "NULL",
-            "children": []
-          },
-          {
-            "id": "mnu_req_inic_msl",
-            "name": "Mis Solicitudes",
-            "orden": "01_01",
-            "url": "/faces/publico/paginas/estado.jsp",
-            "children": []
-          }
-        ]
-      },
-      {
-        "id": "mnu_req_proc",
-        "name": "Procesos",
-        "orden": "02",
-        "url": "",
-        "children": [
-          {
-            "id": "mnu_req_proc_dev",
-            "name": "Actualizar Solicitudes Devueltas",
-            "orden": "02_07",
-            "url": "/faces/publico/paginas/actualizarsolicitud.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_apr",
-            "name": "Aprobacion",
-            "orden": "02_05",
-            "url": "/faces/publico/paginas/aprobacion.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_apde",
-            "name": "Aprobacion Dir.Ejecutivo",
-            "orden": "NULL",
-            "url": "NULL",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_apd",
-            "name": "Aprobacion Presidencia",
-            "orden": "02_06",
-            "url": "/faces/publico/paginas/aprobaciondirejecutivo.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_csl",
-            "name": "Crear solicitud",
-            "orden": "02_01",
-            "url": "/faces/publico/paginas/solicitud.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_pap",
-            "name": "PreAprobacion",
-            "orden": "02_02",
-            "url": "/faces/publico/paginas/prerevision.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_tab",
-            "name": "Tabulaciones",
-            "orden": "02_09",
-            "url": "/faces/publico/paginas/solicitudesTab.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_tic",
-            "name": "Tipo de Compra",
-            "orden": "02_08",
-            "url": "/faces/publico/paginas/tipocompra.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_vod",
-            "name": "V.B Direccion/Gerencia",
-            "orden": "02_04",
-            "url": "/faces/publico/paginas/revisiondirejecutivo.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_vob",
-            "name": "Visto Bueno",
-            "orden": "02_03",
-            "url": "/faces/publico/paginas/revision.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_vibo",
-            "name": "Visto Bueno Costos Y Presupuesto",
-            "orden": "02_10",
-            "url": "/faces/publico/paginas/revisionpresupuesto.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_proc_vode",
-            "name": "Visto Bueno Director Ejecutivo",
-            "orden": "NULL",
-            "url": "NULL",
-            "children": []
-          }
-        ]
-      },
-      {
-        "id": "mnu_req_info",
-        "name": "Informes",
-        "orden": "03",
-        "url": "",
-        "children": [
-          {
-            "id": "mnu_req_info_cop",
-            "name": "Consolidado por Producto",
-            "orden": "03_01",
-            "url": "/faces/publico/paginas/informe_consolidacion.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_info_cou",
-            "name": "Consolidado por Ubicacion",
-            "orden": "03_02",
-            "url": "/faces/publico/paginas/informe_consolidacion_ubi.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_info_req",
-            "name": "Requisiciones",
-            "orden": "03_03",
-            "url": "/faces/publico/paginas/informe_requisiciones.jsp",
-            "children": []
-          },
-          {
-            "id": "mnu_req_info_ret",
-            "name": "Requisiciones Ampliado",
-            "orden": "03_04",
-            "url": "/faces/publico/paginas/informe_requisicionesampliado.jsp",
-            "children": []
-          }
-        ]
-      },
-      {
-        "id": "mnu_req_ayud",
-        "name": "Ayuda",
-        "orden": "04",
-        "url": "",
-        "children": []
-      },
-      {
-        "id": "mnu_req_sali",
-        "name": "Salir",
-        "orden": "05",
-        "url": "/faces/publico/paginas/inicio.jsp",
-        "children": []
-      }
-    ]
-  },
-  {
     "code": "acf",
     "name": "Activos Fijos",
     "items": [
@@ -3814,6 +3637,85 @@ export const MENU_MODULES: MenuModule[] = [
     "name": "Suministros",
     "items": [
       {
+        "id": "mnu_sum_insu",
+        "name": "Insumos",
+        "orden": "",
+        "url": "",
+        "children": [
+          {
+            "id": "mnu_sum_proc_soli_cons_soli",
+            "name": "Requerimientos",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_proc_comp_coti",
+            "name": "Cotizaciones",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_conf_actp",
+            "name": "Solicitudes de código",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_proc_comp_orde",
+            "name": "Orden de compra",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_proc_inve_tran",
+            "name": "Recepción en bodega",
+            "orden": "",
+            "url": "",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "mnu_sum_info",
+        "name": "Informes",
+        "orden": "",
+        "url": "",
+        "children": [
+          {
+            "id": "mnu_sum_info_cop",
+            "name": "Consolidado por producto",
+            "orden": "03_01",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_info_cou",
+            "name": "Consolidado por ubicación",
+            "orden": "03_02",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_info_req",
+            "name": "Requisiciones",
+            "orden": "03_03",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_info_ret",
+            "name": "Requisiciones ampliado",
+            "orden": "03_04",
+            "url": "",
+            "children": []
+          }
+        ]
+      },
+      {
         "id": "mnu_sum_proc",
         "name": "Procesos",
         "orden": "01",
@@ -3862,13 +3764,6 @@ export const MENU_MODULES: MenuModule[] = [
                   {
                     "id": "mnu_sum_proc_soli_cons_csol",
                     "name": "Consolidados",
-                    "orden": "",
-                    "url": "",
-                    "children": []
-                  },
-                  {
-                    "id": "mnu_sum_proc_soli_cons_soli",
-                    "name": "Solicitudes",
                     "orden": "",
                     "url": "",
                     "children": []
@@ -3991,22 +3886,8 @@ export const MENU_MODULES: MenuModule[] = [
                 ]
               },
               {
-                "id": "mnu_sum_proc_comp_coti",
-                "name": "Cotizaciones",
-                "orden": "",
-                "url": "",
-                "children": []
-              },
-              {
                 "id": "mnu_sum_proc_comp_orba",
                 "name": "Orden de Bonificación Acumuladas",
-                "orden": "",
-                "url": "",
-                "children": []
-              },
-              {
-                "id": "mnu_sum_proc_comp_orde",
-                "name": "Orden de compra",
                 "orden": "",
                 "url": "",
                 "children": []
@@ -4382,13 +4263,6 @@ export const MENU_MODULES: MenuModule[] = [
                 "children": []
               },
               {
-                "id": "mnu_sum_proc_inve_tran",
-                "name": "Transacciones de inventario",
-                "orden": "",
-                "url": "",
-                "children": []
-              },
-              {
                 "id": "mnu_sum_proc_inve_meex",
                 "name": "Impresión de etiquetas-Medicamentos externos",
                 "orden": "",
@@ -4549,13 +4423,6 @@ export const MENU_MODULES: MenuModule[] = [
         "orden": "",
         "url": "",
         "children": [
-          {
-            "id": "mnu_sum_conf_actp",
-            "name": "Actualiza productos",
-            "orden": "",
-            "url": "",
-            "children": []
-          },
           {
             "id": "mnu_sum_conf_cacx",
             "name": "Canastas para Procedimientos",
