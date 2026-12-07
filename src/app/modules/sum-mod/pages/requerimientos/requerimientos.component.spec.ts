@@ -292,4 +292,69 @@ describe('Requerimientos › Consultar (WI-032)', () => {
       expect(q(f, '[data-testid="resultado-firma"]')!.classList.contains('rq-resultado--mal')).toBe(true);
     });
   });
+
+  describe('asignación del Jefe de Compras (WI-037)', () => {
+    let verificado: string;
+    beforeEach(async () => {
+      usuarios.cambiar('solicitante');
+      const r = reqs.crear(datos(1001)); reqs.enviar(r.id);
+      await firmarTodas(r.id);
+      usuarios.cambiar('coordinacion');
+      const rev = TestBed.inject((await import('../../services/revision.service')).RevisionService);
+      rev.validarInsumo(r.id, 0, { cubre: false });
+      rev.confirmarValidacion(r.id);
+      verificado = r.id;
+      usuarios.cambiar('jefecompras');
+    });
+    const fila = (f: ComponentFixture<unknown>) => qa(f, '[data-testid="gr-fila"]').findIndex((e) => e.textContent!.includes('Verificado'));
+    const esperar = async (f: ComponentFixture<unknown>) => { for (let i = 0; i < 50 && !q(f, '[data-testid="resultado-firma"]'); i++) { await new Promise((r) => setTimeout(r, 10)); f.detectChanges(); } };
+
+    it('el Verificado sin responsable ofrece «Asignar auxiliar» y abre el modal', () => {
+      const f = montar();
+      expect(textoFila(f, fila(f))).toContain('Asignar auxiliar');
+      click(f, '[data-testid="gr-accion"]', fila(f));
+      expect(q(f, '[data-testid="asignar-modal"]')).toBeTruthy();
+      expect(q(f, '[data-testid="asignar-filas"]')!.textContent).toContain(reqs.obtener(verificado).numero);
+      expect(q(f, '[data-testid="asignar-total"]')!.textContent).toContain('1 requerimiento');
+      expect(q(f, '[data-testid="asignar-auxiliar"]')!.closest('label')!.textContent).toContain('en gestión');
+    });
+
+    it('sin elegir auxiliar no asigna y lo marca', () => {
+      const f = montar();
+      click(f, '[data-testid="gr-accion"]', fila(f));
+      click(f, '[data-testid="asignar-confirmar"]');
+      expect(q(f, '[data-testid="asignar-error"]')).toBeTruthy();
+      expect(reqs.obtener(verificado).auxiliarId).toBeFalsy();
+    });
+
+    it('Asignar guarda responsable y fecha, sube «en gestión» y aparece en «Mis asignadas» del auxiliar', async () => {
+      const f = montar();
+      click(f, '[data-testid="gr-accion"]', fila(f));
+      click(f, '[data-testid="asignar-auxiliar"]');
+      const fecha = q(f, '[data-testid="asignar-fecha"]') as HTMLInputElement;
+      fecha.value = '2026-12-02'; fecha.dispatchEvent(new Event('input')); f.detectChanges();
+      click(f, '[data-testid="asignar-confirmar"]');
+      await esperar(f);
+      const r = reqs.obtener(verificado);
+      expect(r.auxiliarId).toBe('compras');
+      expect(r.fechaAsignacion!.slice(0, 10)).toBe('2026-12-02');
+      expect(q(f, '[data-testid="resultado-firma"]')!.textContent).toContain('1 de 1 asignados');
+      usuarios.cambiar('compras'); f.detectChanges();
+      expect(q(f, '[data-testid="filtro-accion"]')?.textContent ?? el(f).textContent).toContain('Mis asignadas');
+      expect(textoFila(f, fila(f))).toContain('Gestionar cotización');
+    });
+
+    it('con selección la barra ofrece «Asignar auxiliar» y las acciones individuales se inhabilitan', () => {
+      const f = montar();
+      click(f, '[data-testid="gr-seleccionar"]', fila(f));
+      expect(q(f, '[data-testid="barra-masiva-texto"]')!.textContent).toContain('se asignarán al auxiliar de compras que elijas');
+      click(f, '[data-testid="asignar-seleccionadas"]');
+      expect(q(f, '[data-testid="asignar-modal"]')).toBeTruthy();
+    });
+
+    it('solo el Jefe de Compras asigna (también en el servicio)', () => {
+      usuarios.cambiar('compras');
+      expect(() => reqs.asignar(verificado, 'compras')).toThrowError(/Jefe de Compras/);
+    });
+  });
 });

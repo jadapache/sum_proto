@@ -263,7 +263,7 @@ export class RequerimientoService {
   }
 
   /** TR-10e: el Jefe de Compras asigna un auxiliar (responsable y fecha de asignación). */
-  asignar(id: string, auxiliarId: string): Requerimiento {
+  asignar(id: string, auxiliarId: string, fecha?: string): Requerimiento {
     if (this.usuarios.actor() !== 'ACT-15') {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Jefe de Compras asigna requerimientos.');
     }
@@ -271,7 +271,7 @@ export class RequerimientoService {
       throw new ServicioError('VALIDACION', 'Elige un Auxiliar de Compras.', ['auxiliarId']);
     }
     this.aplicar(id, 'asignar', { auxiliarId }, undefined, { auxiliarId });
-    const nuevo = { ...this.obtener(id), auxiliarId, fechaAsignacion: new Date().toISOString() };
+    const nuevo = { ...this.obtener(id), auxiliarId, fechaAsignacion: fecha ? new Date(fecha + 'T12:00:00').toISOString() : new Date().toISOString() };
     this.reemplazar(nuevo);
     return nuevo;
   }
