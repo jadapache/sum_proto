@@ -71,8 +71,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
 
     // TEST-040 / TEST-010: tipo de compra y RFQ a 3 proveedores
     u.cambiar('compras');
-    expect(await codigo(() => cot.enviarRfq(id, [1, 2, 3]))).toBe('TIPO_COMPRA_REQUERIDO');
-    reqs.asignarTipoCompra(id, 2);
+    expect(await codigo(() => cot.enviarRfq(id, [1, 2, 3]))).toBe('ESTADO_INVALIDO'); // falta verificar
     verificar(id);
     await cot.enviarRfq(id, [1, 2, 3]);
     expect(reqs.obtener(id).etapa).toBe('EN_COTIZACION');
@@ -87,10 +86,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     // TEST-017/019: sobrecosto; no se puede crear OC mientras está pendiente; Gerencia aprueba
     u.cambiar('compras');
     revisarOferta(id, ofertas[0].id);
-    expect((await comp.seleccionar(id, ofertas[0].id, 'Mejor garantía')).etapa).toBe('PENDIENTE_APROB_SOBRECOSTO');
-    expect(await codigo(() => oc.generarBorrador(id))).toBe('ESTADO_INVALIDO');
-    u.cambiar('gerencia');
-    expect((await flujo.decidirSobrecosto(id, 'APROBAR', 'Autorizado')).etapa).toBe('ADJUDICADO');
+    expect((await comp.seleccionar(id, ofertas[0].id, 'Mejor garantía')).etapa).toBe('ADJUDICADO');
 
     // Catalogación, OC, envío y recepción
     u.cambiar('compras');
@@ -111,7 +107,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     const estados = eventos.filter((e) => e.estadoNuevo !== e.estadoAnterior).map((e) => e.estadoNuevo);
     expect(estados).toEqual([
       'BORRADOR', 'ENVIADO', 'PENDIENTE_APROBACION', 'APROBADO', 'VERIFICADO', 'EN_COTIZACION',
-      'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA', 'OC_EMITIDA',
+      'EN_COMPARATIVO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA', 'OC_EMITIDA',
       'OC_ENVIADA', 'RECEPCION_PARCIAL', 'CERRADO'
     ]);
     expect(eventos.every((e) => e.usuario && e.fecha)).toBe(true);
@@ -123,7 +119,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     const tipos = new Set(docs.map((d) => d.tipo));
     for (const t of [
       'FORMULARIO_REQUERIMIENTO', 'APROBACION_NIVEL', 'RFQ', 'COTIZACION', 'FICHA_TECNICA', 'REGISTRO_INVIMA', 'COMPARATIVO',
-      'JUSTIFICACION_SOBRECOSTO', 'APROBACION_SOBRECOSTO', 'CODIGO_PRODUCTO', 'ORDEN_COMPRA', 'RECEPCION'
+      'JUSTIFICACION_SOBRECOSTO', 'CODIGO_PRODUCTO', 'ORDEN_COMPRA', 'RECEPCION'
     ]) expect(tipos.has(t), t).toBe(true);
     for (const d of docs) {
       const v = exp.vigente(d.id)!;
@@ -139,7 +135,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     const id = reqs.crear({ ...nuevo, items: [{ productoId: 1003, presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }] }).id;
     reqs.enviar(id);
     await firmarTodas(id);
-    u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    u.cambiar('compras');
     verificar(id);
     await cot.enviarRfq(id, [2]);
     await cot.registrarOferta(id, ofertaDe(2, 50));

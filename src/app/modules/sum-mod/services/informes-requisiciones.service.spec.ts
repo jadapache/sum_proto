@@ -65,7 +65,7 @@ describe('InformesRequisicionesService (TEST-042)', () => {
   });
 
   it('sin datos: informe vacío, sin fila de totales', () => {
-    const i = inf.generar('consolidado-ubicacion', { ...FILTROS_INFORME_VACIOS, estado: 'RECIBIDO' });
+    const i = inf.generar('consolidado-ubicacion', { ...FILTROS_INFORME_VACIOS, estado: 'CERRADO' });
     expect(i.filas).toEqual([]);
     expect(i.totales).toBeNull();
     expect(inf.csv(i).split('\r\n')).toHaveLength(1);

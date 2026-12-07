@@ -25,6 +25,6 @@ export class GuiaEtapaComponent {
   readonly req = input.required<Requerimiento>();
   readonly guia = computed(() => {
     const r = this.req();
-    return guiaEtapa(r.etapa, { tipoCompraId: r.tipoCompraId, nivelAprobacionActual: r.nivelAprobacionActual, cancelada: !!r.cancelacion });
+    return guiaEtapa(r.etapa, { nivelAprobacionActual: r.nivelAprobacionActual, cancelada: !!r.cancelacion });
   });
 }

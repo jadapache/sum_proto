@@ -5,10 +5,10 @@ export const CARRILES = ['Requerimiento', 'Cotización', 'Códigos', 'Orden de c
 export type Carril = (typeof CARRILES)[number];
 
 const POR_ESTADO: Record<Etapa, Carril> = {
-  BORRADOR: 'Requerimiento', ENVIADO: 'Requerimiento', ATENDIDO: 'Requerimiento',
+  BORRADOR: 'Requerimiento', ENVIADO: 'Requerimiento', ATENDIDO: 'Requerimiento', DEVUELTO: 'Requerimiento', RECHAZADO: 'Requerimiento',
   PENDIENTE_APROBACION: 'Requerimiento', APROBADO: 'Requerimiento', VERIFICADO: 'Requerimiento',
   EN_COTIZACION: 'Cotización', EN_COMPARATIVO: 'Cotización',
-  PENDIENTE_APROB_SOBRECOSTO: 'Cotización', ADJUDICADO: 'Cotización',
+  ADJUDICADO: 'Cotización',
   EN_CATALOGACION: 'Códigos',
   EN_ORDEN_COMPRA: 'Orden de compra', OC_EMITIDA: 'Orden de compra', OC_ENVIADA: 'Orden de compra', ERROR_ENVIO: 'Orden de compra',
   RECEPCION_PARCIAL: 'Recepción', CERRADO: 'Recepción'

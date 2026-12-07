@@ -38,8 +38,6 @@ describe('CatalogoService (catálogos de solo lectura, RULE-024)', () => {
       'Antes de 6 Horas', 'Crítico 1 hora', 'Crítico 3 días', 'Crítico 6 horas', 'Inmediato', 'Neonatos - Primera Vez', 'Otros Días', 'Resultado Crítico', 'Un Día'
     ]);
     expect(c.presentaciones().length).toBeGreaterThan(0);
-    expect(c.tiposCompra()).toHaveLength(3);
-    expect(c.tiposCompra().every((t) => t.nombre.includes('provisional'))).toBe(true);
   });
 
   it('cada ubicación pertenece a una sede válida', () => {

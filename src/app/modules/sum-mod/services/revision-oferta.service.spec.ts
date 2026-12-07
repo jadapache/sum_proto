@@ -38,7 +38,7 @@ describe('RevisionOfertaService (Cotización, D-011)', () => {
     const flujo = TestBed.inject(AprobacionFlujoService);
     id = reqs.crear(datos).id; reqs.enviar(id);
     await firmarTodas(id);
-    u.cambiar('junior'); reqs.asignarTipoCompra(id, 2); // el Profesional Junior también opera la cotización
+    u.cambiar('compras');
     verificar(id);
     await cot.enviarRfq(id, [1, 2]);
     ofertaIds = [];

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ETAPAS, ETAPAS_TERMINALES } from '../models/enums';
 import { guiaEtapa } from './guia-etapa';
 
-const ctx = { tipoCompraId: null, nivelAprobacionActual: null, cancelada: false };
+const ctx = { nivelAprobacionActual: null, cancelada: false };
 
 describe('guiaEtapa (mensajes guía entre etapas)', () => {
   it('cubre todos los estados con mensaje y siguiente etapa', () => {
@@ -33,12 +33,13 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     expect(enviado.actores).toEqual(['ACT-08']);
   });
 
-  it('APROBADO depende del tipo de compra (RULE-030)', () => {
-    expect(guiaEtapa('APROBADO', ctx).opcion?.ruta).toBe('Requisiciones › Tipo de Compra');
-    expect(guiaEtapa('APROBADO', { ...ctx, tipoCompraId: 2 }).opcion?.ruta).toBe('Suministros › Revisión de solicitudes');
-    const g = guiaEtapa('VERIFICADO', { ...ctx, tipoCompraId: 2 });
+  it('APROBADO lo atiende Planeación; VERIFICADO, el Jefe de Compras y el auxiliar', () => {
+    const ap = guiaEtapa('APROBADO', ctx);
+    expect(ap.opcion?.ruta).toBe('Suministros › Insumos › Requerimientos');
+    expect(ap.actores).toEqual(['ACT-11']);
+    const g = guiaEtapa('VERIFICADO', ctx);
     expect(g.opcion).toEqual({ ruta: 'Suministros › Cotizaciones', pestana: 'RFQ' });
-    expect(g.actores).toEqual(['ACT-05', 'ACT-10']);
+    expect(g.actores).toEqual(['ACT-15', 'ACT-05']);
   });
 
   it('PENDIENTE_APROBACION depende del nivel', () => {
@@ -48,7 +49,9 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     const n2 = guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 2 });
     expect(n2.mensaje).toContain('Jefe del Servicio');
     expect(n2.actores).toEqual(['ACT-13']);
-    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 4 }).actores).toEqual(['ACT-14']);
+    expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 3 }).actores).toEqual(['ACT-04']);
+    expect(guiaEtapa('DEVUELTO', ctx).actores).toEqual(['ACT-01']);
+    expect(guiaEtapa('DEVUELTO', ctx).opcion?.ruta).toBe('Suministros › Insumos › Requerimientos');
   });
 
   it('BORRADOR lleva a Crear solicitud; una solicitud cancelada ya no tiene siguiente paso', () => {
@@ -61,7 +64,6 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
   it('las etapas de cotización apuntan a su pestaña', () => {
     expect(guiaEtapa('EN_COTIZACION', ctx).opcion?.pestana).toBe('Ofertas');
     expect(guiaEtapa('EN_COMPARATIVO', ctx).opcion?.pestana).toBe('Comparativo');
-    expect(guiaEtapa('PENDIENTE_APROB_SOBRECOSTO', ctx).opcion?.pestana).toBe('Sobrecosto');
     expect(guiaEtapa('OC_ENVIADA', ctx).opcion?.pestana).toBe('Recepción');
   });
 

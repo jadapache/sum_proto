@@ -29,13 +29,16 @@ export interface RequerimientoItem {
   formaFacturacion?: FormaFacturacion;
   /** Cantidad mensual: obligatoria con modalidad Constante. */
   cantidadMensual?: number | null;
+  /** Validación de Planeación por insumo (WI-030): producto homólogo elegido y si cubre la necesidad. */
+  homologoId?: number | null;
+  cubre?: boolean | null;
   /** Calculado: true si no hay productoId (RULE-007). */
   esNuevo: boolean;
 }
 
 export interface Requerimiento {
   id: string;
-  /** REQ-AAAA-NNNNN (RULE-023). */
+  /** Identificador visible del requerimiento (RULE-023). */
   numero: string;
   ubicacionId: number;
   sedeId: SedeId;
@@ -49,7 +52,7 @@ export interface Requerimiento {
   atencion?: AtencionPaciente | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
-  /** Estado oficial: Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orden de Compra o Recibido (D-014). */
+  /** Estado oficial (WI-030): Pendiente, Devuelto, Rechazado, Aprobado, Atendido sin compra, Verificado, Cotizado, Orden de Compra o Cerrado. */
   estado: EstadoFlujo;
   /** Paso interno dentro del estado (p. ej. comparativo, OC emitida). */
   etapa: Etapa;
@@ -62,8 +65,9 @@ export interface Requerimiento {
   contactos?: ContactoServicio;
   fechaRegistro: string;
   fechaModifica: string;
-  /** Obligatorio antes de enviar RFQ (RULE-030). */
-  tipoCompraId: number | null;
+  /** Auxiliar de Compras responsable, asignado por el Jefe de Compras (WI-030); estado Verificado. */
+  auxiliarId?: string | null;
+  fechaAsignacion?: string | null;
   /** Nivel de firma vigente mientras el estado es PENDIENTE_APROBACION. */
   nivelAprobacionActual: number | null;
 }

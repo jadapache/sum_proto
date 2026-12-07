@@ -16,11 +16,11 @@ describe('migración de solicitudes guardadas con el modelo anterior (D-011)', (
     expect(r).not.toHaveProperty('nivelDevolucion');
   });
 
-  it('agrupa cada estado anterior en uno de los siete', () => {
+  it('agrupa cada estado anterior en uno de los nueve', () => {
     const esperado: Record<string, string> = {
-      BORRADOR: 'SOLICITADO', PENDIENTE_APROBACION: 'SOLICITADO', APROBADO: 'APROBADO', EN_DESPACHO: 'APROBADO',
-      EN_COTIZACION: 'COTIZADO', EN_CATALOGACION: 'PRODUCTO_CREADO', EN_ORDEN_COMPRA: 'ORDEN_COMPRA', OC_EMITIDA: 'ORDEN_COMPRA', RECEPCION_PARCIAL: 'ORDEN_COMPRA',
-      ATENDIDO: 'RECIBIDO', CERRADO: 'RECIBIDO'
+      BORRADOR: 'PENDIENTE', PENDIENTE_APROBACION: 'PENDIENTE', APROBADO: 'APROBADO', EN_DESPACHO: 'APROBADO',
+      EN_COTIZACION: 'COTIZADO', EN_CATALOGACION: 'COTIZADO', EN_ORDEN_COMPRA: 'COTIZADO', OC_EMITIDA: 'ORDEN_COMPRA', RECEPCION_PARCIAL: 'ORDEN_COMPRA',
+      ATENDIDO: 'ATENDIDO_SIN_COMPRA', CERRADO: 'CERRADO'
     };
     for (const [e, nuevo] of Object.entries(esperado)) expect(migrarRequerimientos([anterior(e)])[0].estado).toBe(nuevo);
   });
@@ -29,11 +29,11 @@ describe('migración de solicitudes guardadas con el modelo anterior (D-011)', (
     for (const e of ['RECHAZADO', 'CANCELADO']) {
       const [r] = migrarRequerimientos([anterior(e)]);
       expect(r.cancelacion).toMatchObject({ actor: 'ACT-01', usuario: 'solicitante' });
-      expect(r.estado).toBe('SOLICITADO');
+      expect(r.estado).toBe('PENDIENTE');
     }
   });
 
-  it('los datos con etapa recalculan el estado oficial con el vocabulario de siete estados (D-014)', () => {
+  it('los datos con etapa recalculan el estado oficial con el vocabulario de nueve estados (WI-030)', () => {
     const cincoEstados = { id: 'x', estado: 'ENVIADO', etapa: 'OC_ENVIADA', cancelacion: null };
     expect(migrarRequerimientos([cincoEstados])[0]).toEqual({ ...cincoEstados, estado: 'ORDEN_COMPRA' });
     const vigente = { id: 'y', estado: 'COTIZADO', etapa: 'EN_COMPARATIVO', cancelacion: null };

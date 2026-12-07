@@ -101,9 +101,8 @@ export class ComparativoService {
       justificacion: esMenor ? null : just, usuario, fecha: new Date().toISOString()
     };
     const detalle = { ofertaId, proveedorId: elegida.proveedorId, base: sel.base, valorSeleccionado: sel.valorSeleccionado, valorMenor: sel.valorMenor };
-    const nuevo = esMenor
-      ? this.reqs.aplicar(requerimientoId, 'adjudicar', { seleccionEsMenorValor: true }, usuario, detalle)
-      : this.reqs.aplicar(requerimientoId, 'solicitarSobrecosto', { seleccionEsMenorValor: false, justificacion: just }, usuario, { ...detalle, justificacion: just });
+    // WI-030: adjudica directo; si no es el menor valor basta la justificación (sin aprobación adicional).
+    const nuevo = this.reqs.aplicar(requerimientoId, 'adjudicar', { seleccionEsMenorValor: esMenor, justificacion: just }, usuario, esMenor ? detalle : { ...detalle, justificacion: just });
     this._selecciones.update((l) => [...l, sel]);
     escribirJson(CLAVE_SEL, this._selecciones());
     await this.expediente.registrarDocumentoSistema(
@@ -111,7 +110,7 @@ export class ComparativoService {
       { tipo: 'COMPARATIVO', titulo: `Comparativo ${r.numero}`, entidadOrigen: requerimientoId },
       [`REQ-ID: ${r.numero}`, `Base de comparacion: ${sel.base}`,
         ...filas.map((f) => `${f.proveedor}: ${f.valorComparable}${f.esMenor ? ' (menor)' : ''}${f.ofertaId === ofertaId ? ' [seleccionada]' : ''}`),
-        `Resultado: ${esMenor ? 'Adjudicado (menor valor)' : 'Sobrecosto pendiente de aprobacion'}`, `Usuario: ${usuario}`]
+        `Resultado: ${esMenor ? 'Adjudicado (menor valor)' : 'Adjudicado con justificacion (no es el menor valor)'}`, `Usuario: ${usuario}`]
     );
     if (!esMenor) {
       await this.expediente.registrarDocumentoSistema(

@@ -8,6 +8,7 @@ import { cantidadTotal } from '../domain/items-requerimiento';
 import { estadoDeEtapa, EstadoAnterior, migrarEstado } from '../domain/migracion-estados';
 import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS, Etapa, TipoProductoSolicitud, codigoTipoProducto, SolicitudPor, FormaFacturacion } from '../models/enums';
 import { mencionaCirugia } from '../domain/cirugia';
+import { USUARIOS } from '../data/seed.mock';
 import { ContactoServicio, Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
 import { CatalogoService } from './catalogo.service';
@@ -126,7 +127,7 @@ export class RequerimientoService {
       atencion: this.atencionDe(datos),
       justificacion: datos.justificacion.trim(),
       impactoClinico: datos.impactoClinico,
-      estado: 'SOLICITADO',
+      estado: 'PENDIENTE',
       etapa: 'BORRADOR',
       cancelacion: null,
       items: datos.items.map((i) => this.armarItem(i)),
@@ -134,7 +135,6 @@ export class RequerimientoService {
       contactos: datos.contactos,
       fechaRegistro: ahora,
       fechaModifica: ahora,
-      tipoCompraId: null,
       nivelAprobacionActual: null
     };
     this.guardar([...this._lista(), r]);
@@ -148,7 +148,7 @@ export class RequerimientoService {
   /** ¿Se puede editar? En BORRADOR, o en Pendiente mientras no haya firmado el primer nivel (D-011). */
   editable(r: Requerimiento): boolean {
     if (r.cancelacion) return false;
-    if (r.etapa === 'BORRADOR') return true;
+    if (r.etapa === 'BORRADOR' || r.etapa === 'DEVUELTO') return true;
     if (r.etapa !== 'PENDIENTE_APROBACION') return false;
     const primero = [...this.aprobacion.nivelesActivos()].sort((a, b) => a - b)[0];
     return r.nivelAprobacionActual === primero;
@@ -222,9 +222,6 @@ export class RequerimientoService {
     detalle: Record<string, unknown> | null = null
   ): Requerimiento {
     const actual = this.obtener(id);
-    if (evento === 'enviarRFQ' && ctx.tipoCompraId == null) {
-      throw new ServicioError('TIPO_COMPRA_REQUERIDO', 'Asigna el tipo de compra antes de enviar la RFQ (RULE-030).');
-    }
     let res: ResultadoTransicion;
     try {
       if (actual.cancelacion) throw new ServicioError('ESTADO_INVALIDO', 'La solicitud está cancelada.');
@@ -257,16 +254,24 @@ export class RequerimientoService {
     return nuevo;
   }
 
-  /** TR-10a: Compras asigna el tipo de compra del catálogo provisional (RULE-030, Q-031). */
-  asignarTipoCompra(id: string, tipoCompraId: number): Requerimiento {
-    if (!ACTORES_COMPRAS.includes(this.usuarios.actor())) {
-      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo Compras puede asignar el tipo de compra.');
+  /** TR-09: el Servicio corrige el requerimiento devuelto y lo reenvía; vuelve a Pendiente en el nivel 1. */
+  corregirReenviar(id: string): Requerimiento {
+    this.exigirServicioSolicitante();
+    const r = this.obtener(id);
+    this.validar(this.aDatos(r));
+    return this.aplicar(id, 'corregirReenviar', { datosCompletos: true, nivelesActivos: this.aprobacion.nivelesActivos() });
+  }
+
+  /** TR-10e: el Jefe de Compras asigna un auxiliar (responsable y fecha de asignación). */
+  asignar(id: string, auxiliarId: string): Requerimiento {
+    if (this.usuarios.actor() !== 'ACT-15') {
+      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Jefe de Compras asigna requerimientos.');
     }
-    if (!this.catalogo.tiposCompra().some((t) => t.id === tipoCompraId)) {
-      throw new ServicioError('VALIDACION', 'Tipo de compra inválido.', ['tipoCompraId']);
+    if (!USUARIOS.some((u) => u.usuario === auxiliarId && u.actor === 'ACT-05')) {
+      throw new ServicioError('VALIDACION', 'Elige un Auxiliar de Compras.', ['auxiliarId']);
     }
-    this.aplicar(id, 'asignarTipoCompra', { tipoCompraId }, undefined, { tipoCompraId });
-    const nuevo = { ...this.obtener(id), tipoCompraId };
+    this.aplicar(id, 'asignar', { auxiliarId }, undefined, { auxiliarId });
+    const nuevo = { ...this.obtener(id), auxiliarId, fechaAsignacion: new Date().toISOString() };
     this.reemplazar(nuevo);
     return nuevo;
   }

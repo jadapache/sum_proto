@@ -37,7 +37,7 @@ describe('ComparativoService (TEST-016..019)', () => {
     const flujo = TestBed.inject(AprobacionFlujoService);
     id = reqs.crear(datos).id; reqs.enviar(id);
     await firmarTodas(id);
-    u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    u.cambiar('compras');
     verificar(id);
     await cot.enviarRfq(id, [1, 2, 3]);
     ofertaIds = [];
@@ -75,25 +75,15 @@ describe('ComparativoService (TEST-016..019)', () => {
     expect(reqs.obtener(id).etapa).toBe('EN_COMPARATIVO');
   });
 
-  it('con justificación pasa a PENDIENTE_APROB_SOBRECOSTO y deja comparativo y justificación (TEST-017)', async () => {
+  it('con justificación se adjudica directo (sin aprobación de sobrecosto) y deja comparativo y justificación (TEST-017)', async () => {
     const r = await comp.seleccionar(id, ofertaIds[0], 'Mejor calidad');
-    expect(r.etapa).toBe('PENDIENTE_APROB_SOBRECOSTO');
+    expect(r.etapa).toBe('ADJUDICADO');
+    expect(r.estado).toBe('COTIZADO');
     const sel = comp.seleccionDe(id)!;
     expect(sel.esMenorValor).toBe(false);
     expect(sel.valorSeleccionado - sel.valorMenor).toBe(238);
     const tipos = TestBed.inject(ExpedienteService).documentosDe(id).map((d) => d.tipo);
     expect(tipos).toEqual(expect.arrayContaining(['COMPARATIVO', 'JUSTIFICACION_SOBRECOSTO']));
-  });
-
-  it('Gerencia aprueba → ADJUDICADO; rechaza → vuelve a EN_COMPARATIVO (TEST-019)', async () => {
-    const flujo = TestBed.inject(AprobacionFlujoService);
-    await comp.seleccionar(id, ofertaIds[0], 'Mejor calidad');
-    u.cambiar('gerencia');
-    expect((await flujo.decidirSobrecosto(id, 'RECHAZAR', 'Muy caro')).etapa).toBe('EN_COMPARATIVO');
-    u.cambiar('compras');
-    await comp.seleccionar(id, ofertaIds[0], 'Insisto');
-    u.cambiar('gerencia');
-    expect((await flujo.decidirSobrecosto(id, 'APROBAR')).etapa).toBe('ADJUDICADO');
   });
 
   it('solo Compras, solo en EN_COMPARATIVO y oferta propia', async () => {

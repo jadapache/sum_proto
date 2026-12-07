@@ -30,13 +30,13 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   beforeEach(nuevo);
 
-  it('TEST-001: crear y enviar con stock suficiente → Solicitado, a la espera de firmas (D-014) con REQ-ID y resultado de stock', async () => {
+  it('TEST-001: crear y enviar con stock suficiente → Pendiente, a la espera de firmas (WI-030) con REQ-ID y resultado de stock', async () => {
     llenar(1001, 10);
     await c.enviar();
     f.detectChanges();
     const msg = q('[data-testid="mensaje"]')!.textContent!;
     expect(msg).toMatch(/REQ-\d{4}-00001/);
-    expect(msg).toContain('Solicitado');
+    expect(msg).toContain('Pendiente');
     // el formulario queda limpio, sin cards de resultado, y se abre el expediente de la solicitud
     expect(q('[data-testid="resultado-envio"]')).toBeNull();
     expect(q('app-stock-panel')).toBeNull();
@@ -45,7 +45,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.form().justificacion).toBe('');
     expect(TestBed.inject(RequerimientoContextService).expedienteAbiertoId()).toBe(c.resultado()!.requerimiento.id);
     expect(q('[data-testid="expediente-drawer"]')).toBeTruthy();
-    expect(q('[data-testid="exp-estado"]')!.textContent).toContain('Solicitado');
+    expect(q('[data-testid="exp-estado"]')!.textContent).toContain('Pendiente');
     // RULE-027: el formulario quedó en el expediente
     const reqId = TestBed.inject(RequerimientoService).lista()[0].id;
     const exp = (await import('../../services/expediente.service')).ExpedienteService;

@@ -36,7 +36,7 @@ describe('ComparativoTabComponent (revisión de la oferta, D-011)', () => {
     const cot = TestBed.inject(CotizacionService), flujo = TestBed.inject(AprobacionFlujoService);
     id = reqs.crear(datos).id; reqs.enviar(id);
     await firmarTodas(id);
-    u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    u.cambiar('compras');
     verificar(id);
     await cot.enviarRfq(id, [1, 2]);
     await cot.registrarOferta(id, oferta(1, 120));

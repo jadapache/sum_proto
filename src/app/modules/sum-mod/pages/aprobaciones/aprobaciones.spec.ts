@@ -66,26 +66,30 @@ describe('Aprobaciones (TASK-011, UI-L-05, D-014)', () => {
   it('la cadena respeta el orden: cada rol solo ve lo que espera su firma', async () => {
     u.cambiar('jefe');
     expect(filas(montar(AprobacionesSolicitudComponent))).toBe(0); // aún firma el Especialista
-    for (const [usr, nivel] of [['especialista', 2], ['jefe', 3], ['gerencia', 4]] as const) {
+    for (const [usr, nivel] of [['especialista', 2], ['jefe', 3]] as const) {
       u.cambiar(usr);
       const f = montar(AprobacionesSolicitudComponent);
       expect(filas(f), usr).toBe(1);
       await firmar(f);
       expect(reqs.obtener(id).nivelAprobacionActual, usr).toBe(nivel);
     }
-    u.cambiar('calidad');
+    u.cambiar('gerencia');
     const f = montar(AprobacionesSolicitudComponent);
     await firmar(f);
     expect(reqs.obtener(id)).toMatchObject({ etapa: 'APROBADO', estado: 'APROBADO' });
   });
 
-  it('D-011: en las firmas de solicitudes no hay Rechazar ni Devolver, solo Aprobar', () => {
+  it('WI-030: quien puede firmar ve Aprobar y Rechazar; el rechazo exige observación', async () => {
     u.cambiar('especialista');
     const f = montar(AprobacionesSolicitudComponent);
     click(f, '[data-testid="fila-pendiente"]');
     expect(q(f, '[data-testid="btn-aprobar"]')).toBeTruthy();
-    expect(q(f, '[data-testid="btn-rechazar"]')).toBeNull();
-    expect(q(f, '[data-testid="btn-devolver"]')).toBeNull();
+    expect(q(f, '[data-testid="btn-rechazar"]')).toBeTruthy();
+    click(f, '[data-testid="btn-rechazar"]');
+    click(f, '[data-testid="modal-confirmar"]');
+    await settle(f);
+    expect(q(f, '[data-testid="modal-error"]')!.textContent).toContain('observación es obligatoria');
+    expect(reqs.obtener(id).etapa).toBe('PENDIENTE_APROBACION');
   });
 
   it('cancelar el modal no cambia nada', () => {
@@ -99,7 +103,7 @@ describe('Aprobaciones (TASK-011, UI-L-05, D-014)', () => {
   });
 
   it('TEST-008: los roles que no firman ven solo lectura, sin botones de decisión', () => {
-    for (const usr of ['solicitante', 'compras', 'junior', 'coordinacion']) {
+    for (const usr of ['solicitante', 'compras', 'coordinacion']) {
       u.cambiar(usr);
       const f = montar(AprobacionesSolicitudComponent);
       expect(q(f, '[data-testid="aviso-rol"]'), usr).toBeTruthy();
@@ -158,30 +162,35 @@ describe('Aprobaciones (TASK-011, UI-L-05, D-014)', () => {
     expect(q(f, '[data-testid="marcar-todas"]')).toBeNull();
   });
 
-  it('Gerencia: pestañas Solicitudes y Sobrecosto', () => {
+  it('ya no existe la pestaña Sobrecosto: Gerencia solo ve las solicitudes pendientes de firma', () => {
     u.cambiar('gerencia');
     const f = montar(AprobacionesSolicitudComponent);
-    expect(q(f, '[data-testid="tab-sobrecosto"]')).toBeTruthy();
+    expect(q(f, '[data-testid="tab-sobrecosto"]')).toBeNull();
   });
 
-  it('TEST-019 (UI): Gerencia rechaza el sobrecosto desde la pestaña y vuelve a EN_COMPARATIVO', async () => {
-    for (const n of [1, 2, 3, 4]) reqs.aplicar(id, 'aprobar', { nivelActual: n, nivelesActivos: [1, 2, 3, 4] });
-    reqs.aplicar(id, 'verificar', { verificadoCompras: true, verificadoCoordinacion: true, tipoCompraId: 1 });
-    reqs.aplicar(id, 'enviarRFQ', { rfqValida: true, tipoCompraId: 1 });
-    reqs.aplicar(id, 'cerrarRecepcionOfertas', { cantidadOfertas: 2, esInsumoNuevo: false });
-    reqs.aplicar(id, 'solicitarSobrecosto', { seleccionEsMenorValor: false, justificacion: 'Calidad' }, undefined, { justificacion: 'Calidad superior' });
-    u.cambiar('gerencia');
+  it('el Especialista rechaza con observación: queda Devuelto y sale de la bandeja', async () => {
+    u.cambiar('especialista');
     const f = montar(AprobacionesSolicitudComponent);
-    click(f, '[data-testid="tab-sobrecosto"]');
-    expect(filas(f)).toBe(1);
     click(f, '[data-testid="fila-pendiente"]');
-    expect(q(f, '[data-testid="just-sobrecosto"]')!.textContent).toContain('Calidad superior');
-    expect(q(f, '[data-testid="btn-devolver"]')).toBeNull();
     click(f, '[data-testid="btn-rechazar"]');
     const ta = q(f, '[data-testid="modal-observacion"]') as HTMLTextAreaElement;
-    ta.value = 'Excede'; ta.dispatchEvent(new Event('input')); f.detectChanges();
+    ta.value = 'Falta la especificación'; ta.dispatchEvent(new Event('input')); f.detectChanges();
     click(f, '[data-testid="modal-confirmar"]');
     await settle(f);
-    expect(reqs.obtener(id).etapa).toBe('EN_COMPARATIVO');
+    expect(reqs.obtener(id)).toMatchObject({ etapa: 'DEVUELTO', estado: 'DEVUELTO' });
+    expect(filas(f)).toBe(0);
+  });
+
+  it('Gerencia rechaza con observación: queda Rechazado', async () => {
+    for (const n of [1, 2]) reqs.aplicar(id, 'aprobar', { nivelActual: n, nivelesActivos: [1, 2, 3] });
+    u.cambiar('gerencia');
+    const f = montar(AprobacionesSolicitudComponent);
+    click(f, '[data-testid="fila-pendiente"]');
+    click(f, '[data-testid="btn-rechazar"]');
+    const ta = q(f, '[data-testid="modal-observacion"]') as HTMLTextAreaElement;
+    ta.value = 'No presupuestado'; ta.dispatchEvent(new Event('input')); f.detectChanges();
+    click(f, '[data-testid="modal-confirmar"]');
+    await settle(f);
+    expect(reqs.obtener(id)).toMatchObject({ etapa: 'RECHAZADO', estado: 'RECHAZADO' });
   });
 });

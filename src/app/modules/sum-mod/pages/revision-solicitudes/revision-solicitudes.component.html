@@ -11,7 +11,7 @@
       <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
     }
     @if (!puedeValidar()) {
-      <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: validan el Auxiliar o Profesional Junior de Compras y la Coord. de Planeación e Insumos Médicos.</div>
+      <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: validan el Auxiliar de Compras y la Coord. de Planeación e Insumos Médicos.</div>
     }
     <app-filtros-lista [vista]="vista" [tipos]="tiposProducto" />
     <app-tarjeta-resultados titulo="Solicitudes por verificar" pista="Selecciona una para validar" vacio="No hay solicitudes en revisión." vacioTestid="sin-revision"

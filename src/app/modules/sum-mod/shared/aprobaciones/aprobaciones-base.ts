@@ -3,7 +3,6 @@ import { ACTOR_NOMBRE } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { AccionAprobacion, AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
 import { AprobacionService } from '../../services/aprobacion.service';
-import { ComparativoService } from '../../services/comparativo.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { VistaLista } from '../lista/vista-lista';
 import { ExpedienteService } from '../../services/expediente.service';
@@ -29,7 +28,6 @@ export interface FilaAprobacion {
 interface ModalAccion {
   accion: AccionAprobacion;
   id: string;
-  sobrecosto: boolean;
   /** Aprobación masiva: ids de las solicitudes marcadas. */
   ids?: string[];
 }
@@ -38,7 +36,7 @@ const VERBO: Record<AccionAprobacion, string> = { APROBAR: 'Aprobar', RECHAZAR: 
 
 /**
  * UI-L-05 Bandeja de aprobaciones. Las variantes por menú (A23) son subclases delgadas que solo
- * fijan `nivel`, título y migas (el outlet del shell no pasa inputs).
+ * fijan `nivel`, título y migas (el outlet del shell no pasa inputs). WI-030: tres firmas y rechazo con observación; sin sobrecosto.
  */
 @Directive()
 export abstract class AprobacionesBase {
@@ -54,7 +52,6 @@ export abstract class AprobacionesBase {
   private readonly catalogo = inject(CatalogoService);
   private readonly inventario = inject(InventarioService);
   private readonly traza = inject(TrazabilidadService);
-  private readonly comparativo = inject(ComparativoService);
   readonly usuarios = inject(UsuarioService);
   readonly ctx = inject(RequerimientoContextService);
 
@@ -65,7 +62,6 @@ export abstract class AprobacionesBase {
   abstract readonly titulo: string;
   abstract readonly breadcrumb: string;
 
-  readonly pestana = signal<'solicitudes' | 'sobrecosto'>('solicitudes');
   readonly seleccionId = signal<string | null>(null);
   readonly modal = signal<ModalAccion | null>(null);
   readonly observacion = signal('');
@@ -81,12 +77,9 @@ export abstract class AprobacionesBase {
       .map((n) => ACTOR_NOMBRE[n.rol as keyof typeof ACTOR_NOMBRE] ?? n.rol).join(', ')
   );
   readonly puedeFirmar = computed(() => this.nivel !== null);
-  /** Gerencia también atiende la pestaña Sobrecosto; el resto la ve en solo lectura. */
-  readonly tieneSobrecosto = computed(() => true);
 
   readonly pendientes = computed<FilaAprobacion[]>(() => this.filas(this.flujo.pendientes(this.nivel)));
-  readonly sobrecostos = computed<FilaAprobacion[]>(() => this.filas(this.flujo.pendientesSobrecosto()));
-  readonly lista = computed(() => (this.pestana() === 'sobrecosto' ? this.sobrecostos() : this.pendientes()));
+  readonly lista = this.pendientes;
   /** Filtros y paginación de la lista (patrón de appqas). */
   readonly vista = new VistaLista(() => this.lista());
   /** Marcadas que siguen visibles en la lista actual. */
@@ -99,20 +92,6 @@ export abstract class AprobacionesBase {
     return v.length > 0 && v.every((f) => this.marcadas().includes(f.req.id));
   });
   readonly seleccionada = computed(() => this.lista().find((f) => f.req.id === this.seleccionId()) ?? null);
-  readonly justificacionSobrecosto = computed(() => {
-    const id = this.seleccionId();
-    if (!id) return null;
-    const e = this.traza.eventos().filter((x) => x.requerimientoId === id && x.evento === 'solicitarSobrecosto').at(-1);
-    return (e?.detalle?.['justificacion'] as string | undefined) ?? null;
-  });
-  /** Comparativo real del requerimiento seleccionado (WI-004): ofertas y la selección de Compras. */
-  readonly detalleComparativo = computed(() => {
-    const id = this.seleccionId();
-    if (!id || this.pestana() !== 'sobrecosto') return null;
-    this.comparativo.selecciones();
-    const filas = this.comparativo.filas(id);
-    return filas.length ? { filas, seleccion: this.comparativo.seleccionDe(id) ?? null } : null;
-  });
   readonly historial = computed(() => {
     const id = this.seleccionId();
     return id ? this.flujo.registros().filter((a) => a.requerimientoId === id) : [];
@@ -131,16 +110,7 @@ export abstract class AprobacionesBase {
       }));
   }
 
-  /** Pestaña Sobrecosto: solo Gerencia decide (RULE-012). */
-  readonly puedeDecidirSobrecosto = computed(() => this.usuarios.actor() === 'ACT-04');
-  readonly puedeActuar = computed(() => (this.pestana() === 'sobrecosto' ? this.puedeDecidirSobrecosto() : this.puedeFirmar()));
-
-  setPestana(p: 'solicitudes' | 'sobrecosto'): void {
-    this.pestana.set(p);
-    this.seleccionId.set(null);
-    this.marcadas.set([]);
-    this.mensaje.set(null);
-  }
+  readonly puedeActuar = computed(() => this.puedeFirmar());
 
   alternarMarca(id: string): void {
     this.marcadas.update((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
@@ -157,7 +127,7 @@ export abstract class AprobacionesBase {
     if (!ids.length || !this.puedeActuar()) return;
     this.observacion.set('');
     this.mensaje.set(null);
-    this.modal.set({ accion: 'APROBAR', id: ids[0], ids, sobrecosto: this.pestana() === 'sobrecosto' });
+    this.modal.set({ accion: 'APROBAR', id: ids[0], ids });
   }
 
   cerrarDetalle(): void {
@@ -178,7 +148,7 @@ export abstract class AprobacionesBase {
     if (!id) return;
     this.observacion.set('');
     this.mensaje.set(null);
-    this.modal.set({ accion, id, sobrecosto: this.pestana() === 'sobrecosto' });
+    this.modal.set({ accion, id });
   }
 
   cerrarModal(): void {
@@ -203,20 +173,18 @@ export abstract class AprobacionesBase {
     const m = this.modal();
     if (!m) return;
     if (this.observacionObligatoria && !this.observacion().trim()) {
-      this.mensaje.set({ tipo: 'error', texto: 'La observación es obligatoria para rechazar el sobrecosto.' });
+      this.mensaje.set({ tipo: 'error', texto: 'La observación es obligatoria para rechazar.' });
       return;
     }
     this.procesando.set(true);
     if (m.ids) {
-      await this.aprobarMasivo(m.ids, m.sobrecosto);
+      await this.aprobarMasivo(m.ids);
       this.procesando.set(false);
       return;
     }
     try {
       const num = this.reqs.obtener(m.id).numero;
-      const r = m.sobrecosto
-        ? await this.flujo.decidirSobrecosto(m.id, m.accion as 'APROBAR' | 'RECHAZAR', this.observacion())
-        : await this.flujo.decidir(m.id, this.nivel ?? 0, 'APROBAR', this.observacion());
+      const r = await this.flujo.decidir(m.id, this.nivel ?? 0, m.accion, this.observacion());
       this.mensaje.set({ tipo: 'ok', texto: `${num}: ${VERBO[m.accion]} registrado. Estado: ${etiquetaEstado(r.estado, !!r.cancelacion)}.` });
       this.seleccionId.set(null);
       this.modal.set(null);
@@ -233,14 +201,13 @@ export abstract class AprobacionesBase {
   }
 
   /** Aprueba una por una; cada firma se revalida en el servicio. Informa aprobadas y las que fallaron. */
-  private async aprobarMasivo(ids: string[], sobrecosto: boolean): Promise<void> {
+  private async aprobarMasivo(ids: string[]): Promise<void> {
     const obs = this.observacion();
     let ok = 0;
     const fallos: string[] = [];
     for (const id of ids) {
       try {
-        if (sobrecosto) await this.flujo.decidirSobrecosto(id, 'APROBAR', obs);
-        else await this.flujo.decidir(id, this.nivel ?? 0, 'APROBAR', obs);
+        await this.flujo.decidir(id, this.nivel ?? 0, 'APROBAR', obs);
         ok++;
       } catch (e) {
         if (!(e instanceof ServicioError)) throw e;

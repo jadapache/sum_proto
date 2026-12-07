@@ -3,11 +3,11 @@ import { ETAPAS } from '../models/enums';
 import { ESTADOS_FLUJO, ESTADO_FLUJO_ETIQUETA, estaCerrada } from './flujo-compras';
 import { EstadoAnterior, estadoDeEtapa, estadoFlujoDe, etiquetaEstado, migrarEstado } from './migracion-estados';
 
-describe('flujo de compras: siete estados (D-014)', () => {
-  it('define exactamente los siete estados, sin Devuelta ni Rechazada', () => {
-    expect([...ESTADOS_FLUJO]).toEqual(['SOLICITADO', 'APROBADO', 'VERIFICADO', 'COTIZADO', 'PRODUCTO_CREADO', 'ORDEN_COMPRA', 'RECIBIDO']);
+describe('flujo de compras: nueve estados (WI-030)', () => {
+  it('define exactamente los nueve estados, sin Producto Creado', () => {
+    expect([...ESTADOS_FLUJO]).toEqual(['PENDIENTE', 'DEVUELTO', 'RECHAZADO', 'APROBADO', 'ATENDIDO_SIN_COMPRA', 'VERIFICADO', 'COTIZADO', 'ORDEN_COMPRA', 'CERRADO']);
     expect(ESTADOS_FLUJO.map((e) => ESTADO_FLUJO_ETIQUETA[e])).toEqual([
-      'Solicitado', 'Aprobado', 'Verificado', 'Cotizado', 'Producto Creado', 'Orden de Compra', 'Recibido'
+      'Pendiente', 'Devuelto', 'Rechazado', 'Aprobado', 'Atendido sin compra', 'Verificado', 'Cotizado', 'Orden de Compra', 'Cerrado'
     ]);
   });
 
@@ -16,17 +16,23 @@ describe('flujo de compras: siete estados (D-014)', () => {
   });
 
   it('agrupa las etapas por estado', () => {
-    expect(['BORRADOR', 'ENVIADO', 'PENDIENTE_APROBACION'].map((e) => estadoDeEtapa(e as never))).toEqual(['SOLICITADO', 'SOLICITADO', 'SOLICITADO']);
+    expect(['BORRADOR', 'ENVIADO', 'PENDIENTE_APROBACION'].map((e) => estadoDeEtapa(e as never))).toEqual(['PENDIENTE', 'PENDIENTE', 'PENDIENTE']);
+    expect(estadoDeEtapa('DEVUELTO')).toBe('DEVUELTO');
+    expect(estadoDeEtapa('RECHAZADO')).toBe('RECHAZADO');
     expect(estadoDeEtapa('APROBADO')).toBe('APROBADO');
+    expect(estadoDeEtapa('ATENDIDO')).toBe('ATENDIDO_SIN_COMPRA');
     expect(estadoDeEtapa('VERIFICADO')).toBe('VERIFICADO');
-    expect(['EN_COTIZACION', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO'].every((e) => estadoDeEtapa(e as never) === 'COTIZADO')).toBe(true);
-    expect(estadoDeEtapa('EN_CATALOGACION')).toBe('PRODUCTO_CREADO');
-    expect(['EN_ORDEN_COMPRA', 'OC_EMITIDA', 'OC_ENVIADA', 'ERROR_ENVIO', 'RECEPCION_PARCIAL'].every((e) => estadoDeEtapa(e as never) === 'ORDEN_COMPRA')).toBe(true);
-    expect(['ATENDIDO', 'CERRADO'].every((e) => estadoDeEtapa(e as never) === 'RECIBIDO')).toBe(true);
+    // La creación del código es interna: el requerimiento sigue en Cotizado hasta emitir la OC.
+    expect(['EN_COTIZACION', 'EN_COMPARATIVO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'].every((e) => estadoDeEtapa(e as never) === 'COTIZADO')).toBe(true);
+    expect(['OC_EMITIDA', 'OC_ENVIADA', 'ERROR_ENVIO', 'RECEPCION_PARCIAL'].every((e) => estadoDeEtapa(e as never) === 'ORDEN_COMPRA')).toBe(true);
+    expect(estadoDeEtapa('CERRADO')).toBe('CERRADO');
   });
 
-  it('Recibido o una marca de cancelación cierran la solicitud', () => {
-    expect(estaCerrada('RECIBIDO', false)).toBe(true);
+  it('Cerrado, Atendido sin compra, Rechazado o una marca de cancelación cierran la solicitud', () => {
+    expect(estaCerrada('CERRADO', false)).toBe(true);
+    expect(estaCerrada('ATENDIDO_SIN_COMPRA', false)).toBe(true);
+    expect(estaCerrada('RECHAZADO', false)).toBe(true);
+    expect(estaCerrada('DEVUELTO', false)).toBe(false);
     expect(estaCerrada('COTIZADO', true)).toBe(true);
     expect(estaCerrada('COTIZADO', false)).toBe(false);
   });
@@ -44,22 +50,23 @@ describe('migración de los 20 estados anteriores', () => {
     'EN_ORDEN_COMPRA', 'OC_EMITIDA', 'OC_ENVIADA', 'ERROR_ENVIO', 'RECEPCION_PARCIAL', 'CERRADO', 'CANCELADO'
   ];
 
-  it('todo estado anterior tiene equivalente entre los siete', () => {
+  it('todo estado anterior tiene equivalente entre los nueve', () => {
     for (const a of anteriores) expect(ESTADOS_FLUJO).toContain(estadoFlujoDe(a));
   });
 
   it('agrupa por etapa del flujo', () => {
-    expect(estadoFlujoDe('BORRADOR')).toBe('SOLICITADO');
-    expect(estadoFlujoDe('PENDIENTE_APROBACION')).toBe('SOLICITADO');
+    expect(estadoFlujoDe('BORRADOR')).toBe('PENDIENTE');
+    expect(estadoFlujoDe('PENDIENTE_APROBACION')).toBe('PENDIENTE');
     expect(estadoFlujoDe('APROBADO')).toBe('APROBADO');
     expect(estadoFlujoDe('EN_COMPARATIVO')).toBe('COTIZADO');
-    expect(estadoFlujoDe('EN_CATALOGACION')).toBe('PRODUCTO_CREADO');
+    expect(estadoFlujoDe('PENDIENTE_APROB_SOBRECOSTO')).toBe('COTIZADO');
+    expect(estadoFlujoDe('EN_CATALOGACION')).toBe('COTIZADO');
     expect(estadoFlujoDe('OC_ENVIADA')).toBe('ORDEN_COMPRA');
-    expect(estadoFlujoDe('CERRADO')).toBe('RECIBIDO');
+    expect(estadoFlujoDe('CERRADO')).toBe('CERRADO');
   });
 
   it('rechazadas y canceladas pasan a marca de cancelación sobre el último estado', () => {
-    expect(migrarEstado('RECHAZADO')).toMatchObject({ estado: 'SOLICITADO', cancelada: true });
+    expect(migrarEstado('RECHAZADO')).toMatchObject({ estado: 'PENDIENTE', cancelada: true });
     expect(migrarEstado('CANCELADO', 'EN_COMPARATIVO')).toMatchObject({ estado: 'COTIZADO', etapa: 'EN_COMPARATIVO', cancelada: true });
   });
 });

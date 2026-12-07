@@ -25,7 +25,6 @@ export interface GuiaEtapa {
 }
 
 export interface ContextoGuia {
-  tipoCompraId: number | null;
   nivelAprobacionActual: number | null;
   cancelada?: boolean;
 }
@@ -52,31 +51,31 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
   if (ctx.cancelada) return g('La solicitud fue cancelada por el Servicio; no tiene más etapas.', 'Cancelada', null, true);
 
   switch (estado) {
+    case 'DEVUELTO':
+      return g('El requerimiento fue devuelto con observaciones: corrígelo y reenvíalo.', 'Corrección y reenvío', { ruta: `${SUM} › Insumos › Requerimientos` });
+    case 'RECHAZADO':
+      return g('Gerencia rechazó el requerimiento; se cerró con el motivo registrado.', 'Rechazado', null, true);
     case 'BORRADOR':
       return g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${REQ} › Crear solicitud` });
     case 'ENVIADO':
       return g('El sistema está registrando la solicitud; pasará solo a firmas.', 'Evaluación de existencia', null);
     case 'PENDIENTE_APROBACION': {
       const n = ctx.nivelAprobacionActual;
-      const firmante = n === 2 ? 'el Jefe del Servicio' : n === 3 ? 'Gerencia' : n === 4 ? 'el Analista Junior de Calidad' : 'el Especialista';
-      return g(`Espera la firma de ${firmante}.`, `Firma (nivel ${n ?? 1} de 4)`, { ruta: `${SUM} › Aprobar solicitud` }, false, 'firma del');
+      const firmante = n === 2 ? 'el Jefe del Servicio' : n === 3 ? 'Gerencia' : 'el Especialista';
+      return g(`Espera la firma de ${firmante}.`, `Firma (nivel ${n ?? 1} de 3)`, { ruta: `${SUM} › Aprobar solicitud` }, false, 'firma del');
     }
     case 'APROBADO':
-      return ctx.tipoCompraId == null
-        ? g('Compras debe asignar el tipo de compra y, con la Coord. de Planeación, verificar la solicitud.', 'Tipo de compra', { ruta: `${REQ} › Tipo de Compra` })
-        : g('Compras y la Coord. de Planeación e Insumos Médicos deben verificar la solicitud (existencias y homólogo).', 'Verificación', { ruta: `${SUM} › Revisión de solicitudes` });
+      return g('Planeación valida por insumo: si hay homólogo o existencia que cubra, se atiende sin compra; si no, se decide cotizar.', 'Validación de Planeación', { ruta: `${SUM} › Insumos › Requerimientos` });
     case 'VERIFICADO':
-      return g('Verificada: Compras puede enviar la solicitud de cotización (RFQ) a los proveedores.', 'Envío de la RFQ', { ruta: `${SUM} › Cotizaciones`, pestana: 'RFQ' });
+      return g('Verificado: el Jefe de Compras asigna un auxiliar y este envía la solicitud de cotización (RFQ) a los proveedores.', 'Envío de la RFQ', { ruta: `${SUM} › Cotizaciones`, pestana: 'RFQ' });
     case 'EN_COTIZACION':
       return g('Registra las ofertas de los proveedores invitados y cierra la recepción.', 'Registro de ofertas', { ruta: `${SUM} › Cotizaciones`, pestana: 'Ofertas' });
     case 'EN_COMPARATIVO':
-      return g('Compara las ofertas y selecciona la adjudicada.', 'Comparativo y adjudicación', { ruta: `${SUM} › Cotizaciones`, pestana: 'Comparativo' });
-    case 'PENDIENTE_APROB_SOBRECOSTO':
-      return g('Se seleccionó una oferta de mayor valor: Gerencia debe aprobar el sobrecosto.', 'Aprobación de sobrecosto', { ruta: `${SUM} › Aprobar solicitud`, pestana: 'Sobrecosto' });
+      return g('Compara las ofertas y selecciona la adjudicada (justificación si no es la de menor valor).', 'Comparativo y adjudicación', { ruta: `${SUM} › Cotizaciones`, pestana: 'Comparativo' });
     case 'ADJUDICADO':
       return g('Adjudicado: continúa para crear el código (insumo nuevo) o asociar el proveedor.', 'Catalogación o asociación de proveedor', { ruta: `${SUM} › Actualiza productos` });
     case 'EN_CATALOGACION':
-      return g('El Auxiliar de Compras debe crear el código del insumo.', 'Creación del código', { ruta: `${SUM} › Actualiza productos` });
+      return g('Tablas Básicas debe crear y activar el código del insumo.', 'Creación del código', { ruta: `${SUM} › Actualiza productos` });
     case 'EN_ORDEN_COMPRA':
       return g('Compras debe preparar y emitir la orden de compra.', 'Emisión de la OC', { ruta: `${SUM} › Orden de compra` });
     case 'OC_EMITIDA':

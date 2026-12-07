@@ -57,8 +57,6 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
 
   it('sin tipo de compra → TIPO_COMPRA_REQUERIDO; sin proveedores → VALIDACION (TEST-010)', async () => {
     const id = await aprobado(1003);
-    expect(await code(() => cot.enviarRfq(id, [1]))).toBe('TIPO_COMPRA_REQUERIDO');
-    reqs.asignarTipoCompra(id, 2);
     expect(await code(() => cot.enviarRfq(id, [1]))).toBe('ESTADO_INVALIDO'); // falta verificar la solicitud
     verificar(id);
     expect(await code(() => cot.enviarRfq(id, []))).toBe('VALIDACION');
@@ -75,14 +73,12 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
 
   it('solo Compras envía la RFQ', async () => {
     const id = await aprobado(1003);
-    reqs.asignarTipoCompra(id, 2);
     u.cambiar('solicitante');
     expect(await code(() => cot.enviarRfq(id, [1]))).toBe('ROL_NO_AUTORIZADO');
   });
 
   it('envía RFQ: EN_COTIZACION, outbox, documento RFQ en expediente y bitácora', async () => {
     const id = await aprobado(1003);
-    reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [1, 2]);
     expect(reqs.obtener(id).etapa).toBe('EN_COTIZACION');
@@ -93,7 +89,6 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
 
   it('oferta de proveedor no invitado → PROVEEDOR_NO_INVITADO; invitada queda en expediente', async () => {
     const id = await aprobado(1003);
-    reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [1]);
     expect(await code(() => cot.registrarOferta(id, oferta(2)))).toBe('PROVEEDOR_NO_INVITADO');
@@ -105,7 +100,6 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
 
   it('cerrar sin ofertas → SIN_OFERTAS; con ofertas e insumo existente → EN_COMPARATIVO (TR-12)', async () => {
     const id = await aprobado(1003);
-    reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [1]);
     expect(await code(() => cot.cerrarOfertas(id))).toBe('SIN_OFERTAS');
@@ -116,7 +110,6 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
 
   it('insumo nuevo también pasa directo a EN_COMPARATIVO: ya no hay validación técnica', async () => {
     const id = await aprobado(null);
-    reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [1]);
     await cot.registrarOferta(id, oferta(1));
