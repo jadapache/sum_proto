@@ -108,12 +108,32 @@ Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orde
 | WI-021 | Modelo: siete estados, cadena de cuatro firmas (Especialista, Jefe del Servicio, Gerencia, Analista Junior de Calidad), etapa Verificado y migración |
 | WI-022 | Solicitud multi-ítem: grid de insumos solicitados (formato R-DCS 101-01) |
 | WI-023 | Quitar la pestaña y la etapa «Validación técnica» del flujo de cotización (los soportes sanitarios se conservan al crear el código) |
-| WI-024 | Multi-ítem aguas abajo: RFQ, ofertas, OC, recepción y catalogación por línea |
+| WI-024 | Multi-ítem aguas abajo: RFQ, ofertas, OC, recepción y catalogación por línea (absorbido por WI-038 y WI-040, RM-014) |
 | WI-025 | Selector de proveedores con búsqueda en RFQ y autofiltro en Ofertas |
 | WI-026 | Bandejas: ajuste de opciones del menú, columna de prioridad, orden por encabezado y filtro por tipo de producto |
 | WI-027 | Confirmación en el sistema: se elimina la confirmación por WhatsApp, aviso manual por correo al solicitante y contactos del Jefe del Servicio y del solicitante en Crear solicitud |
-| WI-028 | Expediente con etapas y badge de estado siempre visibles |
-| WI-029 | Formularios sin desplazamientos |
+| WI-028 | Expediente con etapas y badge de estado siempre visibles (absorbido por WI-035, RM-014) |
+| WI-029 | Formularios sin desplazamientos (reservado; absorbido por el rediseño de RM-014) |
+
+## RM-014: Rediseño de Suministros (D-015)
+
+Nueve estados, tres firmas y nuevas pantallas según los tableros de `knowledge/delivery/ui-rediseno-suministros` y el plan de implementación. Un WI a la vez, en este orden; el menú «Insumos» (WI-036) se hace después del bloque Requerimientos para no dejar pantallas transitorias.
+
+| WI | Alcance |
+|---|---|
+| WI-030 | Modelo: nueve estados, tres firmas, roles nuevos (Jefe de Compras, Tablas Básicas), sin tipo de compra ni sobrecosto, ID numérico |
+| WI-031 | Componentes compartidos de grilla: selección múltiple, orden por encabezado, acción por fila, chip de estado, tiempo en etapa, paginación |
+| WI-032 | Requerimientos › Consultar |
+| WI-033 | Pestaña «Requerimiento» (crear/editar) y modal «Listado de atenciones» |
+| WI-034 | Aprobación en lote, modal de firma y rechazo |
+| WI-035 | Expediente (panel lateral) con validación de Planeación |
+| WI-036 | Menú y registro de pantallas: sección «Insumos» |
+| WI-037 | Asignación del Jefe de Compras |
+| WI-038 | Cotizaciones: lista y espacio por requerimiento |
+| WI-039 | Solicitudes de código (Tablas Básicas) |
+| WI-040 | Orden de compra asistida y duplicidad bloqueante |
+| WI-041 | Recepción en bodega y cierre |
+| WI-042 | Cierre: datos demo, guion, verificación visual y documentación |
 
 ## Dependencias entre candidatos
 014A → 014B → 014C → 015 → 016A → 016B → 017 → 018 → 020; 019 depende de las pantallas 007–018; 021 independiente.

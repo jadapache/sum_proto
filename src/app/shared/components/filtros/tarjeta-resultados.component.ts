@@ -36,6 +36,12 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input,
         <div class="tr-pie__nav">
           <button type="button" class="tr-nav" data-testid="pag-anterior" aria-label="Página anterior"
             [disabled]="pagina() <= 1" (click)="pagina.set(pagina() - 1)">‹</button>
+          @if (numerada()) {
+            @for (p of numeros(); track $index) {
+              @if (p === 0) { <span class="tr-pie__elipsis">…</span> }
+              @else { <button type="button" class="tr-nav tr-num" [class.tr-num--activa]="p === pagina()" [attr.data-testid]="'pag-' + p" (click)="pagina.set(p)">{{ p }}</button> }
+            }
+          }
           <button type="button" class="tr-nav" data-testid="pag-siguiente" aria-label="Página siguiente"
             [disabled]="pagina() >= paginas()" (click)="pagina.set(pagina() + 1)">›</button>
           <span class="tr-pie__sep"></span>
@@ -61,6 +67,9 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input,
     .tr-pie__sep { width: 1px; height: 20px; background: #dee1e4; margin: 0 6px; }
     .tr-nav { width: 28px; height: 28px; border: 1px solid #dee1e4; border-radius: 8px; background: #fff; color: #24354e; cursor: pointer; font-size: 14px; line-height: 1; }
     .tr-nav:hover:not(:disabled) { background: #f4f5f7; }
+    .tr-num { width: auto; min-width: 28px; padding: 0 6px; }
+    .tr-num--activa { background: #226cb6; border-color: #226cb6; color: #fff; }
+    .tr-pie__elipsis { color: #5e5e5e; padding: 0 2px; }
     .tr-nav:disabled { opacity: 0.4; cursor: default; }
     .tr-select { height: 28px; padding: 0 8px; border: 1px solid #dee1e4; border-radius: 8px; background: #fff; font: inherit; font-size: 12px; color: #24354e; }
   `
@@ -73,11 +82,21 @@ export class TarjetaResultadosComponent {
   readonly vacio = input('No hay resultados para los filtros indicados.');
   /** data-testid del mensaje de vacío (cada pantalla conserva el suyo). */
   readonly vacioTestid = input('');
+  /** Paginación con números de página (1 2 3 … 5) en lugar de solo anterior/siguiente. */
+  readonly numerada = input(false);
   readonly total = input(0);
   readonly pagina = model(1);
   readonly porPagina = model(20);
 
   readonly paginas = computed(() => Math.max(1, Math.ceil(this.total() / this.porPagina())));
+  /** Números de página visibles; 0 representa los puntos suspensivos. */
+  readonly numeros = computed(() => {
+    const n = this.paginas(), p = this.pagina();
+    if (n <= 5) return Array.from({ length: n }, (_, i) => i + 1);
+    const base = new Set([1, n, p - 1, p, p + 1].filter((x) => x >= 1 && x <= n));
+    const orden = [...base].sort((a, b) => a - b);
+    return orden.flatMap((x, i) => (i > 0 && x - orden[i - 1] > 1 ? [0, x] : [x]));
+  });
   readonly desde = computed(() => (this.total() === 0 ? 0 : (this.pagina() - 1) * this.porPagina() + 1));
   readonly hasta = computed(() => Math.min(this.total(), this.pagina() * this.porPagina()));
 
