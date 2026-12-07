@@ -58,12 +58,24 @@ export interface Requerimiento {
   /** Insumos solicitados (grid del formato R-DCS 101-01); siempre al menos uno. */
   items: RequerimientoItem[];
   solicitanteUsuario: string;
+  /** Contacto del Jefe del Servicio y del solicitante (formato R-DCS 101-01); al integrar Usuarios se precarga de ahí. */
+  contactos?: ContactoServicio;
   fechaRegistro: string;
   fechaModifica: string;
   /** Obligatorio antes de enviar RFQ (RULE-030). */
   tipoCompraId: number | null;
   /** Nivel de firma vigente mientras el estado es PENDIENTE_APROBACION. */
   nivelAprobacionActual: number | null;
+}
+
+/** Datos de contacto del formato R-DCS 101-01: nombre, celular y correo del Jefe del Servicio y del solicitante. */
+export interface ContactoServicio {
+  jefeNombre: string;
+  jefeCelular: string;
+  jefeCorreo: string;
+  solicitanteNombre: string;
+  solicitanteCelular: string;
+  solicitanteCorreo: string;
 }
 
 export interface Aprobacion {

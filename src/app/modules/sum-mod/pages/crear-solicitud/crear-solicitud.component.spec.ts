@@ -52,6 +52,31 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(TestBed.inject(exp).documentosDe(reqId)[0].tipo).toBe('FORMULARIO_REQUERIMIENTO');
   });
 
+  it('contacto del formato R-DCS 101-01: Jefe del Servicio y solicitante precargados; se guardan en la requisición', async () => {
+    const v = (id: string) => (q(`[data-testid="${id}"]`) as HTMLInputElement).value;
+    expect(v('contacto-jefe-nombre')).toBe('Julio Florez');
+    expect(v('contacto-jefe-celular')).toBe('3134231122');
+    expect(v('contacto-jefe-correo')).toBe('julioflorez@fcv.org');
+    expect(v('contacto-sol-nombre')).toBe('Julio Florez');
+    expect(v('contacto-sol-correo')).toBe('julioflorez@fcv.org');
+    expect(q('[data-testid="contacto-jefe-firma"]')).toBeNull(); // la firma del Jefe no se incluye por ahora
+    const mail = q('[data-testid="contacto-sol-correo"]') as HTMLInputElement;
+    mail.value = 'solicitante@fcv.org'; mail.dispatchEvent(new Event('input')); f.detectChanges();
+    llenar(1001, 2);
+    await c.enviar();
+    const r = TestBed.inject(RequerimientoService).lista()[0];
+    expect(r.contactos).toMatchObject({ jefeNombre: 'Julio Florez', solicitanteCorreo: 'solicitante@fcv.org' });
+  });
+
+  it('un correo de contacto con formato inválido no deja enviar', async () => {
+    llenar(1001, 2);
+    const mail = q('[data-testid="contacto-sol-correo"]') as HTMLInputElement;
+    mail.value = 'no-es-un-correo'; mail.dispatchEvent(new Event('input')); f.detectChanges();
+    await c.enviar(); f.detectChanges();
+    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
+  });
+
   it('TEST-002: enviar sin justificación → error, marca el campo y no crea estado ENVIADO', async () => {
     llenar(1001, 10);
     c.set({ justificacion: '' });

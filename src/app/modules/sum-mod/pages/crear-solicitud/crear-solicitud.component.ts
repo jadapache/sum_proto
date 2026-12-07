@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
 import { mencionaCirugia } from '../../domain/cirugia';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
-import { Requerimiento } from '../../models/requerimiento.model';
+import { ContactoServicio, Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { PRIORIDAD_POR_DEFECTO } from '../../data/seed.mock';
+import { CONTACTO_DEMO, PRIORIDAD_POR_DEFECTO } from '../../data/seed.mock';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
 import { DatosItem, DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
@@ -146,6 +146,10 @@ export class CrearSolicitudComponent {
 
   onNumero(campo: 'ubicacionId' | 'prioridadId', e: Event): void {
     this.set({ [campo]: Number((e.target as HTMLSelectElement).value) });
+  }
+
+  onContacto(campo: keyof ContactoServicio, e: Event): void {
+    this.set({ contactos: { ...(this.form().contactos ?? CONTACTO_DEMO), [campo]: (e.target as HTMLInputElement).value } });
   }
 
   onNumeroAtencion(e: Event): void {
@@ -349,6 +353,7 @@ export class CrearSolicitudComponent {
       tipoProducto: f.tipoProducto,
       numeroAtencion: this.esCirugia() ? f.numeroAtencion : null,
       justificacion: f.justificacion,
+      contactos: f.contactos,
       impactoClinico: this.catalogo.prioridades().find((p) => p.id === f.prioridadId)?.impacto ?? 'MEDIO',
       // Las filas vacías de la grilla no se envían; sin ninguna fila con datos se valida una vacía.
       items: (f.lineas.some((l) => this.tieneDatos(l)) ? f.lineas.filter((l) => this.tieneDatos(l)) : [lineaVacia()]).map(
@@ -397,6 +402,7 @@ export class CrearSolicitudComponent {
         ubicacionId: r.ubicacionId, prioridadId: r.prioridadId, solicitudPor: r.solicitudPor ?? 'NUEVO',
         tipoProducto: r.tipoProducto ?? 'INSUMO', numeroAtencion: r.atencion?.numero ?? '',
         justificacion: r.justificacion,
+        contactos: r.contactos ?? CONTACTO_DEMO,
         lineas: [...r.items.map(aLinea), lineaVacia()]
       });
       this.activa.set(0);
@@ -421,6 +427,7 @@ export class CrearSolicitudComponent {
     return {
       ubicacionId: this.usuarios?.actual().ubicacionId ?? 1,
       prioridadId: PRIORIDAD_POR_DEFECTO, solicitudPor: 'NUEVO', tipoProducto: 'INSUMO', numeroAtencion: '', justificacion: '',
+      contactos: { ...CONTACTO_DEMO },
       lineas: [lineaVacia()]
     };
   }

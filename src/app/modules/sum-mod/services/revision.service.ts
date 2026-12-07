@@ -24,14 +24,6 @@ export interface ValidacionRevision {
   linea?: number;
 }
 
-/** Confirmación del servicio solicitante: puede llegar por WhatsApp, se registra con nota (D-011). */
-export interface ConfirmacionServicio {
-  medio: 'WHATSAPP' | 'CORREO' | 'TELEFONO';
-  nota: string;
-  usuario: string;
-  fecha: string;
-}
-
 export interface EstadoValidacion {
   compras: ValidacionRevision | null;
   coordinacion: ValidacionRevision | null;
@@ -41,7 +33,6 @@ export interface EstadoValidacion {
 export interface RevisionRegistro {
   requerimientoId: string;
   validaciones: ValidacionRevision[];
-  confirmacionServicio: ConfirmacionServicio | null;
 }
 
 export type CaminoRevision = 'EXISTENCIA' | 'HOMOLOGO' | 'COTIZACION';
@@ -51,8 +42,7 @@ const LADO_COMPRAS: readonly ActorId[] = ['ACT-05', 'ACT-10'];
 const COORDINACION: ActorId = 'ACT-11';
 
 /**
- * Aprobado → Verificado (D-014): Compras valida existencias con la Coord. de Planeación e Insumos Médicos, confirma con el
- * servicio y decide la salida: existencias (Recibido), homólogo (Enviado) o cotización.
+ * Aprobado → Verificado (D-014): Compras valida existencias con la Coord. de Planeación e Insumos Médicos y decide la salida: existencias (Recibido), homólogo (Enviado) o cotización.
  */
 @Injectable({ providedIn: 'root' })
 export class RevisionService {
@@ -67,7 +57,7 @@ export class RevisionService {
   }
 
   registroDe(id: string): RevisionRegistro {
-    return this._registros().find((x) => x.requerimientoId === id) ?? { requerimientoId: id, validaciones: [], confirmacionServicio: null };
+    return this._registros().find((x) => x.requerimientoId === id) ?? { requerimientoId: id, validaciones: [] };
   }
 
   /** Última validación del tipo de cada lado (Compras y Coordinación) para una línea; sin línea, la última de cualquiera. */
@@ -104,17 +94,6 @@ export class RevisionService {
     return this.actualizar(id, (r) => ({ ...r, validaciones: [...r.validaciones, nuevo] }));
   }
 
-  /** Registra la confirmación del servicio (p. ej. por WhatsApp). La nota es obligatoria como evidencia. */
-  confirmarServicio(id: string, medio: ConfirmacionServicio['medio'], nota: string): RevisionRegistro {
-    this.exigirCompras();
-    this.exigirEnRevision(id);
-    if (!nota.trim()) {
-      throw new ServicioError('OBSERVACION_REQUERIDA', 'Registra la nota de la confirmación del servicio.');
-    }
-    const c: ConfirmacionServicio = { medio, nota: nota.trim(), usuario: this.usuarios.actual().usuario, fecha: new Date().toISOString() };
-    return this.actualizar(id, (r) => ({ ...r, confirmacionServicio: c }));
-  }
-
   /**
    * Cierra la revisión por una de las tres salidas. Existencias → Recibido; homólogo → Enviado (orden de compra);
    * cotización → Verificado (exige validación de Compras y de Coordinación, y el tipo de compra asignado).
@@ -149,20 +128,17 @@ export class RevisionService {
       throw new ServicioError('ESTADO_INVALIDO', 'La OC por homólogo de solicitudes con varios insumos se habilita en el WI-024.');
     }
     const tipo: TipoValidacion = camino;
-    const reg = this.registroDe(id);
     const aprobada = this.estado(id, tipo).aprobada;
     const evento = camino === 'EXISTENCIA' ? 'confirmarExistencia' : 'confirmarHomologo';
-    const nota = reg.confirmacionServicio?.nota ?? null;
     return this.reqs.aplicar(
       id,
       evento,
       {
         existenciaValidada: tipo === 'EXISTENCIA' && aprobada,
-        homologoValidado: tipo === 'HOMOLOGO' && aprobada,
-        servicioConfirmo: !!reg.confirmacionServicio
+        homologoValidado: tipo === 'HOMOLOGO' && aprobada
       },
       undefined,
-      { camino, confirmacionServicio: reg.confirmacionServicio ? { medio: reg.confirmacionServicio.medio, nota } : null }
+      { camino }
     );
   }
 

@@ -1,3 +1,4 @@
+import { ContactoServicio } from './requerimiento.model';
 import { FormaFacturacion, ModalidadConsumo, SolicitudPor, TipoProductoSolicitud } from './enums';
 
 /** Fila de la grilla de insumos solicitados (R-DCS 101-01), editable directamente en el formulario. */
@@ -34,6 +35,8 @@ export interface FormSolicitud {
   /** Número de la atención del paciente (solo si la justificación menciona una cirugía). */
   numeroAtencion: string;
   justificacion: string;
+  /** Contacto del Jefe del Servicio y del solicitante (precargado de prueba hasta integrar Usuarios). */
+  contactos: ContactoServicio;
   /** Filas de la grilla; siempre queda una fila vacía al final para seguir agregando. */
   lineas: LineaForm[];
 }

@@ -18,8 +18,8 @@ interface Caso {
 const casos: Caso[] = [
   { tr: 'TR-01', origen: 'BORRADOR', evento: 'enviar', ctx: { datosCompletos: true }, destino: 'ENVIADO' },
   { tr: 'TR-02', origen: 'BORRADOR', evento: 'cancelar', ctx: {}, destino: 'BORRADOR' },
-  { tr: 'TR-10b', origen: 'APROBADO', evento: 'confirmarExistencia', ctx: { existenciaValidada: true, servicioConfirmo: true }, destino: 'ATENDIDO' },
-  { tr: 'TR-10c', origen: 'APROBADO', evento: 'confirmarHomologo', ctx: { homologoValidado: true, servicioConfirmo: true }, destino: 'EN_ORDEN_COMPRA' },
+  { tr: 'TR-10b', origen: 'APROBADO', evento: 'confirmarExistencia', ctx: { existenciaValidada: true }, destino: 'ATENDIDO' },
+  { tr: 'TR-10c', origen: 'APROBADO', evento: 'confirmarHomologo', ctx: { homologoValidado: true }, destino: 'EN_ORDEN_COMPRA' },
   { tr: 'TR-02b', origen: 'PENDIENTE_APROBACION', evento: 'cancelar', ctx: { motivo: 'Ya no se requiere' }, destino: 'PENDIENTE_APROBACION' },
   { tr: 'TR-04', origen: 'ENVIADO', evento: 'stockEvaluado', ctx: { existencia: 3, cantidadSolicitada: 10 }, destino: 'PENDIENTE_APROBACION' },
   { tr: 'TR-06', origen: 'PENDIENTE_APROBACION', evento: 'aprobar', ctx: { nivelActual: 1, nivelesActivos: [1, 2] }, destino: 'PENDIENTE_APROBACION' },

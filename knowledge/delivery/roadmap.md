@@ -111,7 +111,7 @@ Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orde
 | WI-024 | Multi-ítem aguas abajo: RFQ, ofertas, OC, recepción y catalogación por línea |
 | WI-025 | Selector de proveedores con búsqueda en RFQ y autofiltro en Ofertas |
 | WI-026 | Bandejas: ajuste de opciones del menú, columna de prioridad, orden por encabezado y filtro por tipo de producto |
-| WI-027 | Homólogo en solicitudes pendientes (la aprobación masiva se entregó en WI-026) |
+| WI-027 | Confirmación en el sistema: se elimina la confirmación por WhatsApp, aviso manual por correo al solicitante y contactos del Jefe del Servicio y del solicitante en Crear solicitud |
 | WI-028 | Expediente con etapas y badge de estado siempre visibles |
 | WI-029 | Formularios sin desplazamientos |
 
