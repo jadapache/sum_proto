@@ -211,4 +211,84 @@ describe('Requerimientos › Consultar (WI-032)', () => {
     f.detectChanges();
     expect(q(f, '[data-testid="resultados-vacio"]')!.textContent).toContain('filtros');
   });
+
+  describe('firma y aprobación en lote (WI-034)', () => {
+    const escribir = (f: ComponentFixture<unknown>, sel: string, v: string) => {
+      const e = q(f, sel) as HTMLInputElement; e.value = v; e.dispatchEvent(new Event('input')); f.detectChanges();
+    };
+    const esperar = async (f: ComponentFixture<unknown>) => {
+      for (let i = 0; i < 100 && !q(f, '[data-testid="resultado-firma"]'); i++) { await new Promise((r) => setTimeout(r, 20)); f.detectChanges(); }
+    };
+    const filaDe = (f: ComponentFixture<unknown>, texto: string) => qa(f, '[data-testid="gr-fila"]').findIndex((e) => e.textContent!.includes(texto));
+
+    it('Aprobar por fila abre el modal con el requerimiento y el firmante en solo lectura', () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      click(f, '[data-testid="gr-accion"]', filaDe(f, 'Pendiente'));
+      expect(q(f, '[data-testid="firma-modal"]')).toBeTruthy();
+      expect(q(f, '[data-testid="firma-filas"]')!.textContent).toContain(reqs.obtener(ids.pendiente).numero);
+      expect((q(f, '[data-testid="firma-firmante"]') as HTMLInputElement).readOnly).toBe(true);
+      expect(abrirPantalla).not.toHaveBeenCalled();
+    });
+
+    it('sin contraseña no firma y marca el campo', () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      click(f, '[data-testid="gr-accion"]', filaDe(f, 'Pendiente'));
+      click(f, '[data-testid="firma-confirmar"]');
+      expect(q(f, '[data-testid="firma-error-contrasena"]')).toBeTruthy();
+      expect(reqs.obtener(ids.pendiente).nivelAprobacionActual).toBe(1);
+    });
+
+    it('Firmar y aprobar pasa el requerimiento al siguiente nivel', async () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      click(f, '[data-testid="gr-accion"]', filaDe(f, 'Pendiente'));
+      escribir(f, '[data-testid="firma-contrasena"]', 'x');
+      click(f, '[data-testid="firma-confirmar"]');
+      await esperar(f);
+      expect(q(f, '[data-testid="firma-modal"]')).toBeNull();
+      expect(reqs.obtener(ids.pendiente).nivelAprobacionActual).toBe(2);
+      expect(q(f, '[data-testid="resultado-firma"]')!.textContent).toContain('1 de 1 aprobadas');
+    });
+
+    it('con selección múltiple la barra informa y las acciones individuales quedan inhabilitadas', () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      click(f, '[data-testid="gr-seleccionar"]', filaDe(f, 'Pendiente'));
+      expect(q(f, '[data-testid="barra-masiva-texto"]')!.textContent).toContain('1 de');
+      expect(q(f, '[data-testid="aprobar-seleccionadas"]')).toBeTruthy();
+      expect((q(f, '[data-testid="gr-accion"]') as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('Rechazar seleccionadas exige observación y devuelve el requerimiento', async () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      click(f, '[data-testid="gr-seleccionar"]', filaDe(f, 'Pendiente'));
+      click(f, '[data-testid="rechazar-seleccionadas"]');
+      escribir(f, '[data-testid="firma-contrasena"]', 'x');
+      click(f, '[data-testid="firma-confirmar"]');
+      expect(q(f, '[data-testid="firma-error-observacion"]')).toBeTruthy();
+      expect(reqs.obtener(ids.pendiente).etapa).toBe('PENDIENTE_APROBACION');
+      escribir(f, '[data-testid="firma-observacion"]', 'Falta especificación');
+      click(f, '[data-testid="firma-confirmar"]');
+      await esperar(f);
+      expect(reqs.obtener(ids.pendiente).estado).toBe('DEVUELTO');
+      expect(q(f, '[data-testid="resultado-firma"]')!.textContent).toContain('1 de 1 rechazadas');
+    });
+
+    it('una firma fallida se informa sin detener las demás', async () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      click(f, '[data-testid="gr-seleccionar"]', filaDe(f, 'Pendiente'));
+      click(f, '[data-testid="aprobar-seleccionadas"]');
+      // otra bandeja decide el requerimiento antes de firmar
+      await TestBed.inject((await import('../../services/aprobacion-flujo.service')).AprobacionFlujoService).decidir(ids.pendiente, 1, 'APROBAR');
+      escribir(f, '[data-testid="firma-contrasena"]', 'x');
+      click(f, '[data-testid="firma-confirmar"]');
+      await esperar(f);
+      expect(q(f, '[data-testid="resultado-firma"]')!.textContent).toContain('0 de 1 aprobadas');
+      expect(q(f, '[data-testid="resultado-firma"]')!.classList.contains('rq-resultado--mal')).toBe(true);
+    });
+  });
 });
