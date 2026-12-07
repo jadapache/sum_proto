@@ -23,6 +23,8 @@ export class RequerimientoContextService {
   /** Hora de referencia de las listas; «Actualizar» la renueva. */
   readonly reloj = signal(Date.now());
   /** Pestaña activa de la pantalla Requerimientos. */
+  /** Requerimiento abierto en el espacio de Cotizaciones (null = lista). */
+  readonly cotizacionAbiertaId = signal<string | null>(null);
   readonly pestanaRequerimientos = signal<'REQUERIMIENTO' | 'CONSULTAR'>('CONSULTAR');
 
   abrirExpediente(id: string): void {
