@@ -6,7 +6,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { AgregarProveedoresModalComponent, OpcionProveedor } from '../../shared/cotizaciones/agregar-proveedores-modal.component';
-import { ComparativoTabComponent } from './comparativo/comparativo-tab.component';
+import { CuadroComparativoComponent } from './comparativo/cuadro-comparativo.component';
 import { OfertasTabComponent } from './ofertas/ofertas-tab.component';
 
 const fecha = (iso: string) => iso.slice(0, 10);
@@ -19,7 +19,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
 @Component({
   selector: 'app-cotizacion-requerimiento',
   standalone: true,
-  imports: [AgregarProveedoresModalComponent, OfertasTabComponent, ComparativoTabComponent],
+  imports: [AgregarProveedoresModalComponent, OfertasTabComponent, CuadroComparativoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cr-cab">
@@ -58,7 +58,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
     </section>
 
     <app-ofertas-tab />
-    <app-comparativo-tab />
+    <app-cuadro-comparativo />
 
     @if (modal()) {
       <app-agregar-proveedores-modal [proveedores]="opciones()" [yaAgregados]="yaAgregados()" (confirmar)="agregar($event)" (cancelar)="modal.set(false)" />

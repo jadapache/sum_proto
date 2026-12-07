@@ -126,4 +126,62 @@ describe('Cotizaciones: lista y espacio por requerimiento (WI-038)', () => {
     usuarios.cambiar('jefecompras');
     expect(() => cot.agregarProveedores(id, [1])).toThrowError(/Compras/);
   });
+
+  describe('cuadro comparativo y adjudicación (WI-038, parte 2)', () => {
+    const oferta = (proveedorId: number, valorUnitario: number, soporte: string | null = 'cot.pdf') => ({
+      proveedorId, valorUnitario, ivaPct: 19, descuentoPct: 0, formaPago: '30 días', tiempoEntregaDias: 5, garantia: '12 meses', validezDias: 30, soporte
+    });
+    beforeEach(async () => {
+      await cot.enviarRfq(id, [1, 2]);
+      await cot.registrarOferta(id, oferta(1, 100));
+      await cot.registrarOferta(id, oferta(2, 150, null));
+      cot.cerrarOfertas(id);
+      ctx.cotizacionAbiertaId.set(id);
+    });
+
+    it('lista solo los proveedores que respondieron, con «Menor valor», total con IVA y soportes', () => {
+      montar();
+      expect(q('[data-testid="cuadro-comparativo"] h3')!.textContent).toContain('2 proveedores confirmados');
+      const filas = qa('[data-testid="cc-fila"]');
+      expect(filas).toHaveLength(2);
+      expect(filas[0].textContent).toContain('Menor valor');
+      expect(filas[1].textContent).not.toContain('Menor valor');
+      expect(filas[0].textContent).toContain('$ 238'); // 100 × 2 × 1,19
+      expect(qa('[data-testid="cc-soportes"]').map((e) => e.textContent)).toEqual(['1 de 1', '0 de 1']);
+    });
+
+    it('la menor valor queda sugerida: adjudica sin justificación y deja Cotizado', async () => {
+      montar();
+      expect(q('[data-testid="cc-aviso"]')).toBeNull();
+      click('[data-testid="cc-adjudicar"]'); await esperar();
+      expect(reqs.obtener(id).estado).toBe('COTIZADO');
+      expect(q('[data-testid="cc-mensaje"]')!.textContent).toContain('Cotizado');
+    });
+
+    it('elegir otra muestra la diferencia en $ y %, exige justificación y luego adjudica', async () => {
+      montar();
+      click('[data-testid="cc-radio"]', 1);
+      expect(q('[data-testid="cc-aviso"]')!.textContent).toContain('Supera en $ 119 (50 %)');
+      click('[data-testid="cc-adjudicar"]');
+      expect(q('[data-testid="cc-error-justificacion"]')).toBeTruthy();
+      expect(reqs.obtener(id).etapa).toBe('EN_COMPARATIVO');
+      const j = q('[data-testid="cc-justificacion"]') as HTMLTextAreaElement;
+      j.value = 'Entrega más rápida'; j.dispatchEvent(new Event('input')); f.detectChanges();
+      click('[data-testid="cc-adjudicar"]'); await esperar();
+      expect(reqs.obtener(id).estado).toBe('COTIZADO');
+    });
+
+    it('Cancelar descarta la elección y la justificación', () => {
+      montar();
+      click('[data-testid="cc-radio"]', 1);
+      click('[data-testid="cc-cancelar"]');
+      expect(q('[data-testid="cc-aviso"]')).toBeNull();
+    });
+
+    it('solo Compras elige y adjudica', () => {
+      usuarios.cambiar('jefecompras');
+      montar();
+      expect(q('[data-testid="cc-adjudicar"]')).toBeNull();
+    });
+  });
 });

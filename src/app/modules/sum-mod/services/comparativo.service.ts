@@ -7,7 +7,6 @@ import { Requerimiento } from '../models/requerimiento.model';
 import { CotizacionService } from './cotizacion.service';
 import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
-import { RevisionOfertaService } from './revision-oferta.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
 import { cantidadTotal } from '../domain/items-requerimiento';
@@ -25,7 +24,6 @@ export class ComparativoService {
   private readonly cot = inject(CotizacionService);
   private readonly expediente = inject(ExpedienteService);
   private readonly usuarios = inject(UsuarioService);
-  private readonly revision = inject(RevisionOfertaService);
 
   private readonly _base = signal<BaseMenorValor>(leerJson<BaseMenorValor>(CLAVE_BASE, 'TOTAL_IVA'));
   private readonly _selecciones = signal<SeleccionComparativo[]>(leerJson<SeleccionComparativo[]>(CLAVE_SEL, []));
@@ -85,9 +83,6 @@ export class ComparativoService {
     const filas = this.filas(requerimientoId);
     const elegida = filas.find((f) => f.ofertaId === ofertaId);
     if (!elegida) throw new ServicioError('VALIDACION', 'La oferta no pertenece al requerimiento.', ['ofertaId']);
-    if (!this.revision.estado(requerimientoId, ofertaId).aprobada) {
-      throw new ServicioError('REVISION_PENDIENTE', 'La oferta requiere el concepto favorable de la Coord. de Planeación y del Especialista, y la confirmación del servicio.');
-    }
     const menor = filas[0];
     const esMenor = elegida.esMenor;
     const just = justificacion.trim();
