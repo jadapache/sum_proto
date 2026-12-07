@@ -1,18 +1,7 @@
-import { TestBed } from '@angular/core/testing';
-import { RevisionOfertaService } from '../services/revision-oferta.service';
-import { UsuarioService } from '../services/usuario.service';
-
 /**
- * Solo pruebas: completa la revisión de una oferta en Cotización (concepto favorable de la Coord. y del
- * Especialista) y devuelve al usuario que estaba activo.
+ * Solo pruebas. La revisión técnica de ofertas se retiró (WI-038): la función se conserva sin efecto para no tocar
+ * las pruebas que la invocaban antes de seleccionar la oferta.
  */
-export function revisarOferta(requerimientoId: string, ofertaId: string): void {
-  const rev = TestBed.inject(RevisionOfertaService);
-  const u = TestBed.inject(UsuarioService);
-  const previo = u.actual().usuario;
-  u.cambiar('coordinacion');
-  rev.emitirConcepto(requerimientoId, ofertaId, true);
-  u.cambiar('especialista');
-  rev.emitirConcepto(requerimientoId, ofertaId, true);
-  u.cambiar(previo);
+export function revisarOferta(_requerimientoId: string, _ofertaId: string): void {
+  // sin efecto
 }
