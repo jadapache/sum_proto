@@ -17,7 +17,7 @@ import { DatosRequerimiento, RequerimientoService } from './requerimiento.servic
 import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
-import { resolveFormBySlugs } from '../../../core/shell/services/slug-router';
+import { getSlugForForm, resolveFormBySlugs } from '../../../core/shell/services/slug-router';
 import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
 import { firmarTodas } from '../testing/firmas';
@@ -143,7 +143,8 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
   });
 
   it('deep link: el slug de Crear solicitud abre el formulario (TEST-046)', () => {
-    const r = resolveFormBySlugs('procesos', 'crear-solicitud', 'req');
-    expect(r?.formDef.id).toBe('mnu_req_proc_csl');
+    const slugs = getSlugForForm('mnu_sum_proc_soli_soli', 'Crear solicitud', 'sum')!;
+    const r = resolveFormBySlugs(slugs.groupSlug, slugs.formSlug, slugs.moduleCode);
+    expect(r?.formDef.id).toBe('mnu_sum_proc_soli_soli');
   });
 });

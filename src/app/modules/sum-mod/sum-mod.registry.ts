@@ -3,6 +3,10 @@ import { AtajoPantalla } from '../../core/atajos/atajos.model';
 import { FormDefinition } from '../../core/shell/form-registry';
 import { FILTROS_REQ_VACIOS } from './domain/filtros-requerimientos';
 import { RequerimientoContextService } from './services/requerimiento-context.service';
+import {
+  InformeConsolidadoProductoComponent, InformeConsolidadoUbicacionComponent, InformeRequisicionesAmpliadoComponent,
+  InformeRequisicionesListadoComponent
+} from './pages/informes-requisiciones/informes.variantes';
 import { RequerimientosComponent } from './pages/requerimientos/requerimientos.component';
 import { AprobacionesSolicitudComponent } from './pages/aprobaciones/aprobaciones.variantes';
 import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-recepcion.component';
@@ -24,6 +28,13 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
     height: 640
   }
 ,
+  mnu_sum_proc_soli_soli: {
+    id: 'mnu_sum_proc_soli_soli',
+    title: 'Crear solicitud',
+    component: RequerimientosComponent,
+    width: 1100,
+    height: 640
+  },
   mnu_sum_proc_soli_spen: {
     id: 'mnu_sum_proc_soli_spen',
     title: 'Requerimientos',
@@ -66,6 +77,34 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
     component: CotizacionesComponent,
     width: 1100,
     height: 640
+  },
+  mnu_sum_info_cop: {
+    id: 'mnu_sum_info_cop',
+    title: 'Consolidado por producto',
+    component: InformeConsolidadoProductoComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_sum_info_cou: {
+    id: 'mnu_sum_info_cou',
+    title: 'Consolidado por ubicación',
+    component: InformeConsolidadoUbicacionComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_sum_info_req: {
+    id: 'mnu_sum_info_req',
+    title: 'Requisiciones',
+    component: InformeRequisicionesListadoComponent,
+    width: 1100,
+    height: 640
+  },
+  mnu_sum_info_ret: {
+    id: 'mnu_sum_info_ret',
+    title: 'Requisiciones ampliado',
+    component: InformeRequisicionesAmpliadoComponent,
+    width: 1100,
+    height: 640
   }
 };
 
@@ -78,7 +117,12 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
 export const SUM_MOD_ATAJOS: AtajoPantalla[] = [
   {
     id: 'sum.crear-solicitud', modulo: 'sum', formId: 'mnu_sum_proc_soli_soli', titulo: 'Crear solicitud',
-    descripcion: 'Crear solicitud (opción reservada: se implementará con el alcance de solicitudes)', teclas: [{ tecla: 'Control+S' }]
+    descripcion: 'Abrir Requerimientos en la pestaña «Requerimiento» para crear uno nuevo', teclas: [{ tecla: 'Control+S' }],
+    preparar: () => {
+      const ctx = inject(RequerimientoContextService);
+      ctx.edicionId.set(null);
+      ctx.pestanaRequerimientos.set('REQUERIMIENTO');
+    }
   },
   {
     id: 'sum.solicitudes-pendientes', modulo: 'sum', formId: 'mnu_sum_proc_soli_cons_soli', titulo: 'Solicitudes pendientes',

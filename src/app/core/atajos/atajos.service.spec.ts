@@ -65,6 +65,15 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
       expect(e.defaultPrevented).toBe(true);
     });
 
+    it('Ctrl+S abre Requerimientos en la pestaña «Requerimiento» sin edición pendiente', () => {
+      const ctx = TestBed.inject(RequerimientoContextService);
+      ctx.pestanaRequerimientos.set('CONSULTAR');
+      ctx.edicionId.set('x');
+      presionar(CTRL_S);
+      expect(ctx.pestanaRequerimientos()).toBe('REQUERIMIENTO');
+      expect(ctx.edicionId()).toBeNull();
+    });
+
     it('Ctrl+D abre Requerimientos › Consultar con «Requieren mi acción» ya activo', () => {
       const ctx = TestBed.inject(RequerimientoContextService);
       ctx.filtrosRequerimientos.set({ ...FILTROS_REQ_VACIOS, q: 'otra cosa', estado: 'APROBADO' });
