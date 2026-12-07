@@ -30,6 +30,13 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   beforeEach(nuevo);
 
+  const abrirSolicitante = () => { (q('[data-testid="solicitante-toggle"]') as HTMLElement).click(); f.detectChanges(); };
+  const buscarAtencion = (texto: string) => {
+    const inp = q('[data-testid="numero-atencion"]') as HTMLInputElement;
+    inp.value = texto; inp.dispatchEvent(new Event('input'));
+    (q('[data-testid="atencion-buscar"]') as HTMLElement).click(); f.detectChanges();
+  };
+
   it('TEST-001: crear y enviar con stock suficiente → Pendiente, a la espera de firmas (WI-030) con REQ-ID y resultado de stock', async () => {
     llenar(1001, 10);
     await c.enviar();
@@ -53,6 +60,9 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
   });
 
   it('contacto del formato R-DCS 101-01: Jefe del Servicio y solicitante precargados; se guardan en la requisición', async () => {
+    expect(q('[data-testid="solicitante-detalle"]')).toBeNull();
+    expect(q('[data-testid="falta-informacion"]')).toBeNull();
+    abrirSolicitante();
     const v = (id: string) => (q(`[data-testid="${id}"]`) as HTMLInputElement).value;
     expect(v('contacto-jefe-nombre')).toBe('Julio Florez');
     expect(v('contacto-jefe-celular')).toBe('3134231122');
@@ -70,6 +80,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   it('un correo de contacto con formato inválido no deja enviar', async () => {
     llenar(1001, 2);
+    abrirSolicitante();
     const mail = q('[data-testid="contacto-sol-correo"]') as HTMLInputElement;
     mail.value = 'no-es-un-correo'; mail.dispatchEvent(new Event('input')); f.detectChanges();
     await c.enviar(); f.detectChanges();
@@ -290,16 +301,48 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     f.detectChanges();
     expect(q('[data-testid="numero-atencion"]')!.classList.contains('invalido')).toBe(true);
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
-    const inp = q('[data-testid="numero-atencion"]') as HTMLInputElement;
-    inp.value = '100234';
-    inp.dispatchEvent(new Event('input'));
-    f.detectChanges();
+    buscarAtencion('100234');
     expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
     expect((q('[data-testid="nombre-paciente"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
     await c.enviar();
     const r = c.resultado()!.requerimiento;
     expect(r.atencion?.nombre).toBe('María Fernanda Rojas Pardo');
     expect(r.items[0].nombrePaciente).toBe('María Fernanda Rojas Pardo');
+  });
+
+  it('atención por cliente: abre el listado, muestra el total y Seleccionar trae la atención', () => {
+    c.set({ justificacion: 'Material para cirugía' });
+    f.detectChanges();
+    const por = q('[data-testid="atencion-buscar-por"]') as HTMLSelectElement;
+    por.value = 'CLIENTE'; por.dispatchEvent(new Event('change')); f.detectChanges();
+    buscarAtencion('rojas');
+    expect(q('[data-testid="modal-atenciones"]')).toBeTruthy();
+    expect(q('[data-testid="atenciones-total"]')!.textContent).toContain('2');
+    (q('[data-testid="atencion-fila"]') as HTMLElement).click(); f.detectChanges();
+    (q('[data-testid="modal-seleccionar"]') as HTMLButtonElement).click(); f.detectChanges();
+    expect(q('[data-testid="modal-atenciones"]')).toBeNull();
+    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
+  });
+
+  it('atención inexistente: avisa y no abre el listado', () => {
+    c.set({ justificacion: 'Material para cirugía' });
+    f.detectChanges();
+    buscarAtencion('999999');
+    expect(q('[data-testid="atencion-no-encontrada"]')).toBeTruthy();
+    expect(q('[data-testid="datos-paciente"]')).toBeNull();
+  });
+
+  it('Guardar crea el requerimiento y vuelve a la pestaña Consultar', async () => {
+    TestBed.inject(RequerimientoContextService).pestanaRequerimientos.set('REQUERIMIENTO');
+    llenar(1001, 2);
+    await c.enviar();
+    expect(TestBed.inject(RequerimientoContextService).pestanaRequerimientos()).toBe('CONSULTAR');
+  });
+
+  it('la justificación muestra su contador sobre 500', () => {
+    c.set({ justificacion: 'Requerido para cirugía' });
+    f.detectChanges();
+    expect(q('[data-testid="contador-justificacion"]')!.textContent).toContain('/500');
   });
 
   it('solo el Servicio solicitante puede actuar (UI y servicio)', () => {

@@ -4,7 +4,7 @@ import { mencionaCirugia } from '../../domain/cirugia';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
 import { ContactoServicio, Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { CONTACTO_DEMO, PRIORIDAD_POR_DEFECTO } from '../../data/seed.mock';
+import { AtencionPaciente, CONTACTO_DEMO, PRIORIDAD_POR_DEFECTO } from '../../data/seed.mock';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
 import { DatosItem, DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
@@ -155,8 +155,47 @@ export class CrearSolicitudComponent {
     this.set({ contactos: { ...(this.form().contactos ?? CONTACTO_DEMO), [campo]: (e.target as HTMLInputElement).value } });
   }
 
-  onNumeroAtencion(e: Event): void {
-    this.set({ numeroAtencion: (e.target as HTMLInputElement).value.trim() });
+  readonly solicitanteAbierto = signal(false);
+  /** Faltan celular o correo del solicitante o del Jefe del Servicio. */
+  readonly faltaContacto = computed(() => {
+    const c = this.form().contactos;
+    return !c || ![c.jefeNombre, c.jefeCelular, c.jefeCorreo, c.solicitanteNombre, c.solicitanteCelular, c.solicitanteCorreo].every((x) => x?.trim());
+  });
+
+  readonly buscarPor = signal<'ID' | 'CLIENTE'>('ID');
+  readonly consultaAtencion = signal('');
+  readonly atencionNoEncontrada = signal(false);
+  readonly listadoAbierto = signal(false);
+  readonly listado = signal<AtencionPaciente[]>([]);
+  readonly elegida = signal('');
+
+  /** «Buscar»: por Id trae la atención; por cliente abre el listado de atenciones para elegir una. */
+  buscarAtencion(): void {
+    const q = this.consultaAtencion().trim();
+    this.atencionNoEncontrada.set(false);
+    if (this.buscarPor() === 'ID') {
+      const a = this.catalogo.atencion(q);
+      this.set({ numeroAtencion: a ? a.numero : '' });
+      this.atencionNoEncontrada.set(!a);
+      return;
+    }
+    const lista = this.catalogo.buscarAtenciones(q);
+    this.atencionNoEncontrada.set(lista.length === 0);
+    this.listado.set(lista);
+    this.elegida.set('');
+    this.listadoAbierto.set(lista.length > 0);
+  }
+
+  seleccionarAtencion(): void {
+    this.set({ numeroAtencion: this.elegida() });
+    this.listadoAbierto.set(false);
+  }
+
+  fechaIngreso(iso: string): string {
+    const d = new Date(iso);
+    const dos = (n: number) => String(n).padStart(2, '0');
+    const h = d.getHours() % 12 || 12;
+    return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${h}:${dos(d.getMinutes())} ${d.getHours() < 12 ? 'a.m.' : 'p.m.'}`;
   }
 
   /** Cambia el tipo de producto: los productos ya elegidos de otro tipo se descartan. */
@@ -303,7 +342,8 @@ export class CrearSolicitudComponent {
       texto: `${r.requerimiento.numero} enviado. Estado: ${etiquetaEstado(r.requerimiento.estado, !!r.requerimiento.cancelacion)}.`
     });
     await this.documentarEnvio(r.requerimiento, r.existencia);
-    // El formulario queda limpio y se muestra el expediente de la solicitud enviada.
+    // Vuelve a Consultar con el requerimiento nuevo y su expediente abierto.
+    this.contexto.pestanaRequerimientos.set('CONSULTAR');
     this.contexto.abrirExpediente(r.requerimiento.id);
   }
 
