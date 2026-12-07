@@ -385,6 +385,10 @@ export class ConsultarRequerimientosComponent {
       this.abrirFirma([e.fila], false);
       return;
     }
+    if (a.id === 'GENERAR_OC') {
+      this.ctx.ocConsultaId.set(null);
+      this.ctx.ocRequerimientoId.set(e.fila.req.id);
+    }
     const destino = DESTINO[a.id];
     if (destino) this.atajos.irA(destino);
     else this.ctx.abrirExpediente(e.fila.req.id);

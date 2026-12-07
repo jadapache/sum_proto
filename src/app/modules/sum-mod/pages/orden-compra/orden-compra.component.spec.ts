@@ -1,0 +1,149 @@
+import 'fake-indexeddb/auto';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AtajosService } from '../../../../core/atajos/atajos.service';
+import { estadoDeEtapa } from '../../domain/migracion-estados';
+import { CatalogacionService } from '../../services/catalogacion.service';
+import { ComparativoService } from '../../services/comparativo.service';
+import { CotizacionService } from '../../services/cotizacion.service';
+import { DemoService } from '../../services/demo.service';
+import { EnvioOcService } from '../../services/envio-oc.service';
+import { OrdenCompraService } from '../../services/orden-compra.service';
+import { RequerimientoContextService } from '../../services/requerimiento-context.service';
+import { RequerimientoService } from '../../services/requerimiento.service';
+import { UsuarioService } from '../../services/usuario.service';
+import { firmarTodas } from '../../testing/firmas';
+import { revisarOferta } from '../../testing/revision-oferta';
+import { verificar } from '../../testing/verificacion';
+import { OrdenCompraComponent } from './orden-compra.component';
+
+describe('Orden de compra asistida (WI-040)', () => {
+  let f: ComponentFixture<OrdenCompraComponent>;
+  let reqs: RequerimientoService, u: UsuarioService, envio: EnvioOcService;
+  let id: string;
+  const el = () => f.nativeElement as HTMLElement;
+  const q = (s: string) => el().querySelector(s) as HTMLElement | null;
+  const qa = (s: string) => [...el().querySelectorAll(s)] as HTMLElement[];
+  const txt = (s: string) => q(s)?.textContent?.trim() ?? '';
+  const render = async () => { f.detectChanges(); await f.whenStable(); f.detectChanges(); };
+
+  /** Catéter venoso central 7 Fr × 10 adjudicado a Insumos Médicos Andinos a $ 216.000 + IVA 19 % (= $ 2.570.400). */
+  async function enOrdenCompra(): Promise<string> {
+    const cot = TestBed.inject(CotizacionService);
+    u.cambiar('solicitante');
+    const r = reqs.crear({
+      sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
+      items: [{ productoId: 1003, presentacionId: 1, cantidad: 10, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
+    });
+    reqs.enviar(r.id);
+    await firmarTodas(r.id);
+    u.cambiar('compras');
+    verificar(r.id);
+    await cot.enviarRfq(r.id, [1]);
+    const o = await cot.registrarOferta(r.id, {
+      proveedorId: 1, valorUnitario: 216000, ivaPct: 19, descuentoPct: 0, formaPago: 'Crédito 30 días', tiempoEntregaDias: 5, garantia: 'x', validezDias: 5
+    });
+    cot.cerrarOfertas(r.id);
+    revisarOferta(r.id, o.id);
+    await TestBed.inject(ComparativoService).seleccionar(r.id, o.id);
+    TestBed.inject(CatalogacionService).continuar(r.id);
+    return r.id;
+  }
+
+  async function montar(): Promise<void> {
+    TestBed.inject(RequerimientoContextService).ocRequerimientoId.set(id);
+    f = TestBed.createComponent(OrdenCompraComponent);
+    await render();
+  }
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [OrdenCompraComponent] });
+    await TestBed.inject(DemoService).restablecer();
+    reqs = TestBed.inject(RequerimientoService); u = TestBed.inject(UsuarioService);
+    envio = TestBed.inject(EnvioOcService); envio.retardoMs = 0;
+    id = await enOrdenCompra();
+  });
+
+  it('card heredada del requerimiento con los textos del tablero y moneda es-CO', async () => {
+    await montar();
+    expect(el().textContent).toContain('Suministros / Insumos / Orden de compra');
+    expect(txt('[data-testid="volver-panel"]')).toBe('Volver al panel');
+    expect(txt('[data-testid="oc-solicitud"]')).toBe(reqs.obtener(id).numero);
+    expect(txt('[data-testid="oc-codigo"]')).toBe('INS-004412');
+    expect(txt('[data-testid="oc-sedes"]')).toBe('Activo en las 4 sedes');
+    expect(txt('[data-testid="oc-proveedor"]')).toBe('Insumos Médicos Andinos S.A.S.');
+    expect(txt('[data-testid="oc-total"]')).toBe('$ 2.570.400');
+    expect(el().textContent).toContain('Selección aprobada');
+    expect(el().textContent).toContain('IVA incluido');
+    expect(qa('[data-testid="oc-asistida"] th').map((t) => t.textContent!.trim())).toEqual(['Código', 'Producto', 'Cantidad', 'Valor unitario', 'Total']);
+    expect(qa('[data-testid="oc-linea"] td').map((t) => t.textContent!.trim())).toEqual(['INS-004412', 'Catéter venoso central 7 Fr', '10', '$ 257.040', '$ 2.570.400']);
+    expect((q('[data-testid="sel-sede"]') as HTMLSelectElement).value).toBe('HIC');
+    expect((q('[data-testid="sel-pago"]') as HTMLSelectElement).value).toBe('Crédito 30 días');
+    expect(txt('[data-testid="horario"]')).toBe('Lun–Vie 7:00 a.m. – 4:00 p.m.');
+    expect(txt('[data-testid="oc-envio"]')).toContain('Se enviará al emitir');
+    expect(txt('[data-testid="oc-envio"]')).toContain('PDF con firma y horarios de la sede · reintento automático ante fallas');
+    expect(txt('[data-testid="btn-cancelar"]')).toBe('Cancelar');
+    expect(txt('[data-testid="btn-emitir"]')).toBe('Emitir orden de compra');
+  });
+
+  it('duplicidad bloqueante: modal con un único botón «Ver orden existente» que abre la OC 12', async () => {
+    await montar();
+    await f.componentInstance.emitir();
+    await render();
+    const modal = q('[data-testid="modal-duplicada"]')!;
+    expect(modal.textContent).toContain('Ya existe una orden de compra abierta');
+    expect(txt('[data-testid="dup-texto"]')).toBe('Hay otra orden abierta para Catéter venoso central 7 Fr. No se puede crear una orden duplicada.');
+    expect([...modal.querySelectorAll('th')].map((t) => t.textContent!.trim())).toEqual(['OC previa', 'Proveedor', 'Fecha', 'Pedida', 'Saldo']);
+    expect([...modal.querySelectorAll('td')].map((t) => t.textContent!.trim())).toEqual(['12', 'MedEquip del Pacífico S.A.', '2026-11-28', '20', '10']);
+    const botones = [...modal.querySelectorAll('button')].map((b) => b.textContent!.trim());
+    expect(botones).toEqual(['Ver orden existente']);
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
+
+    (modal.querySelector('[data-testid="dup-ver"]') as HTMLElement).click();
+    await render();
+    expect(q('[data-testid="modal-duplicada"]')).toBeNull();
+    expect(txt('[data-testid="oc-numero"]')).toBe('OC 12');
+    expect(txt('[data-testid="oc-solicitud"]')).toBe('4');
+    expect(txt('[data-testid="oc-proveedor"]')).toBe('MedEquip del Pacífico S.A.');
+    expect(q('[data-testid="btn-emitir"]')).toBeNull();
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
+  });
+
+  it('sin duplicidad: emite, envía el PDF y el requerimiento queda en Orden de Compra', async () => {
+    TestBed.inject(OrdenCompraService).registrarRecibido('demo-req-4', 20); // la OC 12 queda sin saldo
+    await montar();
+    await f.componentInstance.emitir();
+    await render();
+    expect(q('[data-testid="modal-duplicada"]')).toBeNull();
+    expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
+    expect(estadoDeEtapa(reqs.obtener(id).etapa)).toBe('ORDEN_COMPRA');
+    expect(txt('[data-testid="oc-numero"]')).toBe('OC 13');
+    expect(txt('[data-testid="oc-envio-estado"]')).toBe('Enviada');
+    expect(txt('[data-testid="mensaje-oc"]')).toBe('Orden de compra 13 emitida y enviada al proveedor.');
+  });
+
+  it('reintento automático: dos fallos y al tercer intento se envía', async () => {
+    TestBed.inject(OrdenCompraService).registrarRecibido('demo-req-4', 20);
+    envio.inyectarFallos(2);
+    await montar();
+    await f.componentInstance.emitir();
+    await render();
+    expect(envio.envioDe(id)).toMatchObject({ estado: 'ENVIADO', intentos: 3 });
+    expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
+  });
+
+  it('solo el Auxiliar de Compras emite: otro rol no ve «Emitir orden de compra»', async () => {
+    TestBed.inject(OrdenCompraService).generarBorrador(id);
+    u.cambiar('bodega');
+    await montar();
+    expect(q('[data-testid="oc-asistida"]')).not.toBeNull();
+    expect(q('[data-testid="btn-emitir"]')).toBeNull();
+  });
+
+  it('«Volver al panel» lleva a Requerimientos', async () => {
+    const irA = vi.spyOn(TestBed.inject(AtajosService), 'irA').mockImplementation(() => undefined);
+    await montar();
+    q('[data-testid="volver-panel"]')!.click();
+    expect(irA).toHaveBeenCalledWith('mnu_sum_proc_soli_cons_soli');
+  });
+});

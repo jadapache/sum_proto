@@ -11,6 +11,8 @@ import { DatosRequerimiento, RequerimientoService } from './requerimiento.servic
 import { ServicioError } from './servicio-error';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
+import { EnvioOcService } from './envio-oc.service';
+import { estadoDeEtapa } from '../domain/migracion-estados';
 import { DetalleOcDuplicada, ParametrosOC } from '../models/orden-compra.model';
 import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
@@ -92,44 +94,67 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
   });
 
-  it('emite: OC_EMITIDA, número entero autoincremental y evento en bitácora', async () => {
-    const id = await enOrdenCompra(1003);
+  it('emite: OC_EMITIDA, número entero autoincremental tras la OC 12 de demo y evento en bitácora', async () => {
+    const id = await enOrdenCompra(1004);
     oc.generarBorrador(id);
     const e = await oc.emitir(id, params());
     expect(e.estado).toBe('EMITIDA');
-    expect(e.numero).toBe('1');
+    expect(e.numero).toBe('13');
     expect(reqs.obtener(id).etapa).toBe('OC_EMITIDA');
     expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((x) => x.evento === 'emitirOC')).toBe(true);
     expect(await codigo(() => oc.emitir(id, params()))).toBe('ESTADO_INVALIDO');
   });
 
-  it('OC abierta del mismo insumo en la sede → OC_DUPLICADA con OC previa, proveedor y pendiente (TEST-026)', async () => {
-    const id = await enOrdenCompra(1004); // semilla: OC-DEMO-0150 abierta, 60 pendientes en HIC
+  it('emitir sin borrador lo arma con la sede elegida', async () => {
+    const id = await enOrdenCompra(1004);
+    const e = await oc.emitir(id, params({ sedeEntregaId: 'ICV' }));
+    expect(e).toMatchObject({ estado: 'EMITIDA', sedeEntregaId: 'ICV', productoId: 1004 });
+  });
+
+  it('emitir sin duplicidad y enviar: OC enviada y estado Orden de Compra', async () => {
+    const id = await enOrdenCompra(1004);
+    await oc.emitir(id, params());
+    const envio = TestBed.inject(EnvioOcService); envio.retardoMs = 0;
+    expect((await envio.enviar(id)).estado).toBe('ENVIADO');
+    expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
+    expect(estadoDeEtapa(reqs.obtener(id).etapa)).toBe('ORDEN_COMPRA');
+  });
+
+  it('OC abierta del mismo producto → OC_DUPLICADA bloqueante y no se crea la OC (TEST-026)', async () => {
+    const id = await enOrdenCompra(1003); // semilla: OC 12 abierta de MedEquip, pedida 20, saldo 10
     oc.generarBorrador(id);
-    try {
-      await oc.emitir(id, params());
-      expect.unreachable();
-    } catch (e) {
-      const err = e as ServicioError;
-      expect(err.code).toBe('OC_DUPLICADA');
-      expect(err.detalle as DetalleOcDuplicada).toMatchObject({ ocNumero: 'OC-DEMO-0150', proveedor: 'Proveedor Demo C', cantidadPendiente: 60 });
+    for (const sede of ['HIC', 'ICV'] as const) {
+      try {
+        await oc.emitir(id, params({ sedeEntregaId: sede }));
+        expect.unreachable();
+      } catch (e) {
+        const err = e as ServicioError;
+        expect(err.code).toBe('OC_DUPLICADA');
+        expect(err.detalle as DetalleOcDuplicada).toEqual({
+          ocId: 'oc-demo-12', ocNumero: '12', proveedor: 'MedEquip del Pacífico S.A.', fecha: '2026-11-28', pedida: 20, saldo: 10
+        });
+      }
     }
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
-    // En otra sede no hay OC abierta
-    oc.generarBorrador(id, 'ICV');
-    expect((await oc.emitir(id, params({ sedeEntregaId: 'ICV' }))).estado).toBe('EMITIDA');
+    expect(oc.ordenes().filter((o) => o.estado === 'EMITIDA').map((o) => o.numero)).toEqual(['12']);
+    expect(oc.ordenDe(id)?.estado).toBe('BORRADOR');
+    // Sin camino de "omitir advertencia": nada se registra en la bitácora.
+    expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((x) => /emitirOC|advertencia|omit/i.test(x.evento))).toBe(false);
   });
 
-  it('una OC emitida bloquea otra del mismo insumo y sede', async () => {
-    const a = await enOrdenCompra(1003); oc.generarBorrador(a); await oc.emitir(a, params());
-    const b = await enOrdenCompra(1003); oc.generarBorrador(b);
-    expect(await codigo(() => oc.emitir(b, params()))).toBe('OC_DUPLICADA');
-    expect(oc.buscarDuplicada(1003, 'HIC', b)?.cantidadPendiente).toBe(4);
+  it('una OC emitida bloquea otra del mismo producto', async () => {
+    const a = await enOrdenCompra(1004); oc.generarBorrador(a); await oc.emitir(a, params());
+    const b = await enOrdenCompra(1004); oc.generarBorrador(b);
+    expect(await codigo(() => oc.emitir(b, params({ sedeEntregaId: 'ICV' })))).toBe('OC_DUPLICADA');
+    expect(oc.buscarDuplicada(1004, b)?.saldo).toBe(4);
   });
 
-  it('solo Compras prepara y emite', async () => {
-    const id = await enOrdenCompra(1003);
+  it('solo el Auxiliar de Compras prepara y emite', async () => {
+    const id = await enOrdenCompra(1004);
     u.cambiar('bodega');
     expect(await codigo(() => oc.generarBorrador(id))).toBe('ROL_NO_AUTORIZADO');
+    expect(await codigo(() => oc.emitir(id, params()))).toBe('ROL_NO_AUTORIZADO');
+    u.cambiar('compras');
+    expect(oc.ordenDe(id)).toBeUndefined();
   });
 });

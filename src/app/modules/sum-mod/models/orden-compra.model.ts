@@ -42,18 +42,16 @@ export interface ParametrosOC {
   modalidadPago: string;
 }
 
-/** Detalle del bloqueo por duplicidad que muestra el modal (RULE-019). */
+/** OC abierta del mismo producto que bloquea la emisión (RULE-019, `OC_DUPLICADA`): fila del modal del tablero. */
 export interface DetalleOcDuplicada {
+  /** Id interno de la OC previa, para «Ver orden existente». */
+  ocId: string;
   ocNumero: string;
   proveedor: string;
-  cantidadOrdenada: number;
-  cantidadPendiente: number;
-  sedeId: SedeId;
-}
-
-/** OC abierta (pendiente de recepción). */
-export interface OcAbierta extends DetalleOcDuplicada {
-  productoId: number;
+  /** Fecha de emisión `AAAA-MM-DD`. */
+  fecha: string;
+  pedida: number;
+  saldo: number;
 }
 
 /**
@@ -65,15 +63,24 @@ export const ESTADOS_OC_ABIERTOS: readonly EstadoOrdenCompra[] = ['EMITIDA'];
 /** Modalidades de pago PROVISIONALES (Q-022 abierta). */
 export const MODALIDADES_PAGO: readonly string[] = ['Contado', 'Crédito 30 días', 'Crédito 60 días', 'Crédito 90 días'];
 
-/** Dirección y horario de recepción por sede (DATOS MOCK, D-002). */
+/** Dirección y horario de recepción por sede (DATOS MOCK, D-002; HIC según el tablero OrdenCompra). */
 export const SEDES_ENTREGA: Record<SedeId, { nombre: string; direccion: string; horario: string }> = {
-  HIC: { nombre: 'Hospital Internacional de Colombia', direccion: 'Calle 155A # 23-58, Piedecuesta', horario: 'Lun-Vie 7:00-16:00' },
-  ICV: { nombre: 'Instituto del Corazón de Bucaramanga', direccion: 'Calle 155A # 23-09, Floridablanca', horario: 'Lun-Vie 7:00-15:00' },
-  IMAP: { nombre: 'IMAP', direccion: 'Carrera 5 # 12-30, Bucaramanga', horario: 'Lun-Sáb 7:00-12:00' },
-  COM: { nombre: 'Comercializadora', direccion: 'Zona Franca, Bodega 4, Piedecuesta', horario: 'Lun-Vie 8:00-17:00' }
+  HIC: { nombre: 'Hospital Internacional de Colombia', direccion: 'Calle 155A # 23-58, Piedecuesta', horario: 'Lun–Vie 7:00 a.m. – 4:00 p.m.' },
+  ICV: { nombre: 'Instituto del Corazón de Bucaramanga', direccion: 'Calle 155A # 23-09, Floridablanca', horario: 'Lun–Vie 7:00 a.m. – 3:00 p.m.' },
+  IMAP: { nombre: 'IMAP', direccion: 'Carrera 5 # 12-30, Bucaramanga', horario: 'Lun–Sáb 7:00 a.m. – 12:00 m.' },
+  COM: { nombre: 'Comercializadora', direccion: 'Zona Franca, Bodega 4, Piedecuesta', horario: 'Lun–Vie 8:00 a.m. – 5:00 p.m.' }
 };
 
-/** OC abierta de demostración (para demostrar RULE-019): Sutura Vicryl 3-0 en HIC. */
-export const OC_ABIERTAS_DEMO: OcAbierta[] = [
-  { productoId: 1004, ocNumero: 'OC-DEMO-0150', proveedor: 'Proveedor Demo C', cantidadOrdenada: 100, cantidadPendiente: 60, sedeId: 'HIC' }
+/**
+ * OC abierta de demostración (sección 6 del plan, «OC del 16»): OC 12 de MedEquip del Pacífico S.A. del 2026-11-28 por
+ * 20 catéteres venosos centrales 7 Fr con saldo 10, para demostrar la duplicidad bloqueante. El requerimiento 4, el
+ * valor unitario y la modalidad de pago son datos de demo inventados.
+ */
+export const OC_ABIERTAS_DEMO: readonly OrdenCompra[] = [
+  {
+    id: 'oc-demo-12', numero: '12', requerimientoId: 'demo-req-4', requerimientoNumero: '4', productoId: 1003,
+    insumo: 'Catéter venoso central 7 Fr', cantidad: 20, cantidadRecibida: 10, proveedorId: 5, valorUnitario: 216000, ivaPct: 19,
+    valorTotal: 5140800, estado: 'EMITIDA', origen: 'ADJUDICACION', sedeEntregaId: 'HIC',
+    direccionEntrega: 'Calle 155A # 23-58, Piedecuesta', modalidadPago: 'Crédito 30 días', usuario: 'compras', fecha: '2026-11-28T10:00:00.000Z'
+  }
 ];

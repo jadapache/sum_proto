@@ -27,7 +27,7 @@ async function codigo(f: () => unknown): Promise<string> {
 describe('EnvioOcService (TEST-028, TEST-029)', () => {
   let reqs: RequerimientoService, envio: EnvioOcService, u: UsuarioService, id: string;
 
-  /** Lleva un requerimiento (producto 1003) hasta OC_EMITIDA. */
+  /** Lleva un requerimiento (producto 1004) hasta OC_EMITIDA. */
   beforeEach(async () => {
     TestBed.configureTestingModule({});
     await TestBed.inject(DemoService).restablecer();
@@ -37,7 +37,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     u.cambiar('solicitante');
     id = reqs.crear({
       sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
-      items: [{ productoId: 1003, presentacionId: 1, cantidad: 4, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
+      items: [{ productoId: 1004, presentacionId: 1, cantidad: 4, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
     }).id;
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);

@@ -1,196 +1,265 @@
-import { ACTORES_COMPRAS } from '../../models/enums';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { SedeId } from '../../models/enums';
-import { DatosHomologoOC, DetalleOcDuplicada, SEDES_ENTREGA } from '../../models/orden-compra.model';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { AtajosService } from '../../../../core/atajos/atajos.service';
+import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
+import { DetalleOcDuplicada, OrdenCompra, SEDES_ENTREGA } from '../../models/orden-compra.model';
 import { CotizacionService } from '../../services/cotizacion.service';
+import { EnvioOcService } from '../../services/envio-oc.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { EnvioOcComponent } from './envio/envio-oc.component';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 
+const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
+const PANEL = 'mnu_sum_proc_soli_cons_soli';
+
 /**
- * FEATURE-018..020 Orden de compra asistida (mnu_sum_proc_comp_orde): hereda los datos del requerimiento,
- * valida código activo/proveedor asociado (RULE-016), duplicidad (RULE-019) y entrega/pago (RULE-020).
- * El PDF y el envío de la OC son de WI-007.
+ * Orden de compra asistida (WI-040, tablero OrdenCompra; mnu_sum_proc_comp_orde). El Auxiliar llega con «Generar OC»
+ * desde Requerimientos: la OC hereda solicitud, código, proveedor y valor (RULE-016/017), se parametriza entrega y pago
+ * (RULE-020) y al emitir se envía en PDF con reintento automático (RULE-021). Otra OC abierta del mismo producto
+ * bloquea la emisión (RULE-019) y solo deja ir a esa OC, que se muestra en esta misma pantalla en modo consulta.
  */
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, EnvioOcComponent],
+  imports: [ExpedienteDrawerComponent, OrdenDuplicadaModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/estilos/pantalla.css', '../cotizaciones/cotizaciones.css'],
+  styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css'],
   template: `
     <div class="page-container">
       <div class="page-header">
         <div class="header-left">
           <h2 class="page-title">Orden de compra</h2>
-          <div class="breadcrumbs">Suministros / Proceso de compra / <span class="active-crumb">Orden de compra</span></div>
+          <div class="breadcrumbs">Suministros / Insumos / <span class="active-crumb">Orden de compra</span></div>
         </div>
+        <button type="button" class="btn-sec oc-volver" data-testid="volver-panel" (click)="volver()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+          Volver al panel
+        </button>
       </div>
       <div class="content-body">
-        @if (mensaje(); as m) {
-          <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje-oc">{{ m.texto }}</div>
-        }
-        <div class="msg aviso" data-testid="aviso-q007">Estados "abiertos" de OC y modalidades de pago son provisionales (Q-007, Q-022).</div>
-        @if (!puedeActuar()) { <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Compras prepara y emite la OC.</div> }
-
-        @for (f of filas(); track f.req.id) {
-          <div class="content-card tarjeta-req" data-testid="fila-oc">
-            <div class="req-cab">
-              <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
-              <span class="meta">{{ f.insumo }} · Cant. {{ f.req.items[0].cantidad }} · {{ f.proveedor }}</span>
-              @if (f.homologo) { <span class="chip" data-testid="chip-homologo">Por homólogo</span> }
-              <span class="espacio"></span>
-              @if (f.oc) { <span class="chip" data-testid="chip-borrador">Borrador</span> }
-              @if (puedeActuar() && !f.oc) { <button type="button" class="pri" data-testid="btn-preparar" (click)="preparar(f.req.id)">Preparar OC</button> }
+        @if (mensaje()) { <p class="msg ok" data-testid="mensaje-oc">{{ mensaje() }}</p> }
+        @if (vista(); as v) {
+          <section class="oc-card" data-testid="oc-asistida">
+            <div class="oc-titulo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
+              <h3>Orden de compra asistida</h3>
+              @if (v.consulta) { <span class="oc-chip" data-testid="oc-numero">OC {{ v.oc.numero }}</span> }
             </div>
-            @if (f.homologo && !f.oc && puedeActuar()) {
-              <div class="form-oferta" style="margin-top:0;padding-top:12px" data-testid="datos-homologo">
-                <label class="campo ancho2">Proveedor del homólogo
-                  <select data-testid="sel-prov-homologo" (change)="homologoCampo(f.req.id, 'proveedorId', $event)">
-                    <option value="">Seleccione…</option>
-                    @for (pv of proveedores(); track pv.id) { <option [value]="pv.id">{{ pv.nombre }}</option> }
-                  </select>
-                </label>
-                <label class="campo">Valor unitario
-                  <input type="number" min="0" data-testid="in-valor-homologo" (input)="homologoCampo(f.req.id, 'valorUnitario', $event)" />
-                </label>
-                <label class="campo">IVA %
-                  <input type="number" min="0" data-testid="in-iva-homologo" [value]="19" (input)="homologoCampo(f.req.id, 'ivaPct', $event)" />
-                </label>
+            <div class="oc-datos">
+              <div><span class="oc-et">Solicitud</span><span class="oc-val" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero }}</span></div>
+              <div>
+                <span class="oc-et">Código</span><span class="oc-val" data-testid="oc-codigo">{{ v.codigo }}</span>
+                <span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span>
               </div>
-            }
-            @if (f.oc; as oc) {
-              <dl data-testid="oc-heredada">
-                <dt>REQ-ID</dt><dd>{{ oc.requerimientoNumero }}</dd>
-                <dt>Insumo</dt><dd>{{ oc.insumo }}</dd>
-                <dt>Cantidad</dt><dd>{{ oc.cantidad }}</dd>
-                <dt>Proveedor</dt><dd>{{ f.proveedor }}</dd>
-                <dt>Valor unitario</dt><dd>{{ oc.valorUnitario }} (IVA {{ oc.ivaPct }}%)</dd>
-                <dt>Valor adjudicado</dt><dd>{{ oc.valorTotal }}</dd>
-              </dl>
-              @if (puedeActuar()) {
-                <div class="form-oferta" style="margin-top:0;padding-top:12px">
-                  <label class="campo ancho2">Sede de entrega
-                    <select data-testid="sel-sede" (change)="cambiarSede(f.req.id, $event)">
-                      @for (s of sedes; track s.id) { <option [value]="s.id" [selected]="s.id === sedeDe(f.req.id, oc.sedeEntregaId)">{{ s.id }} — {{ s.nombre }}</option> }
-                    </select>
-                  </label>
-                  <label class="campo ancho2">Modalidad de pago
-                    <select data-testid="sel-pago" (change)="cambiarPago(f.req.id, $event)">
-                      <option value="">Seleccione…</option>
-                      @for (m of svc.modalidades; track m) { <option [value]="m">{{ m }}</option> }
-                    </select>
-                  </label>
-                  <label class="campo ancho4">Dirección de entrega
-                    <input data-testid="in-direccion" [value]="direccionDe(f.req.id, oc.sedeEntregaId)" (input)="cambiarDireccion(f.req.id, $event)" />
-                  </label>
-                  <p class="vacio ancho4" data-testid="horario">Horario de recepción de la sede: {{ horario(sedeDe(f.req.id, oc.sedeEntregaId)) }}</p>
-                  <div class="acciones-form"><button type="button" class="pri" data-testid="btn-emitir" (click)="emitir(f.req.id)">Emitir OC</button></div>
-                </div>
+              <div>
+                <span class="oc-et">Proveedor</span><span class="oc-val" data-testid="oc-proveedor">{{ v.proveedor }}</span>
+                <span class="oc-et">Selección aprobada</span>
+              </div>
+              <div>
+                <span class="oc-et">Valor total</span><span class="oc-val" data-testid="oc-total">{{ v.total }}</span>
+                <span class="oc-et">IVA incluido</span>
+              </div>
+            </div>
+            <div class="oc-tabla">
+              <table>
+                <thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th></tr></thead>
+                <tbody>
+                  <tr data-testid="oc-linea"><td>{{ v.codigo }}</td><td>{{ v.oc.insumo }}</td><td class="n">{{ v.oc.cantidad }}</td><td class="n">{{ v.unitario }}</td><td class="n">{{ v.total }}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="oc-card">
+            <div class="oc-titulo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
+              <h3>Parametrización</h3>
+            </div>
+            <div class="oc-param">
+              <label class="oc-campo">Sede de entrega
+                @if (editable()) {
+                  <select data-testid="sel-sede" (change)="sede.set($any($event.target).value)">
+                    @for (s of sedes; track s) { <option [value]="s" [selected]="s === sedeActual()">{{ s }}</option> }
+                  </select>
+                } @else { <span class="oc-caja" data-testid="oc-sede">{{ v.oc.sedeEntregaId }}</span> }
+              </label>
+              <label class="oc-campo">Modalidad de pago
+                @if (editable()) {
+                  <select data-testid="sel-pago" (change)="pago.set($any($event.target).value)">
+                    @for (m of svc.modalidades; track m) { <option [value]="m" [selected]="m === pagoActual()">{{ m }}</option> }
+                  </select>
+                } @else { <span class="oc-caja" data-testid="oc-pago">{{ v.oc.modalidadPago }}</span> }
+              </label>
+              <label class="oc-campo">Horario de recepción de la sede
+                <span class="oc-caja oc-caja--lectura" data-testid="horario">{{ horario(editable() ? sedeActual() : v.oc.sedeEntregaId) }}</span>
+              </label>
+            </div>
+            @if (errorPago()) { <p class="oc-error" data-testid="error-pago">{{ errorPago() }}</p> }
+          </section>
+
+          <section class="oc-card">
+            <div class="oc-titulo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>
+              <h3>Envío al proveedor</h3>
+            </div>
+            <div class="oc-envio" data-testid="oc-envio">
+              <span class="oc-chip" [class.oc-chip--error]="v.envio === 'Error de envío'" data-testid="oc-envio-estado">{{ v.envio }}</span>
+              <span class="oc-et">PDF con firma y horarios de la sede · reintento automático ante fallas</span>
+              @if (v.envio === 'Error de envío' && puedeActuar()) {
+                <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(v.oc.requerimientoId)">Reenviar</button>
               }
-            }
-          </div>
-        } @empty {
+            </div>
+          </section>
+
+          @if (error()) { <p class="oc-error" data-testid="error-oc">{{ error() }}</p> }
+          @if (editable()) {
+            <div class="oc-pie">
+              <button type="button" class="btn-sec" data-testid="btn-cancelar" (click)="volver()">Cancelar</button>
+              <button type="button" class="pri oc-emitir" data-testid="btn-emitir" [disabled]="emitiendo()" (click)="emitir()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>
+                Emitir orden de compra
+              </button>
+            </div>
+          }
+        } @else {
+          @if (error()) { <p class="oc-error" data-testid="error-oc">{{ error() }}</p> }
           <div class="content-card"><p class="vacio vacio-card" data-testid="sin-oc">No hay requerimientos pendientes de orden de compra.</p></div>
         }
-
-        @if (emitidas().length) {
-          <div class="content-card">
-            <h3 class="card-title">Órdenes emitidas</h3>
-            <table class="data-table" data-testid="tabla-emitidas">
-              <thead><tr><th>OC</th><th>REQ-ID</th><th>Insumo</th><th class="n-num">Cant.</th><th>Sede</th><th>Pago</th></tr></thead>
-              <tbody>
-                @for (o of emitidas(); track o.id) {
-                  <tr data-testid="fila-emitida"><td>{{ o.numero }}</td><td>{{ o.requerimientoNumero }}</td><td>{{ o.insumo }}</td><td class="n-num">{{ o.cantidad }}</td><td>{{ o.sedeEntregaId }}</td><td>{{ o.modalidadPago }}</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-        <app-envio-oc />
       </div>
     </div>
-    @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" (cerrar)="duplicada.set(null)" /> }
+    @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? ''" (ver)="verExistente($event)" /> }
     <app-expediente-drawer />
   `
 })
 export class OrdenCompraComponent {
   readonly svc = inject(OrdenCompraService);
+  private readonly envios = inject(EnvioOcService);
   private readonly cot = inject(CotizacionService);
   private readonly usuarios = inject(UsuarioService);
+  private readonly atajos = inject(AtajosService);
   readonly ctx = inject(RequerimientoContextService);
 
-  readonly sedes = (Object.keys(SEDES_ENTREGA) as SedeId[]).map((id) => ({ id, nombre: SEDES_ENTREGA[id].nombre }));
-  readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  readonly sedes = Object.keys(SEDES_ENTREGA) as SedeId[];
+  readonly sede = signal<SedeId | null>(null);
+  readonly pago = signal<string | null>(null);
+  readonly error = signal('');
+  readonly errorPago = signal('');
+  readonly mensaje = signal('');
+  readonly emitiendo = signal(false);
   readonly duplicada = signal<DetalleOcDuplicada | null>(null);
-  private readonly sede = signal<Record<string, SedeId>>({});
-  private readonly pago = signal<Record<string, string>>({});
-  private readonly direccion = signal<Record<string, string>>({});
 
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
-  readonly proveedores = computed(() => this.cot.proveedores());
-  private readonly homologo = signal<Record<string, Partial<DatosHomologoOC>>>({});
-  readonly emitidas = computed(() => this.svc.ordenes().filter((o) => o.estado === 'EMITIDA'));
-  readonly filas = computed(() => {
+
+  /** Requerimiento a ordenar: el de «Generar OC» o, sin él, el primero pendiente. */
+  readonly requerimientoId = computed(() => this.ctx.ocRequerimientoId() ?? this.svc.pendientes()[0]?.id ?? null);
+
+  /** OC mostrada: la consultada («Ver orden existente», recién emitida) o el borrador del requerimiento. */
+  readonly ocMostrada = computed<{ oc: OrdenCompra; consulta: boolean } | null>(() => {
     this.svc.ordenes();
-    return this.svc.pendientes().map((req) => {
-      const prod = this.svc.productoDe(req);
-      const oc = this.svc.ordenDe(req.id);
-      const provId = oc?.proveedorId;
-      return {
-        req, homologo: this.svc.esHomologo(req.id), oc: oc?.estado === 'BORRADOR' ? oc : undefined, insumo: prod?.nombre ?? req.items[0]?.descripcionNuevo ?? '',
-        proveedor: provId ? this.cot.proveedor(provId)?.nombre ?? String(provId) : this.svc.esHomologo(req.id) ? 'A definir (homólogo)' : 'Se hereda del comparativo'
-      };
-    });
+    const cid = this.ctx.ocConsultaId();
+    if (cid) { const oc = this.svc.porId(cid); return oc ? { oc, consulta: true } : null; }
+    const id = this.requerimientoId();
+    const oc = id ? this.svc.ordenDe(id) : undefined;
+    if (!oc) return null;
+    return { oc, consulta: oc.estado === 'EMITIDA' };
   });
 
-  sedeDe(id: string, porDefecto: SedeId | null): SedeId { return this.sede()[id] ?? porDefecto ?? 'HIC'; }
-  direccionDe(id: string, porDefecto: SedeId | null): string { return this.direccion()[id] ?? SEDES_ENTREGA[this.sedeDe(id, porDefecto)].direccion; }
-  horario(sede: SedeId): string { return SEDES_ENTREGA[sede].horario; }
+  readonly editable = computed(() => !!this.ocMostrada() && !this.ocMostrada()!.consulta && this.puedeActuar());
+  readonly sedeActual = computed<SedeId>(() => this.sede() ?? this.ocMostrada()?.oc.sedeEntregaId ?? 'HIC');
+  readonly pagoActual = computed(() => {
+    const m = this.ocMostrada();
+    return this.pago() ?? (m ? this.svc.modalidadSugerida(m.oc.requerimientoId) : '');
+  });
 
-  cambiarSede(id: string, e: Event): void {
-    this.sede.update((m) => ({ ...m, [id]: (e.target as HTMLSelectElement).value as SedeId }));
-    this.direccion.update((m) => { const { [id]: _quitar, ...resto } = m; return resto; });
-  }
-  cambiarPago(id: string, e: Event): void { this.pago.update((m) => ({ ...m, [id]: (e.target as HTMLSelectElement).value })); }
-  cambiarDireccion(id: string, e: Event): void { this.direccion.update((m) => ({ ...m, [id]: (e.target as HTMLInputElement).value })); }
+  readonly vista = computed(() => {
+    const m = this.ocMostrada();
+    if (!m) return null;
+    const { oc, consulta } = m;
+    this.envios.envios();
+    const n = this.svc.sedesActivas(oc.productoId);
+    const envio = this.envios.envioDe(oc.requerimientoId);
+    const total = this.sedes.length;
+    return {
+      oc, consulta,
+      codigo: this.svc.codigoProducto(oc.productoId),
+      sedesTexto: n === total ? `Activo en las ${n} sedes` : `Activo en ${n} de ${total} sedes`,
+      proveedor: this.cot.proveedor(oc.proveedorId)?.nombre ?? String(oc.proveedorId),
+      total: pesos(oc.valorTotal),
+      unitario: pesos(oc.valorTotal / oc.cantidad),
+      envio: !consulta ? 'Se enviará al emitir'
+        : envio?.estado === 'ERROR' ? 'Error de envío'
+        : envio || oc.requerimientoId.startsWith('demo-') ? 'Enviada' : 'Enviando…'
+    };
+  });
 
-  homologoCampo(id: string, campo: keyof DatosHomologoOC, e: Event): void {
-    const v = Number((e.target as HTMLInputElement).value);
-    this.homologo.update((m) => ({ ...m, [id]: { ...m[id], [campo]: v } }));
-  }
-
-  preparar(id: string): void {
-    this.mensaje.set(null);
-    try {
-      const h = this.homologo()[id];
-      this.svc.generarBorrador(id, undefined, h ? { proveedorId: h.proveedorId ?? 0, valorUnitario: h.valorUnitario ?? 0, ivaPct: h.ivaPct ?? 19 } : undefined);
-      this.mensaje.set({ tipo: 'ok', texto: 'Borrador de OC preparado con los datos heredados del requerimiento.' });
-    } catch (e) { this.error(e); }
-  }
-
-  async emitir(id: string): Promise<void> {
-    this.mensaje.set(null);
-    const oc = this.svc.ordenDe(id);
-    const sede = this.sedeDe(id, oc?.sedeEntregaId ?? null);
-    try {
-      if (oc && oc.sedeEntregaId !== sede) this.svc.generarBorrador(id, sede);
-      const e = await this.svc.emitir(id, {
-        sedeEntregaId: sede, direccionEntrega: this.direccionDe(id, oc?.sedeEntregaId ?? null), modalidadPago: this.pago()[id] ?? ''
+  constructor() {
+    // Al abrir con «Generar OC», prepara el borrador heredado del requerimiento (o muestra en rojo por qué no se puede).
+    effect(() => {
+      const id = this.requerimientoId();
+      const consulta = this.ctx.ocConsultaId();
+      const puede = this.puedeActuar();
+      untracked(() => {
+        this.sede.set(null); this.pago.set(null); this.errorPago.set('');
+        if (!id || consulta || !puede || this.svc.ordenDe(id)) return;
+        try {
+          this.svc.generarBorrador(id);
+          this.error.set('');
+        } catch (e) { this.mostrarError(e); }
       });
-      this.mensaje.set({ tipo: 'ok', texto: `OC ${e.numero} emitida. El requerimiento pasa a OC_EMITIDA.` });
+    });
+  }
+
+  horario(sede: SedeId | null): string { return sede ? SEDES_ENTREGA[sede].horario : ''; }
+
+  async emitir(): Promise<void> {
+    const m = this.ocMostrada();
+    if (!m || m.consulta) return;
+    this.error.set(''); this.errorPago.set(''); this.mensaje.set('');
+    const pago = this.pagoActual();
+    if (!pago) { this.errorPago.set('Selecciona la modalidad de pago.'); return; }
+    const sede = this.sedeActual();
+    const id = m.oc.requerimientoId;
+    this.emitiendo.set(true);
+    try {
+      const oc = await this.svc.emitir(id, { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: pago });
+      this.ctx.ocConsultaId.set(oc.id);
+      const envio = await this.envios.enviar(id);
+      this.mensaje.set(envio.estado === 'ENVIADO'
+        ? `Orden de compra ${oc.numero} emitida y enviada al proveedor.`
+        : `Orden de compra ${oc.numero} emitida. El envío falló tras ${envio.intentos} intentos: ${envio.ultimoError}`);
     } catch (e) {
       if (e instanceof ServicioError && e.code === 'OC_DUPLICADA') this.duplicada.set(e.detalle as DetalleOcDuplicada);
-      this.error(e);
+      else this.mostrarError(e);
+    } finally {
+      this.emitiendo.set(false);
     }
   }
 
-  private error(e: unknown): void {
+  async reenviar(requerimientoId: string): Promise<void> {
+    this.error.set('');
+    try {
+      const envio = await this.envios.reenviar(requerimientoId);
+      if (envio.estado === 'ENVIADO') this.mensaje.set(`Orden de compra ${envio.ocNumero} enviada al proveedor.`);
+    } catch (e) { this.mostrarError(e); }
+  }
+
+  /** «Ver orden existente»: la OC previa se abre en esta misma pantalla en modo consulta. */
+  verExistente(ocId: string): void {
+    this.duplicada.set(null);
+    this.mensaje.set('');
+    this.ctx.ocConsultaId.set(ocId);
+  }
+
+  volver(): void {
+    this.ctx.ocConsultaId.set(null);
+    this.ctx.ocRequerimientoId.set(null);
+    this.atajos.irA(PANEL);
+  }
+
+  private mostrarError(e: unknown): void {
     if (!(e instanceof ServicioError)) throw e;
-    this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
+    this.error.set(e.message);
   }
 }
