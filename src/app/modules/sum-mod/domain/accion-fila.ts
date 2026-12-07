@@ -30,10 +30,12 @@ const accion = (id: AccionId): AccionRequerimiento => ({ id, texto: TEXTO[id], r
 /**
  * Botón único de la fila según el estado del requerimiento y el rol (plan de rediseño, sección 3.3).
  * En cualquier otro caso es «Ver expediente». `tieneCodigoActivo`: el insumo adjudicado ya tiene código
- * activo, así que el Auxiliar salta directo a la OC.
+ * activo, así que el Auxiliar salta directo a la OC. `codigoDevuelto`: Tablas Básicas devolvió la solicitud
+ * de código (Devuelta): la acción pasa al Auxiliar («Solicitar código») hasta que la reenvíe.
  */
 export function accionDeFila(
-  r: Requerimiento, actor: ActorId, usuario: string, ubicacionId: number | null, tieneCodigoActivo: boolean
+  r: Requerimiento, actor: ActorId, usuario: string, ubicacionId: number | null, tieneCodigoActivo: boolean,
+  codigoDevuelto = false
 ): AccionRequerimiento {
   const ver = accion('VER_EXPEDIENTE');
   if (r.cancelacion) return ver;
@@ -54,11 +56,12 @@ export function accionDeFila(
       if (r.auxiliarId !== usuario) return ver;
       if (r.etapa === 'VERIFICADO' || r.etapa === 'EN_COTIZACION' || r.etapa === 'EN_COMPARATIVO') return accion('GESTIONAR_COTIZACION');
       if (r.etapa === 'ADJUDICADO') return accion(tieneCodigoActivo ? 'GENERAR_OC' : 'SOLICITAR_CODIGO');
+      if (r.etapa === 'EN_CATALOGACION' && codigoDevuelto) return accion('SOLICITAR_CODIGO');
       if (r.etapa === 'EN_ORDEN_COMPRA') return accion('GENERAR_OC');
       return ver;
     }
     case 'ACT-16':
-      return r.etapa === 'EN_CATALOGACION' ? accion('REVISAR_CODIGO') : ver;
+      return r.etapa === 'EN_CATALOGACION' && !codigoDevuelto ? accion('REVISAR_CODIGO') : ver;
     case 'ACT-02':
       return r.etapa === 'OC_ENVIADA' || r.etapa === 'RECEPCION_PARCIAL' ? accion('RECIBIR') : ver;
     default:

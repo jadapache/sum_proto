@@ -4,6 +4,7 @@
  */
 import { ActorId, ImpactoClinico, NivelPrioridad, SedeId } from '../models/enums';
 import { ContactoServicio, NivelAprobacionConfig } from '../models/requerimiento.model';
+import { SolicitudCodigo } from '../models/solicitud-codigo.model';
 
 export interface Ubicacion { id: number; nombre: string; sedeId: SedeId }
 export interface Prioridad { id: number; nombre: string; impacto: ImpactoClinico; nivel: NivelPrioridad }
@@ -110,3 +111,27 @@ export const CONTACTO_DEMO: ContactoServicio = {
   jefeNombre: 'Julio Florez', jefeCelular: '3134231122', jefeCorreo: 'julioflorez@fcv.org',
   solicitanteNombre: 'Julio Florez', solicitanteCelular: '3134231122', solicitanteCorreo: 'julioflorez@fcv.org'
 };
+
+const solicitudDemo = (s: Pick<SolicitudCodigo, 'numero' | 'producto' | 'tipo' | 'proveedorId' | 'proveedor' | 'solicitadoPor' | 'fecha' | 'soportes' | 'nivelRiesgo'>): SolicitudCodigo => ({
+  ...s, id: `demo-codigo-${s.numero}`, requerimientoId: null, presentacionId: 1, unidadMedida: 'Unidad',
+  estado: 'PENDIENTE', devolucion: null, productoId: null, sedes: []
+});
+
+/** Solicitudes de código demo (plan de rediseño, sección 6; tablero Codigo). */
+export const SOLICITUDES_CODIGO_DEMO: SolicitudCodigo[] = [
+  solicitudDemo({
+    numero: '21', producto: 'Cánula nasal de alto flujo pediátrica', tipo: 'Insumo médico', proveedorId: 3, proveedor: 'BioSuministros Colombia Ltda.',
+    solicitadoPor: 'Ana María Ríos', fecha: '2026-12-03', nivelRiesgo: 'IIB',
+    soportes: { FICHA_TECNICA: 'ficha_tecnica_canula_pediatrica.pdf', REGISTRO_INVIMA: 'INVIMA 2023DM-0018845', CODIGO_UDI: null, AVAL_TECNICO: 'aval_neonatologia.pdf' }
+  }),
+  solicitudDemo({
+    numero: '20', producto: 'Stent coronario liberador de fármaco', tipo: 'Insumo médico', proveedorId: null, proveedor: 'MedEquip del Pacífico S.A.',
+    solicitadoPor: 'Carlos Mendoza', fecha: '2026-12-02', nivelRiesgo: 'III',
+    soportes: { FICHA_TECNICA: 'ficha_tecnica_stent_coronario.pdf', REGISTRO_INVIMA: 'INVIMA 2022DM-0024517', CODIGO_UDI: 'udi_stent_coronario.pdf', AVAL_TECNICO: 'aval_hemodinamia.pdf' }
+  }),
+  solicitudDemo({
+    numero: '18', producto: 'Monitor de signos vitales', tipo: 'Bien devolutivo', proveedorId: 1, proveedor: 'Insumos Médicos Andinos S.A.S.',
+    solicitadoPor: 'Laura Vélez', fecha: '2026-12-01', nivelRiesgo: 'IIB',
+    soportes: { FICHA_TECNICA: 'ficha_tecnica_monitor_signos.pdf', REGISTRO_INVIMA: 'INVIMA 2021EBC-0007312', CODIGO_UDI: 'udi_monitor_signos.pdf', AVAL_TECNICO: 'aval_uci_adultos.pdf' }
+  })
+];

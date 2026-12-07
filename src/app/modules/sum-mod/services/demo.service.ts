@@ -8,6 +8,7 @@ import { RevisionService } from './revision.service';
 import { EnvioOcService } from './envio-oc.service';
 import { OrdenCompraService } from './orden-compra.service';
 import { CatalogacionService } from './catalogacion.service';
+import { SolicitudCodigoService } from './solicitud-codigo.service';
 import { ComparativoService } from './comparativo.service';
 import { InventarioService } from './inventario.service';
 import { DocumentacionSanitariaService } from './documentacion-sanitaria.service';
@@ -31,6 +32,7 @@ export class DemoService {
   private readonly outbox = inject(CorreoOutboxService);
   private readonly comparativo = inject(ComparativoService);
   private readonly catalogacion = inject(CatalogacionService);
+  private readonly solicitudesCodigo = inject(SolicitudCodigoService);
   private readonly ordenes = inject(OrdenCompraService);
   private readonly envios = inject(EnvioOcService);
   private readonly recepciones = inject(RecepcionService);
@@ -47,6 +49,7 @@ export class DemoService {
     this.outbox.restablecer();
     this.comparativo.restablecer();
     this.catalogacion.restablecer();
+    this.solicitudesCodigo.restablecer();
     this.sanitaria.restablecer();
     this.ordenes.restablecer();
     this.envios.restablecer();

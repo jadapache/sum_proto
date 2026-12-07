@@ -10,7 +10,9 @@ export interface ColumnaGrilla<T> {
   clave: string;
   /** Un salto de línea («Id\nReq.») se muestra en dos renglones. */
   titulo: string;
-  tipo?: 'texto' | 'enlace' | 'estado';
+  tipo?: 'texto' | 'enlace' | 'estado' | 'chip';
+  /** Colores del chip en `tipo: 'chip'` (p. ej. Soportes «3 de 4»). */
+  chip?: (fila: T) => { fondo: string; texto: string };
   /** Texto de la celda; en `estado` es el `EstadoFlujo`. */
   valor: (fila: T) => string;
   /** Valor para ordenar si difiere del texto mostrado (p. ej. nivel de prioridad). */
@@ -65,7 +67,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
         </thead>
         <tbody>
           @for (f of filasPagina(); track idDe()(f)) {
-            <tr [class.gr-sel]="seleccion.estaSeleccionado(idDe()(f))" data-testid="gr-fila">
+            <tr [class.gr-sel]="seleccion.estaSeleccionado(idDe()(f))" [class.gr-resaltada]="resaltadoId() === idDe()(f)" data-testid="gr-fila">
               @if (seleccionable()) {
                 <td class="gr-c"><input type="checkbox" data-testid="gr-seleccionar" [checked]="seleccion.estaSeleccionado(idDe()(f))" (change)="seleccion.alternar(idDe()(f)); emitirSeleccion()" /></td>
               }
@@ -74,6 +76,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
                   @switch (c.tipo ?? 'texto') {
                     @case ('enlace') { <button type="button" class="gr-enlace" data-testid="gr-abrir" (click)="abrir.emit(f)">{{ c.valor(f) }}</button> }
                     @case ('estado') { <span class="gr-chip" data-testid="gr-estado" [style.background]="chip(c.valor(f)).fondo" [style.color]="chip(c.valor(f)).texto">{{ etiquetaEstado(c.valor(f)) }}</span> }
+                    @case ('chip') { <span class="gr-chip" data-testid="gr-chip" [style.background]="c.chip?.(f)?.fondo" [style.color]="c.chip?.(f)?.texto">{{ c.valor(f) }}</span> }
                     @default { {{ c.valor(f) }} }
                   }
                 </td>
@@ -107,6 +110,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
     .gr-accion { position: sticky; right: 0; min-width: 170px; background: #fff; }
     .gr-tabla th.gr-accion { background: #d7e5f2; }
     .gr-sel td { background: #eef4fa; }
+    .gr-resaltada td { background: #e9eef4; }
     .gr-th { all: unset; cursor: pointer; font: inherit; font-weight: 700; color: inherit; }
     .gr-flecha { margin-left: 4px; color: #5e5e5e; font-size: 11px; }
     .gr-flecha--on { color: #226cb6; }
@@ -127,6 +131,8 @@ export class GrillaComponent<T> {
   /** Acción por fila según estado y rol; sin función no hay columna «Acción». */
   readonly accionDe = input<(fila: T) => AccionFila | null>(() => null);
   readonly conAccionColumna = input(true);
+  /** Fila resaltada en gris (p. ej. la que se revisa en la card superior). */
+  readonly resaltadoId = input<string | null>(null);
   /** Orden cuando ninguna columna está activa (p. ej. prioridad y antigüedad). */
   readonly ordenPorDefecto = input<(a: T, b: T) => number>(() => 0);
 
