@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
+import { signal } from '@angular/core';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { AccionId, accionDeFila } from '../../domain/accion-fila';
 import { FiltroEstado, OPCIONES_ESTADO } from '../../domain/bandeja';
@@ -8,7 +9,10 @@ import {
 import { resumenItems } from '../../domain/items-requerimiento';
 import { NIVELES_PRIORIDAD, NivelPrioridad, TIPOS_PRODUCTO, ordenNivelPrioridad } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
+import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
+import { AprobacionService } from '../../services/aprobacion.service';
 import { CatalogoService } from '../../services/catalogo.service';
+import { ConfirmacionFirma, FilaFirma, FirmaModalComponent } from '../../shared/aprobaciones/firma-modal.component';
 import { ExpedienteService } from '../../services/expediente.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
@@ -61,7 +65,7 @@ export function fechaConHora(iso: string): string {
 @Component({
   selector: 'app-consultar-requerimientos',
   standalone: true,
-  imports: [BarraFiltrosComponent, GrillaComponent, FiltroAccionComponent],
+  imports: [BarraFiltrosComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
@@ -98,10 +102,32 @@ export function fechaConHora(iso: string): string {
     <app-grilla titulo="Requerimientos" [columnas]="columnas" [filas]="filas()" [idDe]="idDe" [seleccionable]="true"
       [accionDe]="accionDe" [ordenPorDefecto]="porDefecto"
       [vacio]="hayFiltros() ? 'No hay requerimientos para los filtros indicados.' : 'No hay requerimientos registrados.'"
-      (abrir)="abrirExpediente($event)" (accion)="ejecutar($event)" />
+      (abrir)="abrirExpediente($event)" (accion)="ejecutar($event)" (seleccionCambia)="seleccionados.set($event)">
+      <div grilla-barra class="rq-masiva" data-testid="barra-masiva">
+        @if (aprobables().length) {
+          <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · se aprobarán como {{ nombreNivel() }}{{ esFinal() ? ' (aprobación final)' : '' }}</span>
+          <button type="button" class="rq-btn rq-btn--peligro" data-testid="rechazar-seleccionadas" (click)="abrirFirma(aprobables(), true)">Rechazar seleccionadas</button>
+          <button type="button" class="rq-btn rq-btn--pri" data-testid="aprobar-seleccionadas" (click)="abrirFirma(aprobables(), false)">Aprobar seleccionadas</button>
+        } @else {
+          <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · ninguna espera tu firma</span>
+        }
+      </div>
+    </app-grilla>
+    @if (resultadoFirma(); as m) { <p class="rq-resultado" [class.rq-resultado--mal]="m.fallos.length" data-testid="resultado-firma">{{ m.texto }}@for (f of m.fallos; track f) { <br>{{ f }} }</p> }
+    @if (firma(); as fm) {
+      <app-firma-modal [filas]="filasFirma()" [firmante]="firmante()" [rechazo]="fm.rechazo" [error]="errorFirma()"
+        (confirmar)="firmar($event)" (cancelar)="firma.set(null)" />
+    }
   `,
   styles: `
     app-consultar-requerimientos { display: flex; flex-direction: column; gap: 16px; }
+    .rq-masiva { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px; font-size: 13px; }
+    .rq-masiva span { margin-right: auto; }
+    .rq-btn { height: 34px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .rq-btn--pri { background: #226cb6; border-color: #226cb6; color: #fff; }
+    .rq-btn--peligro { color: #b91c1c; border-color: #fecaca; }
+    .rq-resultado { margin: 0; padding: 10px 14px; border-radius: 12px; background: #ecfdf5; color: #065f46; font-size: 13px; }
+    .rq-resultado--mal { background: #fef2f2; color: #991b1b; }
   `
 })
 export class ConsultarRequerimientosComponent {
@@ -111,6 +137,39 @@ export class ConsultarRequerimientosComponent {
   private readonly usuarios = inject(UsuarioService);
   private readonly atajos = inject(AtajosService);
   private readonly ctx = inject(RequerimientoContextService);
+  private readonly flujo = inject(AprobacionFlujoService);
+  private readonly aprobacion = inject(AprobacionService);
+
+  readonly seleccionados = signal<readonly string[]>([]);
+  readonly firma = signal<{ ids: string[]; rechazo: boolean } | null>(null);
+  readonly errorFirma = signal('');
+  readonly resultadoFirma = signal<{ texto: string; fallos: string[] } | null>(null);
+
+  /** Nivel de firma del usuario actual (null si su rol no firma). */
+  private readonly miNivel = computed(() => {
+    const actor = this.usuarios.actor();
+    return this.aprobacion.nivelesActivos().find((n) => this.aprobacion.configDe(n)?.rol === actor) ?? null;
+  });
+  readonly nombreNivel = computed(() => {
+    const n = this.miNivel();
+    return n ? (this.aprobacion.configDe(n)?.nombre.replace(/^Aprobación (del |de )?/, '') ?? '') : '';
+  });
+  readonly esFinal = computed(() => {
+    const n = this.miNivel();
+    return n !== null && n === Math.max(...this.aprobacion.nivelesActivos());
+  });
+  /** Filas seleccionadas que esperan la firma del usuario. */
+  readonly aprobables = computed(() =>
+    this.filas().filter((f) => this.seleccionados().includes(f.req.id) && this.accionDeReq(f.req).id === 'APROBAR')
+  );
+  readonly filasFirma = computed<FilaFirma[]>(() => {
+    const ids = this.firma()?.ids ?? [];
+    return this.filas().filter((f) => ids.includes(f.req.id)).map((f) => ({ id: f.req.id, numero: f.req.numero, prioridad: f.prioridad, servicio: f.servicio, fecha: f.fecha }));
+  });
+  readonly firmante = computed(() => {
+    const u = this.usuarios.actual();
+    return `${u.usuario} · ${u.nombre}`;
+  });
 
   readonly estados = OPCIONES_ESTADO;
   readonly tipos = TIPOS_PRODUCTO;
@@ -191,6 +250,35 @@ export class ConsultarRequerimientosComponent {
     this.filtros.set({ ...FILTROS_REQ_VACIOS });
   }
 
+  abrirFirma(filas: FilaReq[], rechazo: boolean): void {
+    this.errorFirma.set('');
+    this.resultadoFirma.set(null);
+    this.firma.set({ ids: filas.map((f) => f.req.id), rechazo });
+  }
+
+  /** Firma cada requerimiento por separado: una falla no detiene las demás. */
+  async firmar(c: ConfirmacionFirma): Promise<void> {
+    const fm = this.firma();
+    if (!fm) return;
+    const nivel = this.miNivel();
+    const fallos: string[] = [];
+    let ok = 0;
+    for (const id of fm.ids) {
+      const r = this.reqs.obtener(id);
+      try {
+        await this.flujo.decidir(id, r.nivelAprobacionActual ?? nivel ?? 0, fm.rechazo ? 'RECHAZAR' : 'APROBAR', c.observacion);
+        ok++;
+      } catch (e) {
+        fallos.push(`${r.numero}: ${e instanceof Error ? e.message : 'No se pudo firmar.'}`);
+      }
+    }
+    this.firma.set(null);
+    this.seleccionados.set([]);
+    this.ctx.reloj.set(Date.now());
+    const verbo = fm.rechazo ? 'rechazadas' : 'aprobadas';
+    this.resultadoFirma.set({ texto: `${ok} de ${fm.ids.length} ${verbo}.`, fallos });
+  }
+
   abrirExpediente(f: FilaReq): void {
     this.ctx.abrirExpediente(f.req.id);
   }
@@ -201,6 +289,10 @@ export class ConsultarRequerimientosComponent {
     if (a.id === 'CORREGIR_REENVIAR') {
       this.ctx.edicionId.set(e.fila.req.id);
       this.ctx.pestanaRequerimientos.set('REQUERIMIENTO');
+      return;
+    }
+    if (a.id === 'APROBAR') {
+      this.abrirFirma([e.fila], false);
       return;
     }
     const destino = DESTINO[a.id];
