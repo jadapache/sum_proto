@@ -389,6 +389,7 @@ export class ConsultarRequerimientosComponent {
       this.ctx.ocConsultaId.set(null);
       this.ctx.ocRequerimientoId.set(e.fila.req.id);
     }
+    if (a.id === 'RECIBIR') this.ctx.recepcionRequerimientoId.set(e.fila.req.id);
     const destino = DESTINO[a.id];
     if (destino) this.atajos.irA(destino);
     else this.ctx.abrirExpediente(e.fila.req.id);

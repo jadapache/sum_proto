@@ -64,7 +64,7 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
   it('las etapas de cotización apuntan a su pestaña', () => {
     expect(guiaEtapa('EN_COTIZACION', ctx).opcion?.pestana).toBe('Ofertas');
     expect(guiaEtapa('EN_COMPARATIVO', ctx).opcion?.pestana).toBe('Comparativo');
-    expect(guiaEtapa('OC_ENVIADA', ctx).opcion?.pestana).toBe('Recepción');
+    expect(guiaEtapa('OC_ENVIADA', ctx).opcion).toEqual({ ruta: 'Suministros › Insumos › Recepción en bodega' });
   });
 
   it('el resumen es una línea: a la espera de la firma del nivel vigente', () => {

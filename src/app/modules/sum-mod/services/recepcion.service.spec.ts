@@ -18,6 +18,7 @@ import { UsuarioService } from './usuario.service';
 import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
 import { firmarTodas } from '../testing/firmas';
+import { estadoDeEtapa } from '../domain/migracion-estados';
 
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const pasado = new Date(Date.now() - 864e5 * 2).toISOString().slice(0, 10);
@@ -113,6 +114,15 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
     expect(oc.ordenDe(id)?.cantidadRecibida).toBe(4);
     expect(oc.buscarDuplicada(1003)?.saldo).toBe(6);
     await rcp.recibir(id, rec(6));
+    expect(oc.buscarDuplicada(1003)).toBeNull();
+  });
+
+  it('WI-041: la recepción total cierra el requerimiento (Cerrado) y la OC sin saldo ya no bloquea duplicidad', async () => {
+    const oc = TestBed.inject(OrdenCompraService);
+    const { requerimiento } = await rcp.recibir(id, rec(10));
+    expect(requerimiento.etapa).toBe('CERRADO');
+    expect(estadoDeEtapa(requerimiento.etapa)).toBe('CERRADO');
+    expect(rcp.pendiente(id)).toBe(0);
     expect(oc.buscarDuplicada(1003)).toBeNull();
   });
 
