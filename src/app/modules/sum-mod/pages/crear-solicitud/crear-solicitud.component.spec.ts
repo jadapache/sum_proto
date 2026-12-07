@@ -35,7 +35,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     await c.enviar();
     f.detectChanges();
     const msg = q('[data-testid="mensaje"]')!.textContent!;
-    expect(msg).toMatch(/REQ-\d{4}-00001/);
+    expect(msg).toMatch(/^\D*1\D/);
     expect(msg).toContain('Pendiente');
     // el formulario queda limpio, sin cards de resultado, y se abre el expediente de la solicitud
     expect(q('[data-testid="resultado-envio"]')).toBeNull();

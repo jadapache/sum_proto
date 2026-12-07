@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FilaFiltrable, VistaLista } from './vista-lista';
 
 const fila = (n: number, insumo: string, fecha: string): FilaFiltrable => ({
-  req: { numero: `REQ-2026-${String(n).padStart(5, '0')}`, fechaRegistro: `${fecha}T10:00:00.000Z` },
+  req: { numero: String(n), fechaRegistro: `${fecha}T10:00:00.000Z` },
   insumo
 });
 
@@ -23,7 +23,7 @@ describe('VistaLista (filtros y paginación de las listas, WI-014)', () => {
 
   it('filtra por número de requerimiento y por rango de fechas de registro', () => {
     const v = new VistaLista(() => datos);
-    v.editar({ q: 'REQ-2026-00007' });
+    v.editar({ q: '45' });
     v.buscar();
     expect(v.filtradas().length).toBe(1);
     v.editar({ q: '', desde: '2026-02-01', hasta: '2026-02-28' });

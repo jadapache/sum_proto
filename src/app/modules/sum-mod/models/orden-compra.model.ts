@@ -5,7 +5,7 @@ export type EstadoOrdenCompra = 'BORRADOR' | 'EMITIDA';
 /** A19 OrdenCompra (hereda REQ-ID, insumo, cantidad, proveedor y valor adjudicado, RULE-017). */
 export interface OrdenCompra {
   id: string;
-  /** OC-AAAA-NNNNN; se asigna al emitir. */
+  /** Entero autoincremental (como texto); se asigna al emitir. */
   numero: string | null;
   requerimientoId: string;
   requerimientoNumero: string;

@@ -394,7 +394,7 @@ export class RequerimientoService {
   private siguienteNumero(): string {
     const n = leerJson<number>(CLAVE_SEQ, 0) + 1;
     escribirJson(CLAVE_SEQ, n);
-    return `REQ-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`;
+    return String(n);
   }
 
   private reemplazar(r: Requerimiento): void {

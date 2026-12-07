@@ -38,8 +38,8 @@ describe('RequerimientoService', () => {
     const a = svc.crear(datos());
     const b = svc.crear(datos());
     expect(a.etapa).toBe('BORRADOR');
-    expect(a.numero).toMatch(/^REQ-\d{4}-00001$/);
-    expect(b.numero).toMatch(/-00002$/);
+    expect(a.numero).toBe('1');
+    expect(b.numero).toBe('2');
     expect(traza.porRequerimiento(a.id)).toHaveLength(1);
   });
 
