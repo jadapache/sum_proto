@@ -12,6 +12,8 @@ import { Requerimiento } from '../../models/requerimiento.model';
 import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
 import { AprobacionService } from '../../services/aprobacion.service';
 import { CatalogoService } from '../../services/catalogo.service';
+import { AsignarModalComponent, AuxiliarOpcion, ConfirmacionAsignacion, FilaAsignacion } from '../../shared/asignacion/asignar-modal.component';
+import { USUARIOS } from '../../data/seed.mock';
 import { ConfirmacionFirma, FilaFirma, FirmaModalComponent } from '../../shared/aprobaciones/firma-modal.component';
 import { ExpedienteService } from '../../services/expediente.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
@@ -64,7 +66,7 @@ export function fechaConHora(iso: string): string {
 @Component({
   selector: 'app-consultar-requerimientos',
   standalone: true,
-  imports: [BarraFiltrosComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent],
+  imports: [BarraFiltrosComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent, AsignarModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
@@ -94,7 +96,7 @@ export function fechaConHora(iso: string): string {
           @for (p of periodos; track p.valor) { <option [value]="p.valor" [selected]="p.valor === borrador().periodo">{{ p.etiqueta }}</option> }
         </select>
       </label>
-      <app-filtro-accion bf-extra etiqueta="Requieren mi acción" [contador]="contadorAccion()" [activo]="filtros().requierenAccion"
+      <app-filtro-accion bf-extra [etiqueta]="etiquetaAccion()" [contador]="contadorAccion()" [activo]="filtros().requierenAccion"
         (activoChange)="aplicar({ requierenAccion: $event })" />
     </app-barra-filtros>
 
@@ -107,12 +109,18 @@ export function fechaConHora(iso: string): string {
           <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · se aprobarán como {{ nombreNivel() }}{{ esFinal() ? ' (aprobación final)' : '' }}</span>
           <button type="button" class="rq-btn rq-btn--peligro" data-testid="rechazar-seleccionadas" (click)="abrirFirma(aprobables(), true)">Rechazar seleccionadas</button>
           <button type="button" class="rq-btn rq-btn--pri" data-testid="aprobar-seleccionadas" (click)="abrirFirma(aprobables(), false)">Aprobar seleccionadas</button>
+        } @else if (asignables().length) {
+          <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · se asignarán al auxiliar de compras que elijas</span>
+          <button type="button" class="rq-btn rq-btn--pri" data-testid="asignar-seleccionadas" (click)="abrirAsignar(asignables())">Asignar auxiliar</button>
         } @else {
-          <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · ninguna espera tu firma</span>
+          <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · ninguna espera tu acción</span>
         }
       </div>
     </app-grilla>
     @if (resultadoFirma(); as m) { <p class="rq-resultado" [class.rq-resultado--mal]="m.fallos.length" data-testid="resultado-firma">{{ m.texto }}@for (f of m.fallos; track f) { <br>{{ f }} }</p> }
+    @if (asignacion(); as ids) {
+      <app-asignar-modal [filas]="filasAsignacion()" [auxiliares]="auxiliares()" (confirmar)="asignar($event)" (cancelar)="asignacion.set(null)" />
+    }
     @if (firma(); as fm) {
       <app-firma-modal [filas]="filasFirma()" [firmante]="firmante()" [rechazo]="fm.rechazo" [error]="errorFirma()"
         (confirmar)="firmar($event)" (cancelar)="firma.set(null)" />
@@ -142,6 +150,28 @@ export class ConsultarRequerimientosComponent {
   readonly seleccionados = signal<readonly string[]>([]);
   readonly firma = signal<{ ids: string[]; rechazo: boolean } | null>(null);
   readonly errorFirma = signal('');
+  readonly asignacion = signal<string[] | null>(null);
+
+  readonly etiquetaAccion = computed(() => (this.usuarios.actor() === 'ACT-05' ? 'Mis asignadas' : 'Requieren mi acción'));
+  /** Filas seleccionadas que esperan asignación de auxiliar. */
+  readonly asignables = computed(() =>
+    this.filas().filter((f) => this.seleccionados().includes(f.req.id) && this.accionDeReq(f.req).id === 'ASIGNAR')
+  );
+  readonly filasAsignacion = computed<FilaAsignacion[]>(() => {
+    const ids = this.asignacion() ?? [];
+    return this.filas().filter((f) => ids.includes(f.req.id)).map((f) => ({
+      id: f.req.id, numero: f.req.numero, prioridad: f.prioridad, servicio: f.servicio, fecha: f.fecha,
+      estado: 'Verificado', insumos: f.req.items.length
+    }));
+  });
+  /** Auxiliares de Compras con los requerimientos que ya gestionan (asignados y no cerrados). */
+  readonly auxiliares = computed<AuxiliarOpcion[]>(() => {
+    this.ctx.reloj();
+    return USUARIOS.filter((u) => u.actor === 'ACT-05').map((u) => ({
+      usuario: u.usuario, nombre: u.nombre,
+      enGestion: this.reqs.lista().filter((r) => r.auxiliarId === u.usuario && r.etapa !== 'CERRADO' && !r.cancelacion).length
+    }));
+  });
   readonly resultadoFirma = signal<{ texto: string; fallos: string[] } | null>(null);
 
   /** Nivel de firma del usuario actual (null si su rol no firma). */
@@ -249,6 +279,27 @@ export class ConsultarRequerimientosComponent {
     this.filtros.set({ ...FILTROS_REQ_VACIOS });
   }
 
+  abrirAsignar(filas: FilaReq[]): void {
+    this.resultadoFirma.set(null);
+    this.asignacion.set(filas.map((f) => f.req.id));
+  }
+
+  /** Asigna cada requerimiento por separado e informa «X de N asignados». */
+  asignar(c: ConfirmacionAsignacion): void {
+    const ids = this.asignacion() ?? [];
+    const fallos: string[] = [];
+    let ok = 0;
+    for (const id of ids) {
+      try { this.reqs.asignar(id, c.auxiliarId, c.fecha); ok++; } catch (e) {
+        fallos.push(`${this.reqs.obtener(id).numero}: ${e instanceof Error ? e.message : 'No se pudo asignar.'}`);
+      }
+    }
+    this.asignacion.set(null);
+    this.seleccionados.set([]);
+    this.ctx.reloj.set(Date.now());
+    this.resultadoFirma.set({ texto: `${ok} de ${ids.length} asignados.`, fallos });
+  }
+
   abrirFirma(filas: FilaReq[], rechazo: boolean): void {
     this.errorFirma.set('');
     this.resultadoFirma.set(null);
@@ -288,6 +339,10 @@ export class ConsultarRequerimientosComponent {
     if (a.id === 'CORREGIR_REENVIAR') {
       this.ctx.edicionId.set(e.fila.req.id);
       this.ctx.pestanaRequerimientos.set('REQUERIMIENTO');
+      return;
+    }
+    if (a.id === 'ASIGNAR') {
+      this.abrirAsignar([e.fila]);
       return;
     }
     if (a.id === 'APROBAR') {
