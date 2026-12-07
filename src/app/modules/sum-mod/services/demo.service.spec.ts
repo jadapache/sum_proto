@@ -64,7 +64,7 @@ describe('DemoService (Restablecer datos de demo, D-002)', () => {
     };
     reqs.crear(datos);
     await TestBed.inject(DemoService).restablecer();
-    expect(reqs.crear(datos).numero).toMatch(/^REQ-\d{4}-00001$/);
+    expect(reqs.crear(datos).numero).toBe('1');
   });
 
   it('es idempotente: restablecer dos veces no falla', async () => {

@@ -126,7 +126,7 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     const base = outbox.correos().length; // correos automáticos previos del flujo de firmas
     const f = montar();
     u.cambiar('compras'); f.detectChanges();
-    const fila = [...f.nativeElement.querySelectorAll('[data-testid="fila-revision"]')].find((e) => (e as HTMLElement).textContent!.includes(conCorreo.numero)) as HTMLElement;
+    const fila = [...f.nativeElement.querySelectorAll('[data-testid="fila-revision"]')].find((e) => (e as HTMLElement).querySelector('td')!.textContent!.trim() === conCorreo.numero) as HTMLElement;
     fila.click(); f.detectChanges();
     expect(q(f, '[data-testid="correo-solicitante"]')!.textContent).toBe('ana.ruiz@fcv.org');
     expect(outbox.correos()).toHaveLength(base); // abrir la solicitud no envía nada
@@ -153,7 +153,7 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     const encabezados = f.nativeElement.querySelector('[data-testid="tabla-revision"] thead').textContent as string;
     expect(encabezados).not.toContain('Insumo ');
     expect(encabezados).toContain('Insumos');
-    const fila = [...f.nativeElement.querySelectorAll('[data-testid="fila-revision"]')].find((e) => (e as HTMLElement).textContent!.includes(reqs.obtener(id2).numero)) as HTMLElement;
+    const fila = [...f.nativeElement.querySelectorAll('[data-testid="fila-revision"]')].find((e) => (e as HTMLElement).querySelector('td')!.textContent!.trim() === reqs.obtener(id2).numero) as HTMLElement;
     fila.click();
     f.detectChanges();
     const filas = f.nativeElement.querySelectorAll('[data-testid="fila-item"]');

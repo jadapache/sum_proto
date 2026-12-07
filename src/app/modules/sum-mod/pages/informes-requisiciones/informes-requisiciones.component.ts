@@ -39,7 +39,7 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
         <app-panel-filtros textoBuscar="Generar informe" [activos]="activos()" (buscar)="buscar()" (limpiar)="limpiar()" data-testid="filtros">
           <div class="pf-campo">
             <label for="f-q">REQ-ID o insumo</label>
-            <input id="f-q" type="text" placeholder="Ej: REQ-2026-00701" maxlength="80" data-testid="f-q" [value]="borrador().q" (input)="set('q', $event)" />
+            <input id="f-q" type="text" placeholder="Ej: 701" maxlength="80" data-testid="f-q" [value]="borrador().q" (input)="set('q', $event)" />
             <div class="pf-campo__pie"><span>Número de requerimiento o insumo</span><span>{{ borrador().q.length }}/80</span></div>
           </div>
           <div class="pf-campo">

@@ -14,7 +14,7 @@ import { FilaFiltrable, VistaLista } from './vista-lista';
     <app-panel-filtros textoBuscar="Buscar" [activos]="vista().activos()" (buscar)="vista().buscar()" (limpiar)="vista().limpiar()">
       <div class="pf-campo">
         <label for="fl-q">REQ-ID o insumo</label>
-        <input id="fl-q" type="text" placeholder="Ej: REQ-2026-00701" maxlength="80" data-testid="f-q"
+        <input id="fl-q" type="text" placeholder="Ej: 701" maxlength="80" data-testid="f-q"
           [value]="vista().borrador().q" (input)="vista().editar({ q: $any($event.target).value })" />
         <div class="pf-campo__pie"><span>Número de requerimiento o insumo</span><span>{{ vista().borrador().q.length }}/80</span></div>
       </div>

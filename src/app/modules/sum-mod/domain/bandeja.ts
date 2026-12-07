@@ -5,7 +5,7 @@ import { EventoTrazabilidad, Requerimiento } from '../models/requerimiento.model
 
 export type FiltroEstado = EstadoFlujo | 'CANCELADA' | '';
 
-/** Opciones del filtro de estado: los siete estados y las canceladas. */
+/** Opciones del filtro de estado: los nueve estados y las canceladas. */
 export const OPCIONES_ESTADO: readonly { valor: Exclude<FiltroEstado, ''>; etiqueta: string }[] = [
   ...ESTADOS_FLUJO.map((valor) => ({ valor, etiqueta: ESTADO_FLUJO_ETIQUETA[valor] })),
   { valor: 'CANCELADA', etiqueta: 'Cancelada' }

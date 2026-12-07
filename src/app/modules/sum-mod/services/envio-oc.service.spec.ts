@@ -65,7 +65,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     const exp = TestBed.inject(ExpedienteService);
     const doc = exp.documentosDe(id).find((d) => d.tipo === 'ORDEN_COMPRA')!;
     const v = exp.vigente(doc.id)!;
-    expect(v.nombreArchivo).toMatch(/^OC-\d{4}-\d{5}\.pdf$/);
+    expect(v.nombreArchivo).toMatch(/^\d+\.pdf$/);
     const bytes = new Uint8Array((await exp.leerBinario(v))!);
     expect(() => validarPdf({ nombre: v.nombreArchivo, mime: 'application/pdf', bytes })).not.toThrow();
     const texto = new TextDecoder().decode(bytes);
