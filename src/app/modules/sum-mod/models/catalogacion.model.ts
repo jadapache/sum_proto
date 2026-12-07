@@ -14,6 +14,7 @@ export interface ProductoCatalogado {
   nombre: string;
   tipoProducto: 3;
   presentacionId: number;
+  unidadMedida?: string;
   nivelRiesgo: NivelRiesgo | null;
   activo: boolean;
   /** Requerimiento que originó el código. */
@@ -37,9 +38,14 @@ export interface ProductoProveedor {
   fecha: string;
 }
 
+/** Datos editables al «Crear y activar código» (WI-039). Nombre, tipo y proveedor se heredan de la solicitud. */
 export interface DatosCodigo {
-  codigo: string;
-  codigoBarras?: string | null;
-  nombre: string;
+  nivelRiesgo: NivelRiesgo | null;
   presentacionId: number;
+  unidadMedida: string;
+  /** Sedes marcadas en «Activación multisede». */
+  sedes: readonly SedeId[];
+  /** Sin código explícito se genera uno autoincremental (1, 2, 3…). */
+  codigo?: string;
+  codigoBarras?: string | null;
 }

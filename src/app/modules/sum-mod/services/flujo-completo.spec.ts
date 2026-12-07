@@ -9,7 +9,6 @@ import { CorreoOutboxService } from './correo-outbox.service';
 import { CotizacionService } from './cotizacion.service';
 import { DemoService } from './demo.service';
 import { EnvioOcService } from './envio-oc.service';
-import { DocumentacionSanitariaService } from './documentacion-sanitaria.service';
 import { ExpedienteService } from './expediente.service';
 import { OrdenCompraService } from './orden-compra.service';
 import { RecepcionService } from './recepcion.service';
@@ -22,7 +21,6 @@ import { revisarOferta } from '../testing/revision-oferta';
 import { verificar } from '../testing/verificacion';
 import { firmarTodas } from '../testing/firmas';
 
-const pdf = { nombre: 'ficha.pdf', mime: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4 demo') };
 const futuro = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
 const nuevo: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Insumo nuevo para quirófano', impactoClinico: 'ALTO',
@@ -90,9 +88,10 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
 
     // Catalogación, OC, envío y recepción
     u.cambiar('compras');
-    expect(cat.continuar(id).etapa).toBe('EN_CATALOGACION');
-    await TestBed.inject(DocumentacionSanitariaService).cargarDocumentacion(id, { nivelRiesgo: 'IIB', invimaNumero: 'INV-77', invimaVigencia: futuro, invimaVerificado: true, udi: 'UDI-1', fichaTecnica: pdf });
-    await cat.crearCodigo(id, { codigo: 'INS-9900', codigoBarras: '7700000009900', nombre: 'Cateter de prueba', presentacionId: 1 });
+    const sid = cat.solicitarCodigo(id, { FICHA_TECNICA: 'ficha.pdf', REGISTRO_INVIMA: 'INV-77', CODIGO_UDI: 'UDI-1', AVAL_TECNICO: 'aval.pdf' }).id;
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION');
+    u.cambiar('tablas');
+    await cat.crearCodigo(sid, { codigo: 'INS-9900', codigoBarras: '7700000009900', nivelRiesgo: 'IIB', presentacionId: 1, unidadMedida: 'Unidad', sedes: ['HIC', 'ICV', 'IMAP', 'COM'] });
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     u.cambiar('compras');
     oc.generarBorrador(id);
@@ -118,7 +117,7 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     const docs = exp.documentosDe(id);
     const tipos = new Set(docs.map((d) => d.tipo));
     for (const t of [
-      'FORMULARIO_REQUERIMIENTO', 'APROBACION_NIVEL', 'RFQ', 'COTIZACION', 'FICHA_TECNICA', 'REGISTRO_INVIMA', 'COMPARATIVO',
+      'FORMULARIO_REQUERIMIENTO', 'APROBACION_NIVEL', 'RFQ', 'COTIZACION', 'COMPARATIVO',
       'JUSTIFICACION_SOBRECOSTO', 'CODIGO_PRODUCTO', 'ORDEN_COMPRA', 'RECEPCION'
     ]) expect(tipos.has(t), t).toBe(true);
     for (const d of docs) {

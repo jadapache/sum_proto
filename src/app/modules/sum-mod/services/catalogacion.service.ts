@@ -1,14 +1,16 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { PRODUCTOS } from '../data/seed.mock';
+import { PROVEEDORES } from '../data/proveedores.mock';
 import { DatosCodigo, ProductoCatalogado, ProductoProveedor, ProductoSede, SEDES_ACTIVACION } from '../models/catalogacion.model';
-import { SedeId, ACTORES_COMPRAS } from '../models/enums';
+import { SolicitudCodigo, SoportesSolicitud, soportesCompletos } from '../models/solicitud-codigo.model';
+import { SedeId, ACTORES_COMPRAS, ActorId, TIPOS_PRODUCTO } from '../models/enums';
 import { Requerimiento } from '../models/requerimiento.model';
 import { ComparativoService } from './comparativo.service';
-import { DocumentacionSanitariaService } from './documentacion-sanitaria.service';
 import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
+import { SolicitudCodigoService } from './solicitud-codigo.service';
 import { UsuarioService } from './usuario.service';
 
 const CLAVE_PROD = 'sum.catalogacion.productos.v1';
@@ -24,7 +26,7 @@ const ID_INICIAL = 5001;
 @Injectable({ providedIn: 'root' })
 export class CatalogacionService {
   private readonly reqs = inject(RequerimientoService);
-  private readonly sanitaria = inject(DocumentacionSanitariaService);
+  private readonly solicitudes = inject(SolicitudCodigoService);
   private readonly comparativo = inject(ComparativoService);
   private readonly expediente = inject(ExpedienteService);
   private readonly usuarios = inject(UsuarioService);
@@ -74,45 +76,96 @@ export class CatalogacionService {
   }
 
   /**
-   * API-016: crea el código (ACT-05, EN_CATALOGACION). Precondiciones RULE-013, unicidad RULE-014, y
-   * producto + ProductoSede + producto-proveedor atómicos (RULE-015). Luego TR-20 → EN_ORDEN_COMPRA.
+   * «Solicitar código» del Auxiliar (WI-039, Anexo C paso 15): desde ADJUDICADO (insumo sin código) pasa a EN_CATALOGACION
+   * y crea la solicitud con sus soportes; si la solicitud fue devuelta, la reenvía con los soportes completados (Pendiente).
    */
-  async crearCodigo(requerimientoId: string, datos: DatosCodigo): Promise<ProductoCatalogado> {
+  solicitarCodigo(requerimientoId: string, soportes: SoportesSolicitud): SolicitudCodigo {
     this.exigirActor(ACTORES_COMPRAS);
     const r = this.reqs.obtener(requerimientoId);
-    if (r.etapa !== 'EN_CATALOGACION' || r.cancelacion) {
+    if (r.cancelacion || (r.etapa !== 'ADJUDICADO' && r.etapa !== 'EN_CATALOGACION')) {
+      throw new ServicioError('ESTADO_INVALIDO', `El código se solicita con el requerimiento Cotizado (actual: ${r.estado}).`);
+    }
+    const previa = this.solicitudes.deRequerimiento(requerimientoId);
+    if (r.etapa === 'EN_CATALOGACION' && previa?.estado !== 'DEVUELTA') {
+      throw new ServicioError('ESTADO_INVALIDO', 'La solicitud de código ya está en revisión de Tablas Básicas.');
+    }
+    const proveedorId = this.proveedorAdjudicado(requerimientoId);
+    const limpios = Object.fromEntries(
+      Object.entries(soportes).map(([k, v]) => [k, v?.trim() || null])
+    ) as SoportesSolicitud;
+    if (previa) {
+      return this.solicitudes.guardar({ ...previa, soportes: limpios, estado: 'PENDIENTE', devolucion: null });
+    }
+    if (r.items.some((i) => i.productoId !== null)) {
+      throw new ServicioError('ESTADO_INVALIDO', 'El producto ya tiene código activo: genera la OC.');
+    }
+    this.reqs.aplicar(requerimientoId, 'continuar', { tieneCodigoActivo: false }, this.usuarios.actual().usuario, { ruta: 'CATALOGACION' });
+    const tipo = r.tipoProducto ?? 'INSUMO';
+    return this.solicitudes.guardar({
+      id: crypto.randomUUID(), numero: r.numero, requerimientoId,
+      producto: r.items.map((i) => i.descripcionNuevo ?? '').filter(Boolean).join(', ') || 'Producto nuevo',
+      tipo: tipo === 'INSUMO' ? 'Insumo médico' : TIPOS_PRODUCTO.find((t) => t.id === tipo)!.nombre,
+      proveedorId, proveedor: PROVEEDORES.find((p) => p.id === proveedorId)?.nombre ?? String(proveedorId),
+      solicitadoPor: this.usuarios.actual().nombre, fecha: new Date().toISOString().slice(0, 10),
+      soportes: limpios, nivelRiesgo: null, presentacionId: r.items[0]?.presentacionId ?? null, unidadMedida: 'Unidad',
+      estado: 'PENDIENTE', devolucion: null, productoId: null, sedes: []
+    });
+  }
+
+  /**
+   * «Crear y activar código» (Tablas Básicas, WI-039). Exige solicitud Pendiente, proveedor adjudicado y los 4 soportes
+   * (punto de control 4). Producto + ProductoSede (solo sedes marcadas) + producto-proveedor atómicos; luego TR-20 →
+   * EN_ORDEN_COMPRA (el estado visible sigue Cotizado) y la solicitud queda Creada.
+   */
+  async crearCodigo(solicitudId: string, datos: DatosCodigo): Promise<ProductoCatalogado> {
+    this.exigirActor(['ACT-16']);
+    const s = this.solicitudes.obtener(solicitudId);
+    if (s.estado !== 'PENDIENTE') {
+      throw new ServicioError('ESTADO_INVALIDO', 'Solo se crea el código de una solicitud pendiente.');
+    }
+    const r = s.requerimientoId ? this.reqs.obtener(s.requerimientoId) : null;
+    if (r && (r.etapa !== 'EN_CATALOGACION' || r.cancelacion)) {
       throw new ServicioError('ESTADO_INVALIDO', `El código se crea en EN_CATALOGACION (actual: ${r.estado}).`);
     }
-    this.exigirPrecondiciones(requerimientoId);
-    const codigo = datos.codigo?.trim();
-    const nombre = datos.nombre?.trim();
-    const barras = datos.codigoBarras?.trim() || null;
+    const falta: string[] = [];
+    const proveedorId = r ? this.comparativo.seleccionDe(r.id)?.proveedorId ?? null : s.proveedorId;
+    if (r ? proveedorId === null : !s.proveedor.trim()) falta.push('proveedor adjudicado');
+    if (!soportesCompletos(s)) falta.push('soportes');
+    if (falta.length) {
+      throw new ServicioError('PRECONDICION_NO_CUMPLIDA', `No se puede crear ni activar el código: falta ${falta.join(', ')}.`);
+    }
+    const sedes = SEDES_ACTIVACION.filter((x) => datos.sedes.includes(x));
     const mal: string[] = [];
-    if (!codigo) mal.push('codigo');
-    if (!nombre) mal.push('nombre');
+    if (!sedes.length) mal.push('sedes');
     if (!datos.presentacionId) mal.push('presentacionId');
+    if (!datos.unidadMedida?.trim()) mal.push('unidadMedida');
     if (mal.length) throw new ServicioError('VALIDACION', `Datos obligatorios incompletos: ${mal.join(', ')}.`, mal);
+    const codigo = datos.codigo?.trim() || String(this.siguienteCodigo());
+    const barras = datos.codigoBarras?.trim() || null;
+    const nombre = s.producto;
     this.exigirUnico(codigo, barras);
 
-    const proveedorId = this.proveedorAdjudicado(requerimientoId);
     const usuario = this.usuarios.actual().usuario;
     const ahora = new Date().toISOString();
     const producto: ProductoCatalogado = {
       id: this.siguienteId(), codigo, codigoBarras: barras, codLegal: codigo, codIac: codigo, nombre,
-      tipoProducto: 3, presentacionId: datos.presentacionId,
-      nivelRiesgo: this.sanitaria.documentacionDe(requerimientoId)?.nivelRiesgo ?? null,
-      activo: true, requerimientoId, usuario, fecha: ahora
+      tipoProducto: 3, presentacionId: datos.presentacionId, unidadMedida: datos.unidadMedida.trim(),
+      nivelRiesgo: datos.nivelRiesgo, activo: true, requerimientoId: r?.id ?? '', usuario, fecha: ahora
     };
 
-    // Operación atómica: producto + 4 ProductoSede + producto-proveedor; si algo falla, se restaura todo.
+    // Operación atómica: producto + ProductoSede marcadas + producto-proveedor; si algo falla, se restaura todo.
     const snap = { p: this._productos(), s: this._sedes(), v: this._proveedores() };
     try {
       this._productos.set([...snap.p, producto]);
-      for (const sede of SEDES_ACTIVACION) this.activarEnSede(producto.id, sede);
-      this._proveedores.set([...snap.v, { productoId: producto.id, proveedorId, requerimientoId, fecha: ahora }]);
-      this.reqs.aplicar(requerimientoId, 'completarCatalogacion', { catalogacionCompleta: true }, usuario, {
-        productoId: producto.id, codigo, sedes: [...SEDES_ACTIVACION], proveedorId
-      });
+      for (const sede of sedes) this.activarEnSede(producto.id, sede);
+      if (proveedorId !== null) {
+        this._proveedores.set([...snap.v, { productoId: producto.id, proveedorId, requerimientoId: r?.id ?? '', fecha: ahora }]);
+      }
+      if (r) {
+        this.reqs.aplicar(r.id, 'completarCatalogacion', { catalogacionCompleta: true }, usuario, {
+          productoId: producto.id, codigo, sedes: [...sedes], proveedorId
+        });
+      }
     } catch (e) {
       this._productos.set(snap.p); this._sedes.set(snap.s); this._proveedores.set(snap.v);
       throw e;
@@ -120,12 +173,18 @@ export class CatalogacionService {
     escribirJson(CLAVE_PROD, this._productos());
     escribirJson(CLAVE_SEDES, this._sedes());
     escribirJson(CLAVE_PROV, this._proveedores());
-    await this.expediente.registrarDocumentoSistema(
-      requerimientoId,
-      { tipo: 'CODIGO_PRODUCTO', titulo: `Código ${codigo} - ${r.numero}`, entidadOrigen: String(producto.id) },
-      [`REQ-ID: ${r.numero}`, `Codigo: ${codigo}`, `Codigo de barras: ${barras ?? 'No aplica'}`, `Nombre: ${nombre}`,
-        `Sedes activadas: ${SEDES_ACTIVACION.join(', ')}`, `Proveedor adjudicado: ${proveedorId}`, `Creado por: ${usuario}`]
-    );
+    this.solicitudes.guardar({
+      ...s, estado: 'CREADA', devolucion: null, productoId: producto.id, sedes: [...sedes],
+      nivelRiesgo: datos.nivelRiesgo, presentacionId: datos.presentacionId, unidadMedida: datos.unidadMedida.trim()
+    });
+    if (r) {
+      await this.expediente.registrarDocumentoSistema(
+        r.id,
+        { tipo: 'CODIGO_PRODUCTO', titulo: `Código ${codigo} - ${r.numero}`, entidadOrigen: String(producto.id) },
+        [`REQ-ID: ${r.numero}`, `Codigo: ${codigo}`, `Codigo de barras: ${barras ?? 'No aplica'}`, `Nombre: ${nombre}`,
+          `Sedes activadas: ${sedes.join(', ')}`, `Proveedor adjudicado: ${s.proveedor}`, `Creado por: ${usuario}`]
+      );
+    }
     return producto;
   }
 
@@ -137,16 +196,6 @@ export class CatalogacionService {
   /** Activa el producto en una sede. Punto de extensión que las pruebas pueden forzar a fallar. */
   protected activarEnSede(productoId: number, sedeId: SedeId): void {
     this._sedes.update((l) => [...l, { productoId, sedeId, activo: true }]);
-  }
-
-  /** RULE-013: adjudicación (con sobrecosto aprobado si aplica) y soportes sanitarios. */
-  private exigirPrecondiciones(requerimientoId: string): void {
-    const falta: string[] = [];
-    if (!this.comparativo.seleccionDe(requerimientoId)) falta.push('adjudicación');
-    if (!this.sanitaria.estaCompleta(requerimientoId)) falta.push('soportes sanitarios');
-    if (falta.length) {
-      throw new ServicioError('PRECONDICION_NO_CUMPLIDA', `No se puede crear el código: falta ${falta.join(', ')} (RULE-013).`);
-    }
   }
 
   /** RULE-014: código y código de barras únicos; el error nombra el producto existente. */
@@ -169,11 +218,17 @@ export class CatalogacionService {
     return sel.proveedorId;
   }
 
+  /** Código autoincremental, igual que el Id del requerimiento y de la OC. */
+  private siguienteCodigo(): number {
+    const numeros = this._productos().map((p) => Number(p.codigo)).filter((n) => Number.isInteger(n) && n > 0);
+    return Math.max(0, ...numeros) + 1;
+  }
+
   private siguienteId(): number {
     return Math.max(ID_INICIAL - 1, ...this._productos().map((p) => p.id)) + 1;
   }
 
-  private exigirActor(permitidos: readonly string[]): void {
+  private exigirActor(permitidos: readonly ActorId[]): void {
     if (!permitidos.includes(this.usuarios.actor())) {
       throw new ServicioError('ROL_NO_AUTORIZADO', 'Tu rol no puede realizar esta acción de catalogación.');
     }

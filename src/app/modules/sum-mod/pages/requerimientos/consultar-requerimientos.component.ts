@@ -21,6 +21,10 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../shared/grilla/grilla.component';
 import { BarraFiltrosComponent } from '../../shared/grilla/barra-filtros.component';
+import { SolicitarCodigoModalComponent } from '../../shared/solicitud-codigo/solicitar-codigo-modal.component';
+import { SOPORTES_VACIOS, SoportesSolicitud } from '../../models/solicitud-codigo.model';
+import { CatalogacionService } from '../../services/catalogacion.service';
+import { SolicitudCodigoService } from '../../services/solicitud-codigo.service';
 import { FiltroAccionComponent } from '../../shared/grilla/filtro-accion.component';
 
 interface FilaReq {
@@ -49,7 +53,6 @@ const ICONOS: Record<AccionId, string> = {
 const DESTINO: Partial<Record<AccionId, string>> = {
   APROBAR: 'mnu_sum_proc_soli_asol',
   GESTIONAR_COTIZACION: 'mnu_sum_proc_comp_coti',
-  SOLICITAR_CODIGO: 'mnu_sum_conf_actp',
   REVISAR_CODIGO: 'mnu_sum_conf_actp',
   GENERAR_OC: 'mnu_sum_proc_comp_orde',
   RECIBIR: 'mnu_sum_proc_inve_tran'
@@ -66,7 +69,7 @@ export function fechaConHora(iso: string): string {
 @Component({
   selector: 'app-consultar-requerimientos',
   standalone: true,
-  imports: [BarraFiltrosComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent, AsignarModalComponent],
+  imports: [BarraFiltrosComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent, AsignarModalComponent, SolicitarCodigoModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
@@ -125,6 +128,10 @@ export function fechaConHora(iso: string): string {
       <app-firma-modal [filas]="filasFirma()" [firmante]="firmante()" [rechazo]="fm.rechazo" [error]="errorFirma()"
         (confirmar)="firmar($event)" (cancelar)="firma.set(null)" />
     }
+    @if (solicitandoCodigo(); as id) {
+      <app-solicitar-codigo-modal [iniciales]="soportesDe(id)" [observacion]="observacionDe(id)" [error]="errorCodigo()"
+        (confirmar)="solicitarCodigo($event)" (cancelar)="solicitandoCodigo.set(null)" />
+    }
   `,
   styles: `
     app-consultar-requerimientos { display: flex; flex-direction: column; gap: 16px; }
@@ -146,6 +153,12 @@ export class ConsultarRequerimientosComponent {
   private readonly ctx = inject(RequerimientoContextService);
   private readonly flujo = inject(AprobacionFlujoService);
   private readonly aprobacion = inject(AprobacionService);
+  private readonly catalogacion = inject(CatalogacionService);
+  private readonly solicitudes = inject(SolicitudCodigoService);
+
+  /** Requerimiento cuyo código solicita el Auxiliar (modal «Solicitar código»). */
+  readonly solicitandoCodigo = signal<string | null>(null);
+  readonly errorCodigo = signal('');
 
   readonly seleccionados = signal<readonly string[]>([]);
   readonly firma = signal<{ ids: string[]; rechazo: boolean } | null>(null);
@@ -224,7 +237,8 @@ export class ConsultarRequerimientosComponent {
 
   private accionDeReq(r: Requerimiento) {
     const u = this.usuarios.actual();
-    return accionDeFila(r, u.actor, u.usuario, u.ubicacionId, r.items.every((i) => i.productoId !== null));
+    this.solicitudes.lista();
+    return accionDeFila(r, u.actor, u.usuario, u.ubicacionId, r.items.every((i) => i.productoId !== null), this.solicitudes.devueltaAlAuxiliar(r.id));
   }
 
   private readonly visibles = computed(() => {
@@ -329,6 +343,22 @@ export class ConsultarRequerimientosComponent {
     this.resultadoFirma.set({ texto: `${ok} de ${fm.ids.length} ${verbo}.`, fallos });
   }
 
+  soportesDe(id: string): SoportesSolicitud { return this.solicitudes.deRequerimiento(id)?.soportes ?? SOPORTES_VACIOS; }
+  observacionDe(id: string): string { return this.solicitudes.deRequerimiento(id)?.devolucion?.observacion ?? ''; }
+
+  /** Crea (o reenvía, si fue devuelta) la solicitud de código con sus soportes. */
+  solicitarCodigo(soportes: SoportesSolicitud): void {
+    const id = this.solicitandoCodigo();
+    if (!id) return;
+    try {
+      this.catalogacion.solicitarCodigo(id, soportes);
+      this.solicitandoCodigo.set(null);
+      this.ctx.reloj.set(Date.now());
+    } catch (e) {
+      this.errorCodigo.set(e instanceof Error ? e.message : 'No se pudo solicitar el código.');
+    }
+  }
+
   abrirExpediente(f: FilaReq): void {
     this.ctx.abrirExpediente(f.req.id);
   }
@@ -343,6 +373,12 @@ export class ConsultarRequerimientosComponent {
     }
     if (a.id === 'ASIGNAR') {
       this.abrirAsignar([e.fila]);
+      return;
+    }
+    if (a.id === 'SOLICITAR_CODIGO') {
+      this.resultadoFirma.set(null);
+      this.errorCodigo.set('');
+      this.solicitandoCodigo.set(e.fila.req.id);
       return;
     }
     if (a.id === 'APROBAR') {
