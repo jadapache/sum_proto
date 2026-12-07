@@ -28,7 +28,6 @@ describe('OfertasTabComponent: selector de proveedor', () => {
     reqs.enviar(id);
     await firmarTodas(id);
     u.cambiar('compras');
-    reqs.asignarTipoCompra(id, 2);
     verificar(id);
     await cot.enviarRfq(id, [1, 3]);
     f = TestBed.createComponent(OfertasTabComponent);

@@ -101,17 +101,15 @@ describe('RevisionSolicitudesComponent (D-011)', () => {
     expect(q(f, '[data-testid="celda-EXISTENCIA-0"]')!.textContent).toContain('Pendiente');
   });
 
-  it('recorre existencias: validan Compras y Coordinación y cierra en Recibido, sin confirmación por otro medio', () => {
+  it('recorre existencias: validan Compras y Planeación y cierra Planeación en Atendido sin compra', () => {
     const f = montar();
     click(f, '[data-testid="fila-revision"]');
     click(f, '[data-testid="btn-hay-EXISTENCIA-0"]');
     expect(q(f, '[data-testid="celda-EXISTENCIA-0"]')!.textContent).toContain('Disponible');
+    expect(q(f, '[data-testid="btn-cerrar-existencia"]')).toBeNull(); // Compras no cierra
     u.cambiar('coordinacion');
     f.detectChanges();
     click(f, '[data-testid="btn-hay-EXISTENCIA-0"]');
-    expect(q(f, '[data-testid="btn-cerrar-existencia"]')).toBeNull(); // la Coordinación no cierra
-    u.cambiar('compras');
-    f.detectChanges();
     expect(q(f, '[data-testid="sel-medio"]')).toBeNull();
     expect(q(f, '[data-testid="btn-confirmar-servicio"]')).toBeNull();
     click(f, '[data-testid="btn-cerrar-existencia"]');

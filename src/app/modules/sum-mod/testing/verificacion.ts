@@ -11,9 +11,9 @@ export function verificar(requerimientoId: string): void {
   const rev = TestBed.inject(RevisionService);
   const u = TestBed.inject(UsuarioService);
   const previo = u.actual().usuario;
-  u.cambiar('coordinacion');
-  rev.validar(requerimientoId, 'EXISTENCIA', false);
   u.cambiar('compras');
+  rev.validar(requerimientoId, 'EXISTENCIA', false);
+  u.cambiar('coordinacion');
   rev.validar(requerimientoId, 'EXISTENCIA', false);
   rev.cerrar(requerimientoId, 'COTIZACION');
   u.cambiar(previo);

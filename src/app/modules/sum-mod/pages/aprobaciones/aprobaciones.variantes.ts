@@ -7,7 +7,7 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 
 /**
  * Variantes de UI-L-05 por opción de menú (A23). Desde D-014 hay una sola pantalla de firma: el nivel lo define el
- * rol activo (Especialista, Jefe del Servicio, Gerencia o Analista Junior de Calidad); Gerencia además decide el sobrecosto.
+ * rol activo (Especialista, Jefe del Servicio o Gerencia); puede aprobar o rechazar con observación.
  */
 
 @Component({

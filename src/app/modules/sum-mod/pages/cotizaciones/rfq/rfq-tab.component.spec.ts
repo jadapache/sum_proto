@@ -32,7 +32,6 @@ describe('RfqTabComponent: selector de proveedores', () => {
     reqs.enviar(id);
     await firmarTodas(id);
     u.cambiar('compras');
-    reqs.asignarTipoCompra(id, 2);
     verificar(id);
     f = TestBed.createComponent(RfqTabComponent);
     c = f.componentInstance;

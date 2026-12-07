@@ -42,7 +42,7 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     reqs.enviar(id);
     const flujo = TestBed.inject(AprobacionFlujoService);
     await firmarTodas(id);
-    u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    u.cambiar('compras');
     verificar(id);
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, { proveedorId: 2, valorUnitario: 100, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });

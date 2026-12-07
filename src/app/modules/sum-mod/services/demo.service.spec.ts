@@ -40,7 +40,7 @@ describe('DemoService (Restablecer datos de demo, D-002)', () => {
     expect(inv.movimientos()).toEqual([]);
     expect(inv.existenciaTotal(1001, 'HIC')).toBe(500);
     expect(outbox.correos()).toEqual([]);
-    expect(apr.nivelesActivos()).toEqual([1, 2, 3, 4]);
+    expect(apr.nivelesActivos()).toEqual([1, 2, 3]);
     expect(u.actor()).toBe('ACT-01');
   });
 

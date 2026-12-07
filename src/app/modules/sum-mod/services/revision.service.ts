@@ -5,7 +5,6 @@ import { Requerimiento } from '../models/requerimiento.model';
 import { RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
-import { esMultiItem } from '../domain/items-requerimiento';
 
 const CLAVE = 'sum.revision.v1';
 
@@ -37,12 +36,12 @@ export interface RevisionRegistro {
 
 export type CaminoRevision = 'EXISTENCIA' | 'HOMOLOGO' | 'COTIZACION';
 
-/** Actores de Compras que validan (el lado del área) y el que contrasta con Planeación. */
-const LADO_COMPRAS: readonly ActorId[] = ['ACT-05', 'ACT-10'];
+/** Actores que validan (WI-030): el Auxiliar de Compras (lado del área) y Planeación, que confirma la validación. */
+const LADO_COMPRAS: readonly ActorId[] = ['ACT-05'];
 const COORDINACION: ActorId = 'ACT-11';
 
 /**
- * Aprobado → Verificado (D-014): Compras valida existencias con la Coord. de Planeación e Insumos Médicos y decide la salida: existencias (Recibido), homólogo (Enviado) o cotización.
+ * Aprobado → Verificado (WI-030): Compras valida con la Coord. de Planeación e Insumos Médicos y decide la salida: existencias u homólogo (Atendido sin compra) o cotización (Verificado).
  */
 @Injectable({ providedIn: 'root' })
 export class RevisionService {
@@ -99,7 +98,7 @@ export class RevisionService {
    * cotización → Verificado (exige validación de Compras y de Coordinación, y el tipo de compra asignado).
    */
   cerrar(id: string, camino: CaminoRevision): Requerimiento {
-    this.exigirCompras();
+    this.exigirPlaneacion();
     this.exigirEnRevision(id);
     if (camino === 'COTIZACION') {
       const reg = this.registroDe(id);
@@ -109,34 +108,23 @@ export class RevisionService {
         Array.from({ length: n }, (_, i) => reg.validaciones.some((v) => ok(v.actor) && (v.linea === undefined || v.linea === i))).every(Boolean);
       if (!cubre((a) => LADO_COMPRAS.includes(a))) falta.push('la validación de Compras en cada insumo');
       if (!cubre((a) => a === COORDINACION)) falta.push('la validación de la Coord. de Planeación e Insumos Médicos en cada insumo');
-      if (this.reqs.obtener(id).tipoCompraId == null) falta.push('el tipo de compra (Requisiciones › Tipo de Compra)');
       if (falta.length) throw new ServicioError('VALIDACION', `Para verificar la solicitud falta: ${falta.join('; ')}.`);
       const lado = (ok: (a: ActorId) => boolean) => reg.validaciones.some((v) => ok(v.actor));
       return this.reqs.aplicar(
         id,
         'verificar',
-        {
-          verificadoCompras: lado((a) => LADO_COMPRAS.includes(a)),
-          verificadoCoordinacion: lado((a) => a === COORDINACION),
-          tipoCompraId: this.reqs.obtener(id).tipoCompraId ?? null
-        },
+        { planeacionValidada: lado((a) => LADO_COMPRAS.includes(a)) && lado((a) => a === COORDINACION) },
         undefined,
         { camino }
       );
     }
-    if (camino === 'HOMOLOGO' && esMultiItem(this.reqs.obtener(id))) {
-      throw new ServicioError('ESTADO_INVALIDO', 'La OC por homólogo de solicitudes con varios insumos se habilita en el WI-024.');
-    }
     const tipo: TipoValidacion = camino;
     const aprobada = this.estado(id, tipo).aprobada;
-    const evento = camino === 'EXISTENCIA' ? 'confirmarExistencia' : 'confirmarHomologo';
+    // WI-030: homólogo o existencia que cubre la necesidad → Atendido sin compra.
     return this.reqs.aplicar(
       id,
-      evento,
-      {
-        existenciaValidada: tipo === 'EXISTENCIA' && aprobada,
-        homologoValidado: tipo === 'HOMOLOGO' && aprobada
-      },
+      'atenderSinCompra',
+      { cubreTodo: aprobada },
       undefined,
       { camino }
     );
@@ -156,9 +144,9 @@ export class RevisionService {
     return nuevo;
   }
 
-  private exigirCompras(): void {
-    if (!LADO_COMPRAS.includes(this.usuarios.actor())) {
-      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo el Auxiliar o el Profesional Junior de Compras pueden realizar esta acción.');
+  private exigirPlaneacion(): void {
+    if (this.usuarios.actor() !== COORDINACION) {
+      throw new ServicioError('ROL_NO_AUTORIZADO', 'Solo la Coord. de Planeación e Insumos Médicos confirma la validación.');
     }
   }
 

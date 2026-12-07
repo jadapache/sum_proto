@@ -39,7 +39,7 @@ describe('DocumentacionSanitariaService (TEST-014, RULE-008)', () => {
     const cot = TestBed.inject(CotizacionService);
     id = reqs.crear(datos).id; reqs.enviar(id);
     await firmarTodas(id);
-    u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    u.cambiar('compras');
     verificar(id);
     await cot.enviarRfq(id, [1]);
     const o = await cot.registrarOferta(id, { proveedorId: 1, valorUnitario: 10, ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });

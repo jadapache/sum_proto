@@ -39,7 +39,7 @@ describe('CatalogacionService (TEST-020..023)', () => {
     u.cambiar('solicitante');
     const id = reqs.crear(req(productoId)).id; reqs.enviar(id);
     await firmarTodas(id);
-    u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    u.cambiar('compras');
     verificar(id);
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, oferta);

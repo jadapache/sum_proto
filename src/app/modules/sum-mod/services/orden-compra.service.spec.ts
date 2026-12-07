@@ -39,7 +39,7 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     if (r.ruta === 'DESPACHO') throw new Error('El producto tiene stock; no sirve para este flujo.');
     const flujo = TestBed.inject(AprobacionFlujoService);
     await firmarTodas(id);
-    u.cambiar('compras'); reqs.asignarTipoCompra(id, 2);
+    u.cambiar('compras');
     verificar(id);
     await cot.enviarRfq(id, [2]);
     const o = await cot.registrarOferta(id, oferta);

@@ -49,9 +49,9 @@ export class RevisionSolicitudesComponent {
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
 
   readonly actor = this.usuarios.actor;
-  readonly puedeValidar = computed(() => ['ACT-05', 'ACT-10', 'ACT-11'].includes(this.actor()));
+  readonly puedeValidar = computed(() => ['ACT-05', 'ACT-11'].includes(this.actor()));
   readonly avisoPuede = computed(() => this.actor() && this.aviso.puedeEnviar());
-  readonly puedeCerrar = computed(() => ['ACT-05', 'ACT-10'].includes(this.actor()));
+  readonly puedeCerrar = computed(() => this.actor() === 'ACT-11');
 
   readonly filas = computed(() => {
     this.revision.registros();

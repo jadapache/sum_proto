@@ -42,49 +42,48 @@ describe('RevisionService (En Revisión, D-011)', () => {
     expect(rev.enRevision().map((r) => r.id)).toEqual([id]);
   });
 
-  it('existencias: exige validación de Compras y de la Coordinación, y confirmación del servicio', () => {
+  it('existencias: exige validación de Compras y de Planeación; cierra Planeación → Atendido sin compra', () => {
+    u.cambiar('coordinacion');
     expect(code(() => rev.cerrar(id, 'EXISTENCIA'))).toBe('VALIDACION');
+    u.cambiar('compras');
     rev.validar(id, 'EXISTENCIA', true);
     u.cambiar('coordinacion');
     rev.validar(id, 'EXISTENCIA', true);
     expect(rev.estado(id, 'EXISTENCIA').aprobada).toBe(true);
-    u.cambiar('compras');
-    expect(rev.cerrar(id, 'EXISTENCIA').etapa).toBe('ATENDIDO'); // Recibido
+    expect(rev.cerrar(id, 'EXISTENCIA')).toMatchObject({ etapa: 'ATENDIDO', estado: 'ATENDIDO_SIN_COMPRA' });
   });
 
-  it('una validación «No hay» de la Coordinación impide cerrar por existencias', () => {
+  it('una validación «No hay» de Planeación impide cerrar por existencias', () => {
     rev.validar(id, 'EXISTENCIA', true);
     u.cambiar('coordinacion');
     rev.validar(id, 'EXISTENCIA', false);
-    u.cambiar('compras');
     expect(rev.estado(id, 'EXISTENCIA').aprobada).toBe(false);
     expect(code(() => rev.cerrar(id, 'EXISTENCIA'))).toBe('VALIDACION');
   });
 
-  it('homólogo confirmado → orden de compra (Enviado)', () => {
+  it('homólogo confirmado por ambas partes → Atendido sin compra', () => {
     rev.validar(id, 'HOMOLOGO', true);
     u.cambiar('coordinacion');
     rev.validar(id, 'HOMOLOGO', true);
-    u.cambiar('junior');
-    expect(rev.cerrar(id, 'HOMOLOGO').etapa).toBe('EN_ORDEN_COMPRA');
+    expect(rev.cerrar(id, 'HOMOLOGO')).toMatchObject({ etapa: 'ATENDIDO', estado: 'ATENDIDO_SIN_COMPRA' });
   });
 
-  it('cotización exige tipo de compra y la validación de Compras y de la Coordinación; entonces queda Verificada', () => {
-    expect(code(() => rev.cerrar(id, 'COTIZACION'))).toBe('VALIDACION'); // sin validaciones ni tipo de compra
-    rev.validar(id, 'EXISTENCIA', false);
-    reqs.asignarTipoCompra(id, 2);
-    expect(code(() => rev.cerrar(id, 'COTIZACION'))).toBe('VALIDACION'); // falta la Coordinación
+  it('cotización exige la validación de Compras y de Planeación; entonces queda Verificado', () => {
     u.cambiar('coordinacion');
+    expect(code(() => rev.cerrar(id, 'COTIZACION'))).toBe('VALIDACION'); // sin validaciones
     rev.validar(id, 'EXISTENCIA', false);
+    expect(code(() => rev.cerrar(id, 'COTIZACION'))).toBe('VALIDACION'); // falta Compras
     u.cambiar('compras');
+    rev.validar(id, 'EXISTENCIA', false);
+    u.cambiar('coordinacion');
     const r = rev.cerrar(id, 'COTIZACION');
     expect(r).toMatchObject({ etapa: 'VERIFICADO', estado: 'VERIFICADO' });
   });
 
-  it('solo Compras y la Coordinación validan; solo Compras cierra', () => {
+  it('solo Compras y Planeación validan; solo Planeación cierra', () => {
     u.cambiar('solicitante');
     expect(code(() => rev.validar(id, 'EXISTENCIA', true))).toBe('ROL_NO_AUTORIZADO');
-    u.cambiar('coordinacion');
+    u.cambiar('compras');
     expect(code(() => rev.cerrar(id, 'EXISTENCIA'))).toBe('ROL_NO_AUTORIZADO');
   });
 
@@ -109,9 +108,7 @@ describe('RevisionService (En Revisión, D-011)', () => {
     expect(rev.estadoLinea(id2, 'EXISTENCIA', 0).aprobada).toBe(true);
     expect(rev.estadoLinea(id2, 'EXISTENCIA', 1).aprobada).toBe(false);
     expect(rev.estado(id2, 'EXISTENCIA').aprobada).toBe(false);
-    u.cambiar('compras');
     expect(() => rev.validar(id2, 'EXISTENCIA', true, '', 5)).toThrow();
-    reqs.asignarTipoCompra(id2, 2);
     expect(() => rev.cerrar(id2, 'COTIZACION')).toThrow(/cada insumo/);
   });
 });

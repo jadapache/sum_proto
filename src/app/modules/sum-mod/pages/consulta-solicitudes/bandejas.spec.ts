@@ -57,8 +57,8 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
   it('muestra actor pendiente y días en etapa', () => {
     const f = montar(ConsultaSolicitudesComponent);
     const txt = (f.nativeElement as HTMLElement).textContent!;
-    expect(txt).toContain('Profesional Junior de Compras');
-    expect(txt).toContain('Auxiliar de Compras');
+    expect(txt).toContain('Coord. Planeación');
+    expect(txt).toContain('Especialista');
   });
 
   it('Solicitudes pendientes: columna de prioridad, orden por encabezado y filtro por tipo de producto', () => {
@@ -88,7 +88,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     const c = f.componentInstance;
     c.setFiltro({ q: 'guantes' }); f.detectChanges();
     expect(filas(f)).toBe(1);
-    c.setFiltro({ q: '', estado: 'SOLICITADO' }); f.detectChanges();
+    c.setFiltro({ q: '', estado: 'PENDIENTE' }); f.detectChanges();
     expect(filas(f)).toBe(1);
     c.setFiltro({ estado: '', desde: '2999-01-01' }); f.detectChanges();
     expect(filas(f)).toBe(0);
@@ -117,11 +117,11 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     f.detectChanges();
     expect(filas(f)).toBe(2); // Enter aplica
 
-    (el.querySelector('[data-testid="f-estado"]') as HTMLSelectElement).value = 'SOLICITADO';
+    (el.querySelector('[data-testid="f-estado"]') as HTMLSelectElement).value = 'PENDIENTE';
     (el.querySelector('[data-testid="f-estado"]') as HTMLSelectElement).dispatchEvent(new Event('change'));
     (el.querySelector('[data-testid="filtros-buscar"]') as HTMLButtonElement).click();
     f.detectChanges();
-    expect(filas(f)).toBe(1);
+    expect(filas(f)).toBe(1); // el solicitante ve a y b; solo b está Pendiente
     (el.querySelector('[data-testid="filtros-limpiar"]') as HTMLButtonElement).click();
     f.detectChanges();
     expect(filas(f)).toBe(2);
@@ -174,8 +174,8 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
     const f = montar(ConsultaSolicitudesComponent);
     const c = f.componentInstance;
     c.setFiltro({ pendientes: true });
-    usuarios.cambiar('junior'); f.detectChanges();
-    expect(filas(f)).toBe(1); // Profesional Junior: solo la solicitud Aprobada (por verificar)
+    usuarios.cambiar('coordinacion'); f.detectChanges();
+    expect(filas(f)).toBe(1); // Planeación: solo la solicitud Aprobada (por validar)
     expect(f.nativeElement.querySelectorAll('[data-testid="tag-mia"]').length).toBe(1);
     usuarios.cambiar('especialista'); f.detectChanges();
     expect(filas(f)).toBe(2); // Especialista: b y c esperan su firma (nivel 1)
@@ -224,7 +224,7 @@ describe('Bandejas de solicitudes (TASK-009)', () => {
 
 describe('domain/bandeja', () => {
   it('pendienteDeMiAccion: ACT-01 solo en su ubicación', () => {
-    const r = { estado: 'SOLICITADO', etapa: 'BORRADOR', cancelacion: null, ubicacionId: 1, nivelAprobacionActual: null } as never;
+    const r = { estado: 'PENDIENTE', etapa: 'BORRADOR', cancelacion: null, ubicacionId: 1, nivelAprobacionActual: null } as never;
     expect(pendienteDeMiAccion(r, 'ACT-01', 1)).toBe(true);
     expect(pendienteDeMiAccion(r, 'ACT-01', 3)).toBe(false);
     expect(pendienteDeMiAccion(r, 'ACT-05', null)).toBe(false);
@@ -235,8 +235,8 @@ describe('domain/bandeja', () => {
     expect(esMia(r, 'b', [{ requerimientoId: 'x', usuario: 'b', evento: 'enviar' } as never])).toBe(false);
   });
   it('aplicarFiltros combina criterios', () => {
-    const l = [{ numero: 'REQ-1', estado: 'SOLICITADO', etapa: 'BORRADOR', cancelacion: null, fechaRegistro: '2026-01-05T00:00:00Z' }] as never[];
+    const l = [{ numero: 'REQ-1', estado: 'PENDIENTE', etapa: 'BORRADOR', cancelacion: null, fechaRegistro: '2026-01-05T00:00:00Z' }] as never[];
     expect(aplicarFiltros(l, { ...FILTROS_VACIOS, desde: '2026-01-06' }, () => true, () => '')).toHaveLength(0);
-    expect(aplicarFiltros(l, { ...FILTROS_VACIOS, q: 'req-1', estado: 'SOLICITADO' }, () => true, () => '')).toHaveLength(1);
+    expect(aplicarFiltros(l, { ...FILTROS_VACIOS, q: 'req-1', estado: 'PENDIENTE' }, () => true, () => '')).toHaveLength(1);
   });
 });

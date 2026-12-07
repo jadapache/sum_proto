@@ -17,20 +17,9 @@
     } @else {
       @if (!puedeActuar()) {
         <div class="msg aviso" data-testid="aviso-rol">
-          Vista de solo lectura: las firmas van en este orden: <strong>{{ pestana() === 'sobrecosto' ? 'Gerencia' : rolRequerido() }}</strong>.
+          Vista de solo lectura: las firmas van en este orden: <strong>{{ rolRequerido() }}</strong>.
           Cambia el rol demo en la barra superior para decidir.
         </div>
-      }
-
-      @if (tieneSobrecosto()) {
-        <nav class="tabs">
-          <button type="button" [class.on]="pestana() === 'solicitudes'" data-testid="tab-solicitudes" (click)="setPestana('solicitudes')">
-            Solicitudes ({{ pendientes().length }})
-          </button>
-          <button type="button" [class.on]="pestana() === 'sobrecosto'" data-testid="tab-sobrecosto" (click)="setPestana('sobrecosto')">
-            Sobrecosto ({{ sobrecostos().length }})
-          </button>
-        </nav>
       }
 
       <app-filtros-lista [vista]="vista" />
@@ -42,7 +31,7 @@
         </div>
       }
       <div class="lista-ancha">
-        <app-tarjeta-resultados [titulo]="pestana() === 'sobrecosto' ? 'Pendientes de aprobación de sobrecosto' : 'Pendientes de firma'" pista="Selecciona una fila" vacio="No hay solicitudes pendientes." vacioTestid="sin-pendientes"
+        <app-tarjeta-resultados titulo="Pendientes de firma" pista="Selecciona una fila" vacio="No hay solicitudes pendientes." vacioTestid="sin-pendientes"
           [total]="vista.filtradas().length" [(pagina)]="vista.pagina" [(porPagina)]="vista.porPagina">
             <table class="data-table" data-testid="tabla-pendientes">
               <thead><tr>@if (puedeActuar()) { <th class="chk"><input type="checkbox" data-testid="marcar-todas" aria-label="Marcar todas" [checked]="todasMarcadas()" (change)="marcarVisibles($any($event.target).checked)" /></th> }<th>REQ-ID</th><th>Insumo</th><th>Servicio</th><th class="n">Cant.</th><th class="n">Existencia</th></tr></thead>
@@ -75,29 +64,8 @@
       <dt>Servicio / sede</dt><dd>{{ s.servicio }} ({{ s.req.sedeId }})</dd>
       <dt>Impacto clínico</dt><dd>{{ s.req.impactoClinico }}</dd>
       <dt>Justificación</dt><dd>{{ s.req.justificacion }}</dd>
-      @if (pestana() === 'sobrecosto') {
-        <dt>Justificación del sobrecosto</dt>
-        <dd data-testid="just-sobrecosto">{{ justificacionSobrecosto() ?? 'Sin justificación registrada.' }}</dd>
-      }
     </dl>
     <app-items-solicitud [req]="s.req" [conExistencia]="true" />
-    @if (detalleComparativo(); as c) {
-      <h4>Comparativo</h4>
-      <table class="data-table" data-testid="comparativo-detalle">
-        <thead><tr><th>Proveedor</th><th class="n">Valor comparable</th><th></th></tr></thead>
-        <tbody>
-          @for (f of c.filas; track f.ofertaId) {
-            <tr [class.sel]="f.ofertaId === c.seleccion?.ofertaId">
-              <td>{{ f.proveedor }}</td><td class="n">{{ f.valorComparable }}</td>
-              <td>@if (f.esMenor) { <span class="chip">Menor valor</span> } @if (f.ofertaId === c.seleccion?.ofertaId) { <span class="chip">Seleccionada</span> }</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-      @if (c.seleccion; as s2) {
-        <p class="vacio" data-testid="sobrecosto-diferencia">Sobrecosto frente al menor valor: {{ s2.valorSeleccionado - s2.valorMenor }}</p>
-      }
-    }
     @if (historial().length) {
       <h4>Firmas anteriores</h4>
       <ul class="lista">
@@ -108,9 +76,7 @@
       <button type="button" class="sec" (click)="abrirExpediente(s.req.id)">Expediente</button>
       @if (puedeActuar()) {
         <button type="button" class="pri" data-testid="btn-aprobar" (click)="abrirModal('APROBAR')">Aprobar</button>
-        @if (pestana() === 'sobrecosto') {
-          <button type="button" class="sec" data-testid="btn-rechazar" (click)="abrirModal('RECHAZAR')">Rechazar</button>
-        }
+        <button type="button" class="sec" data-testid="btn-rechazar" (click)="abrirModal('RECHAZAR')">Rechazar</button>
       }
     </div>
   </aside>

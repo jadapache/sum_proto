@@ -87,30 +87,18 @@ export const USUARIOS: UsuarioMock[] = [
   { usuario: 'bodega', nombre: 'Bodega/Almacén', actor: 'ACT-02', ubicacionId: null },
   { usuario: 'gerencia', nombre: 'Gerencia', actor: 'ACT-04', ubicacionId: null },
   { usuario: 'compras', nombre: 'Auxiliar de Compras', actor: 'ACT-05', ubicacionId: null },
-  { usuario: 'junior', nombre: 'Profesional Junior de Compras', actor: 'ACT-10', ubicacionId: null },
   { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos', actor: 'ACT-11', ubicacionId: null },
   { usuario: 'especialista', nombre: 'Especialista', actor: 'ACT-12', ubicacionId: null },
   { usuario: 'jefe', nombre: 'Jefe del Servicio', actor: 'ACT-13', ubicacionId: 1 },
-  { usuario: 'calidad', nombre: 'Analista Junior de Calidad', actor: 'ACT-14', ubicacionId: null }
+  { usuario: 'jefecompras', nombre: 'Jefe de Compras', actor: 'ACT-15', ubicacionId: null },
+  { usuario: 'tablas', nombre: 'Tablas Básicas', actor: 'ACT-16', ubicacionId: null }
 ];
 
-/** RULE-004 + D-014: cadena de firmas en este orden: Especialista, Jefe del Servicio, Gerencia y Analista Junior de Calidad. */
+/** RULE-004 + WI-030: cadena de tres firmas en este orden: Especialista, Jefe del Servicio y Gerencia. */
 export const NIVELES_APROBACION: NivelAprobacionConfig[] = [
   { nivel: 1, nombre: 'Aprobación del Especialista', rol: 'ACT-12', menuId: 'mnu_sum_proc_soli_asol', activo: true, condicion: null },
   { nivel: 2, nombre: 'Aprobación del Jefe del Servicio', rol: 'ACT-13', menuId: 'mnu_sum_proc_soli_asol', activo: true, condicion: null },
   { nivel: 3, nombre: 'Aprobación de Gerencia', rol: 'ACT-04', menuId: 'mnu_sum_proc_soli_asol', activo: true, condicion: null },
-  { nivel: 4, nombre: 'Aprobación del Analista Junior de Calidad', rol: 'ACT-14', menuId: 'mnu_sum_proc_soli_asol', activo: true, condicion: null },
-];
-
-/**
- * Catálogo PROVISIONAL de tipos de compra (Q-031 abierta: no se conocen los valores reales ni su
- * efecto en el flujo). Valores ficticios; no tienen efecto más allá de ser obligatorios antes de la RFQ (RULE-030).
- */
-export interface TipoCompra { id: number; nombre: string }
-export const TIPOS_COMPRA: TipoCompra[] = [
-  { id: 1, nombre: 'Compra directa (provisional)' },
-  { id: 2, nombre: 'Cotización con proveedores (provisional)' },
-  { id: 3, nombre: 'Compra urgente (provisional)' }
 ];
 
 /** Contacto de prueba precargado en Crear solicitud hasta integrar la tabla de Usuarios (Jefe del Servicio y solicitante). */

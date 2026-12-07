@@ -27,7 +27,6 @@ import { resumenItems } from '../../../domain/items-requerimiento';
           <button type="button" class="link titulo" (click)="ctx.abrirExpediente(f.req.id)">{{ f.req.numero }}</button>
           <span class="meta">{{ f.insumo }} · Cant. {{ f.req.items[0].cantidad }}</span>
           <span class="espacio"></span>
-          <span class="chip">{{ f.tipo ?? 'Tipo de compra sin asignar' }}</span>
         </div>
         <div>
           <div class="etiqueta">Proveedores a invitar ({{ (elegidos()[f.req.id] ?? []).length }} seleccionados)</div>
@@ -101,8 +100,7 @@ export class RfqTabComponent {
       .filter((r) => r.etapa === 'VERIFICADO' && this.exp.puedeVer(r, actor))
       .map((r) => ({
         req: r,
-        insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre),
-        tipo: this.catalogo.tiposCompra().find((t) => t.id === r.tipoCompraId)?.nombre ?? null
+        insumo: resumenItems(r, (id) => this.catalogo.producto(id)?.nombre)
       }));
   });
 

@@ -44,14 +44,8 @@ export class CotizacionService {
     if (esMultiItem(r)) {
       throw new ServicioError('ESTADO_INVALIDO', 'La cotización de solicitudes con varios insumos se habilita en el WI-024 (precios por línea).');
     }
-    if (r.etapa === 'APROBADO' && r.tipoCompraId == null && !r.cancelacion) {
-      throw new ServicioError('TIPO_COMPRA_REQUERIDO', 'Asigna el tipo de compra antes de verificar y cotizar (RULE-030).');
-    }
     if (r.etapa !== 'VERIFICADO' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `La RFQ solo se envía con el requerimiento VERIFICADO (actual: ${r.etapa}).`);
-    }
-    if (r.tipoCompraId == null) {
-      throw new ServicioError('TIPO_COMPRA_REQUERIDO', 'Asigna el tipo de compra antes de enviar la RFQ (RULE-030).');
     }
     const ids = [...new Set(proveedorIds)];
     if (ids.length < 1) {
@@ -61,7 +55,7 @@ export class CotizacionService {
       throw new ServicioError('VALIDACION', 'Proveedor inválido.', ['proveedorIds']);
     }
     const usuario = this.usuarios.actual().usuario;
-    this.reqs.aplicar(requerimientoId, 'enviarRFQ', { rfqValida: true, tipoCompraId: r.tipoCompraId }, usuario, { proveedorIds: ids });
+    this.reqs.aplicar(requerimientoId, 'enviarRFQ', { rfqValida: true }, usuario, { proveedorIds: ids });
     const rfq: Rfq = {
       id: crypto.randomUUID(), requerimientoId, proveedorIds: ids,
       fechaEnvio: new Date().toISOString(), usuario, fechaCierre: null

@@ -1,7 +1,7 @@
 import { ActorId, Etapa } from '../models/enums';
 
 /**
- * Etapas del requerimiento (A17 TR-01..26 adaptadas a D-011): pasos internos dentro de los siete estados
+ * Etapas del requerimiento (A17 TR-01..26 adaptadas a D-011): pasos internos dentro de los nueve estados
  * oficiales de `flujo-compras.ts`. La cancelación no es una etapa: conserva la etapa y marca el cierre.
  * Lógica pura: no persiste ni tiene efectos; los servicios aplican el resultado y registran
  * el evento de trazabilidad (RULE-023) y el documento de expediente (RULE-027).
@@ -12,16 +12,14 @@ export type EventoRequerimiento =
   | 'cancelar'
   | 'stockEvaluado'
   | 'aprobar'
-  | 'asignarTipoCompra'
+  | 'rechazar'
+  | 'corregirReenviar'
+  | 'atenderSinCompra'
   | 'verificar'
-  | 'confirmarExistencia'
-  | 'confirmarHomologo'
+  | 'asignar'
   | 'enviarRFQ'
   | 'cerrarRecepcionOfertas'
   | 'adjudicar'
-  | 'solicitarSobrecosto'
-  | 'aprobarSobrecosto'
-  | 'rechazarSobrecosto'
   | 'continuar'
   | 'completarCatalogacion'
   | 'emitirOC'
@@ -37,27 +35,26 @@ export interface ContextoTransicion {
   // TR-03/04
   existencia?: number;
   cantidadSolicitada?: number;
-  // TR-06/07: niveles activos configurados (RULE-029), p. ej. [1, 2]
+  // TR-06/07: niveles activos configurados (RULE-029), p. ej. [1, 2, 3]
   nivelActual?: number;
   nivelesActivos?: readonly number[];
-  // TR-02b/17: motivo/observación obligatorios
+  // TR-08/09: observación obligatoria al devolver o rechazar
   motivo?: string;
-  // TR-10b/10c (Aprobado, D-011): validado por Compras y Coord. de Planeación, confirmado por el servicio
-  existenciaValidada?: boolean;
-  homologoValidado?: boolean;
-  // TR-10a
-  tipoCompraId?: number | null;
+  // TR-10b/10d (WI-030): validación de Planeación por insumo
+  /** Todos los insumos tienen homólogo o existencia que cubre la necesidad → Atendido sin compra. */
+  cubreTodo?: boolean;
+  /** Planeación confirmó la validación de todos los insumos y decide cotizar → Verificado. */
+  planeacionValidada?: boolean;
+  // TR-10e: asignación del Jefe de Compras
+  auxiliarId?: string | null;
   // TR-10 (RULE-005, RULE-006, RULE-030)
   rfqValida?: boolean;
-  /** `verificar` (WI-021): validación de Compras y de la Coord. de Planeación e Insumos Médicos. */
-  verificadoCompras?: boolean;
-  verificadoCoordinacion?: boolean;
   // TR-11/12
   cantidadOfertas?: number;
   esInsumoNuevo?: boolean;
   // TR-13 (RULE-008)
   documentosSanitariosCompletos?: boolean;
-  // TR-14/15
+  // TR-14: la oferta elegida no es la de menor valor → exige justificación
   seleccionEsMenorValor?: boolean;
   justificacion?: string;
   // TR-18/19
@@ -120,7 +117,7 @@ interface DefTransicion {
 const conTexto = (s?: string): boolean => !!s && s.trim().length > 0;
 const SIEMPRE = (): boolean => true;
 
-const NIVELES_POR_DEFECTO: readonly number[] = [1, 2, 3, 4];
+const NIVELES_POR_DEFECTO: readonly number[] = [1, 2, 3];
 
 function siguienteNivel(ctx: ContextoTransicion): number | null {
   const niveles = [...(ctx.nivelesActivos ?? NIVELES_POR_DEFECTO)].sort((a, b) => a - b);
@@ -128,51 +125,62 @@ function siguienteNivel(ctx: ContextoTransicion): number | null {
   return niveles.find((n) => n > actual) ?? null;
 }
 
-/** Tabla A17. Las transiciones con el mismo (origen, evento) se excluyen mutuamente por condición. */
+/** Tabla A17 (WI-030). Las transiciones con el mismo (origen, evento) se excluyen mutuamente por condición. */
 const TRANSICIONES: readonly DefTransicion[] = [
   { id: 'TR-01', origen: ['BORRADOR'], evento: 'enviar', condicion: (c) => c.datosCompletos === true, destino: 'ENVIADO', actor: ['ACT-01'] },
-  // D-011: solo el Servicio cancela (marca de cierre) antes de emitir la OC; fuera de Borrador exige motivo. Nunca se rechaza ni se devuelve.
+  // Solo el Servicio cancela (marca de cierre) antes de emitir la OC; fuera de Borrador exige motivo.
   { id: 'TR-02', origen: ['BORRADOR'], evento: 'cancelar', condicion: SIEMPRE, destino: null, actor: ['ACT-01'] },
-  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION', 'APROBADO', 'VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO', 'PENDIENTE_APROB_SOBRECOSTO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: null, actor: ['ACT-01'] },
+  { id: 'TR-02b', origen: ['PENDIENTE_APROBACION', 'DEVUELTO', 'APROBADO', 'VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'], evento: 'cancelar', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: null, actor: ['ACT-01'] },
   {
     id: 'TR-04', origen: ['ENVIADO'], evento: 'stockEvaluado',
-    condicion: SIEMPRE, // D-011: el stock ya no desvía a Despacho; Compras valida existencias en Aprobado.
+    condicion: SIEMPRE, // el stock no desvía el flujo; Planeación valida existencias en Aprobado.
     destino: 'PENDIENTE_APROBACION', actor: ['ACT-08']
   },
   {
     id: 'TR-06', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) !== null,
-    destino: 'PENDIENTE_APROBACION', actor: ['ACT-12', 'ACT-13', 'ACT-04']
+    destino: 'PENDIENTE_APROBACION', actor: ['ACT-12', 'ACT-13']
   },
   {
     id: 'TR-07', origen: ['PENDIENTE_APROBACION'], evento: 'aprobar',
     condicion: (c) => siguienteNivel(c) === null,
-    destino: 'APROBADO', actor: ['ACT-14']
+    destino: 'APROBADO', actor: ['ACT-04']
   },
-  { id: 'TR-10a', origen: ['APROBADO'], evento: 'asignarTipoCompra', condicion: (c) => c.tipoCompraId != null, destino: 'APROBADO', actor: ['ACT-05', 'ACT-10'] },
-  // Aprobado: existencias confirmadas → atendida; homólogo confirmado → orden de compra.
-  { id: 'TR-10b', origen: ['APROBADO'], evento: 'confirmarExistencia', condicion: (c) => c.existenciaValidada === true, destino: 'ATENDIDO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
-  { id: 'TR-10c', origen: ['APROBADO'], evento: 'confirmarHomologo', condicion: (c) => c.homologoValidado === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
-  // WI-021: Verificado = Compras y Coordinación validaron (con tipo de compra asignado); solo entonces se cotiza.
-  { id: 'TR-10d', origen: ['APROBADO'], evento: 'verificar', condicion: (c) => c.verificadoCompras === true && c.verificadoCoordinacion === true && c.tipoCompraId != null, destino: 'VERIFICADO', actor: ['ACT-05', 'ACT-10', 'ACT-11'] },
-  { id: 'TR-10', origen: ['VERIFICADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true && c.tipoCompraId != null, destino: 'EN_COTIZACION', actor: ['ACT-05', 'ACT-10'] },
+  // Rechazo con observación obligatoria: Especialista o Jefe devuelven al Servicio; Gerencia rechaza y cierra.
+  {
+    id: 'TR-08a', origen: ['PENDIENTE_APROBACION'], evento: 'rechazar',
+    condicion: (c) => conTexto(c.motivo) && siguienteNivel(c) !== null, errorSiFalla: 'MOTIVO_OBLIGATORIO',
+    destino: 'DEVUELTO', actor: ['ACT-12', 'ACT-13']
+  },
+  {
+    id: 'TR-08b', origen: ['PENDIENTE_APROBACION'], evento: 'rechazar',
+    condicion: (c) => conTexto(c.motivo) && siguienteNivel(c) === null, errorSiFalla: 'MOTIVO_OBLIGATORIO',
+    destino: 'RECHAZADO', actor: ['ACT-04']
+  },
+  // «Corregir y reenviar»: el requerimiento devuelto vuelve a Pendiente y reinicia la cadena desde el nivel 1.
+  { id: 'TR-09', origen: ['DEVUELTO'], evento: 'corregirReenviar', condicion: (c) => c.datosCompletos === true, destino: 'PENDIENTE_APROBACION', actor: ['ACT-01'] },
+  // Aprobado: Planeación valida por insumo. Si cubre → Atendido sin compra; si no → Verificado.
+  { id: 'TR-10b', origen: ['APROBADO'], evento: 'atenderSinCompra', condicion: (c) => c.cubreTodo === true, destino: 'ATENDIDO', actor: ['ACT-11'] },
+  { id: 'TR-10d', origen: ['APROBADO'], evento: 'verificar', condicion: (c) => c.planeacionValidada === true, destino: 'VERIFICADO', actor: ['ACT-11'] },
+  // El Jefe de Compras asigna un auxiliar (responsable y fecha); el estado sigue en Verificado.
+  { id: 'TR-10e', origen: ['VERIFICADO'], evento: 'asignar', condicion: (c) => !!c.auxiliarId, destino: 'VERIFICADO', actor: ['ACT-15'] },
+  { id: 'TR-10', origen: ['VERIFICADO'], evento: 'enviarRFQ', condicion: (c) => c.rfqValida === true, destino: 'EN_COTIZACION', actor: ['ACT-05'] },
   {
     id: 'TR-12', origen: ['EN_COTIZACION'], evento: 'cerrarRecepcionOfertas',
     condicion: (c) => (c.cantidadOfertas ?? 0) >= 1,
-    destino: 'EN_COMPARATIVO', actor: ['ACT-05', 'ACT-10']
+    destino: 'EN_COMPARATIVO', actor: ['ACT-05']
   },
-  { id: 'TR-14', origen: ['EN_COMPARATIVO'], evento: 'adjudicar', condicion: (c) => c.seleccionEsMenorValor === true, destino: 'ADJUDICADO', actor: ['ACT-05', 'ACT-10'] },
+  // Adjudicar: justificación obligatoria solo si la oferta elegida no es la de menor valor (sin aprobación adicional).
   {
-    id: 'TR-15', origen: ['EN_COMPARATIVO'], evento: 'solicitarSobrecosto',
-    condicion: (c) => c.seleccionEsMenorValor === false && conTexto(c.justificacion),
-    destino: 'PENDIENTE_APROB_SOBRECOSTO', actor: ['ACT-05', 'ACT-10']
+    id: 'TR-14', origen: ['EN_COMPARATIVO'], evento: 'adjudicar',
+    condicion: (c) => c.seleccionEsMenorValor === true || conTexto(c.justificacion),
+    errorSiFalla: 'MOTIVO_OBLIGATORIO',
+    destino: 'ADJUDICADO', actor: ['ACT-05']
   },
-  { id: 'TR-16', origen: ['PENDIENTE_APROB_SOBRECOSTO'], evento: 'aprobarSobrecosto', condicion: SIEMPRE, destino: 'ADJUDICADO', actor: ['ACT-04'] },
-  { id: 'TR-17', origen: ['PENDIENTE_APROB_SOBRECOSTO'], evento: 'rechazarSobrecosto', condicion: (c) => conTexto(c.motivo), errorSiFalla: 'MOTIVO_OBLIGATORIO', destino: 'EN_COMPARATIVO', actor: ['ACT-04'] },
   { id: 'TR-18', origen: ['ADJUDICADO'], evento: 'continuar', condicion: (c) => c.tieneCodigoActivo === false, destino: 'EN_CATALOGACION', actor: ['ACT-08'] },
   { id: 'TR-19', origen: ['ADJUDICADO'], evento: 'continuar', condicion: (c) => c.tieneCodigoActivo === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-08'] },
-  { id: 'TR-20', origen: ['EN_CATALOGACION'], evento: 'completarCatalogacion', condicion: (c) => c.catalogacionCompleta === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-05', 'ACT-10'] },
-  { id: 'TR-21', origen: ['EN_ORDEN_COMPRA'], evento: 'emitirOC', condicion: (c) => c.ocValida === true, destino: 'OC_EMITIDA', actor: ['ACT-05', 'ACT-10'] },
+  { id: 'TR-20', origen: ['EN_CATALOGACION'], evento: 'completarCatalogacion', condicion: (c) => c.catalogacionCompleta === true, destino: 'EN_ORDEN_COMPRA', actor: ['ACT-16'] },
+  { id: 'TR-21', origen: ['EN_ORDEN_COMPRA'], evento: 'emitirOC', condicion: (c) => c.ocValida === true, destino: 'OC_EMITIDA', actor: ['ACT-05'] },
   { id: 'TR-22', origen: ['OC_EMITIDA'], evento: 'envioExitoso', condicion: SIEMPRE, destino: 'OC_ENVIADA', actor: ['ACT-08'] },
   {
     id: 'TR-23', origen: ['OC_EMITIDA'], evento: 'envioFallido',
@@ -239,8 +247,10 @@ export class EtapasRequerimiento {
     };
 
     if (aplicable.destino === null) resultado.cancelacion = true;
-    if (aplicable.id === 'TR-04') {
+    if (aplicable.id === 'TR-04' || aplicable.id === 'TR-09') {
       resultado.nivelAprobacion = (ctx.nivelesActivos ?? NIVELES_POR_DEFECTO)[0];
+    } else if (aplicable.id === 'TR-08a' || aplicable.id === 'TR-08b') {
+      resultado.nivelAprobacion = null;
     } else if (aplicable.id === 'TR-06') {
       resultado.nivelAprobacion = siguienteNivel(ctx);
     } else if (aplicable.id === 'TR-07') {
@@ -255,24 +265,23 @@ export class EtapasRequerimiento {
       case 'BORRADOR': return ['ACT-01'];
       case 'ENVIADO': return ['ACT-08'];
       case 'PENDIENTE_APROBACION':
-        // D-014: 1 Especialista, 2 Jefe del Servicio, 3 Gerencia, 4 Analista Junior de Calidad.
+        // WI-030: 1 Especialista, 2 Jefe del Servicio, 3 Gerencia.
         if (nivelAprobacion === 2) return ['ACT-13'];
         if (nivelAprobacion === 3) return ['ACT-04'];
-        if (nivelAprobacion === 4) return ['ACT-14'];
         return ['ACT-12'];
-      case 'APROBADO': return ['ACT-05', 'ACT-10', 'ACT-11'];
-      case 'VERIFICADO': return ['ACT-05', 'ACT-10'];
-      case 'EN_COTIZACION': return ['ACT-05', 'ACT-10'];
-      case 'EN_COMPARATIVO': return ['ACT-05', 'ACT-10', 'ACT-11', 'ACT-12'];
-      case 'PENDIENTE_APROB_SOBRECOSTO': return ['ACT-04'];
-      case 'ADJUDICADO': return ['ACT-05', 'ACT-10'];
-      case 'EN_CATALOGACION': return ['ACT-05', 'ACT-10'];
-      case 'EN_ORDEN_COMPRA': return ['ACT-05', 'ACT-10'];
+      case 'DEVUELTO': return ['ACT-01'];
+      case 'APROBADO': return ['ACT-11'];
+      case 'VERIFICADO': return ['ACT-15', 'ACT-05'];
+      case 'EN_COTIZACION': return ['ACT-05'];
+      case 'EN_COMPARATIVO': return ['ACT-05'];
+      case 'ADJUDICADO': return ['ACT-05'];
+      case 'EN_CATALOGACION': return ['ACT-16'];
+      case 'EN_ORDEN_COMPRA': return ['ACT-05'];
       case 'OC_EMITIDA': return ['ACT-08'];
       case 'OC_ENVIADA': return ['ACT-02'];
       case 'ERROR_ENVIO': return ['ACT-05'];
       case 'RECEPCION_PARCIAL': return ['ACT-02'];
-      default: return []; // terminales: ATENDIDO, CERRADO
+      default: return []; // terminales: ATENDIDO, CERRADO, RECHAZADO
     }
   }
 }

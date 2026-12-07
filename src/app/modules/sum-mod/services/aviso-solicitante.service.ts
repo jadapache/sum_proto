@@ -7,7 +7,7 @@ import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 
 /** Roles que pueden avisar al solicitante: Compras (Auxiliar y Junior), Coord. de Planeación y Especialista. */
-const ROLES_AVISO = ['ACT-05', 'ACT-10', 'ACT-11', 'ACT-12'];
+const ROLES_AVISO = ['ACT-05', 'ACT-11', 'ACT-12', 'ACT-15'];
 
 /**
  * Aviso manual por correo al solicitante de la requisición (correo del formato R-DCS 101-01). Reemplaza la confirmación

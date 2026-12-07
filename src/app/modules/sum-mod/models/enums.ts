@@ -8,12 +8,13 @@ export const ETAPAS = [
   'BORRADOR',
   'ENVIADO',
   'PENDIENTE_APROBACION',
+  'DEVUELTO',
+  'RECHAZADO',
   'APROBADO',
   'VERIFICADO',
   'ATENDIDO',
   'EN_COTIZACION',
   'EN_COMPARATIVO',
-  'PENDIENTE_APROB_SOBRECOSTO',
   'ADJUDICADO',
   'EN_CATALOGACION',
   'EN_ORDEN_COMPRA',
@@ -26,7 +27,7 @@ export const ETAPAS = [
 export type Etapa = (typeof ETAPAS)[number];
 
 /** Etapas finales: la solicitud queda Recibida (la cancelación es una marca, no una etapa). */
-export const ETAPAS_TERMINALES: readonly Etapa[] = ['ATENDIDO', 'CERRADO'];
+export const ETAPAS_TERMINALES: readonly Etapa[] = ['ATENDIDO', 'CERRADO', 'RECHAZADO'];
 
 /** Actores (A14). */
 export const ACTORES = [
@@ -35,15 +36,15 @@ export const ACTORES = [
   'ACT-04',
   'ACT-05',
   'ACT-08',
-  'ACT-10',
   'ACT-11',
   'ACT-12',
   'ACT-13',
-  'ACT-14'
+  'ACT-15',
+  'ACT-16'
 ] as const;
 export type ActorId = (typeof ACTORES)[number];
-/** Lado de Compras que opera la cotización: Auxiliar y Profesional Junior (D-011). */
-export const ACTORES_COMPRAS: readonly ActorId[] = ['ACT-05', 'ACT-10'];
+/** Lado de Compras que opera la cotización y la OC: el Auxiliar de Compras (WI-030; el Jefe de Compras asigna). */
+export const ACTORES_COMPRAS: readonly ActorId[] = ['ACT-05'];
 
 export const ACTOR_NOMBRE: Record<ActorId, string> = {
   'ACT-01': 'Servicio solicitante',
@@ -51,11 +52,11 @@ export const ACTOR_NOMBRE: Record<ActorId, string> = {
   'ACT-04': 'Gerencia',
   'ACT-05': 'Auxiliar de Compras',
   'ACT-08': 'Sistema',
-  'ACT-10': 'Profesional Junior de Compras',
   'ACT-11': 'Coord. Planeación e Insumos Médicos',
   'ACT-12': 'Especialista',
   'ACT-13': 'Jefe del Servicio',
-  'ACT-14': 'Analista Junior de Calidad'
+  'ACT-15': 'Jefe de Compras',
+  'ACT-16': 'Tablas Básicas'
 };
 
 export type SedeId = 'HIC' | 'ICV' | 'IMAP' | 'COM';
@@ -90,5 +91,5 @@ export const ordenNivelPrioridad = (n: NivelPrioridad): number => NIVELES_PRIORI
 /** Valores PROPUESTO (A19; pendientes de validar). */
 export type ImpactoClinico = 'ALTO' | 'MEDIO' | 'BAJO';
 export type ModalidadConsumo = 'CONSTANTE' | 'PUNTUAL';
-export type TipoAprobacion = 'REQUERIMIENTO' | 'SOBRECOSTO';
+export type TipoAprobacion = 'REQUERIMIENTO';
 export type DecisionAprobacion = 'APROBADO' | 'RECHAZADO' | 'DEVUELTO';

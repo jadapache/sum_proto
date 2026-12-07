@@ -3,16 +3,16 @@ import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-
 import { NIVELES_APROBACION } from '../data/seed.mock';
 import { NivelAprobacionConfig } from '../models/requerimiento.model';
 
-const CLAVE = 'sum.nivelesAprobacion.v2';
+const CLAVE = 'sum.nivelesAprobacion.v3';
 
 /**
- * Niveles de firma (RULE-004, D-014): 1 Especialista, 2 Jefe del Servicio, 3 Gerencia y 4 Analista Junior de Calidad.
+ * Niveles de firma (RULE-004, D-014): 1 Especialista, 2 Jefe del Servicio y 3 Gerencia (WI-030).
  * La configuración guardada con la cadena anterior (clave v1) se descarta.
  */
 @Injectable({ providedIn: 'root' })
 export class AprobacionService {
   private readonly _niveles = signal<NivelAprobacionConfig[]>(
-    leerJson<NivelAprobacionConfig[]>(CLAVE, NIVELES_APROBACION).filter((n) => n.nivel <= 4)
+    leerJson<NivelAprobacionConfig[]>(CLAVE, NIVELES_APROBACION).filter((n) => n.nivel <= 3)
   );
   readonly niveles = this._niveles.asReadonly();
 

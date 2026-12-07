@@ -134,7 +134,7 @@ export class InformesRequisicionesService {
     const extra: ColumnaInforme[] = [
       { clave: 'sede', titulo: 'Sede' }, { clave: 'origen', titulo: 'Origen' }, { clave: 'impacto', titulo: 'Impacto clínico' },
       { clave: 'modalidad', titulo: 'Modalidad de consumo' }, { clave: 'solicitante', titulo: 'Solicitante' },
-      { clave: 'tipoCompra', titulo: 'Tipo de compra' }, { clave: 'oc', titulo: 'OC' }, { clave: 'cancelada', titulo: 'Cancelto' },
+      { clave: 'oc', titulo: 'OC' }, { clave: 'cancelada', titulo: 'Cancelto' },
       { clave: 'justificacion', titulo: 'Justificación' }
     ];
     const porNumero = new Map(lista.map((r) => [r.numero, r]));
@@ -146,7 +146,6 @@ export class InformesRequisicionesService {
         const r = porNumero.get(String(f['numero']))!;
         return {
           ...f, sede: r.sedeId, origen: r.origen, impacto: r.impactoClinico, modalidad: r.items[0].modalidadConsumo, solicitante: r.solicitanteUsuario,
-          tipoCompra: this.catalogo.tiposCompra().find((t) => t.id === r.tipoCompraId)?.nombre ?? '',
           oc: this.ordenes.ordenDe(r.id)?.numero ?? '', cancelada: r.cancelacion ? 'Sí' : 'No', justificacion: r.justificacion
         };
       })
