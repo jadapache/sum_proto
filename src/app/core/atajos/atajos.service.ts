@@ -161,6 +161,11 @@ export class AtajosService {
     return { id, ambito, titulo, descripcion, teclas, ejecutar };
   }
 
+  /** Abre otra pantalla del módulo (p. ej. desde la acción de una fila); el título lo toma el registro de formularios. */
+  irA(formId: string): void {
+    this.anfitrion?.abrirPantalla(formId, '');
+  }
+
   private abrir(a: AtajoPantalla): void {
     if (a.preparar) runInInjectionContext(this.injector, a.preparar);
     this.anfitrion?.abrirPantalla(a.formId, a.titulo);

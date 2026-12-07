@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { BorradorFormulario } from '../models/form-solicitud';
-import { FILTROS_VACIOS, FiltrosBandeja } from '../domain/bandeja';
+import { FILTROS_REQ_VACIOS, FiltrosRequerimientos } from '../domain/filtros-requerimientos';
 
 /**
  * Contexto compartido entre pantallas (el shell muestra un solo formulario a la vez, D-009).
@@ -18,9 +18,12 @@ export class RequerimientoContextService {
   /** Autoguardado del formulario Crear solicitud: se restaura al volver a la pantalla. */
   readonly borradorFormulario = signal<BorradorFormulario | null>(null);
 
-  /** Filtros por bandeja: se restauran al volver a la opción (A22, una pantalla a la vez). */
-  readonly filtrosConsulta = signal<FiltrosBandeja>({ ...FILTROS_VACIOS });
-  readonly filtrosMis = signal<FiltrosBandeja>({ ...FILTROS_VACIOS });
+  /** Filtros de Requerimientos › Consultar; se restauran al volver a la pantalla (WI-032). */
+  readonly filtrosRequerimientos = signal<FiltrosRequerimientos>({ ...FILTROS_REQ_VACIOS });
+  /** Hora de referencia de las listas; «Actualizar» la renueva. */
+  readonly reloj = signal(Date.now());
+  /** Pestaña activa de la pantalla Requerimientos. */
+  readonly pestanaRequerimientos = signal<'REQUERIMIENTO' | 'CONSULTAR'>('CONSULTAR');
 
   abrirExpediente(id: string): void {
     this.seleccionadoId.set(id);

@@ -1,8 +1,10 @@
 <div class="page">
-  <div class="page-header">
-    <h2>Crear solicitud de insumos</h2>
-    <div class="crumbs">Requisiciones / Procesos / <span>Crear solicitud</span></div>
-  </div>
+  @if (!incrustado()) {
+    <div class="page-header">
+      <h2>Crear solicitud de insumos</h2>
+      <div class="crumbs">Requisiciones / Procesos / <span>Crear solicitud</span></div>
+    </div>
+  }
 
   <div class="body">
     @if (!puedeActuar()) {
