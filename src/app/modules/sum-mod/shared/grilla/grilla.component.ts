@@ -96,6 +96,8 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
   `,
   styles: `
     app-grilla { display: block; }
+    app-grilla .tr-card { border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); overflow: hidden; }
+    app-grilla .tr-head { font-size: 15px; font-weight: 400; }
     .gr-todos { display: flex; align-items: center; gap: 12px; padding: 14px 20px; font-size: 14px; color: #24354e; }
     .gr-barra { padding: 0 20px 12px; }
     .gr-tabla { width: 100%; border-collapse: separate; border-spacing: 0; }

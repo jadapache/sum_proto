@@ -6,7 +6,7 @@ import {
 } from '../sum-mod/pages/informes-requisiciones/informes.variantes';
 import { CrearSolicitudComponent } from '../sum-mod/pages/crear-solicitud/crear-solicitud.component';
 import { AprobacionesAprobacionReqComponent } from '../sum-mod/pages/aprobaciones/aprobaciones.variantes';
-import { MisSolicitudesComponent } from '../sum-mod/pages/mis-solicitudes/mis-solicitudes.component';
+import { RequerimientosComponent } from '../sum-mod/pages/requerimientos/requerimientos.component';
 
 /**
  * Formularios de Requisiciones replicados sobre el mismo requerimiento (D-004, D-007, A23).
@@ -24,7 +24,7 @@ export const REQ_MOD_FORMS: Record<string, FormDefinition> = {
   mnu_req_inic_msl: {
     id: 'mnu_req_inic_msl',
     title: 'Mis Solicitudes',
-    component: MisSolicitudesComponent,
+    component: RequerimientosComponent,
     width: 1100,
     height: 640
   }

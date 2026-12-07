@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
 import { mencionaCirugia } from '../../domain/cirugia';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
@@ -42,6 +42,9 @@ export class CrearSolicitudComponent {
   readonly tiposProducto = TIPOS_PRODUCTO;
   readonly solicitudesPor = SOLICITUD_POR;
   readonly formasFacturacion = FORMAS_FACTURACION;
+
+  /** Dentro de la pantalla Requerimientos (WI-032): sin encabezado propio. */
+  readonly incrustado = input(false);
 
   readonly form = signal<FormState>(this.formInicial());
   readonly errores = signal<string[]>([]);

@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { AtajoPantalla } from '../../core/atajos/atajos.model';
 import { FormDefinition } from '../../core/shell/form-registry';
-import { FILTROS_VACIOS } from './domain/bandeja';
+import { FILTROS_REQ_VACIOS } from './domain/filtros-requerimientos';
 import { RequerimientoContextService } from './services/requerimiento-context.service';
-import { ConsultaSolicitudesComponent } from './pages/consulta-solicitudes/consulta-solicitudes.component';
+import { RequerimientosComponent } from './pages/requerimientos/requerimientos.component';
 import { AprobacionesSolicitudComponent } from './pages/aprobaciones/aprobaciones.variantes';
 import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-recepcion.component';
 import { ActualizaProductosComponent } from './pages/actualiza-productos/actualiza-productos.component';
@@ -19,8 +19,8 @@ import { RevisionSolicitudesComponent } from './pages/revision-solicitudes/revis
 export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
   mnu_sum_proc_soli_cons_soli: {
     id: 'mnu_sum_proc_soli_cons_soli',
-    title: 'Consulta de solicitudes',
-    component: ConsultaSolicitudesComponent,
+    title: 'Requerimientos',
+    component: RequerimientosComponent,
     width: 1100,
     height: 640
   }
@@ -83,8 +83,12 @@ export const SUM_MOD_ATAJOS: AtajoPantalla[] = [
   },
   {
     id: 'sum.solicitudes-pendientes', modulo: 'sum', formId: 'mnu_sum_proc_soli_cons_soli', titulo: 'Solicitudes pendientes',
-    descripcion: 'Abrir la consulta de solicitudes con «Pendientes de mi acción»', teclas: [{ tecla: 'Control+D' }],
-    preparar: () => inject(RequerimientoContextService).filtrosConsulta.set({ ...FILTROS_VACIOS, pendientes: true })
+    descripcion: 'Abrir Requerimientos › Consultar con «Requieren mi acción»', teclas: [{ tecla: 'Control+D' }],
+    preparar: () => {
+      const ctx = inject(RequerimientoContextService);
+      ctx.filtrosRequerimientos.set({ ...FILTROS_REQ_VACIOS, requierenAccion: true });
+      ctx.pestanaRequerimientos.set('CONSULTAR');
+    }
   },
   {
     id: 'sum.orden-compra', modulo: 'sum', formId: 'mnu_sum_proc_comp_orde', titulo: 'Orden de compra',

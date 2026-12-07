@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FILTROS_VACIOS } from '../domain/bandeja';
+import { FILTROS_REQ_VACIOS } from '../domain/filtros-requerimientos';
 import { RequerimientoContextService } from './requerimiento-context.service';
 
 describe('RequerimientoContextService (estado compartido entre pantallas, TEST-045)', () => {
@@ -15,8 +15,8 @@ describe('RequerimientoContextService (estado compartido entre pantallas, TEST-0
     expect(ctx.expedienteAbiertoId()).toBeNull();
     expect(ctx.edicionId()).toBeNull();
     expect(ctx.borradorFormulario()).toBeNull();
-    expect(ctx.filtrosConsulta()).toEqual(FILTROS_VACIOS);
-    expect(ctx.filtrosMis()).toEqual(FILTROS_VACIOS);
+    expect(ctx.filtrosRequerimientos()).toEqual(FILTROS_REQ_VACIOS);
+    expect(ctx.pestanaRequerimientos()).toBe('CONSULTAR');
   });
 
   it('abrirExpediente selecciona y abre; cerrar solo cierra el drawer', () => {
@@ -34,10 +34,9 @@ describe('RequerimientoContextService (estado compartido entre pantallas, TEST-0
     expect(ctx.expedienteAbiertoId()).toBe('b');
   });
 
-  it('los filtros de cada bandeja son independientes y se conservan', () => {
-    ctx.filtrosConsulta.set({ ...FILTROS_VACIOS, estado: 'APROBADO', q: 'guantes' });
-    expect(ctx.filtrosMis()).toEqual(FILTROS_VACIOS);
-    expect(ctx.filtrosConsulta()).toMatchObject({ estado: 'APROBADO', q: 'guantes' });
+  it('los filtros de Requerimientos se conservan al cambiar de pantalla', () => {
+    ctx.filtrosRequerimientos.set({ ...FILTROS_REQ_VACIOS, estado: 'APROBADO', q: 'guantes' });
+    expect(ctx.filtrosRequerimientos()).toMatchObject({ estado: 'APROBADO', q: 'guantes' });
   });
 
   it('es un singleton: otra inyección ve el mismo estado', () => {

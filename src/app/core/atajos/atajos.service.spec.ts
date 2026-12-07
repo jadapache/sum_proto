@@ -3,7 +3,7 @@ import { provideHotkeys } from '@tanstack/angular-hotkeys';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { MENU_MODULES } from '../shell/menu-data';
 import { MenuItem } from '../shell/models/menu.model';
-import { FILTROS_VACIOS } from '../../modules/sum-mod/domain/bandeja';
+import { FILTROS_REQ_VACIOS } from '../../modules/sum-mod/domain/filtros-requerimientos';
 import { RequerimientoContextService } from '../../modules/sum-mod/services/requerimiento-context.service';
 import { ADM_MOD_ATAJOS } from '../../modules/adm-mod/adm-mod.registry';
 import { SUM_MOD_ATAJOS } from '../../modules/sum-mod/sum-mod.registry';
@@ -54,7 +54,7 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
     host = { abrirPantalla: vi.fn<(formId: string, titulo: string) => void>(), enfocarBusqueda: vi.fn<() => void>() };
     svc.conectar(host);
     svc.instalada.set(false);
-    TestBed.inject(RequerimientoContextService).filtrosConsulta.set({ ...FILTROS_VACIOS });
+    TestBed.inject(RequerimientoContextService).filtrosRequerimientos.set({ ...FILTROS_REQ_VACIOS });
     contexto('sum', null, 'Suministros');
   });
 
@@ -65,12 +65,14 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
       expect(e.defaultPrevented).toBe(true);
     });
 
-    it('Ctrl+D abre la consulta con «Pendientes de mi acción» ya activo', () => {
+    it('Ctrl+D abre Requerimientos › Consultar con «Requieren mi acción» ya activo', () => {
       const ctx = TestBed.inject(RequerimientoContextService);
-      ctx.filtrosConsulta.set({ ...FILTROS_VACIOS, q: 'otra cosa', estado: 'APROBADO' });
+      ctx.filtrosRequerimientos.set({ ...FILTROS_REQ_VACIOS, q: 'otra cosa', estado: 'APROBADO' });
+      ctx.pestanaRequerimientos.set('REQUERIMIENTO');
       const e = presionar(CTRL_D);
       expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_cons_soli', 'Solicitudes pendientes');
-      expect(ctx.filtrosConsulta()).toEqual({ ...FILTROS_VACIOS, pendientes: true });
+      expect(ctx.filtrosRequerimientos()).toEqual({ ...FILTROS_REQ_VACIOS, requierenAccion: true });
+      expect(ctx.pestanaRequerimientos()).toBe('CONSULTAR');
       expect(e.defaultPrevented).toBe(true);
     });
 

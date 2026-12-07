@@ -1,0 +1,214 @@
+import 'fake-indexeddb/auto';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AtajosService } from '../../../../core/atajos/atajos.service';
+import { fechaConHora } from './consultar-requerimientos.component';
+import { RequerimientosComponent } from './requerimientos.component';
+import { FILTROS_REQ_VACIOS } from '../../domain/filtros-requerimientos';
+import { DemoService } from '../../services/demo.service';
+import { RequerimientoContextService } from '../../services/requerimiento-context.service';
+import { DatosRequerimiento, RequerimientoService } from '../../services/requerimiento.service';
+import { UsuarioService } from '../../services/usuario.service';
+import { firmarTodas } from '../../testing/firmas';
+
+const datos = (productoId: number | null, ubicacionId = 1): DatosRequerimiento => ({
+  sedeId: ubicacionId === 3 ? 'ICV' : 'HIC', ubicacionId, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
+  items: [{ productoId, descripcionNuevo: productoId ? null : 'Insumo nuevo', presentacionId: 1, cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' }]
+});
+
+describe('Requerimientos › Consultar (WI-032)', () => {
+  let reqs: RequerimientoService;
+  let usuarios: UsuarioService;
+  let ctx: RequerimientoContextService;
+  let ids: { aprobado: string; pendiente: string; otraUbicacion: string };
+  let abrirPantalla: ReturnType<typeof vi.fn<(formId: string, titulo: string) => void>>;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [RequerimientosComponent] });
+    await TestBed.inject(DemoService).restablecer();
+    reqs = TestBed.inject(RequerimientoService);
+    usuarios = TestBed.inject(UsuarioService);
+    ctx = TestBed.inject(RequerimientoContextService);
+    ctx.filtrosRequerimientos.set({ ...FILTROS_REQ_VACIOS });
+    ctx.pestanaRequerimientos.set('CONSULTAR');
+    abrirPantalla = vi.fn<(formId: string, titulo: string) => void>();
+    TestBed.inject(AtajosService).conectar({ abrirPantalla, enfocarBusqueda: vi.fn() });
+    const a = reqs.crear(datos(1001)); reqs.enviar(a.id);
+    await firmarTodas(a.id); // queda Aprobado
+    usuarios.cambiar('solicitante');
+    const b = reqs.crear(datos(1003)); reqs.enviar(b.id); // Pendiente (nivel 1)
+    const c = reqs.crear(datos(1003, 3)); reqs.enviar(c.id); // otro servicio (UCI)
+    ids = { aprobado: a.id, pendiente: b.id, otraUbicacion: c.id };
+  });
+
+  function montar(): ComponentFixture<RequerimientosComponent> {
+    const f = TestBed.createComponent(RequerimientosComponent);
+    f.detectChanges();
+    return f;
+  }
+  const el = (f: ComponentFixture<unknown>) => f.nativeElement as HTMLElement;
+  const qa = (f: ComponentFixture<unknown>, s: string) => Array.from(el(f).querySelectorAll(s)) as HTMLElement[];
+  const q = (f: ComponentFixture<unknown>, s: string) => el(f).querySelector(s) as HTMLElement | null;
+  const filas = (f: ComponentFixture<unknown>) => qa(f, '[data-testid="gr-fila"]').length;
+  const click = (f: ComponentFixture<unknown>, s: string, i = 0) => { qa(f, s)[i].click(); f.detectChanges(); };
+  const textoFila = (f: ComponentFixture<unknown>, i: number) => qa(f, '[data-testid="gr-fila"]')[i].textContent!.replace(/\s+/g, ' ').trim();
+
+  it('título, miga, pestañas (Consultar por defecto) y botón Actualizar', () => {
+    const f = montar();
+    expect(q(f, '.page-title')!.textContent).toBe('Requerimientos');
+    expect(q(f, '.breadcrumbs')!.textContent).toContain('Suministros / Insumos / Requerimientos');
+    expect(q(f, '[data-testid="tab-consultar"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(q(f, '[data-testid="tab-requerimiento"]')!.getAttribute('aria-selected')).toBe('false');
+    expect(q(f, '[data-testid="btn-actualizar"]')).toBeTruthy();
+    expect(q(f, '[data-testid="gr-tabla"]')).toBeTruthy();
+  });
+
+  it('la pestaña Requerimiento muestra el formulario sin encabezado propio', () => {
+    const f = montar();
+    click(f, '[data-testid="tab-requerimiento"]');
+    expect(q(f, 'app-crear-solicitud')).toBeTruthy();
+    expect(q(f, 'app-crear-solicitud .page-header')).toBeNull();
+    expect(q(f, '[data-testid="gr-tabla"]')).toBeNull();
+    click(f, '[data-testid="tab-consultar"]');
+    expect(q(f, '[data-testid="gr-tabla"]')).toBeTruthy();
+  });
+
+  it('columnas del tablero: Seleccionar, Id Req., Prioridad, Servicio, Fecha Solicitud, Estado y Acción', () => {
+    const f = montar();
+    const th = qa(f, '[data-testid="gr-tabla"] thead th').map((e) => e.innerHTML.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/[↕↑↓]/g, '').replace(/\s+/g, ' ').trim());
+    expect(th).toEqual(['Seleccionar', 'Id Req.', 'Prioridad', 'Servicio', 'Fecha Solicitud', 'Estado', 'Acción']);
+  });
+
+  it('una fila por requerimiento: el solicitante ve su servicio; Compras ve todos (RULE-025)', () => {
+    const f = montar();
+    expect(filas(f)).toBe(2);
+    usuarios.cambiar('compras');
+    f.detectChanges();
+    expect(filas(f)).toBe(3);
+  });
+
+  it('la fecha se muestra con hora y el estado como chip', () => {
+    const f = montar();
+    const fecha = fechaConHora(reqs.obtener(ids.pendiente).fechaRegistro);
+    expect(fecha).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    expect(qa(f, '[data-testid="gr-fila"]').some((e) => e.textContent!.includes(fecha))).toBe(true);
+    expect(qa(f, '[data-testid="gr-estado"]').map((e) => e.textContent!.trim()).sort()).toEqual(['Aprobado', 'Pendiente']);
+  });
+
+  it('el botón de la fila depende del estado y del rol', () => {
+    const f = montar();
+    // Servicio solicitante: sin acción en Aprobado ni Pendiente.
+    expect(qa(f, '[data-testid="gr-accion"]').every((e) => e.textContent!.includes('Ver expediente'))).toBe(true);
+    usuarios.cambiar('coordinacion'); f.detectChanges();
+    const aprobado = qa(f, '[data-testid="gr-fila"]').find((e) => e.textContent!.includes('Aprobado'))!;
+    expect(aprobado.querySelector('[data-testid="gr-accion"]')!.textContent).toContain('Revisar requerimiento');
+    usuarios.cambiar('especialista'); f.detectChanges();
+    const pendiente = qa(f, '[data-testid="gr-fila"]').find((e) => e.textContent!.includes('Pendiente'))!;
+    expect(pendiente.querySelector('[data-testid="gr-accion"]')!.textContent).toContain('Aprobar');
+  });
+
+  it('«Requieren mi acción» cuenta y filtra lo que le toca al rol', () => {
+    const f = montar();
+    usuarios.cambiar('especialista'); f.detectChanges();
+    expect(q(f, '[data-testid="filtro-accion-contador"]')!.textContent).toBe('2'); // b y c esperan su firma (nivel 1)
+    expect(filas(f)).toBe(3);
+    click(f, '[data-testid="filtro-accion"]');
+    expect(filas(f)).toBe(2);
+    expect(qa(f, '[data-testid="gr-accion"]').every((e) => e.textContent!.includes('Aprobar'))).toBe(true);
+    usuarios.cambiar('coordinacion'); f.detectChanges();
+    expect(filas(f)).toBe(1); // el filtro sigue activo: solo el Aprobado por revisar
+    expect(q(f, '[data-testid="filtro-accion-contador"]')!.textContent).toBe('1');
+  });
+
+  it('orden por defecto: prioridad y, a igual prioridad, el más antiguo primero', () => {
+    usuarios.cambiar('compras');
+    const f = montar();
+    const numeros = qa(f, '[data-testid="gr-abrir"]').map((e) => e.textContent!.trim());
+    expect(numeros).toEqual([reqs.obtener(ids.aprobado).numero, reqs.obtener(ids.pendiente).numero, reqs.obtener(ids.otraUbicacion).numero]);
+  });
+
+  it('Buscar aplica los filtros escritos; Limpiar vuelve al valor por defecto', () => {
+    usuarios.cambiar('compras');
+    const f = montar();
+    const q1 = q(f, '[data-testid="f-q"]') as HTMLInputElement;
+    q1.value = reqs.obtener(ids.pendiente).numero; q1.dispatchEvent(new Event('input')); f.detectChanges();
+    expect(filas(f)).toBe(3); // aún no aplicado
+    click(f, '[data-testid="filtros-buscar"]');
+    expect(filas(f)).toBe(1);
+    const est = q(f, '[data-testid="f-estado"]') as HTMLSelectElement;
+    q1.value = ''; q1.dispatchEvent(new Event('input'));
+    est.value = 'APROBADO'; est.dispatchEvent(new Event('change')); f.detectChanges();
+    click(f, '[data-testid="filtros-buscar"]');
+    expect(filas(f)).toBe(1);
+    click(f, '[data-testid="filtros-limpiar"]');
+    expect(filas(f)).toBe(3);
+    expect(ctx.filtrosRequerimientos()).toEqual(FILTROS_REQ_VACIOS);
+  });
+
+  it('el filtro de servicio y el de período (últimos 30 días por defecto) existen', () => {
+    usuarios.cambiar('compras');
+    const f = montar();
+    expect((q(f, '[data-testid="f-periodo"]') as HTMLSelectElement).selectedOptions[0].textContent!.trim()).toBe('Últimos 30 días');
+    const srv = q(f, '[data-testid="f-servicio"]') as HTMLSelectElement;
+    srv.value = '3'; srv.dispatchEvent(new Event('change')); f.detectChanges();
+    click(f, '[data-testid="filtros-buscar"]');
+    expect(filas(f)).toBe(1);
+  });
+
+  it('los filtros se restauran al volver a la pantalla (contexto compartido)', () => {
+    usuarios.cambiar('compras');
+    const f1 = montar();
+    const est = q(f1, '[data-testid="f-estado"]') as HTMLSelectElement;
+    est.value = 'PENDIENTE'; est.dispatchEvent(new Event('change')); f1.detectChanges();
+    click(f1, '[data-testid="filtros-buscar"]');
+    f1.destroy();
+    const f2 = montar();
+    expect(filas(f2)).toBe(2);
+    expect((q(f2, '[data-testid="f-estado"]') as HTMLSelectElement).value).toBe('PENDIENTE');
+  });
+
+  it('clic en el Id abre el expediente en el panel lateral', () => {
+    const f = montar();
+    click(f, '[data-testid="gr-abrir"]');
+    expect(ctx.expedienteAbiertoId()).toBeTruthy();
+    expect(q(f, '[data-testid="expediente-drawer"]')).toBeTruthy();
+  });
+
+  it('«Ver expediente» abre el panel; «Revisar requerimiento» lleva a la revisión de Planeación', () => {
+    const f = montar();
+    click(f, '[data-testid="gr-accion"]');
+    expect(ctx.expedienteAbiertoId()).toBeTruthy();
+    ctx.cerrarExpediente();
+    usuarios.cambiar('coordinacion'); f.detectChanges();
+    const aprobado = qa(f, '[data-testid="gr-fila"]').find((e) => e.textContent!.includes('Aprobado'))!;
+    (aprobado.querySelector('[data-testid="gr-accion"]') as HTMLElement).click();
+    expect(abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_spen', '');
+  });
+
+  it('«Corregir y reenviar» abre la pestaña Requerimiento con el requerimiento devuelto', async () => {
+    usuarios.cambiar('especialista');
+    await TestBed.inject((await import('../../services/aprobacion-flujo.service')).AprobacionFlujoService)
+      .decidir(ids.pendiente, 1, 'RECHAZAR', 'Falta la especificación');
+    usuarios.cambiar('solicitante');
+    const f = montar();
+    const devuelto = qa(f, '[data-testid="gr-fila"]').findIndex((e) => e.textContent!.includes('Devuelto'));
+    expect(devuelto).toBeGreaterThanOrEqual(0);
+    expect(textoFila(f, devuelto)).toContain('Corregir y reenviar');
+    click(f, '[data-testid="gr-accion"]', devuelto);
+    expect(ctx.pestanaRequerimientos()).toBe('REQUERIMIENTO');
+    expect(ctx.edicionId()).toBe(ids.pendiente);
+  });
+
+  it('Actualizar relee lo guardado sin error', () => {
+    const f = montar();
+    click(f, '[data-testid="btn-actualizar"]');
+    expect(filas(f)).toBe(2);
+  });
+
+  it('sin coincidencias muestra el estado vacío', () => {
+    const f = montar();
+    ctx.filtrosRequerimientos.set({ ...FILTROS_REQ_VACIOS, q: 'no existe' });
+    f.detectChanges();
+    expect(q(f, '[data-testid="resultados-vacio"]')!.textContent).toContain('filtros');
+  });
+});
