@@ -34,6 +34,14 @@ export class CatalogoService {
     return n ? ATENCIONES.find((a) => a.numero === n) ?? null : null;
   }
 
+  /** Atenciones de un cliente por nombre o documento (parcial, sin distinguir mayúsculas); más recientes primero. */
+  buscarAtenciones(texto: string): AtencionPaciente[] {
+    const t = texto.trim().toLowerCase();
+    if (!t) return [];
+    return ATENCIONES.filter((a) => a.nombre.toLowerCase().includes(t) || a.cedula.includes(t))
+      .sort((a, b) => b.fechaIngreso.localeCompare(a.fechaIngreso));
+  }
+
   producto(id: number): ProductoMock | undefined {
     return PRODUCTOS.find((p) => p.id === id);
   }

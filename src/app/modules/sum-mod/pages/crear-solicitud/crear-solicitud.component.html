@@ -50,6 +50,15 @@
             </label>
           </div>
 
+          <section class="panel-solicitante" data-testid="panel-solicitante">
+            <button type="button" class="cab-solicitante" data-testid="solicitante-toggle" [attr.aria-expanded]="solicitanteAbierto()" (click)="solicitanteAbierto.set(!solicitanteAbierto())">
+              <span class="flecha" [class.abierta]="solicitanteAbierto()">▸</span>
+              <strong>Solicitante</strong>
+              <span class="resumen">{{ form().contactos?.solicitanteNombre }} · Jefe del Servicio: {{ form().contactos?.jefeNombre }}</span>
+              @if (faltaContacto()) { <span class="falta" data-testid="falta-informacion">Falta información por ingresar</span> }
+            </button>
+            @if (solicitanteAbierto()) {
+              <div data-testid="solicitante-detalle">
           <div class="row">
             <label>Nombre Jefe del Servicio
               <input type="text" maxlength="80" data-testid="contacto-jefe-nombre" [class.invalido]="tieneError('jefeNombre')"
@@ -78,6 +87,10 @@
                 [value]="form().contactos?.solicitanteCorreo ?? ''" (input)="onContacto('solicitanteCorreo', $event)" />
             </label>
           </div>
+
+              </div>
+            }
+          </section>
 
           <div data-testid="grid-lineas">
             <table class="grid-items editable">
@@ -192,35 +205,70 @@
             </table>
           </div>
 
-          <label>Justificación
-            <textarea rows="3" maxlength="2000" data-testid="justificacion" [class.invalido]="tieneError('justificacion')"
+          <label>Justificación <span class="contador" data-testid="contador-justificacion">{{ form().justificacion.length }}/500</span>
+            <textarea rows="3" maxlength="500" data-testid="justificacion" [class.invalido]="tieneError('justificacion')"
               [value]="form().justificacion" (input)="onJustificacion($event)"></textarea>
           </label>
 
           @if (esCirugia()) {
             <section class="panel-atencion" data-testid="panel-atencion">
-              <label>Número de la atención
-                <input type="text" inputmode="numeric" data-testid="numero-atencion" placeholder="Ej: 100234" [class.invalido]="tieneError('numeroAtencion')"
-                  [value]="form().numeroAtencion" (input)="onNumeroAtencion($event)" />
-              </label>
+              <div class="row">
+                <label>Buscar por
+                  <select data-testid="atencion-buscar-por" (change)="buscarPor.set($any($event.target).value)">
+                    <option value="ID" [selected]="buscarPor() === 'ID'">Id de atención</option>
+                    <option value="CLIENTE" [selected]="buscarPor() === 'CLIENTE'">Cliente (nombre o documento)</option>
+                  </select>
+                </label>
+                <label>{{ buscarPor() === 'ID' ? 'Id de atención' : 'Cliente' }}
+                  <input type="text" data-testid="numero-atencion" [placeholder]="buscarPor() === 'ID' ? 'Ej: 100234' : 'Nombre o documento'" [class.invalido]="tieneError('numeroAtencion')"
+                    [value]="consultaAtencion()" (input)="consultaAtencion.set($any($event.target).value)" (keydown.enter)="buscarAtencion()" />
+                </label>
+                <button type="button" class="sec" data-testid="atencion-buscar" (click)="buscarAtencion()">Buscar</button>
+              </div>
               @if (atencion(); as a) {
                 <dl class="paciente" data-testid="datos-paciente">
-                  <div><dt>Nombre</dt><dd>{{ a.nombre }}</dd></div>
+                  <div><dt>Cliente</dt><dd>{{ a.nombre }}</dd></div>
                   <div><dt>Cédula</dt><dd>{{ a.cedula }}</dd></div>
+                  <div><dt>Tipo de atención</dt><dd>{{ a.tipoAtencion }}</dd></div>
+                  <div><dt>Atención Nº</dt><dd>{{ a.numero }}</dd></div>
+                  <div><dt>Fecha de ingreso</dt><dd>{{ fechaIngreso(a.fechaIngreso) }}</dd></div>
+                  <div><dt>Médico</dt><dd>{{ a.medico }}</dd></div>
                   <div><dt>Diagnóstico principal</dt><dd>{{ a.diagnosticoPrincipal }}</dd></div>
                 </dl>
-              } @else if (form().numeroAtencion) {
-                <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención {{ form().numeroAtencion }}.</p>
+              } @else if (atencionNoEncontrada()) {
+                <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención «{{ consultaAtencion() }}».</p>
               } @else {
-                <p class="vacio">Ingresa el número de la atención para traer los datos del paciente.</p>
+                <p class="vacio">Busca por Id de atención o por cliente para traer los datos del paciente.</p>
               }
             </section>
+            @if (listadoAbierto()) {
+              <div class="modal-fondo" data-testid="modal-atenciones" role="dialog" aria-modal="true" aria-label="Listado de atenciones">
+                <div class="modal">
+                  <h3>Listado de atenciones</h3>
+                  <table class="grid-items">
+                    <thead><tr><th></th><th>Cliente</th><th>Tipo de atención</th><th>Fecha de ingreso</th><th>Médico</th><th>Estado</th></tr></thead>
+                    <tbody>
+                      @for (a of listado(); track a.numero) {
+                        <tr data-testid="atencion-fila" [class.activa]="elegida() === a.numero" (click)="elegida.set(a.numero)">
+                          <td><input type="radio" name="atencion-elegida" [checked]="elegida() === a.numero" [attr.aria-label]="'Atención ' + a.numero" (change)="elegida.set(a.numero)" /></td>
+                          <td>{{ a.nombre }}</td><td>{{ a.tipoAtencion }}</td><td>{{ fechaIngreso(a.fechaIngreso) }}</td><td>{{ a.medico }}</td><td>{{ a.estado }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                  <p class="vacio" data-testid="atenciones-total">Total registros encontrados: {{ listado().length }}</p>
+                  <div class="acciones">
+                    <button type="button" class="sec" data-testid="modal-cancelar" (click)="listadoAbierto.set(false)">Cancelar</button>
+                    <button type="button" class="pri" data-testid="modal-seleccionar" [disabled]="!elegida()" (click)="seleccionarAtencion()">Seleccionar</button>
+                  </div>
+                </div>
+              </div>
+            }
           }
 
-          <p class="vacio" data-testid="nota-autoguardado">Los cambios del formulario se conservan automáticamente si cambias de opción.</p>
           <div class="acciones">
-            <button type="button" class="pri" data-testid="btn-enviar" (click)="enviar()">Enviar</button>
             <button type="button" class="sec" data-testid="btn-cancelar" (click)="cancelar()">Cancelar</button>
+            <button type="button" class="pri" data-testid="btn-enviar" (click)="enviar()">Guardar</button>
           </div>
         </fieldset>
       </form>

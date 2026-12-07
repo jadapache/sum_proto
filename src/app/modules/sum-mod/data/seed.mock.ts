@@ -60,11 +60,15 @@ export const PRODUCTOS: ProductoMock[] = [
 ];
 
 /** Atención de paciente (mock): al ingresar el número en una solicitud por cirugía se traen estos datos. */
-export interface AtencionPaciente { numero: string; nombre: string; cedula: string; diagnosticoPrincipal: string }
+export interface AtencionPaciente {
+  numero: string; nombre: string; cedula: string; diagnosticoPrincipal: string;
+  tipoAtencion: string; fechaIngreso: string; medico: string; estado: string;
+}
 export const ATENCIONES: AtencionPaciente[] = [
-  { numero: '100234', nombre: 'María Fernanda Rojas Pardo', cedula: '52114337', diagnosticoPrincipal: 'K80.0 Colelitiasis con colecistitis aguda' },
-  { numero: '100235', nombre: 'Carlos Andrés Mejía Ruiz', cedula: '80456123', diagnosticoPrincipal: 'I25.1 Enfermedad aterosclerótica del corazón' },
-  { numero: '100236', nombre: 'Luz Marina Cárdenas', cedula: '41667890', diagnosticoPrincipal: 'M17.1 Gonartrosis primaria unilateral' }
+  { numero: '100234', nombre: 'María Fernanda Rojas Pardo', cedula: '52114337', diagnosticoPrincipal: 'K80.0 Colelitiasis con colecistitis aguda', tipoAtencion: 'Cirugía programada', fechaIngreso: '2026-12-03T08:15:00', medico: 'SILVA SIEGER FEDERICO ARTURO', estado: 'Activado/Habilitado' },
+  { numero: '100235', nombre: 'Carlos Andrés Mejía Ruiz', cedula: '80456123', diagnosticoPrincipal: 'I25.1 Enfermedad aterosclerótica del corazón', tipoAtencion: 'Hospitalización por urgencias', fechaIngreso: '2026-03-14T18:11:00', medico: 'NARANJO GOMEZ AMANDA LILIANA', estado: 'Activado/Habilitado' },
+  { numero: '100236', nombre: 'Luz Marina Cárdenas', cedula: '41667890', diagnosticoPrincipal: 'M17.1 Gonartrosis primaria unilateral', tipoAtencion: 'Cirugía programada', fechaIngreso: '2026-11-20T07:30:00', medico: 'SILVA SIEGER FEDERICO ARTURO', estado: 'Activado/Habilitado' },
+  { numero: '100237', nombre: 'María Fernanda Rojas Pardo', cedula: '52114337', diagnosticoPrincipal: 'K80.2 Colelitiasis', tipoAtencion: 'Consulta externa', fechaIngreso: '2026-10-02T09:00:00', medico: 'NARANJO GOMEZ AMANDA LILIANA', estado: 'Cerrado' }
 ];
 
 export const STOCK: StockBodega[] = [
