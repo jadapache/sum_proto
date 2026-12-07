@@ -2,7 +2,7 @@
   <div class="velo" (click)="cerrar()"></div>
   <aside class="drawer" role="dialog" aria-label="Expediente" data-testid="expediente-drawer">
     <header class="top">
-      <h3 class="titulo">Expediente {{ req()?.numero }}
+      <h3 class="titulo">Solicitud Nro. {{ req()?.numero }}
         @if (req(); as r) { <span class="chip" data-testid="exp-estado" [attr.data-estado]="r.etapa" [title]="r.etapa">{{ r | estadoFlujo }}</span> }
       </h3>
       <button type="button" class="cerrar" data-testid="cerrar-expediente" (click)="cerrar()">Cerrar</button>
@@ -21,14 +21,14 @@
             Actor pendiente:
             @if (encabezado()!.actorPendienteNombre) { {{ encabezado()!.actorPendienteNombre }} } @else { — (terminal, solo lectura) }
           </span>
-          <span>Tiempo en la etapa: {{ (encabezado()!.tiempoEnEtapaMs / 3600000) | number: '1.0-1' }} h</span>
+          <span data-testid="exp-tiempo">{{ tiempoEtapa() }} en esta etapa</span>
         </div>
         <ol class="carriles">
           @for (c of carriles(); track c.carril) {
             <li [class]="c.estado">{{ c.carril }}</li>
           }
         </ol>
-        <app-items-solicitud [req]="req()!" />
+        @if (conValidacion()) { <app-validacion-planeacion [req]="req()!" /> } @else { <app-items-solicitud [req]="req()!" /> }
         @if (req()!.atencion; as a) {
           <p class="paciente" data-testid="exp-paciente">Paciente (atención {{ a.numero }}): <b>{{ a.nombre }}</b> · CC {{ a.cedula }} · {{ a.diagnosticoPrincipal }}</p>
         }

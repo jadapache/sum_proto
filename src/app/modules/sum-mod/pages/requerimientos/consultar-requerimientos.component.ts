@@ -46,7 +46,6 @@ const ICONOS: Record<AccionId, string> = {
 /** Pantalla que atiende cada acción mientras las pantallas del rediseño (WI-033 a WI-040) reemplazan a las actuales. */
 const DESTINO: Partial<Record<AccionId, string>> = {
   APROBAR: 'mnu_sum_proc_soli_asol',
-  REVISAR: 'mnu_sum_proc_soli_spen',
   GESTIONAR_COTIZACION: 'mnu_sum_proc_comp_coti',
   SOLICITAR_CODIGO: 'mnu_sum_conf_actp',
   REVISAR_CODIGO: 'mnu_sum_conf_actp',

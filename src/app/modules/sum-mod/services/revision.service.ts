@@ -29,9 +29,13 @@ export interface EstadoValidacion {
   aprobada: boolean;
 }
 
+/** Validación de Planeación por insumo (WI-035): homólogo elegido y si cubre la necesidad (null = sin validar). */
+export interface ValidacionInsumo { linea: number; homologoId: number | null; cubre: boolean | null }
+
 export interface RevisionRegistro {
   requerimientoId: string;
   validaciones: ValidacionRevision[];
+  insumos?: ValidacionInsumo[];
 }
 
 export type CaminoRevision = 'EXISTENCIA' | 'HOMOLOGO' | 'COTIZACION';
@@ -74,6 +78,49 @@ export class RevisionService {
     const n = this.reqs.obtener(id).items.length;
     const todas = Array.from({ length: n }, (_, i) => this.estadoLinea(id, tipo, i).aprobada).every(Boolean);
     return { ...general, aprobada: todas };
+  }
+
+  /** Validación de Planeación de cada insumo; los que no se han tocado quedan «sin validar». */
+  insumosDe(id: string): ValidacionInsumo[] {
+    const guardadas = this.registroDe(id).insumos ?? [];
+    return this.reqs.obtener(id).items.map((_, linea) => guardadas.find((v) => v.linea === linea) ?? { linea, homologoId: null, cubre: null });
+  }
+
+  /** Planeación (Coord. de Planeación e Insumos Médicos) guarda homólogo y «¿cubre la necesidad?» de un insumo. */
+  validarInsumo(id: string, linea: number, datos: { homologoId?: number | null; cubre?: boolean | null }): ValidacionInsumo {
+    this.exigirPlaneacion();
+    this.exigirEnRevision(id);
+    if (!Number.isInteger(linea) || linea < 0 || linea >= this.reqs.obtener(id).items.length) {
+      throw new ServicioError('VALIDACION', 'La línea indicada no existe en la solicitud.');
+    }
+    const actual = this.insumosDe(id)[linea];
+    const nuevo: ValidacionInsumo = { linea, homologoId: datos.homologoId === undefined ? actual.homologoId : datos.homologoId, cubre: datos.cubre === undefined ? actual.cubre : datos.cubre };
+    this.actualizar(id, (r) => ({ ...r, insumos: [...(r.insumos ?? []).filter((v) => v.linea !== linea), nuevo] }));
+    return nuevo;
+  }
+
+  /** Resumen de la validación de Planeación para el panel. */
+  resumenValidacion(id: string): { total: number; validados: number; cubren: number; noCubren: number; sinValidar: number } {
+    const v = this.insumosDe(id);
+    const cubren = v.filter((x) => x.cubre === true).length;
+    const noCubren = v.filter((x) => x.cubre === false).length;
+    return { total: v.length, validados: cubren + noCubren, cubren, noCubren, sinValidar: v.length - cubren - noCubren };
+  }
+
+  /**
+   * «Confirmar validación»: con todos los insumos validados, si todos cubren la necesidad pasa a Atendido sin compra;
+   * si alguno no cubre, a Verificado (cotizar). El caso mixto no está definido en el plan: se trata como Verificado.
+   */
+  confirmarValidacion(id: string): Requerimiento {
+    this.exigirPlaneacion();
+    this.exigirEnRevision(id);
+    const r = this.resumenValidacion(id);
+    if (r.sinValidar > 0) {
+      throw new ServicioError('VALIDACION', `Faltan ${r.sinValidar} de ${r.total} insumos por validar.`);
+    }
+    return r.noCubren === 0
+      ? this.reqs.aplicar(id, 'atenderSinCompra', { cubreTodo: true }, undefined, { camino: 'PLANEACION' })
+      : this.reqs.aplicar(id, 'verificar', { planeacionValidada: true }, undefined, { camino: 'PLANEACION' });
   }
 
   /** Registra la validación de existencia u homólogo del actor actual (Auxiliar/Junior o Coordinación). */

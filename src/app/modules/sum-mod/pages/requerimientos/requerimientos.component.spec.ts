@@ -174,7 +174,7 @@ describe('Requerimientos › Consultar (WI-032)', () => {
     expect(q(f, '[data-testid="expediente-drawer"]')).toBeTruthy();
   });
 
-  it('«Ver expediente» abre el panel; «Revisar requerimiento» lleva a la revisión de Planeación', () => {
+  it('«Ver expediente» abre el panel; «Revisar requerimiento» abre el expediente con la validación de Planeación', () => {
     const f = montar();
     click(f, '[data-testid="gr-accion"]');
     expect(ctx.expedienteAbiertoId()).toBeTruthy();
@@ -182,7 +182,8 @@ describe('Requerimientos › Consultar (WI-032)', () => {
     usuarios.cambiar('coordinacion'); f.detectChanges();
     const aprobado = qa(f, '[data-testid="gr-fila"]').find((e) => e.textContent!.includes('Aprobado'))!;
     (aprobado.querySelector('[data-testid="gr-accion"]') as HTMLElement).click();
-    expect(abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_spen', '');
+    expect(ctx.expedienteAbiertoId()).toBe(ids.aprobado);
+    expect(abrirPantalla).not.toHaveBeenCalled();
   });
 
   it('«Corregir y reenviar» abre la pestaña Requerimiento con el requerimiento devuelto', async () => {
