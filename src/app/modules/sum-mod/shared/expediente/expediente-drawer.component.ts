@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { carrilDe, progresoCarriles } from '../../domain/carril';
+import { tiempoEnEtapa } from '../grilla/tiempo-en-etapa';
 import { EtapasRequerimiento } from '../../domain/etapas-requerimiento';
 import { desdeFile } from '../../domain/pdf';
 import { DocumentoExpediente, Requerimiento, VersionDocumento } from '../../models/requerimiento.model';
@@ -14,6 +15,7 @@ import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { ItemsSolicitudComponent } from '../items-solicitud/items-solicitud.component';
 import { GuiaEtapaComponent } from '../guia-etapa/guia-etapa.component';
+import { ValidacionPlaneacionComponent } from './validacion-planeacion.component';
 
 type Pestana = 'timeline' | 'documentos' | 'relacionados';
 const ENTIDADES_RELACIONADAS = ['RFQ', 'COTIZACION', 'OC', 'RECEPCION'];
@@ -29,7 +31,7 @@ import { resumenItems } from '../../domain/items-requerimiento';
 @Component({
   selector: 'app-expediente-drawer',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent, EstadoFlujoPipe, ItemsSolicitudComponent],
+  imports: [DatePipe, DecimalPipe, GuiaEtapaComponent, EstadoFlujoPipe, ItemsSolicitudComponent, ValidacionPlaneacionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expediente-drawer.component.html',
   styleUrl: './expediente-drawer.component.css'
@@ -73,6 +75,13 @@ export class ExpedienteDrawerComponent {
   readonly servicio = computed(() => {
     const r = this.req();
     return r ? `${this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? ''} (${r.sedeId})` : '';
+  });
+  /** Desde la revisión de Planeación el panel de insumos incluye existencia, homólogo y «¿cubre?». */
+  readonly conValidacion = computed(() => ['APROBADO', 'VERIFICADO', 'ATENDIDO'].includes(this.req()?.etapa ?? ''));
+  /** «1 día y 8 horas en esta etapa». */
+  readonly tiempoEtapa = computed(() => {
+    const e = this.encabezado();
+    return e ? tiempoEnEtapa(new Date(Date.now() - e.tiempoEnEtapaMs).toISOString()) : '';
   });
   readonly carriles = computed(() => (this.req() ? progresoCarriles(this.req()!.etapa) : []));
   readonly carril = computed(() => (this.req() ? carrilDe(this.req()!.etapa) : ''));

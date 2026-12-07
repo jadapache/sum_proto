@@ -9,7 +9,6 @@ import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-
 import { ActualizaProductosComponent } from './pages/actualiza-productos/actualiza-productos.component';
 import { OrdenCompraComponent } from './pages/orden-compra/orden-compra.component';
 import { CotizacionesComponent } from './pages/cotizaciones/cotizaciones.component';
-import { RevisionSolicitudesComponent } from './pages/revision-solicitudes/revision-solicitudes.component';
 
 /**
  * Formularios de Suministros (D-001, A23). Se agregan aquí con el id de menú legado
@@ -27,8 +26,8 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
 ,
   mnu_sum_proc_soli_spen: {
     id: 'mnu_sum_proc_soli_spen',
-    title: 'Solicitudes en revisión',
-    component: RevisionSolicitudesComponent,
+    title: 'Requerimientos',
+    component: RequerimientosComponent,
     width: 1100,
     height: 640
   },
