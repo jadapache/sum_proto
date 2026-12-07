@@ -51,7 +51,7 @@ export const PRESENTACIONES: Presentacion[] = [
 export const PRODUCTOS: ProductoMock[] = [
   { id: 1001, codigo: 'INS-0001', nombre: 'Guantes de nitrilo talla M', tipoProducto: 3, activo: true, presentacionId: 3 },
   { id: 1002, codigo: 'INS-0002', nombre: 'Jeringa desechable 10 ml', tipoProducto: 3, activo: true, presentacionId: 2 },
-  { id: 1003, codigo: 'INS-0003', nombre: 'Catéter venoso central 7 Fr', tipoProducto: 3, activo: true, presentacionId: 1 },
+  { id: 1003, codigo: 'INS-004412', nombre: 'Catéter venoso central 7 Fr', tipoProducto: 3, activo: true, presentacionId: 1 },
   { id: 1004, codigo: 'INS-0004', nombre: 'Sutura Vicryl 3-0', tipoProducto: 3, activo: true, presentacionId: 2 },
   // Fuera de alcance a propósito para probar RULE-024 (medicamento, tipo ≠ 3)
   { id: 2001, codigo: 'MED-0001', nombre: 'Paracetamol 500 mg', tipoProducto: 1, activo: true, presentacionId: 2 },

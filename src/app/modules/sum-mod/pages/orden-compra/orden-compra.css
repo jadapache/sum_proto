@@ -1,0 +1,25 @@
+/* Orden de compra asistida (WI-040, tablero OrdenCompra). */
+.oc-volver { display: inline-flex; align-items: center; gap: 6px; }
+.oc-card { background: #fff; border: 1px solid #dee1e4; border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.oc-titulo { display: flex; align-items: center; gap: 8px; }
+.oc-titulo h3 { margin: 0; font-size: 15px; font-weight: 700; color: #14304f; }
+.oc-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 24px; padding: 2px 0; }
+.oc-datos > div { display: flex; flex-direction: column; gap: 2px; }
+.oc-et { font-size: 12.5px; color: #5e5e5e; }
+.oc-val { font-size: 15px; font-weight: 600; color: #14304f; }
+.oc-tabla { border: 1px solid #dee1e4; border-radius: 14px; overflow: hidden; }
+.oc-tabla table { width: 100%; border-collapse: collapse; }
+.oc-tabla th { text-align: left; padding: 10px 12px; font-size: 13px; font-weight: 700; color: #14304f; background: #d7e5f2; border-bottom: 1px solid #dee1e4; white-space: nowrap; }
+.oc-tabla td { padding: 10px 12px; font-size: 12.5px; color: #24354e; }
+.oc-tabla .n { text-align: right; }
+.oc-param { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.oc-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: #24354e; }
+.oc-campo select, .oc-caja { min-height: 38px; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font-weight: 400; font-size: 13px; color: #24354e; }
+.oc-caja { display: flex; align-items: center; }
+.oc-caja--lectura { background: #f6f7f8; }
+.oc-envio { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.oc-chip { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 11px; font-weight: 600; background: #d7e5f2; color: #094e95; white-space: nowrap; }
+.oc-chip--error { background: #fde8e8; color: #c0392b; }
+.oc-pie { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 4px 2px; }
+.oc-emitir { display: inline-flex; align-items: center; gap: 6px; }
+.oc-error { margin: 0; color: #c0392b; font-size: 12.5px; }

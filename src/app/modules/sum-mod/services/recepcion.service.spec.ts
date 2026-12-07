@@ -34,6 +34,7 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({});
     await TestBed.inject(DemoService).restablecer();
+    TestBed.inject(OrdenCompraService).registrarRecibido('demo-req-4', 20); // cierra la OC 12 de demo del mismo producto
     reqs = TestBed.inject(RequerimientoService); rcp = TestBed.inject(RecepcionService); u = TestBed.inject(UsuarioService);
     const envio = TestBed.inject(EnvioOcService);
     envio.retardoMs = 0;
@@ -107,12 +108,12 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
 
   it('la OC con saldo sigue bloqueando duplicados; al completarse se libera (RULE-019)', async () => {
     const oc = TestBed.inject(OrdenCompraService);
-    expect(oc.buscarDuplicada(1003, 'HIC')?.cantidadPendiente).toBe(10);
+    expect(oc.buscarDuplicada(1003)?.saldo).toBe(10);
     await rcp.recibir(id, rec(4));
     expect(oc.ordenDe(id)?.cantidadRecibida).toBe(4);
-    expect(oc.buscarDuplicada(1003, 'HIC')?.cantidadPendiente).toBe(6);
+    expect(oc.buscarDuplicada(1003)?.saldo).toBe(6);
     await rcp.recibir(id, rec(6));
-    expect(oc.buscarDuplicada(1003, 'HIC')).toBeNull();
+    expect(oc.buscarDuplicada(1003)).toBeNull();
   });
 
   it('solo Bodega recibe y solo en OC_ENVIADA/RECEPCION_PARCIAL', async () => {

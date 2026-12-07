@@ -26,6 +26,10 @@ export class RequerimientoContextService {
   /** Requerimiento abierto en el espacio de Cotizaciones (null = lista). */
   readonly cotizacionAbiertaId = signal<string | null>(null);
   readonly pestanaRequerimientos = signal<'REQUERIMIENTO' | 'CONSULTAR'>('CONSULTAR');
+  /** Requerimiento con el que se abre «Orden de compra» desde «Generar OC» (WI-040). */
+  readonly ocRequerimientoId = signal<string | null>(null);
+  /** OC emitida abierta en modo consulta («Ver orden existente», WI-040). */
+  readonly ocConsultaId = signal<string | null>(null);
 
   abrirExpediente(id: string): void {
     this.seleccionadoId.set(id);

@@ -78,7 +78,7 @@ describe('Cotizaciones: lista y espacio por requerimiento (WI-038)', () => {
     ctx.cotizacionAbiertaId.set(id);
     montar();
     click('[data-testid="agregar-proveedor"]');
-    expect(qa('[data-testid="ap-fila"]').length).toBe(4);
+    expect(qa('[data-testid="ap-fila"]').length).toBe(5);
     const cat = q('[data-testid="ap-categoria"]') as HTMLSelectElement;
     cat.value = 'Reactivos'; cat.dispatchEvent(new Event('change')); f.detectChanges();
     expect(qa('[data-testid="ap-fila"]')).toHaveLength(1);
