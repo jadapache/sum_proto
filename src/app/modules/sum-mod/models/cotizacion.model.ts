@@ -4,6 +4,8 @@ export interface Proveedor {
   nombre: string;
   nit: string;
   correo: string;
+  categoria: string;
+  ciudad: string;
 }
 
 /** API-009: RFQ enviada a uno o más proveedores para un requerimiento. */

@@ -12,6 +12,11 @@ import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { cantidadTotal, esMultiItem } from '../domain/items-requerimiento';
 
+/** Plazo para responder la RFQ (supuesto: el tablero no lo define). */
+export const PLAZO_RFQ_DIAS = 5;
+
+export type EstadoProveedorRfq = 'POR_ENVIAR' | 'RESPONDIO' | 'SIN_RESPUESTA' | 'VENCIDA';
+
 const CLAVE_RFQ = 'sum.rfq.v1';
 const CLAVE_OFERTAS = 'sum.ofertas.v1';
 
@@ -31,11 +36,55 @@ export class CotizacionService {
   private readonly _ofertas = signal<Oferta[]>(leerJson<Oferta[]>(CLAVE_OFERTAS, []));
   readonly rfqs = this._rfqs.asReadonly();
   readonly ofertas = this._ofertas.asReadonly();
+  /** Proveedores elegidos para invitar y aún sin RFQ enviada (por requerimiento; no se persisten). */
+  private readonly _borradores = signal<Record<string, number[]>>({});
+  readonly borradores = this._borradores.asReadonly();
+
+  borradorDe(requerimientoId: string): number[] { return this._borradores()[requerimientoId] ?? []; }
+  agregarProveedores(requerimientoId: string, ids: number[]): void {
+    this.exigirCompras();
+    this._borradores.update((m) => ({ ...m, [requerimientoId]: [...new Set([...(m[requerimientoId] ?? []), ...ids])] }));
+  }
+  quitarProveedor(requerimientoId: string, id: number): void {
+    this.exigirCompras();
+    this._borradores.update((m) => ({ ...m, [requerimientoId]: (m[requerimientoId] ?? []).filter((x) => x !== id) }));
+  }
+  /** Fecha de la última cotización recibida de un proveedor en cualquier requerimiento. */
+  ultimaCotizacion(proveedorId: number): string | null {
+    return this._ofertas().filter((o) => o.proveedorId === proveedorId).map((o) => o.fecha).sort().at(-1)?.slice(0, 10) ?? null;
+  }
 
   proveedores(): Proveedor[] { return PROVEEDORES; }
   proveedor(id: number): Proveedor | undefined { return PROVEEDORES.find((p) => p.id === id); }
   rfqDe(requerimientoId: string): Rfq | undefined { return this._rfqs().find((r) => r.requerimientoId === requerimientoId); }
   ofertasDe(requerimientoId: string): Oferta[] { return this._ofertas().filter((o) => o.requerimientoId === requerimientoId); }
+
+  /** Vencimiento de la RFQ: fecha de envío más el plazo; null si aún no se envió. */
+  vencimiento(requerimientoId: string): string | null {
+    const rfq = this.rfqDe(requerimientoId);
+    return rfq ? new Date(new Date(rfq.fechaEnvio).getTime() + PLAZO_RFQ_DIAS * 86_400_000).toISOString() : null;
+  }
+
+  /** Estado de un proveedor en el seguimiento: por enviar, respondió, sin respuesta (vence en N días) o vencida. */
+  estadoProveedor(requerimientoId: string, proveedorId: number, ahora = Date.now()): { estado: EstadoProveedorRfq; diasRestantes: number | null } {
+    if (this._ofertas().some((o) => o.requerimientoId === requerimientoId && o.proveedorId === proveedorId)) return { estado: 'RESPONDIO', diasRestantes: null };
+    const venc = this.vencimiento(requerimientoId);
+    if (!venc || !this.rfqDe(requerimientoId)?.proveedorIds.includes(proveedorId)) return { estado: 'POR_ENVIAR', diasRestantes: null };
+    const dias = Math.ceil((new Date(venc).getTime() - ahora) / 86_400_000);
+    return dias < 0 ? { estado: 'VENCIDA', diasRestantes: null } : { estado: 'SIN_RESPUESTA', diasRestantes: dias };
+  }
+
+  /** «Enviar recordatorio»: correo simulado al proveedor que no ha respondido. */
+  recordar(requerimientoId: string, proveedorId: number): void {
+    this.exigirCompras();
+    const r = this.reqs.obtener(requerimientoId);
+    const p = this.proveedor(proveedorId);
+    if (!p || !this.rfqDe(requerimientoId)?.proveedorIds.includes(proveedorId)) throw new ServicioError('PROVEEDOR_NO_INVITADO', 'El proveedor no fue invitado en la RFQ.');
+    this.outbox.encolar({
+      requerimientoId, destinatario: p.correo, asunto: `Recordatorio: solicitud de cotización ${r.numero}`,
+      cuerpo: `Le recordamos responder la solicitud de cotización ${r.numero}.`
+    });
+  }
 
   /** API-009: VERIFICADO + tipo de compra + ≥ 1 proveedor (RULE-005/006/030) → TR-10. */
   async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
@@ -62,6 +111,7 @@ export class CotizacionService {
     };
     this._rfqs.update((l) => [...l, rfq]);
     escribirJson(CLAVE_RFQ, this._rfqs());
+    this._borradores.update((m) => ({ ...m, [requerimientoId]: [] }));
     for (const id of ids) {
       const p = this.proveedor(id)!;
       this.outbox.encolar({
