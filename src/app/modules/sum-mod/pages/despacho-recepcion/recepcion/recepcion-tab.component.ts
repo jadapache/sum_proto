@@ -81,7 +81,10 @@ export class RecepcionTabComponent {
   readonly historial = computed(() => this.svc.recepciones());
   readonly filas = computed(() => {
     this.svc.recepciones(); this.ordenes.ordenes();
-    return this.svc.pendientes().map((req) => {
+    // WI-041: el requerimiento elegido con «Recibir mercancía» va primero.
+    const elegido = this.ctx.recepcionRequerimientoId();
+    const pendientes = [...this.svc.pendientes()].sort((a, b) => Number(b.id === elegido) - Number(a.id === elegido));
+    return pendientes.map((req) => {
       const oc = this.ordenes.ordenDe(req.id);
       return {
         req, ocNumero: oc?.numero ?? '—', insumo: oc?.insumo ?? '', ordenado: oc?.cantidad ?? 0,

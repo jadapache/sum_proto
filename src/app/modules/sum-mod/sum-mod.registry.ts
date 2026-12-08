@@ -52,7 +52,7 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
 ,
   mnu_sum_proc_inve_tran: {
     id: 'mnu_sum_proc_inve_tran',
-    title: 'Despacho y Recepción',
+    title: 'Recepción en bodega',
     component: DespachoRecepcionComponent,
     width: 1100,
     height: 640
@@ -138,8 +138,8 @@ export const SUM_MOD_ATAJOS: AtajoPantalla[] = [
     descripcion: 'Abrir Orden de compra', teclas: [{ tecla: 'Control+O' }]
   },
   {
-    id: 'sum.transacciones-inventario', modulo: 'sum', formId: 'mnu_sum_proc_inve_tran', titulo: 'Transacciones de inventario',
-    descripcion: 'Abrir Transacciones de inventario (despacho y recepción)',
+    id: 'sum.transacciones-inventario', modulo: 'sum', formId: 'mnu_sum_proc_inve_tran', titulo: 'Recepción en bodega',
+    descripcion: 'Abrir Recepción en bodega',
     teclas: [{ tecla: 'Control+T', soloPwa: true }, { tecla: 'Alt+T' }]
   }
 ];

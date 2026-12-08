@@ -1,5 +1,7 @@
 import 'fake-indexeddb/auto';
+import { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Requerimiento } from '../../models/requerimiento.model';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { fechaConHora } from './consultar-requerimientos.component';
@@ -118,6 +120,28 @@ describe('Requerimientos › Consultar (WI-032)', () => {
     usuarios.cambiar('coordinacion'); f.detectChanges();
     expect(filas(f)).toBe(1); // el filtro sigue activo: solo el Aprobado por revisar
     expect(q(f, '[data-testid="filtro-accion-contador"]')!.textContent).toBe('1');
+  });
+
+  it('WI-041: Bodega cuenta las OC enviadas y «Recibir mercancía» abre Recepción en bodega; Cerrado muestra «Ver expediente»', () => {
+    const lista = (reqs as unknown as { _lista: WritableSignal<Requerimiento[]> })._lista;
+    lista.update((l) => l.map((r) =>
+      r.id === ids.aprobado ? { ...r, etapa: 'OC_ENVIADA', estado: 'ORDEN_COMPRA' } :
+      r.id === ids.pendiente ? { ...r, etapa: 'CERRADO', estado: 'CERRADO' } : r) as Requerimiento[]);
+    const f = montar();
+    usuarios.cambiar('bodega'); f.detectChanges();
+    expect(q(f, '[data-testid="filtro-accion-contador"]')!.textContent).toBe('1');
+    const enviada = qa(f, '[data-testid="gr-fila"]').find((e) => e.textContent!.includes('Orden de Compra'))!;
+    expect(enviada.querySelector('[data-testid="gr-accion"]')!.textContent).toContain('Recibir mercancía');
+    for (const u of ['bodega', 'solicitante', 'compras', 'coordinacion']) {
+      usuarios.cambiar(u); f.detectChanges();
+      const cerrado = qa(f, '[data-testid="gr-fila"]').find((e) => e.textContent!.includes('Cerrado'))!;
+      expect(cerrado.querySelector('[data-testid="gr-accion"]')!.textContent, u).toContain('Ver expediente');
+    }
+    usuarios.cambiar('bodega'); f.detectChanges();
+    const fila = qa(f, '[data-testid="gr-fila"]').find((e) => e.textContent!.includes('Orden de Compra'))!;
+    (fila.querySelector('[data-testid="gr-accion"]') as HTMLElement).click();
+    expect(ctx.recepcionRequerimientoId()).toBe(ids.aprobado);
+    expect(abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_inve_tran', '');
   });
 
   it('orden por defecto: prioridad y, a igual prioridad, el más antiguo primero', () => {
