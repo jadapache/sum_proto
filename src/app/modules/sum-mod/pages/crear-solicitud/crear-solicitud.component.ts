@@ -13,7 +13,7 @@ import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 
 /**
- * UI-L-02 Crear solicitud (FEATURE-001, FEATURE-002/003). Registrado en Requisiciones › Crear solicitud
+ * UI-L-02 Crear solicitud (FEATURE-001, FEATURE-002/003). Pestaña «Requerimiento» de Suministros › Insumos › Requerimientos
  * (mnu_req_proc_csl, D-003). Modo corrección (FEATURE-029) vía
  * `RequerimientoContextService.edicionId`. Las reglas se validan también en el servicio.
  */

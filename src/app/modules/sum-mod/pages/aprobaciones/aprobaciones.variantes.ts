@@ -22,16 +22,3 @@ export class AprobacionesSolicitudComponent extends AprobacionesBase {
   readonly titulo = 'Aprobar solicitud';
   readonly breadcrumb = 'Suministros / Solicitudes';
 }
-
-@Component({
-  selector: 'app-aprobaciones-req-apr',
-  standalone: true,
-  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent, ItemsSolicitudComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
-  styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'
-})
-export class AprobacionesAprobacionReqComponent extends AprobacionesBase {
-  readonly titulo = 'Aprobación';
-  readonly breadcrumb = 'Requisiciones / Proceso';
-}

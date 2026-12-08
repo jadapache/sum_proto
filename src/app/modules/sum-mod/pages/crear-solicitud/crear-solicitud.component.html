@@ -1,15 +1,15 @@
 <div class="page">
   @if (!incrustado()) {
     <div class="page-header">
-      <h2>Crear solicitud de insumos</h2>
-      <div class="crumbs">Requisiciones / Procesos / <span>Crear solicitud</span></div>
+      <h2>Nuevo requerimiento</h2>
+      <div class="crumbs">Suministros / Insumos / <span>Requerimientos</span></div>
     </div>
   }
 
   <div class="body">
     @if (!puedeActuar()) {
       <div class="msg aviso" data-testid="aviso-rol">
-        Solo el Servicio solicitante puede crear requisiciones. Cambia el rol demo en la barra superior.
+        Solo el Servicio solicitante puede crear requerimientos. Cambia el rol demo en la barra superior.
       </div>
     }
     @if (mensaje(); as m) {

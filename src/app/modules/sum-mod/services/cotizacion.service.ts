@@ -86,7 +86,7 @@ export class CotizacionService {
     });
   }
 
-  /** API-009: VERIFICADO + tipo de compra + ≥ 1 proveedor (RULE-005/006/030) → TR-10. */
+  /** API-009: VERIFICADO + ≥ 1 proveedor (RULE-005/006) → TR-10. */
   async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);

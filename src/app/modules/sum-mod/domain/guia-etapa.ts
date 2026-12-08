@@ -30,7 +30,6 @@ export interface ContextoGuia {
 }
 
 const SUM = 'Suministros';
-const REQ = 'Requisiciones';
 
 /**
  * Mensaje guía según el estado del requerimiento (A16): indica la siguiente etapa y la opción del menú
@@ -56,7 +55,7 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
     case 'RECHAZADO':
       return g('Gerencia rechazó el requerimiento; se cerró con el motivo registrado.', 'Rechazado', null, true);
     case 'BORRADOR':
-      return g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${REQ} › Crear solicitud` });
+      return g('Completa los datos de la solicitud y envíala.', 'Envío de la solicitud', { ruta: `${SUM} › Insumos › Requerimientos › Requerimiento` });
     case 'ENVIADO':
       return g('El sistema está registrando la solicitud; pasará solo a firmas.', 'Evaluación de existencia', null);
     case 'PENDIENTE_APROBACION': {

@@ -30,7 +30,7 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
 ,
   mnu_sum_proc_soli_soli: {
     id: 'mnu_sum_proc_soli_soli',
-    title: 'Crear solicitud',
+    title: 'Nuevo requerimiento',
     component: RequerimientosComponent,
     width: 1100,
     height: 640
@@ -116,7 +116,7 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
  */
 export const SUM_MOD_ATAJOS: AtajoPantalla[] = [
   {
-    id: 'sum.crear-solicitud', modulo: 'sum', formId: 'mnu_sum_proc_soli_soli', titulo: 'Crear solicitud',
+    id: 'sum.crear-solicitud', modulo: 'sum', formId: 'mnu_sum_proc_soli_soli', titulo: 'Nuevo requerimiento',
     descripcion: 'Abrir Requerimientos en la pestaña «Requerimiento» para crear uno nuevo', teclas: [{ tecla: 'Control+S' }],
     preparar: () => {
       const ctx = inject(RequerimientoContextService);
