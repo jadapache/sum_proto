@@ -66,6 +66,17 @@ No existen Borrador, Devuelta ni Rechazada: una solicitud nunca se rechaza ni se
 ### Procesos manuales
 Ver `sources/00-discovery/manual-activities.md` (MAN-01..MAN-0x).
 
+### Flujo vigente tras el rediseño (D-015, RM-014)
+
+Reemplaza lo anterior donde haya conflicto. **Nueve estados:** Pendiente → (Devuelto | Rechazado) → Aprobado → (Atendido sin compra) → Verificado → Cotizado → Orden de Compra → Cerrado.
+
+- **Pendiente:** tres firmas electrónicas en orden (Especialista, Jefe del Servicio, Gerencia; Gerencia también en lote). El rechazo exige observación: del Especialista o del Jefe devuelve el requerimiento al Servicio (**Devuelto**, «Corregir y reenviar»); el de Gerencia lo cierra (**Rechazado**).
+- **Aprobado:** la Coord. de Planeación e Insumos Médicos valida por insumo en el expediente (existencias, consignación, antecedentes, homólogo). Si cubre → **Atendido sin compra**; si no → **Verificado**.
+- **Verificado:** el Jefe de Compras asigna un Auxiliar de Compras; el Auxiliar envía la RFQ y sigue las respuestas. La revisión técnica de ofertas es por correo, fuera del sistema.
+- **Cotizado:** proveedor adjudicado (justificación solo si no es el menor valor; sin aprobación de sobrecosto). Si el producto no tiene código activo, Tablas Básicas lo crea y activa en las 4 sedes.
+- **Orden de Compra:** OC asistida enviada en PDF; una OC abierta del mismo producto bloquea la nueva. **Cerrado:** Bodega registra la recepción total.
+- Ya no hay tipo de compra, «Producto Creado» ni módulo Requisiciones. Identificadores nuevos: enteros autoincrementales.
+
 ## Users or roles
 
 | Actor | Rol | Estado de la definición |
@@ -82,6 +93,8 @@ Ver `sources/00-discovery/manual-activities.md` (MAN-01..MAN-0x).
 | ACT-10 Profesional Junior de Compras | Recibe la solicitud firmada y la asigna | D-011 (nuevo) |
 | ACT-11 Coord. Planeación e Insumos Médicos | Valida existencias/homólogo y revisa ofertas | D-011 (nuevo) |
 | ACT-12 Especialista | Valida que el producto de la oferta cumple la necesidad | D-011 (nuevo; Q por confirmar) |
+
+**Cambios de roles del rediseño (D-015):** se retiran ACT-10 Profesional Junior de Compras y ACT-14 Analista Junior de Calidad (Calidad no firma). Se agregan **ACT-13 Jefe del Servicio** (firma nivel 2), **ACT-15 Jefe de Compras** (asigna auxiliares) y **ACT-16 Tablas Básicas** (crea y activa códigos). ACT-12 Especialista firma el nivel 1 y ACT-04 Gerencia el nivel 3; ACT-02 Bodega solo recibe (Recepción en bodega).
 
 Fuente completa: `sources/01-process/actors-and-responsibilities.md`.
 

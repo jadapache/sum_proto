@@ -54,3 +54,22 @@ consolidated_from:
 Terminales: ATENDIDO, RECHAZADO, CERRADO, CANCELADO. Atributo `devuelto` en BORRADOR (alimenta "Solicitudes Devueltas"). Cancelación posterior a APROBADO: **PENDIENTE** (no especificada). Diagrama, acciones permitidas/prohibidas y actor por estado: `sources/02-rules/state-machine.md`; transiciones TR-01..26: `sources/02-rules/workflow-transitions.md`.
 
 La implementación vigente (D-013): el estado oficial son los cinco de `flujo-compras.ts`; los pasos internos (etapas) y sus transiciones están en `etapas-requerimiento.ts` (`EtapasRequerimiento`, 26 transiciones) y `migracion-estados.ts` relaciona ambos. Los 20 estados de esta tabla ya no existen como estados: son etapas dentro de los cinco.
+
+# Modelo vigente del rediseño (D-015, RM-014)
+
+> Manda sobre lo dicho arriba y en D-011..D-014 donde haya conflicto. Detalle en el plan de implementación del rediseño (secciones 3.1–3.3) y en `knowledge/delivery/work-items/` (WI-030..042).
+
+**Estados (9)** de `Requerimiento.estado` y su etapa en el expediente: Pendiente y Devuelto y Rechazado (Solicitado) · Aprobado y Atendido sin compra (En Revisión) · Verificado y Cotizado (Gestión de Compra) · Orden de Compra (OC Enviada) · Cerrado (Recibido). «Producto Creado» desaparece: la creación del código es interna y el requerimiento sigue en Cotizado.
+
+| Regla vigente | Dónde |
+|---|---|
+| Tres firmas en orden: Especialista → Jefe del Servicio → Gerencia; cada una guarda usuario, fecha y hora; Gerencia aprueba en lote con modal de firma (RULE-004 ajustada; Calidad no firma) | WI-030, WI-034 |
+| Rechazo con observación obligatoria: Especialista o Jefe → Devuelto («Corregir y reenviar» vuelve a Pendiente desde el nivel 1); Gerencia → Rechazado | WI-030, WI-034 |
+| Planeación valida por insumo (homólogo, existencias CSH/HIC/ICV, consignación aparte, antecedentes, «¿Cubre la necesidad?»); cubre → Atendido sin compra; no cubre → Verificado | WI-035 |
+| El Jefe de Compras asigna Verificados a un Auxiliar (responsable y fecha); el estado no cambia | WI-037 |
+| RFQ solo con el requerimiento Verificado y ≥ 1 proveedor; vencimiento = envío + 5 días (supuesto); sin tipo de compra (RULE-030 retirada) | WI-038 |
+| Adjudicar → Cotizado; justificación obligatoria solo si no es el menor valor; el sobrecosto no exige aprobación adicional (RULE-011/012 ajustadas) | WI-038 |
+| Sin código activo: «Solicitar código»; Tablas Básicas crea y activa en las 4 sedes solo con proveedor adjudicado y soportes completos; solicitud Pendiente / Devuelta / Creada | WI-039 |
+| OC duplicada (otra OC abierta del mismo producto) **bloquea**; solo «Ver orden existente» (RULE-019) | WI-040 |
+| Recepción total → Cerrado; la OC con saldo 0 deja de bloquear (RULE-022) | WI-041 |
+| Identificadores nuevos (requerimiento, OC, código creado por Tablas Básicas) son enteros autoincrementales; los códigos de catálogo existentes (p. ej. `INS-004412`) se mantienen | WI-030, WI-039, WI-040 |
