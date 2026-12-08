@@ -46,7 +46,7 @@
 | TEST-040 | RFQ sin tipo de compra | RULE-030 | `pages/devueltas-tipocompra-despacho.spec.ts`, `services/despacho-tipocompra.service.spec.ts`, `services/flujo-completo.spec.ts` |
 | TEST-041 | Devolución y corrección | RULE-004 | `pages/devueltas-tipocompra-despacho.spec.ts` |
 | TEST-042 | Informe consolidado | RULE-024 | `services/informes-requisiciones.service.spec.ts` |
-| TEST-043 | Misma bandeja por dos menús | RULE-004 | `pages/aprobaciones/aprobaciones.spec.ts`, `services/aprobacion-flujo.service.spec.ts` |
+| TEST-043 | Misma bandeja por dos menús (retirado en WI-042: Requisiciones ya no es módulo) | RULE-004 | — |
 | TEST-044 | Adjunto inválido | RULE-031 | `services/expediente.service.spec.ts`, `shared/expediente/expediente-drawer.component.spec.ts` |
 | TEST-045 | Estado al cambiar de opción | — | `services/requerimiento-context.service.spec.ts` |
 | TEST-046 | Deep link | — | `services/flujo-completo.spec.ts` |
@@ -67,3 +67,23 @@ Los escenarios están cubiertos, pero estos cuatro difieren del texto del escena
 | TEST-038 | El expediente contiene "envíos" | El PDF de la OC sí queda en el expediente; el correo del envío vive en el outbox simulado y no genera documento. |
 
 Además, el documento `FORMULARIO_REQUERIMIENTO` lo registra la pantalla Crear solicitud (llama a `registrarFormulario` tras enviar), no `RequerimientoService.enviar`; el spec `flujo-completo.spec.ts` lo reproduce igual que la pantalla.
+
+## Rediseño de Suministros (RM-014, D-015): reglas → specs de WI-030..042
+
+Rutas relativas a `src/app/modules/sum-mod/` salvo `core/`. TEST-043 (misma bandeja por dos menús) se retira en WI-042 junto con la variante «Requisiciones › Aprobación».
+
+| Regla del rediseño | WI | Specs |
+|---|---|---|
+| Nueve estados, etapa ↔ estado, tres firmas, roles nuevos, ID entero | WI-030 | `domain/flujo-compras.spec.ts`, `domain/etapas-requerimiento.spec.ts`, `services/requerimiento.service.spec.ts`, `services/requerimiento-migracion.spec.ts`, `services/aprobacion.service.spec.ts`, `services/usuario.service.spec.ts` |
+| Grilla compartida: selección múltiple, orden, acción por fila, chip, «Requieren mi acción» | WI-031 | `shared/grilla/grilla.component.spec.ts`, `shared/grilla/grilla-logica.spec.ts`, `shared/grilla/filtro-accion.component.spec.ts` |
+| Requerimientos › Consultar: acción única por rol y filtros | WI-032 | `domain/accion-fila.spec.ts`, `domain/bandeja.spec.ts`, `domain/filtros-requerimientos.spec.ts`, `pages/requerimientos/requerimientos.component.spec.ts`, `services/requerimiento-context.service.spec.ts` |
+| Pestaña Requerimiento y «Listado de atenciones» | WI-033 | `pages/crear-solicitud/crear-solicitud.component.spec.ts` |
+| Aprobación en lote, firma, rechazo con observación (Devuelto / Rechazado) | WI-034 | `pages/requerimientos/requerimientos.component.spec.ts`, `pages/aprobaciones/aprobaciones.spec.ts`, `services/aprobacion-flujo.service.spec.ts` |
+| Validación de Planeación por insumo (Atendido sin compra / Verificado) | WI-035 | `shared/expediente/validacion-planeacion.component.spec.ts`, `services/revision.service.spec.ts`, `shared/expediente/expediente-drawer.component.spec.ts` |
+| Menú Insumos, Requisiciones fuera del menú, atajos | WI-036 | `core/shell/services/slug-router.spec.ts`, `core/atajos/atajos.service.spec.ts`, `services/flujo-completo.spec.ts` |
+| Asignación del Jefe de Compras | WI-037 | `pages/requerimientos/requerimientos.component.spec.ts` |
+| RFQ, seguimiento, comparativo y adjudicación (justificación si no es menor valor) | WI-038 | `pages/cotizaciones/cotizaciones.component.spec.ts`, `pages/cotizaciones/ofertas/ofertas-tab.component.spec.ts`, `services/cotizacion.service.spec.ts`, `services/comparativo.service.spec.ts` |
+| Solicitud de código: Pendiente / Devuelta / Creada; sin soportes ni proveedor no se crea | WI-039 | `pages/solicitudes-codigo/solicitudes-codigo.component.spec.ts`, `services/solicitud-codigo.service.spec.ts`, `services/catalogacion.service.spec.ts` |
+| OC asistida, duplicidad bloqueante, envío con reintento | WI-040 | `pages/orden-compra/orden-compra.component.spec.ts`, `services/orden-compra.service.spec.ts`, `services/envio-oc.service.spec.ts` |
+| Recepción total → Cerrado; OC sin saldo no bloquea | WI-041 | `services/recepcion.service.spec.ts`, `pages/requerimientos/requerimientos.component.spec.ts`, `domain/guia-etapa.spec.ts` |
+| Casos de demo de los tableros y «Restablecer datos de demo» | WI-042 | `services/casos-demo.spec.ts`, `services/demo.service.spec.ts` |
