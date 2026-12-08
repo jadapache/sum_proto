@@ -45,4 +45,4 @@ created_at: 2026-12-07
 | H-06 | Modal de existencias: consignación por bodega (`CSH-CONS`, `ICV-CONS`) sin nombre del proveedor; antecedentes sin cantidad | El modelo de stock y antecedentes no tiene esos campos |
 | H-07 | La búsqueda `Cat*7` devuelve 6 productos (también los homólogos del catéter); el tablero muestra 3 | Los homólogos del tablero DetalleHomologo también contienen «Cat…7» |
 | H-08 | Servicio «UCI» se muestra como «UCI Adultos» | Ubicación existente del catálogo |
-| H-09 | 16, 17 y 19 (etapa EN_COTIZACION) se muestran con estado «Cotizado»; el plan 3.1 reserva Cotizado para el proveedor adjudicado | Mapeo etapa → estado de WI-030 (a revisar) |
+| H-09 | 16, 17 y 19 (etapa EN_COTIZACION) se mostraban con estado «Cotizado»; el plan 3.1 reserva Cotizado para el proveedor adjudicado | Corregido: EN_COTIZACION y EN_COMPARATIVO se muestran Verificado; Cotizado empieza en la adjudicación |

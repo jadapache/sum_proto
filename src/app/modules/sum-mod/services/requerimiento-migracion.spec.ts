@@ -10,7 +10,7 @@ const anterior = (estado: string, extra: Record<string, unknown> = {}) => ({
 describe('migración de solicitudes guardadas con el modelo anterior (D-011)', () => {
   it('lleva el estado de 20 valores a estado oficial + etapa y descarta las marcas de devolución', () => {
     const [r] = migrarRequerimientos([anterior('EN_COMPARATIVO')]);
-    expect(r).toMatchObject({ estado: 'COTIZADO', etapa: 'EN_COMPARATIVO', cancelacion: null });
+    expect(r).toMatchObject({ estado: 'VERIFICADO', etapa: 'EN_COMPARATIVO', cancelacion: null });
     expect(r).not.toHaveProperty('devuelto');
     expect(r).not.toHaveProperty('motivoDevolucion');
     expect(r).not.toHaveProperty('nivelDevolucion');
@@ -19,7 +19,7 @@ describe('migración de solicitudes guardadas con el modelo anterior (D-011)', (
   it('agrupa cada estado anterior en uno de los nueve', () => {
     const esperado: Record<string, string> = {
       BORRADOR: 'PENDIENTE', PENDIENTE_APROBACION: 'PENDIENTE', APROBADO: 'APROBADO', EN_DESPACHO: 'APROBADO',
-      EN_COTIZACION: 'COTIZADO', EN_CATALOGACION: 'COTIZADO', EN_ORDEN_COMPRA: 'COTIZADO', OC_EMITIDA: 'ORDEN_COMPRA', RECEPCION_PARCIAL: 'ORDEN_COMPRA',
+      EN_COTIZACION: 'VERIFICADO', EN_CATALOGACION: 'COTIZADO', EN_ORDEN_COMPRA: 'COTIZADO', OC_EMITIDA: 'ORDEN_COMPRA', RECEPCION_PARCIAL: 'ORDEN_COMPRA',
       ATENDIDO: 'ATENDIDO_SIN_COMPRA', CERRADO: 'CERRADO'
     };
     for (const [e, nuevo] of Object.entries(esperado)) expect(migrarRequerimientos([anterior(e)])[0].estado).toBe(nuevo);
@@ -36,7 +36,7 @@ describe('migración de solicitudes guardadas con el modelo anterior (D-011)', (
   it('los datos con etapa recalculan el estado oficial con el vocabulario de nueve estados (WI-030)', () => {
     const cincoEstados = { id: 'x', estado: 'ENVIADO', etapa: 'OC_ENVIADA', cancelacion: null };
     expect(migrarRequerimientos([cincoEstados])[0]).toEqual({ ...cincoEstados, estado: 'ORDEN_COMPRA' });
-    const vigente = { id: 'y', estado: 'COTIZADO', etapa: 'EN_COMPARATIVO', cancelacion: null };
+    const vigente = { id: 'y', estado: 'VERIFICADO', etapa: 'EN_COMPARATIVO', cancelacion: null };
     expect(migrarRequerimientos([vigente])).toEqual([vigente]);
   });
 });
