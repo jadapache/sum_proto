@@ -182,6 +182,12 @@ export class RevisionService {
     borrarClave(CLAVE);
   }
 
+  /** Carga la validación de Planeación de los casos de demo (WI-042). */
+  cargarDemo(registros: RevisionRegistro[]): void {
+    this._registros.set(registros);
+    escribirJson(CLAVE, registros);
+  }
+
   // ---- internos ----
   private actualizar(id: string, fn: (r: RevisionRegistro) => RevisionRegistro): RevisionRegistro {
     const nuevo = fn(this.registroDe(id));

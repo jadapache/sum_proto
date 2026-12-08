@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { HOMOLOGOS } from '../../data/seed.mock';
 import { codigoTipoProducto } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { CatalogoService } from '../../services/catalogo.service';
@@ -120,9 +121,10 @@ export class ValidacionPlaneacionComponent {
     return (f?.homologos ?? []).filter((h) => !t || h.nombre.toLowerCase().includes(t));
   });
 
-  /** Homólogos: otros productos activos del mismo tipo (el catálogo no distingue equivalencias). */
+  /** Homólogos: los registrados para el producto (`HOMOLOGOS`); sin registro, otros productos activos del mismo tipo. */
   private homologosDe(productoId: number, tipo: Parameters<typeof codigoTipoProducto>[0]) {
-    return this.catalogo.productos(codigoTipoProducto(tipo)).filter((p) => p.id !== productoId)
+    const registrados = HOMOLOGOS[productoId];
+    return this.catalogo.productos(codigoTipoProducto(tipo)).filter((p) => p.id !== productoId && (!registrados || registrados.includes(p.id)))
       .map((p) => ({ id: p.id, nombre: p.nombre, disponible: this.inventario.existenciaTotal(p.id) }));
   }
 

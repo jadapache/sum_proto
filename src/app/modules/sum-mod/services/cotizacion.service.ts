@@ -191,6 +191,14 @@ export class CotizacionService {
     borrarClave(CLAVE_OFERTAS);
   }
 
+  /** Carga las RFQ y ofertas de los casos de demo (WI-042). */
+  cargarDemo(rfqs: Rfq[], ofertas: Oferta[]): void {
+    this._rfqs.set(rfqs);
+    this._ofertas.set(ofertas);
+    escribirJson(CLAVE_RFQ, rfqs);
+    escribirJson(CLAVE_OFERTAS, ofertas);
+  }
+
   private descripcion(r: Requerimiento): string {
     return r.items.map((i) => `${i.descripcionNuevo ?? 'producto ' + i.productoId}${i.especificaciones ? ' (' + i.especificaciones + ')' : ''} x ${i.cantidad}`).join('; ');
   }

@@ -81,6 +81,6 @@ export const OC_ABIERTAS_DEMO: readonly OrdenCompra[] = [
     id: 'oc-demo-12', numero: '12', requerimientoId: 'demo-req-4', requerimientoNumero: '4', productoId: 1003,
     insumo: 'Catéter venoso central 7 Fr', cantidad: 20, cantidadRecibida: 10, proveedorId: 5, valorUnitario: 216000, ivaPct: 19,
     valorTotal: 5140800, estado: 'EMITIDA', origen: 'ADJUDICACION', sedeEntregaId: 'HIC',
-    direccionEntrega: 'Calle 155A # 23-58, Piedecuesta', modalidadPago: 'Crédito 30 días', usuario: 'compras', fecha: '2026-11-28T10:00:00.000Z'
+    direccionEntrega: 'Calle 155A # 23-58, Piedecuesta', modalidadPago: 'Crédito 30 días', usuario: 'arios', fecha: '2026-11-28T10:00:00.000Z'
   }
 ];

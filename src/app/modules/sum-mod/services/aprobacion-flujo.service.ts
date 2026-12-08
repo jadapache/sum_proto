@@ -98,6 +98,12 @@ export class AprobacionFlujoService {
     borrarClave(CLAVE);
   }
 
+  /** Carga las firmas de los casos de demo (WI-042). */
+  cargarDemo(registros: Aprobacion[]): void {
+    this._registros.set(registros);
+    escribirJson(CLAVE, registros);
+  }
+
   private async registrar(
     r: Requerimiento, nivel: number, rol: string,
     decision: DecisionAprobacion, obs: string, estadoResultante: string

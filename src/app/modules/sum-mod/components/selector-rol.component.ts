@@ -142,7 +142,7 @@ export class SelectorRolComponent {
 
   async restablecer(): Promise<void> {
     if (typeof confirm === 'function' && !confirm('¿Restablecer todos los datos de demo de este navegador?')) return;
-    await this.demo.restablecer();
+    await this.demo.restablecerConCasos();
   }
 
   private mover(delta: number): void {
