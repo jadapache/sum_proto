@@ -3701,14 +3701,14 @@ export const MENU_MODULES: MenuModule[] = [
           },
           {
             "id": "mnu_sum_info_req",
-            "name": "Requisiciones",
+            "name": "Requerimientos",
             "orden": "03_03",
             "url": "",
             "children": []
           },
           {
             "id": "mnu_sum_info_ret",
-            "name": "Requisiciones ampliado",
+            "name": "Requerimientos ampliado",
             "orden": "03_04",
             "url": "",
             "children": []

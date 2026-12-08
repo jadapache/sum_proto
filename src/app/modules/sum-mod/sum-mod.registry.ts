@@ -94,14 +94,14 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
   },
   mnu_sum_info_req: {
     id: 'mnu_sum_info_req',
-    title: 'Requisiciones',
+    title: 'Requerimientos',
     component: InformeRequisicionesListadoComponent,
     width: 1100,
     height: 640
   },
   mnu_sum_info_ret: {
     id: 'mnu_sum_info_ret',
-    title: 'Requisiciones ampliado',
+    title: 'Requerimientos ampliado',
     component: InformeRequisicionesAmpliadoComponent,
     width: 1100,
     height: 640
