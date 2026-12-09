@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
-import { DatosOcIndependiente, DetalleOcDuplicada, OrdenCompra, SEDES_ENTREGA } from '../../models/orden-compra.model';
+import { DatosOcIndependiente, DetalleOcDuplicada, OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { EnvioOcService } from '../../services/envio-oc.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
@@ -74,7 +74,9 @@ const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
                 <table>
                   <thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th></tr></thead>
                   <tbody>
-                    <tr data-testid="oc-linea"><td>{{ v.codigo }}</td><td>{{ v.oc.insumo }}</td><td class="n">{{ v.oc.cantidad }}</td><td class="n">{{ v.unitario }}</td><td class="n">{{ v.total }}</td></tr>
+                    @for (l of v.lineas; track $index) {
+                      <tr data-testid="oc-linea"><td>{{ l.codigo }}</td><td>{{ l.insumo }}</td><td class="n">{{ l.cantidad }}</td><td class="n">{{ l.unitario }}</td><td class="n">{{ l.total }}</td></tr>
+                    }
                   </tbody>
                 </table>
               </div>
@@ -255,12 +257,23 @@ export class OrdenCompraComponent {
       sedesTexto: this.sedesTexto(oc.productoId),
       proveedor: this.cot.proveedor(oc.proveedorId)?.nombre ?? String(oc.proveedorId),
       total: pesos(oc.valorTotal),
-      unitario: pesos(oc.valorTotal / oc.cantidad),
+      lineas: this.lineasVista(oc),
       envio: !consulta ? 'Se enviará al emitir'
         : envio?.estado === 'ERROR' ? 'Error de envío'
         : envio || oc.requerimientoId?.startsWith('demo-') ? 'Enviada' : 'Enviando…'
     };
   });
+  /** Líneas de la OC con su valor con IVA; el descuento de la oferta se reparte para que sumen el total de la OC. */
+  private lineasVista(oc: OrdenCompra) {
+    const lineas = lineasDeOc(oc);
+    const iva = 1 + oc.ivaPct / 100;
+    const bruto = lineas.reduce((a, l) => a + l.valorUnitario * l.cantidad * iva, 0);
+    const f = bruto > 0 ? oc.valorTotal / bruto : 1;
+    return lineas.map((l) => ({
+      codigo: this.svc.codigoProducto(l.productoId), insumo: l.insumo, cantidad: l.cantidad,
+      unitario: pesos(bruto > 0 ? l.valorUnitario * iva * f : oc.valorTotal / oc.cantidad), total: pesos(bruto > 0 ? l.valorUnitario * l.cantidad * iva * f : oc.valorTotal)
+    }));
+  }
   readonly envioTexto = computed(() => this.vista()?.envio ?? 'Se enviará al emitir');
 
   constructor() {

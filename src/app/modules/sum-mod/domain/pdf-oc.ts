@@ -8,6 +8,8 @@ export interface DatosPdfOc {
   insumo: string;
   cantidad: number;
   valorUnitario: number;
+  /** Detalle por línea cuando la OC trae varios insumos (WI-024). */
+  lineas?: { insumo: string; cantidad: number; valorUnitario: number }[];
   ivaPct: number;
   valorTotal: number;
   modalidadPago: string;
@@ -29,9 +31,9 @@ export function generarPdfOc(d: DatosPdfOc): Uint8Array {
     `Correo: ${d.proveedor.correo}`,
     '',
     'DETALLE',
-    `Insumo: ${d.insumo}`,
-    `Cantidad: ${d.cantidad}`,
-    `Valor unitario: ${d.valorUnitario} (IVA ${d.ivaPct}%)`,
+    ...(d.lineas && d.lineas.length > 1
+      ? [...d.lineas.map((l, i) => `${i + 1}. ${l.insumo} - Cantidad: ${l.cantidad} - Valor unitario: ${l.valorUnitario}`), `IVA: ${d.ivaPct}%`]
+      : [`Insumo: ${d.insumo}`, `Cantidad: ${d.cantidad}`, `Valor unitario: ${d.valorUnitario} (IVA ${d.ivaPct}%)`]),
     `Valor total: ${d.valorTotal}`,
     `Modalidad de pago: ${d.modalidadPago}`,
     '',

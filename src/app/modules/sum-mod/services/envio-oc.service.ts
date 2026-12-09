@@ -151,7 +151,7 @@ export class EnvioOcService {
     const bytes = generarPdfOc({
       ocNumero, fecha: oc.fecha, requerimientoNumero: oc.requerimientoNumero ?? '',
       proveedor: { nombre: prov.nombre, nit: prov.nit, correo: prov.correo },
-      insumo: oc.insumo, cantidad: oc.cantidad, valorUnitario: oc.valorUnitario, ivaPct: oc.ivaPct, valorTotal: oc.valorTotal,
+      insumo: oc.insumo, cantidad: oc.cantidad, valorUnitario: oc.valorUnitario, lineas: oc.lineas, ivaPct: oc.ivaPct, valorTotal: oc.valorTotal,
       modalidadPago: oc.modalidadPago ?? '', entrega: { sede: oc.sedeEntregaId!, direccion: oc.direccionEntrega ?? sede.direccion, horario: sede.horario },
       firma: { usuario: oc.usuario, rol: 'Compras', fecha: oc.fecha }
     });
