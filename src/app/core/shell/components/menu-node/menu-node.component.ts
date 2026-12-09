@@ -62,7 +62,7 @@ import { tieneFormulario } from '../../form-registry';
         [disabled]="!habilitado()"
         [class.leaf-active]="item().id === activeId()"
         [attr.aria-current]="item().id === activeId() ? 'page' : null"
-        [style.padding-left.px]="12 + (level() * 12)"
+        [style.padding-left.px]="12 + (level() * 8)"
         (click)="itemSelect.emit(item())"
         [title]="habilitado() ? item().name : item().name + ' (sin pantalla en el prototipo)'"
       >
@@ -154,14 +154,14 @@ import { tieneFormulario } from '../../form-registry';
     }
 
     .level-1-btn {
-      padding-left: 24px;
+      padding-left: 20px;
       font-size: 12px;
       font-weight: 500;
       color: #5e5e5e;
     }
 
     .level-gt1-btn {
-      padding-left: 36px;
+      padding-left: 28px;
       font-size: 12px;
       color: #5e5e5e;
     }
