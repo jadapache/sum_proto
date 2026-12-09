@@ -10,6 +10,11 @@ export function esMultiItem(r: Pick<Requerimiento, 'items'>): boolean {
   return r.items.length > 1;
 }
 
+/** Valor unitario de cada línea según la oferta (WI-024): `preciosLinea` o, en un solo insumo, `valorUnitario`. */
+export function preciosPorLinea(o: { valorUnitario: number; preciosLinea?: number[] }, lineas: number): number[] {
+  return o.preciosLinea?.length === lineas ? o.preciosLinea : Array.from({ length: lineas }, (_, i) => (i === 0 ? o.valorUnitario : 0));
+}
+
 /** Texto corto de una línea: el nombre del producto codificado o la descripción del insumo nuevo. */
 export function descripcionLinea(i: RequerimientoItem, nombreProducto: (id: number) => string | undefined): string {
   return i.productoId ? nombreProducto(i.productoId) ?? String(i.productoId) : i.descripcionNuevo ?? '';

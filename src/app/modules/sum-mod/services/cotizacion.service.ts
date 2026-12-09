@@ -92,9 +92,6 @@ export class CotizacionService {
   async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (esMultiItem(r)) {
-      throw new ServicioError('ESTADO_INVALIDO', 'La cotización de solicitudes con varios insumos se habilita en el WI-024 (precios por línea).');
-    }
     if (r.etapa !== 'VERIFICADO' || r.cancelacion) {
       throw new ServicioError('ESTADO_INVALIDO', `La RFQ solo se envía con el requerimiento VERIFICADO (actual: ${r.etapa}).`);
     }
@@ -145,10 +142,11 @@ export class CotizacionService {
     if (this._ofertas().some((o) => o.requerimientoId === requerimientoId && o.proveedorId === datos.proveedorId)) {
       throw new ServicioError('VALIDACION', 'El proveedor ya registró una oferta.', ['proveedorId']);
     }
+    const precios = this.validarPrecios(r, datos);
     this.validarOferta(datos);
     const usuario = this.usuarios.actual().usuario;
     const oferta: Oferta = {
-      ...datos, formaPago: datos.formaPago.trim(), garantia: datos.garantia.trim(), soporte: datos.soporte?.trim() || null,
+      ...datos, valorUnitario: precios[0], preciosLinea: esMultiItem(r) ? precios : undefined, formaPago: datos.formaPago.trim(), garantia: datos.garantia.trim(), soporte: datos.soporte?.trim() || null,
       id: crypto.randomUUID(), requerimientoId, fecha: new Date().toISOString(), usuario
     };
     this._ofertas.update((l) => [...l, oferta]);
@@ -156,12 +154,15 @@ export class CotizacionService {
     const prov = this.proveedor(datos.proveedorId)!;
     this.traza.registrar({
       requerimientoId, estadoAnterior: r.etapa, estadoNuevo: r.etapa, evento: 'registrarOferta', usuario,
-      detalle: { proveedorId: prov.id, valorUnitario: datos.valorUnitario }
+      detalle: { proveedorId: prov.id, valorUnitario: precios[0], ...(esMultiItem(r) ? { preciosLinea: precios } : {}) }
     });
     await this.expediente.registrarDocumentoSistema(
       requerimientoId,
       { tipo: 'COTIZACION', titulo: `Cotización ${prov.nombre} - ${r.numero}`, entidadOrigen: oferta.id },
-      [`REQ-ID: ${r.numero}`, `Proveedor: ${prov.nombre}`, `Valor unitario: ${datos.valorUnitario}`,
+      [`REQ-ID: ${r.numero}`, `Proveedor: ${prov.nombre}`,
+        ...(esMultiItem(r)
+          ? r.items.map((i, k) => `Línea ${k + 1} (${i.descripcionNuevo ?? 'producto ' + i.productoId} x ${i.cantidad}): valor unitario ${precios[k]}`)
+          : [`Valor unitario: ${precios[0]}`]),
         `IVA: ${datos.ivaPct}%`, `Descuento: ${datos.descuentoPct}%`, `Forma de pago: ${oferta.formaPago}`,
         `Tiempo de entrega (dias): ${datos.tiempoEntregaDias}`, `Garantia: ${oferta.garantia}`,
         `Validez (dias): ${datos.validezDias}`, `Soporte: ${oferta.soporte ?? 'sin soporte'}`, `Registrada por: ${usuario}`]
@@ -211,9 +212,18 @@ export class CotizacionService {
     }
   }
 
+  /** Precios por línea de la oferta: uno por insumo, todos mayores que cero (WI-024). */
+  private validarPrecios(r: Requerimiento, d: DatosOferta): number[] {
+    const precios = esMultiItem(r) ? d.preciosLinea ?? [] : [d.preciosLinea?.[0] ?? d.valorUnitario ?? 0];
+    if (precios.length !== r.items.length || precios.some((p) => !(p > 0))) {
+      const campos = precios.length === r.items.length ? precios.flatMap((p, i) => (p > 0 ? [] : [`preciosLinea.${i}`])) : ['preciosLinea'];
+      throw new ServicioError('VALIDACION', 'Ingresa el valor unitario de cada insumo (mayor que cero).', ['valorUnitario', ...campos]);
+    }
+    return precios;
+  }
+
   private validarOferta(d: DatosOferta): void {
     const mal: string[] = [];
-    if (!(d.valorUnitario > 0)) mal.push('valorUnitario');
     if (!(d.ivaPct >= 0 && d.ivaPct <= 100)) mal.push('ivaPct');
     if (!(d.descuentoPct >= 0 && d.descuentoPct <= 100)) mal.push('descuentoPct');
     if (!d.formaPago?.trim()) mal.push('formaPago');

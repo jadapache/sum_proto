@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AprobacionFlujoService } from './aprobacion-flujo.service';
+import { ComparativoService } from './comparativo.service';
 import { CorreoOutboxService } from './correo-outbox.service';
 import { CotizacionService } from './cotizacion.service';
 import { DemoService } from './demo.service';
@@ -62,13 +63,25 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     expect(await code(() => cot.enviarRfq(id, []))).toBe('VALIDACION');
   });
 
-  it('una solicitud con varios insumos no se cotiza hasta el WI-024', async () => {
+  it('una solicitud con varios insumos se cotiza con un precio por línea (WI-024)', async () => {
     u.cambiar('solicitante');
     const d = datos(1003, 2);
-    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 1, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 3, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
     const id = reqs.crear(d).id;
+    reqs.enviar(id);
+    await firmarTodas(id);
     u.cambiar('compras');
-    expect(await code(() => cot.enviarRfq(id, [1]))).toBe('ESTADO_INVALIDO');
+    verificar(id);
+    await cot.enviarRfq(id, [1, 2]);
+    // faltan precios, o sobran: VALIDACION
+    expect(await code(() => cot.registrarOferta(id, oferta(1)))).toBe('VALIDACION');
+    expect(await code(() => cot.registrarOferta(id, { ...oferta(1), preciosLinea: [100, 0] }))).toBe('VALIDACION');
+    const o = await cot.registrarOferta(id, { ...oferta(1), preciosLinea: [100, 50] });
+    expect(o.preciosLinea).toEqual([100, 50]);
+    expect(o.valorUnitario).toBe(100);
+    const cmp = TestBed.inject(ComparativoService);
+    // (100×2 + 50×3) con IVA 19 % = 416,5
+    expect(cmp.valorComparable(o, reqs.obtener(id).items, 'TOTAL_IVA')).toBe(416.5);
   });
 
   it('solo Compras envía la RFQ', async () => {

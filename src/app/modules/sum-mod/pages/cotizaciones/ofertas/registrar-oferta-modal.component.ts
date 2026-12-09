@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { descripcionLinea } from '../../../domain/items-requerimiento';
 import { DatosOferta } from '../../../models/cotizacion.model';
+import { CatalogoService } from '../../../services/catalogo.service';
 import { CotizacionService } from '../../../services/cotizacion.service';
+import { RequerimientoService } from '../../../services/requerimiento.service';
 import { ServicioError } from '../../../services/servicio-error';
 
 /**
@@ -25,10 +28,19 @@ import { ServicioError } from '../../../services/servicio-error';
           <label class="ro-campo">Proveedor
             <input type="text" readonly data-testid="ro-proveedor" [value]="proveedor()" />
           </label>
+          @if (lineas().length > 1) {
+            @for (l of lineas(); track $index) {
+              <label class="ro-campo">Valor unitario · {{ l.texto }} (× {{ l.cantidad }})
+                <input type="number" min="0" [attr.data-testid]="'ro-valor-' + $index" [class.ro-mal]="mal('preciosLinea.' + $index)" (input)="setPrecio($index, $event)" />
+              </label>
+            }
+          }
           <div class="ro-fila">
-            <label class="ro-campo">Valor unitario
-              <input type="number" min="0" data-testid="ro-valor" [class.ro-mal]="mal('valorUnitario')" (input)="set('valorUnitario', $event)" />
-            </label>
+            @if (lineas().length <= 1) {
+              <label class="ro-campo">Valor unitario
+                <input type="number" min="0" data-testid="ro-valor" [class.ro-mal]="mal('valorUnitario')" (input)="set('valorUnitario', $event)" />
+              </label>
+            }
             <label class="ro-campo">IVA (%)
               <input type="number" min="0" max="100" data-testid="ro-iva" [value]="datos['ivaPct']" [class.ro-mal]="mal('ivaPct')" (input)="set('ivaPct', $event)" />
             </label>
@@ -91,6 +103,14 @@ export class RegistrarOfertaModalComponent {
   readonly registrada = output<void>();
   readonly cancelar = output<void>();
 
+  private readonly reqs = inject(RequerimientoService);
+  private readonly catalogo = inject(CatalogoService);
+  private readonly precios: (number | null)[] = [];
+  /** Líneas del requerimiento a cotizar (WI-024): un valor unitario por insumo. */
+  readonly lineas = computed(() => this.reqs.obtener(this.requerimientoId()).items.map((i) => ({
+    cantidad: i.cantidad, texto: descripcionLinea(i, (id) => this.catalogo.producto(id)?.nombre)
+  })));
+
   readonly datos: Record<string, number | string | null> = { ivaPct: 19, descuentoPct: 0, formaPago: '', garantia: '', soporte: null };
   readonly error = signal('');
   readonly campos = signal<string[]>([]);
@@ -98,6 +118,10 @@ export class RegistrarOfertaModalComponent {
   set(campo: string, e: Event): void {
     const v = (e.target as HTMLInputElement).value;
     this.datos[campo] = v === '' ? null : Number(v);
+  }
+  setPrecio(i: number, e: Event): void {
+    const v = (e.target as HTMLInputElement).value;
+    this.precios[i] = v === '' ? null : Number(v);
   }
   setTexto(campo: string, e: Event): void { this.datos[campo] = (e.target as HTMLInputElement).value; }
   mal(campo: string): boolean { return this.campos().includes(campo); }
@@ -108,7 +132,8 @@ export class RegistrarOfertaModalComponent {
     const d = this.datos;
     try {
       await this.cot.registrarOferta(this.requerimientoId(), {
-        proveedorId: this.proveedorId(), valorUnitario: d['valorUnitario'] as number, ivaPct: d['ivaPct'] as number,
+        proveedorId: this.proveedorId(), valorUnitario: d['valorUnitario'] as number,
+        preciosLinea: this.lineas().length > 1 ? this.lineas().map((_, i) => this.precios[i] ?? 0) : undefined, ivaPct: d['ivaPct'] as number,
         descuentoPct: d['descuentoPct'] as number, formaPago: String(d['formaPago'] ?? ''), tiempoEntregaDias: d['tiempoEntregaDias'] as number,
         garantia: String(d['garantia'] ?? ''), validezDias: d['validezDias'] as number, soporte: (d['soporte'] as string) || null
       } as DatosOferta);
