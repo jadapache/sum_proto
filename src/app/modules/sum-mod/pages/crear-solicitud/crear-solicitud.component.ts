@@ -321,7 +321,16 @@ export class CrearSolicitudComponent {
 
   onNuevo(i: number, e: Event): void {
     this.activa.set(i);
-    this.actualizarLinea(i, { esNuevo: (e.target as HTMLInputElement).checked, productoId: null, busqueda: '', descripcionNuevo: '' });
+    // Conserva el nombre al cambiar de modo: el del producto (o lo escrito) pasa a la descripción libre y viceversa.
+    const l = this.form().lineas[i];
+    const nuevo = (e.target as HTMLInputElement).checked;
+    const nombre = (l.productoId ? this.catalogo.producto(l.productoId)?.nombre : '') || l.busqueda.trim() || l.descripcionNuevo.trim();
+    if (nuevo) {
+      this.actualizarLinea(i, { esNuevo: true, productoId: null, busqueda: '', descripcionNuevo: nombre });
+      return;
+    }
+    const existente = this.catalogo.productos(codigoTipoProducto(this.form().tipoProducto)).find((p) => p.nombre.toLowerCase() === nombre.toLowerCase());
+    this.actualizarLinea(i, { esNuevo: false, productoId: existente?.id ?? null, busqueda: existente ? existente.nombre : nombre, descripcionNuevo: '' });
   }
 
   /** Elige el producto del desplegable en la fila indicada (por defecto, la activa). */
