@@ -2,13 +2,16 @@ import { SedeId } from './enums';
 
 export type EstadoOrdenCompra = 'BORRADOR' | 'EMITIDA';
 
-/** A19 OrdenCompra (hereda REQ-ID, insumo, cantidad, proveedor y valor adjudicado, RULE-017). */
+/**
+ * A19 OrdenCompra (hereda REQ-ID, insumo, cantidad, proveedor y valor adjudicado, RULE-017). WI-043: una OC creada desde el
+ * menú sin requerimiento («Sin solicitud») no tiene REQ-ID y su origen es `INDEPENDIENTE`.
+ */
 export interface OrdenCompra {
   id: string;
   /** Entero autoincremental (como texto); se asigna al emitir. */
   numero: string | null;
-  requerimientoId: string;
-  requerimientoNumero: string;
+  requerimientoId: string | null;
+  requerimientoNumero: string | null;
   productoId: number;
   insumo: string;
   cantidad: number;
@@ -20,7 +23,7 @@ export interface OrdenCompra {
   valorTotal: number;
   estado: EstadoOrdenCompra;
   /** Origen del proveedor y del valor: la adjudicación del comparativo o el homólogo confirmado en En Revisión. */
-  origen?: 'ADJUDICACION' | 'HOMOLOGO';
+  origen?: 'ADJUDICACION' | 'HOMOLOGO' | 'INDEPENDIENTE';
   sedeEntregaId: SedeId | null;
   direccionEntrega: string | null;
   modalidadPago: string | null;
@@ -32,6 +35,15 @@ export interface OrdenCompra {
 export interface DatosHomologoOC {
   proveedorId: number;
   valorUnitario: number;
+  ivaPct: number;
+}
+
+/** OC sin requerimiento (WI-043): Compras elige producto con código activo, proveedor, cantidad y valor unitario. */
+export interface DatosOcIndependiente {
+  productoId: number | null;
+  proveedorId: number | null;
+  cantidad: number | null;
+  valorUnitario: number | null;
   ivaPct: number;
 }
 
@@ -81,6 +93,6 @@ export const OC_ABIERTAS_DEMO: readonly OrdenCompra[] = [
     id: 'oc-demo-12', numero: '12', requerimientoId: 'demo-req-4', requerimientoNumero: '4', productoId: 1003,
     insumo: 'Catéter venoso central 7 Fr', cantidad: 20, cantidadRecibida: 10, proveedorId: 5, valorUnitario: 216000, ivaPct: 19,
     valorTotal: 5140800, estado: 'EMITIDA', origen: 'ADJUDICACION', sedeEntregaId: 'HIC',
-    direccionEntrega: 'Calle 155A # 23-58, Piedecuesta', modalidadPago: 'Crédito 30 días', usuario: 'arios', fecha: '2026-11-28T10:00:00.000Z'
+    direccionEntrega: 'Calle 155A # 23-58, Piedecuesta', modalidadPago: 'Crédito 30 días', usuario: 'compras3', fecha: '2026-11-28T10:00:00.000Z'
   }
 ];
