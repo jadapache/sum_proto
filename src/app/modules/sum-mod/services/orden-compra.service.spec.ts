@@ -98,6 +98,20 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     expect(oc.buscarDuplicada(1004)?.ocNumero).toBe(e.numero);
   });
 
+  it('una OC sin solicitud admite varios insumos y rechaza filas incompletas o repetidas (WI-024)', () => {
+    u.cambiar('compras');
+    const l = (productoId: number | null, cantidad: number | null, valorUnitario: number | null) => ({ productoId, cantidad, valorUnitario });
+    const emitir = (lineas: ReturnType<typeof l>[]) => oc.emitirIndependiente({ proveedorId: 1, ivaPct: 19, lineas }, params());
+    // la fila en blanco del final no cuenta, pero una fila a medias sí
+    expect(() => emitir([l(1001, 5, 1000), l(1005, null, null)])).toThrowError(/Completa los datos/);
+    try { emitir([l(1001, 5, 1000), l(1005, null, 200)]); } catch (e) { expect((e as ServicioError).campos).toEqual(['lineas.1.cantidad']); }
+    try { emitir([l(1001, 5, 1000), l(1001, 1, 10)]); } catch (e) { expect((e as ServicioError).campos).toEqual(['lineas.1.productoId']); }
+    const o = emitir([l(1001, 5, 1000), l(1005, 2, 500), l(null, null, null)]);
+    expect(o.lineas?.map((x) => [x.productoId, x.cantidad, x.valorUnitario])).toEqual([[1001, 5, 1000], [1005, 2, 500]]);
+    expect(o).toMatchObject({ cantidad: 7, requerimientoId: null, origen: 'INDEPENDIENTE', valorTotal: 7140, estado: 'EMITIDA' }); // (5.000 + 1.000) × 1,19
+    expect(o.insumo).toContain('+1 más');
+  });
+
   it('código inactivo en la sede de entrega → CODIGO_INACTIVO (TEST-024)', async () => {
     const id = await enOrdenCompra(1003);
     const cat = TestBed.inject(CatalogacionService);

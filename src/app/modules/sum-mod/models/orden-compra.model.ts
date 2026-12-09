@@ -59,13 +59,18 @@ export interface DatosHomologoOC {
   ivaPct: number;
 }
 
-/** OC sin requerimiento (WI-043): Compras elige producto con código activo, proveedor, cantidad y valor unitario. */
-export interface DatosOcIndependiente {
+/** Línea de la OC sin requerimiento: producto con código activo, cantidad y valor unitario. */
+export interface LineaOcIndependiente {
   productoId: number | null;
-  proveedorId: number | null;
   cantidad: number | null;
   valorUnitario: number | null;
+}
+
+/** OC sin requerimiento (WI-043; varias líneas en WI-024): Compras elige proveedor y los insumos de la orden. */
+export interface DatosOcIndependiente {
+  proveedorId: number | null;
   ivaPct: number;
+  lineas: LineaOcIndependiente[];
 }
 
 /** Datos de entrega y pago obligatorios para emitir (RULE-020). */

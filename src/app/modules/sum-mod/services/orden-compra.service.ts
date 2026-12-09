@@ -213,23 +213,38 @@ export class OrdenCompraService {
   emitirIndependiente(datos: DatosOcIndependiente, params: ParametrosOC): OrdenCompra {
     this.exigirCompras();
     const faltan: string[] = [];
-    const prod = this.productosActivos().find((p) => p.id === datos.productoId);
-    if (!prod) faltan.push('productoId');
+    // Las filas completamente vacías (p. ej. la de reserva al final del formulario) no cuentan.
+    const llenas = datos.lineas.map((l, i) => ({ l, i })).filter(({ l }) => l.productoId != null || l.cantidad != null || l.valorUnitario != null);
+    if (!llenas.length) faltan.push('lineas.0.productoId', 'lineas.0.cantidad', 'lineas.0.valorUnitario');
+    const activos = this.productosActivos();
+    const prods = llenas.map(({ l, i }, k) => {
+      const prod = activos.find((p) => p.id === l.productoId);
+      if (!prod || llenas.findIndex((x) => x.l.productoId === l.productoId) !== k) faltan.push(`lineas.${i}.productoId`);
+      if (!(l.cantidad != null && l.cantidad > 0 && Number.isInteger(l.cantidad))) faltan.push(`lineas.${i}.cantidad`);
+      if (!(l.valorUnitario != null && l.valorUnitario > 0)) faltan.push(`lineas.${i}.valorUnitario`);
+      return prod;
+    });
     if (!datos.proveedorId || !this.cot.proveedor(datos.proveedorId)) faltan.push('proveedorId');
-    if (!(datos.cantidad != null && datos.cantidad > 0 && Number.isInteger(datos.cantidad))) faltan.push('cantidad');
-    if (!(datos.valorUnitario != null && datos.valorUnitario > 0)) faltan.push('valorUnitario');
     if (!params.sedeEntregaId) faltan.push('sedeEntregaId');
     if (!params.direccionEntrega?.trim()) faltan.push('direccionEntrega');
     if (!params.modalidadPago?.trim()) faltan.push('modalidadPago');
     if (faltan.length) throw new ServicioError('VALIDACION', 'Completa los datos de la orden de compra.', faltan);
-    this.exigirCodigoActivoYAsociado(prod!.id, params.sedeEntregaId, datos.proveedorId!, true);
-    const dup = this.buscarDuplicada(prod!.id);
-    if (dup) throw new ServicioError('OC_DUPLICADA', `Ya existe la OC ${dup.ocNumero} abierta para este producto (saldo ${dup.saldo}).`, undefined, dup);
-    const cantidad = datos.cantidad!, valorUnitario = datos.valorUnitario!;
+    for (const p of prods) this.exigirCodigoActivoYAsociado(p!.id, params.sedeEntregaId, datos.proveedorId!, true);
+    for (const p of prods) {
+      const dup = this.buscarDuplicada(p!.id);
+      if (dup) throw new ServicioError('OC_DUPLICADA', `Ya existe la OC ${dup.ocNumero} abierta para este producto (saldo ${dup.saldo}).`, undefined, dup);
+    }
+    const lineas: LineaOC[] = llenas.map(({ l }, k) => ({
+      productoId: prods[k]!.id, insumo: prods[k]!.nombre, cantidad: l.cantidad!, cantidadRecibida: 0, valorUnitario: l.valorUnitario!
+    }));
+    const iva = 1 + datos.ivaPct / 100;
+    const primera = lineas[0];
     const oc: OrdenCompra = {
       id: crypto.randomUUID(), numero: this.siguienteNumero(), requerimientoId: null, requerimientoNumero: null,
-      productoId: prod!.id, insumo: prod!.nombre, cantidad, cantidadRecibida: 0, proveedorId: datos.proveedorId!,
-      valorUnitario, ivaPct: datos.ivaPct, valorTotal: Math.round(valorUnitario * cantidad * (1 + datos.ivaPct / 100)), origen: 'INDEPENDIENTE',
+      productoId: primera.productoId, insumo: lineas.length > 1 ? `${primera.insumo} (+${lineas.length - 1} más)` : primera.insumo,
+      cantidad: lineas.reduce((a, l) => a + l.cantidad, 0), cantidadRecibida: 0, proveedorId: datos.proveedorId!,
+      valorUnitario: primera.valorUnitario, ...(lineas.length > 1 ? { lineas } : {}), ivaPct: datos.ivaPct,
+      valorTotal: Math.round(lineas.reduce((a, l) => a + l.valorUnitario * l.cantidad * iva, 0)), origen: 'INDEPENDIENTE',
       estado: 'EMITIDA', sedeEntregaId: params.sedeEntregaId, direccionEntrega: params.direccionEntrega.trim(), modalidadPago: params.modalidadPago.trim(),
       usuario: this.usuarios.actual().usuario, fecha: new Date().toISOString()
     };

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
-import { DatosOcIndependiente, DetalleOcDuplicada, OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
+import { DatosOcIndependiente, DetalleOcDuplicada, LineaOcIndependiente, OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { EnvioOcService } from '../../services/envio-oc.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
@@ -82,21 +82,13 @@ const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
               </div>
             } @else {
               <!-- WI-043: OC desde el menú sin requerimiento: se eligen producto, proveedor, cantidad y valor unitario. -->
-              <div class="oc-datos" data-testid="oc-independiente">
+              <div class="oc-datos oc-datos--3" data-testid="oc-independiente">
                 <div>
                   <span class="oc-et">Solicitud</span>
                   <select class="oc-sel" data-testid="sel-solicitud" (change)="elegirSolicitud($event)">
                     <option value="" selected>Sin solicitud</option>
                     @for (r of pendientesOc(); track r.id) { <option [value]="r.id">{{ r.numero }}</option> }
                   </select>
-                </div>
-                <div>
-                  <span class="oc-et">Código</span>
-                  <select class="oc-sel" data-testid="sel-producto" [class.oc-mal]="mal('productoId')" (change)="editar({ productoId: numero($event) })">
-                    <option value="" [selected]="!ind().productoId">—</option>
-                    @for (p of productos(); track p.id) { <option [value]="p.id" [selected]="p.id === ind().productoId">{{ p.codigo }} · {{ p.nombre }}</option> }
-                  </select>
-                  @if (ind().productoId) { <span class="oc-et" data-testid="oc-sedes">{{ sedesTexto(ind().productoId!) }}</span> }
                 </div>
                 <div>
                   <span class="oc-et">Proveedor</span>
@@ -112,14 +104,23 @@ const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
               </div>
               <div class="oc-tabla">
                 <table>
-                  <thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th></tr></thead>
+                  <thead><tr><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th><th></th></tr></thead>
                   <tbody>
-                    <tr data-testid="oc-linea">
-                      <td>{{ productoElegido()?.codigo ?? '—' }}</td><td>{{ productoElegido()?.nombre ?? '—' }}</td>
-                      <td class="n"><input type="number" min="1" class="oc-num" data-testid="in-cantidad" [class.oc-mal]="mal('cantidad')" [value]="ind().cantidad ?? ''" (input)="editar({ cantidad: numero($event) })" /></td>
-                      <td class="n"><input type="number" min="0" class="oc-num" data-testid="in-unitario" [class.oc-mal]="mal('valorUnitario')" [value]="ind().valorUnitario ?? ''" (input)="editar({ valorUnitario: numero($event) })" /></td>
-                      <td class="n">{{ pesos(totalIndependiente()) }}</td>
-                    </tr>
+                    @for (l of ind().lineas; track $index; let i = $index) {
+                      <tr data-testid="oc-linea">
+                        <td class="oc-cod">
+                          <select class="oc-sel" data-testid="sel-producto" [class.oc-mal]="mal('lineas.' + i + '.productoId')" (change)="editarLinea(i, { productoId: numero($event) })">
+                            <option value="" [selected]="!l.productoId">—</option>
+                            @for (p of productos(); track p.id) { <option [value]="p.id" [selected]="p.id === l.productoId">{{ p.codigo }} · {{ p.nombre }}</option> }
+                          </select>
+                          @if (l.productoId) { <span class="oc-et" data-testid="oc-sedes">{{ sedesTexto(l.productoId) }}</span> }
+                        </td>
+                        <td class="n"><input type="number" min="1" class="oc-num" data-testid="in-cantidad" [class.oc-mal]="mal('lineas.' + i + '.cantidad')" [value]="l.cantidad ?? ''" (input)="editarLinea(i, { cantidad: numero($event) })" /></td>
+                        <td class="n"><input type="number" min="0" class="oc-num" data-testid="in-unitario" [class.oc-mal]="mal('lineas.' + i + '.valorUnitario')" [value]="l.valorUnitario ?? ''" (input)="editarLinea(i, { valorUnitario: numero($event) })" /></td>
+                        <td class="n">{{ pesos(totalLinea(l)) }}</td>
+                        <td class="oc-quitar">@if (ind().lineas.length > 1 && l.productoId) { <button type="button" class="oc-x" data-testid="quitar-linea" aria-label="Quitar insumo" (click)="quitarLinea(i)">×</button> }</td>
+                      </tr>
+                    }
                   </tbody>
                 </table>
               </div>
@@ -183,7 +184,7 @@ const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
         }
       </div>
     </div>
-    @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoElegido()?.nombre ?? ''" (ver)="verExistente($event)" /> }
+    @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoDuplicado()" (ver)="verExistente($event)" /> }
     <app-expediente-drawer />
   `
 })
@@ -218,13 +219,14 @@ export class OrdenCompraComponent {
   readonly productos = computed(() => this.svc.productosActivos());
 
   /** OC sin requerimiento (WI-043): datos del formulario. IVA 19 % como las ofertas por defecto. */
-  readonly ind = signal<DatosOcIndependiente>({ productoId: null, proveedorId: null, cantidad: null, valorUnitario: null, ivaPct: 19 });
+  readonly ind = signal<DatosOcIndependiente>({ proveedorId: null, ivaPct: 19, lineas: [{ productoId: null, cantidad: null, valorUnitario: null }] });
+  /** Producto de la OC independiente que bloquea por duplicidad (nombre para el aviso). */
+  readonly productoDuplicado = signal('');
   readonly camposMal = signal<string[]>([]);
   readonly independiente = computed(() => !this.ctx.ocConsultaId() && !this.requerimientoId() && this.puedeActuar());
-  readonly productoElegido = computed(() => this.productos().find((p) => p.id === this.ind().productoId) ?? null);
   readonly totalIndependiente = computed(() => {
     const d = this.ind();
-    return d.cantidad && d.valorUnitario ? Math.round(d.cantidad * d.valorUnitario * (1 + d.ivaPct / 100)) : 0;
+    return Math.round(d.lineas.reduce((a, l) => a + this.totalLinea(l, d.ivaPct), 0));
   });
 
   /** OC mostrada: la consultada («Ver orden existente», recién emitida) o el borrador del requerimiento. */
@@ -308,7 +310,17 @@ export class OrdenCompraComponent {
     const v = (e.target as HTMLInputElement | HTMLSelectElement).value;
     return v === '' ? null : Number(v);
   }
-  editar(parcial: Partial<DatosOcIndependiente>): void { this.ind.update((d) => ({ ...d, ...parcial })); }
+  editar(parcial: Partial<Pick<DatosOcIndependiente, 'proveedorId' | 'ivaPct'>>): void { this.ind.update((d) => ({ ...d, ...parcial })); }
+  /** Edita una fila; al elegir el producto de la última se agrega una fila en blanco (como el grid de Crear solicitud). */
+  editarLinea(i: number, parcial: Partial<LineaOcIndependiente>): void {
+    this.ind.update((d) => {
+      const lineas = d.lineas.map((l, k) => (k === i ? { ...l, ...parcial } : l));
+      if (lineas[lineas.length - 1].productoId != null) lineas.push({ productoId: null, cantidad: null, valorUnitario: null });
+      return { ...d, lineas };
+    });
+  }
+  quitarLinea(i: number): void { this.ind.update((d) => ({ ...d, lineas: d.lineas.filter((_, k) => k !== i) })); }
+  totalLinea(l: LineaOcIndependiente, iva = this.ind().ivaPct): number { return (l.cantidad ?? 0) * (l.valorUnitario ?? 0) * (1 + iva / 100); }
   mal(campo: string): boolean { return this.camposMal().includes(campo); }
 
   async emitir(): Promise<void> {
@@ -349,8 +361,11 @@ export class OrdenCompraComponent {
         ? `Orden de compra ${oc.numero} emitida y enviada al proveedor.`
         : `Orden de compra ${oc.numero} emitida. El envío falló tras ${envio.intentos} intentos: ${envio.ultimoError}`);
     } catch (e) {
-      if (e instanceof ServicioError && e.code === 'OC_DUPLICADA') this.duplicada.set(e.detalle as DetalleOcDuplicada);
-      else if (e instanceof ServicioError && e.code === 'VALIDACION') { this.camposMal.set(e.campos ?? []); this.error.set(e.message); }
+      if (e instanceof ServicioError && e.code === 'OC_DUPLICADA') {
+        const bloqueada = this.ind().lineas.find((l) => l.productoId != null && this.svc.buscarDuplicada(l.productoId));
+        this.productoDuplicado.set(this.productos().find((p) => p.id === bloqueada?.productoId)?.nombre ?? '');
+        this.duplicada.set(e.detalle as DetalleOcDuplicada);
+      } else if (e instanceof ServicioError && e.code === 'VALIDACION') { this.camposMal.set(e.campos ?? []); this.error.set(e.message); }
       else this.mostrarError(e);
     } finally {
       this.emitiendo.set(false);
