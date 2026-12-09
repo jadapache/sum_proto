@@ -111,9 +111,9 @@ export class ExpedienteService {
   registrarDocumentoSistema(
     requerimientoId: string,
     doc: Omit<NuevoDocumento, 'origen'>,
-    lineas: string[]
+    contenido: string[] | Uint8Array
   ): Promise<{ documento: DocumentoExpediente; version: VersionDocumento }> {
-    const bytes = generarPdfSimple(doc.titulo, lineas);
+    const bytes = contenido instanceof Uint8Array ? contenido : generarPdfSimple(doc.titulo, contenido);
     return this.agregarDocumento(
       requerimientoId,
       { ...doc, origen: 'SISTEMA' },
@@ -126,12 +126,12 @@ export class ExpedienteService {
   async registrarVersionSistema(
     requerimientoId: string,
     doc: Omit<NuevoDocumento, 'origen'>,
-    lineas: string[],
+    contenido: string[] | Uint8Array,
     comentario: string
   ): Promise<VersionDocumento> {
     const existente = this.documentosDe(requerimientoId).find((d) => d.tipo === doc.tipo && d.entidadOrigen === doc.entidadOrigen);
-    if (!existente) return (await this.registrarDocumentoSistema(requerimientoId, doc, lineas)).version;
-    const bytes = generarPdfSimple(doc.titulo, lineas);
+    if (!existente) return (await this.registrarDocumentoSistema(requerimientoId, doc, contenido)).version;
+    const bytes = contenido instanceof Uint8Array ? contenido : generarPdfSimple(doc.titulo, contenido);
     return this.nuevaVersion(existente.id, { nombre: `${doc.tipo}.pdf`, mime: 'application/pdf', bytes }, comentario);
   }
 

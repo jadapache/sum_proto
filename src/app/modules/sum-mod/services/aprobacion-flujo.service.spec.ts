@@ -61,12 +61,12 @@ describe('AprobacionFlujoService', () => {
     expect(docs[0].titulo).toContain('R-DCS 101-01');
     const versiones = exp.versionesDe(docs[0].id);
     expect(versiones.map((v) => v.version)).toEqual([1, 2, 3, 4]);
-    const texto = (b: ArrayBuffer | null) => new TextDecoder().decode(b!);
-    expect(texto(await exp.leerBinario(versiones[0]))).toContain('Pendiente');
+    const texto = (b: ArrayBuffer | null) => new TextDecoder('latin1').decode(b!);
+    expect(texto(await exp.leerBinario(versiones[0]))).toContain('Gerencia: pendiente');
     const ultimo = texto(await exp.leerBinario(versiones[3]));
-    expect(ultimo).toContain('FIRMAS LEN');
-    expect(ultimo).not.toContain('Pendiente');
-    expect(ultimo).toContain('FIRMADO por gerencia');
+    expect(ultimo).toContain('(Firmas LEN)');
+    expect(ultimo).not.toContain('pendiente');
+    expect(ultimo).toContain('Gerencia: firmado por gerencia');
   });
 
   it('las firmas no se saltan el orden: el Jefe no firma antes que el Especialista', async () => {
