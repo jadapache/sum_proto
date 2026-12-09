@@ -3,7 +3,7 @@ import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-
 import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS, SedeId } from '../models/enums';
 import {
-  DatosHomologoOC, DatosOcIndependiente, DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA
+  DatosHomologoOC, DatosOcIndependiente, DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, LineaOC, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA, lineasDeOc
 } from '../models/orden-compra.model';
 import { Requerimiento } from '../models/requerimiento.model';
 import { CatalogacionService } from './catalogacion.service';
@@ -14,7 +14,7 @@ import { RequerimientoService } from './requerimiento.service';
 import { RevisionService } from './revision.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
-import { cantidadTotal } from '../domain/items-requerimiento';
+import { cantidadTotal, preciosPorLinea } from '../domain/items-requerimiento';
 
 /** v2 (WI-040): incluye la OC abierta de demo y la duplicidad es por producto. */
 const CLAVE = 'sum.oc.v2';
@@ -47,7 +47,7 @@ export class OrdenCompraService {
    */
   pendientesDeOc(): Requerimiento[] {
     return this.reqs.activas().filter((r) => r.etapa === 'EN_ORDEN_COMPRA'
-      || (r.etapa === 'ADJUDICADO' && !!this.comparativo.seleccionDe(r.id) && !!this.productoDe(r) && this.sedesActivas(this.productoDe(r)!.id) > 0));
+      || (r.etapa === 'ADJUDICADO' && !!this.comparativo.seleccionDe(r.id) && !!this.productosDe(r) && this.productosDe(r)!.every((p) => this.sedesActivas(p.id) > 0)));
   }
   /** Productos con código activo para la OC sin requerimiento: los del catálogo vigente y los creados activos en alguna sede. */
   productosActivos(): { id: number; codigo: string; nombre: string }[] {
@@ -73,15 +73,22 @@ export class OrdenCompraService {
     return forma && MODALIDADES_PAGO.includes(forma) ? forma : 'Crédito 30 días';
   }
 
-  /** Producto codificado del requerimiento: el existente o el creado por catalogación (WI-005). */
-  productoDe(r: Requerimiento): { id: number; nombre: string } | null {
-    const linea = r.items[0]; // hasta el WI-024 la OC cubre una sola línea
-    if (linea?.productoId != null) {
-      const p = PRODUCTOS.find((x) => x.id === linea.productoId);
-      return { id: linea.productoId, nombre: p?.nombre ?? String(linea.productoId) };
+  /** Producto codificado de cada línea del requerimiento (el existente o el creado por catalogación); null si alguna aún no tiene código. */
+  productosDe(r: Requerimiento): { id: number; nombre: string; cantidad: number }[] | null {
+    const lista: { id: number; nombre: string; cantidad: number }[] = [];
+    for (const [i, it] of r.items.entries()) {
+      const id = this.catalogacion.productoIdDeLinea(r, i);
+      if (id == null) return null;
+      const nombre = PRODUCTOS.find((p) => p.id === id)?.nombre ?? this.catalogacion.codigoDe(r.id, i)?.nombre ?? String(id);
+      lista.push({ id, nombre, cantidad: it.cantidad });
     }
-    const c = this.catalogacion.codigoDe(r.id);
-    return c ? { id: c.id, nombre: c.nombre } : null;
+    return lista;
+  }
+
+  /** Producto de la primera línea (resumen de la OC y flujos de una sola línea). */
+  productoDe(r: Requerimiento): { id: number; nombre: string } | null {
+    const l = this.productosDe(r);
+    return l ? { id: l[0].id, nombre: l[0].nombre } : null;
   }
 
   /** ¿La solicitud llegó aquí por homólogo confirmado en En Revisión (sin adjudicación)? */
@@ -102,10 +109,15 @@ export class OrdenCompraService {
       throw new ServicioError('ESTADO_INVALIDO', `La OC se prepara en EN_ORDEN_COMPRA (actual: ${r.estado}).`);
     }
     const prod = this.productoDe(r);
+    const prods = this.productosDe(r) ?? [];
     const origen = this.esHomologo(requerimientoId) ? 'HOMOLOGO' : 'ADJUDICACION';
     let proveedorId: number, valorUnitario: number, ivaPct: number, valorTotal: number;
+    let lineas: LineaOC[] | undefined;
     const sede = sedeEntregaId ?? r.sedeId;
     if (origen === 'HOMOLOGO') {
+      if (prods.length > 1) {
+        throw new ServicioError('ESTADO_INVALIDO', 'La OC por homólogo de una solicitud con varios insumos aún no está disponible.');
+      }
       const previaH = this.ordenDe(requerimientoId);
       const d = homologo ?? (previaH?.origen === 'HOMOLOGO' ? previaH : undefined);
       if (!prod || !d || !(d.proveedorId > 0) || !(d.valorUnitario > 0) || !(d.ivaPct >= 0)) {
@@ -117,18 +129,22 @@ export class OrdenCompraService {
     } else {
       const sel = this.comparativo.seleccionDe(requerimientoId);
       if (!sel || !prod) throw new ServicioError('PRECONDICION_NO_CUMPLIDA', 'Falta adjudicación o código del insumo (RULE-016).');
-      this.exigirCodigoActivoYAsociado(prod.id, sede, sel.proveedorId);
+      for (const p of prods) this.exigirCodigoActivoYAsociado(p.id, sede, sel.proveedorId);
       const oferta = this.cot.ofertasDe(requerimientoId).find((o) => o.id === sel.ofertaId);
       if (!oferta) throw new ServicioError('NO_ENCONTRADO', 'No se encontró la oferta adjudicada.');
       proveedorId = sel.proveedorId; valorUnitario = oferta.valorUnitario; ivaPct = oferta.ivaPct;
-      valorTotal = this.comparativo.valorComparable(oferta, cantidadTotal(r), 'TOTAL_IVA_DESCUENTO');
+      valorTotal = this.comparativo.valorComparable(oferta, r.items, 'TOTAL_IVA_DESCUENTO');
+      if (prods.length > 1) {
+        const precios = preciosPorLinea(oferta, prods.length);
+        lineas = prods.map((p, i) => ({ productoId: p.id, insumo: p.nombre, cantidad: p.cantidad, cantidadRecibida: 0, valorUnitario: precios[i] }));
+      }
     }
     const previa = this.ordenDe(requerimientoId);
     if (previa?.estado === 'EMITIDA') throw new ServicioError('ESTADO_INVALIDO', 'La OC ya fue emitida.');
     const oc: OrdenCompra = {
       id: previa?.id ?? crypto.randomUUID(), numero: null, requerimientoId, requerimientoNumero: r.numero,
-      productoId: prod.id, insumo: prod.nombre, cantidad: cantidadTotal(r), cantidadRecibida: 0, proveedorId,
-      valorUnitario, ivaPct, valorTotal, origen,
+      productoId: prod.id, insumo: lineas ? `${prod.nombre} (+${lineas.length - 1} más)` : prod.nombre, cantidad: cantidadTotal(r), cantidadRecibida: 0, proveedorId,
+      valorUnitario, ivaPct, valorTotal, origen, ...(lineas ? { lineas } : {}),
       estado: 'BORRADOR', sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: null,
       usuario: this.usuarios.actual().usuario, fecha: new Date().toISOString()
     };
@@ -136,16 +152,18 @@ export class OrdenCompraService {
     return oc;
   }
 
-  /** OC abierta (emitida con saldo) del mismo producto (RULE-019); null si no hay. */
+  /** OC abierta (emitida con saldo) con una línea del mismo producto (RULE-019); null si no hay. */
   buscarDuplicada(productoId: number, excluirRequerimientoId?: string): DetalleOcDuplicada | null {
-    const oc = this._ordenes().find((o) =>
-      ESTADOS_OC_ABIERTOS.includes(o.estado) && o.productoId === productoId &&
-      o.requerimientoId !== excluirRequerimientoId && o.cantidad - o.cantidadRecibida > 0);
-    if (!oc) return null;
-    return {
-      ocId: oc.id, ocNumero: oc.numero ?? oc.id, proveedor: this.cot.proveedor(oc.proveedorId)?.nombre ?? String(oc.proveedorId),
-      fecha: oc.fecha.slice(0, 10), pedida: oc.cantidad, saldo: oc.cantidad - oc.cantidadRecibida
-    };
+    for (const oc of this._ordenes()) {
+      if (!ESTADOS_OC_ABIERTOS.includes(oc.estado) || oc.requerimientoId === excluirRequerimientoId) continue;
+      const l = lineasDeOc(oc).find((x) => x.productoId === productoId && x.cantidad - x.cantidadRecibida > 0);
+      if (!l) continue;
+      return {
+        ocId: oc.id, ocNumero: oc.numero ?? oc.id, proveedor: this.cot.proveedor(oc.proveedorId)?.nombre ?? String(oc.proveedorId),
+        fecha: oc.fecha.slice(0, 10), pedida: l.cantidad, saldo: l.cantidad - l.cantidadRecibida
+      };
+    }
+    return null;
   }
 
   /**
@@ -170,8 +188,8 @@ export class OrdenCompraService {
     if (faltan.length) {
       throw new ServicioError('VALIDACION', `Datos de entrega y pago obligatorios: ${faltan.join(', ')} (RULE-020).`, faltan);
     }
-    this.exigirCodigoActivoYAsociado(oc.productoId, params.sedeEntregaId, oc.proveedorId, oc.origen === 'HOMOLOGO');
-    const dup = this.buscarDuplicada(oc.productoId, requerimientoId);
+    for (const l of lineasDeOc(oc)) this.exigirCodigoActivoYAsociado(l.productoId, params.sedeEntregaId, oc.proveedorId, oc.origen === 'HOMOLOGO');
+    const dup = lineasDeOc(oc).map((l) => this.buscarDuplicada(l.productoId, requerimientoId)).find((d) => d !== null) ?? null;
     if (dup) {
       throw new ServicioError('OC_DUPLICADA', `Ya existe la OC ${dup.ocNumero} abierta para este producto (saldo ${dup.saldo}).`, undefined, dup);
     }

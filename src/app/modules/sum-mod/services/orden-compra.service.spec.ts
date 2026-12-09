@@ -70,6 +70,34 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     expect(b.insumo).toBe('Catéter venoso central 7 Fr');
   });
 
+  it('una OC con varias líneas hereda un precio, cantidad y producto por insumo (WI-024)', async () => {
+    const cot = TestBed.inject(CotizacionService), comp = TestBed.inject(ComparativoService);
+    u.cambiar('solicitante');
+    const d = req(1005);
+    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 3, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    const id = reqs.crear(d).id; reqs.enviar(id);
+    await firmarTodas(id);
+    u.cambiar('compras');
+    verificar(id);
+    await cot.enviarRfq(id, [2]);
+    const o = await cot.registrarOferta(id, { ...oferta, valorUnitario: undefined, preciosLinea: [100, 50] });
+    cot.cerrarOfertas(id);
+    revisarOferta(id, o.id);
+    await comp.seleccionar(id, o.id);
+    TestBed.inject(CatalogacionService).continuar(id);
+
+    const b = oc.generarBorrador(id);
+    expect(b.cantidad).toBe(7);
+    expect(b.lineas?.map((l) => [l.productoId, l.cantidad, l.valorUnitario])).toEqual([[1005, 4, 100], [1004, 3, 50]]);
+    expect(b.valorTotal).toBe(Math.round((100 * 4 + 50 * 3) * 1.19 * 100) / 100); // 654,5
+    expect(b.insumo).toContain('+1 más');
+    const e = await oc.emitir(id, params());
+    expect(e.estado).toBe('EMITIDA');
+    expect(reqs.obtener(id).etapa).toBe('OC_EMITIDA');
+    // una línea del mismo producto en otra OC abierta bloquea (duplicidad por línea)
+    expect(oc.buscarDuplicada(1004)?.ocNumero).toBe(e.numero);
+  });
+
   it('código inactivo en la sede de entrega → CODIGO_INACTIVO (TEST-024)', async () => {
     const id = await enOrdenCompra(1003);
     const cat = TestBed.inject(CatalogacionService);
