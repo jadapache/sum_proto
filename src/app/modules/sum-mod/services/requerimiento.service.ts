@@ -1,4 +1,4 @@
-import { FirmaSolicitud, lineasRdcs10101 } from '../domain/pdf-solicitud';
+import { FirmaSolicitud, generarPdfRdcs10101 } from '../domain/pdf-solicitud';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import {
@@ -282,7 +282,7 @@ export class RequerimientoService {
 
   /** Genera/versiona el formato R-DCS 101-01 con las firmas registradas hasta ahora. */
   async documentarFormato(r: Requerimiento, firmas: FirmaSolicitud[], comentario: string): Promise<void> {
-    const lineas = lineasRdcs10101({
+    const pdf = generarPdfRdcs10101({
       req: r,
       servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '',
       prioridad: this.catalogo.prioridades().find((p) => p.id === r.prioridadId)?.nombre ?? String(r.prioridadId),
@@ -294,7 +294,7 @@ export class RequerimientoService {
     await this.expediente.registrarVersionSistema(
       r.id,
       { tipo: 'FORMULARIO_REQUERIMIENTO', titulo: `Formato R-DCS 101-01 ${r.numero}`, entidadOrigen: r.id },
-      lineas,
+      pdf,
       comentario
     );
   }

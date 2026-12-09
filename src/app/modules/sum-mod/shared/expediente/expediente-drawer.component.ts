@@ -3,8 +3,7 @@ import { DatePipe } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ETAPAS_EXPEDIENTE, etapaExpediente, guiaExpediente } from '../../domain/guia-etapa';
 import { EtapasRequerimiento } from '../../domain/etapas-requerimiento';
-import { generarPdfSimple } from '../../domain/pdf';
-import { FirmaSolicitud, lineasRdcs10101 } from '../../domain/pdf-solicitud';
+import { FirmaSolicitud, generarPdfRdcs10101 } from '../../domain/pdf-solicitud';
 import { NIVELES_PRIORIDAD, TIPOS_PRODUCTO } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
@@ -167,7 +166,7 @@ export class ExpedienteDrawerComponent {
     const doc = this.exp.documentosDe(r.id).filter((d) => d.tipo === 'FORMULARIO_REQUERIMIENTO').at(-1);
     const vigente = doc ? this.exp.vigente(doc.id) : undefined;
     let bytes: ArrayBuffer | Uint8Array | null = vigente ? await this.exp.leerBinario(vigente) : null;
-    if (!bytes) bytes = generarPdfSimple(`Formato R-DCS 101-01 ${r.numero}`, this.lineasPdf(r));
+    if (!bytes) bytes = this.generarFormato(r);
     this.cerrarVisor();
     const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
     this.visor.set({ titulo: `Solicitud Nro. ${r.numero}`, url: this.sanitizer.bypassSecurityTrustResourceUrl(url), crudo: url });
@@ -179,11 +178,11 @@ export class ExpedienteDrawerComponent {
     this.visor.set(null);
   }
 
-  private lineasPdf(r: Requerimiento): string[] {
+  private generarFormato(r: Requerimiento): Uint8Array {
     const firmas: FirmaSolicitud[] = this.firmas()
       .filter((f) => f.decision === 'APROBADO' && f.fecha)
       .map((f) => ({ nivel: f.nivel, cargo: FIRMANTE_NIVEL[f.nivel], usuario: f.usuario, fecha: f.fecha! }));
-    return lineasRdcs10101({
+    return generarPdfRdcs10101({
       req: r,
       servicio: this.catalogo.ubicaciones().find((u) => u.id === r.ubicacionId)?.nombre ?? '',
       prioridad: this.catalogo.prioridades().find((p) => p.id === r.prioridadId)?.nombre ?? String(r.prioridadId),
