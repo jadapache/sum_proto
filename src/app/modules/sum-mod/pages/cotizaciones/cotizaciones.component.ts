@@ -116,7 +116,7 @@ export class CotizacionesComponent {
   readonly periodos = OPCIONES_PERIODO;
   readonly servicios = this.catalogo.ubicaciones();
 
-  readonly filtros = signal<FiltrosRequerimientos>({ ...FILTROS_REQ_VACIOS, periodo: '' });
+  readonly filtros = signal<FiltrosRequerimientos>({ ...FILTROS_REQ_VACIOS });
   readonly borrador = linkedSignal<FiltrosRequerimientos>(() => this.filtros());
   readonly prioridad = signal('');
   readonly idDe = (f: FilaCot) => f.req.id;
@@ -189,7 +189,7 @@ export class CotizacionesComponent {
   editar(parcial: Partial<FiltrosRequerimientos>): void { this.borrador.update((f) => ({ ...f, ...parcial })); }
   buscar(): void { this.filtros.update((f) => ({ ...this.borrador(), requierenAccion: f.requierenAccion })); }
   aplicar(parcial: Partial<FiltrosRequerimientos>): void { this.filtros.update((f) => ({ ...f, ...parcial })); }
-  limpiar(): void { this.filtros.set({ ...FILTROS_REQ_VACIOS, periodo: '' }); this.prioridad.set(''); }
+  limpiar(): void { this.filtros.set({ ...FILTROS_REQ_VACIOS }); this.prioridad.set(''); }
   abrirExpediente(f: FilaCot): void { this.ctx.abrirExpediente(f.req.id); }
   gestionar(f: FilaCot): void {
     if (this.puedeGestionar(f.req)) this.ctx.cotizacionAbiertaId.set(f.req.id);
