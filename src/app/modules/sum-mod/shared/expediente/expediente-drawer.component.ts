@@ -144,7 +144,7 @@ export class ExpedienteDrawerComponent {
       this.motivoCancelacion.set('');
     } catch (e) {
       if (!(e instanceof ServicioError)) throw e;
-      this.error.set(`${e.code}: ${e.message}`);
+      this.error.set(e.message);
     }
   }
 

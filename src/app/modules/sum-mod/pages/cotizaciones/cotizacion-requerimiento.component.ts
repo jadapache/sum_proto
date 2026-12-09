@@ -161,7 +161,7 @@ export class CotizacionRequerimientoComponent {
       if (ok) this.mensaje.set({ tipo: 'ok', texto: ok });
     } catch (e) {
       if (!(e instanceof ServicioError)) throw e;
-      this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
+      this.mensaje.set({ tipo: 'error', texto: e.message });
     }
   }
 }

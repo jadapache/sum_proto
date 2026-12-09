@@ -118,7 +118,7 @@ export class RecepcionTabComponent {
       this.form.update((m) => { const { [id]: _quitar, ...resto } = m; return resto; });
     } catch (e) {
       if (!(e instanceof ServicioError)) throw e;
-      this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
+      this.mensaje.set({ tipo: 'error', texto: e.message });
     } finally {
       this.procesando.set(false);
     }
