@@ -138,7 +138,7 @@ export function fechaConHora(iso: string): string {
     }
   `,
   styles: `
-    app-consultar-requerimientos { display: flex; flex-direction: column; gap: 16px; }
+    :host { display: flex; flex-direction: column; gap: 16px; }
     .rq-masiva { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
     .rq-masiva > span { font-weight: 500; color: #094e95; }
     .rq-masiva__botones { display: flex; gap: 8px; }
