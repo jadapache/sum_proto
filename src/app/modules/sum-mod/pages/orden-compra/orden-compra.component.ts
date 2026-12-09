@@ -43,7 +43,7 @@ function formularioVacio(): DatosOcIndependiente {
           </div>
         </div>
       }
-      <div [class.content-body]="!incrustado()">
+      <div [class.content-body]="!incrustado()" [class.oc-cuerpo-incr]="incrustado()">
         @if (mensaje()) { <p class="msg ok" data-testid="mensaje-oc">{{ mensaje() }}</p> }
         @if (vista() || independiente()) {
           <section class="oc-card" data-testid="oc-asistida">
@@ -160,14 +160,7 @@ function formularioVacio(): DatosOcIndependiente {
               </label>
             </div>
             @if (errorPago()) { <p class="oc-error" data-testid="error-pago">{{ errorPago() }}</p> }
-          </section>
-
-          <section class="oc-card">
-            <div class="oc-titulo">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>
-              <h3>Envío al proveedor</h3>
-            </div>
-            <div class="oc-envio" data-testid="oc-envio">
+            <div class="oc-envio oc-envio--pie" data-testid="oc-envio">
               <span class="oc-chip" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span>
               <span class="oc-et">PDF con firma y horarios de la sede · reintento automático ante fallas</span>
               @if (envioTexto() === 'Error de envío' && puedeActuar() && vista(); as v) {
