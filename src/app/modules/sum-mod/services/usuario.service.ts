@@ -10,7 +10,8 @@ const CLAVE = 'sum.usuarioActual.v1';
 export class UsuarioService {
   /** Usuario de sesión del encabezado (sin autenticación real); el rol simulado lo elige el selector. */
   readonly sesion = 'usuario2039';
-  readonly usuarios: readonly UsuarioMock[] = USUARIOS;
+  /** Usuarios del selector de rol: un solo Auxiliar de Compras; los otros dos solo existen para el modal de asignación. */
+  readonly usuarios: readonly UsuarioMock[] = USUARIOS.filter((u) => !u.soloAsignacion);
   private readonly _actual = signal<UsuarioMock>(
     USUARIOS.find((u) => u.usuario === leerJson<string>(CLAVE, '')) ?? USUARIOS[0]
   );

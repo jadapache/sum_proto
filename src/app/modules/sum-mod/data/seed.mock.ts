@@ -17,7 +17,11 @@ export interface StockBodega { productoId: number; bodegaId: string; sedeId: Sed
   /** Proveedor dueño de la mercancía en consignación (modal de existencias, H-06). */
   proveedorConsignacion?: string }
 export interface AntecedenteCompra { productoId: number; fecha: string; proveedor: string; valorUnitario: number; ocNumero: string; cantidad?: number }
-export interface UsuarioMock { usuario: string; nombre: string; actor: ActorId; ubicacionId: number | null }
+export interface UsuarioMock {
+  usuario: string; nombre: string; actor: ActorId; ubicacionId: number | null;
+  /** Solo aparece en el modal de asignación (ejemplo del flujo), no en el selector de rol. */
+  soloAsignacion?: boolean;
+}
 
 export const UBICACIONES: Ubicacion[] = [
   { id: 1, nombre: 'Cirugía', sedeId: 'HIC' },
@@ -127,8 +131,8 @@ export const USUARIOS: UsuarioMock[] = [
   { usuario: 'gerencia', nombre: 'Gerencia', actor: 'ACT-04', ubicacionId: null },
   // Auxiliares de Compras de los tableros Asignación, Cotizaciones y Codigo (WI-043: sin auxiliar genérico).
   { usuario: 'compras', nombre: 'Usuario Aux. Compras 1', actor: 'ACT-05', ubicacionId: null },
-  { usuario: 'compras2', nombre: 'Usuario Aux. Compras 2', actor: 'ACT-05', ubicacionId: null },
-  { usuario: 'compras3', nombre: 'Usuario Aux. Compras 3', actor: 'ACT-05', ubicacionId: null },
+  { usuario: 'compras2', nombre: 'Usuario Aux. Compras 2', actor: 'ACT-05', ubicacionId: null, soloAsignacion: true },
+  { usuario: 'compras3', nombre: 'Usuario Aux. Compras 3', actor: 'ACT-05', ubicacionId: null, soloAsignacion: true },
   { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos', actor: 'ACT-11', ubicacionId: null },
   { usuario: 'especialista', nombre: 'Especialista', actor: 'ACT-12', ubicacionId: null },
   { usuario: 'jefe', nombre: 'Jefe del Servicio', actor: 'ACT-13', ubicacionId: 1 },

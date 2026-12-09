@@ -27,14 +27,14 @@ describe('SelectorRolComponent (TASK-006, combobox WI-014)', () => {
     expect(trigger.getAttribute('role')).toBe('combobox');
     expect(trigger.textContent).toContain('Servicio solicitante');
     expect(trigger.textContent).not.toContain('(demo)');
-    expect(el.querySelectorAll('[data-testid="rol-opcion"]').length).toBe(11);
+    expect(el.querySelectorAll('[data-testid="rol-opcion"]').length).toBe(9);
     expect(el.querySelector('[data-testid="cambiar-rol"]')).toBeNull();
   });
 
-  it('lista los tres usuarios de Compras y no el auxiliar genérico (WI-043)', () => {
+  it('lista un solo usuario de Compras; los otros dos quedan para el modal de asignación (WI-044)', () => {
     const { el } = montar();
     const textos = [...el.querySelectorAll('[data-testid="rol-opcion"]')].map((o) => o.textContent ?? '');
-    expect(textos.filter((t) => t.includes('Usuario Aux. Compras')).length).toBe(3);
+    expect(textos.filter((t) => t.includes('Usuario Aux. Compras')).length).toBe(1);
     expect(textos.some((t) => t.includes('Auxiliar de Compras') && !t.includes('Usuario Aux.'))).toBe(false);
   });
 
