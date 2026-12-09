@@ -295,11 +295,10 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     const cab = q('[data-testid="grid-lineas"] thead')!.textContent!;
     expect(cab).toContain('Nombre del paciente');
     expect(cab).toContain('Forma de facturación');
-    expect(cab).toContain('Precio estimado');
+    expect(cab).not.toContain('Precio estimado');
     expect(cab).toContain('Producto para consumo constante');
     expect(cab).toContain('SÍ');
     expect(cab).toContain('Cant. mensual');
-    expect(cab.indexOf('Precio estimado')).toBeLessThan(cab.indexOf('Nombre del paciente'));
     expect(f.nativeElement.textContent).not.toContain('Solicitud por:');
     const forma = [...f.nativeElement.querySelectorAll('[data-testid^="facturacion-"]')].map((o) => (o as HTMLElement).getAttribute('aria-label'));
     expect(forma).toEqual(['Venta a paciente', 'Consumo']);

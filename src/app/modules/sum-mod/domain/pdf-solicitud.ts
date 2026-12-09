@@ -54,7 +54,7 @@ export function lineasRdcs10101(d: DatosPdfSolicitud): string[] {
     const nombre = i.productoId ? d.producto(i.productoId) : `${i.descripcionNuevo ?? ''} (no codificado)`;
     out.push(...envolver(`${n + 1}. ${nombre}${i.especificaciones ? ' - ' + i.especificaciones : ''}`, '    '));
     out.push(
-      `     Precio est.: ${i.precioEstimado ?? '-'}  Paciente: ${i.nombrePaciente || '-'}  Cant.: ${i.cantidad} ${d.presentacion(i.presentacionId)}`,
+      `     Paciente: ${i.nombrePaciente || '-'}  Cant.: ${i.cantidad} ${d.presentacion(i.presentacionId)}`,
       `     Facturacion: ${i.formaFacturacion === 'VENTA_PACIENTE' ? 'Venta a paciente' : 'Consumo'}  Consumo constante: ${
         i.modalidadConsumo === 'CONSTANTE' ? `SI (cant. mensual ${i.cantidadMensual ?? '-'})` : 'NO'
       }`

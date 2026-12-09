@@ -22,7 +22,7 @@ import { etiquetaEstado } from '../../domain/migracion-estados';
 /** Jefe del Servicio de la ubicación; sin dato, vacío (el panel lo marca como «Falta información por ingresar»). */
 const jefeDe = (ubicacionId: number) => JEFES_SERVICIO[ubicacionId] ?? { jefeNombre: '', jefeCelular: '', jefeCorreo: '' };
 
-const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones', 'nombrePaciente', 'precioEstimado', 'formaFacturacion', 'cantidadMensual'];
+const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones', 'nombrePaciente', 'formaFacturacion', 'cantidadMensual'];
 
 @Component({
   selector: 'app-crear-solicitud',
@@ -265,11 +265,6 @@ export class CrearSolicitudComponent {
     this.actualizarLinea(i, si ? { modalidadConsumo: 'CONSTANTE' } : { modalidadConsumo: 'PUNTUAL', cantidadMensual: null });
   }
 
-  onPrecio(i: number, e: Event): void {
-    const v = (e.target as HTMLInputElement).value;
-    this.actualizarLinea(i, { precioEstimado: v === '' ? null : Number(v) });
-  }
-
   onCantidadMensual(i: number, e: Event): void {
     const v = (e.target as HTMLInputElement).value;
     this.actualizarLinea(i, { cantidadMensual: v === '' ? null : Number(v) });
@@ -456,7 +451,6 @@ export class CrearSolicitudComponent {
           modalidadConsumo: l.modalidadConsumo as ModalidadConsumo,
           especificaciones: l.especificaciones,
           nombrePaciente: l.nombrePaciente.trim() || this.atencion()?.nombre || null,
-          precioEstimado: l.precioEstimado,
           formaFacturacion: l.formaFacturacion || undefined,
           cantidadMensual: l.modalidadConsumo === 'CONSTANTE' ? l.cantidadMensual : null
         })
@@ -486,7 +480,7 @@ export class CrearSolicitudComponent {
           productoId: i.productoId, esNuevo: i.esNuevo, descripcionNuevo: i.descripcionNuevo ?? '',
           presentacionId: i.presentacionId, cantidad: i.cantidad, modalidadConsumo: i.modalidadConsumo,
           especificaciones: i.especificaciones ?? '',
-          nombrePaciente: i.nombrePaciente ?? '', precioEstimado: i.precioEstimado ?? null, formaFacturacion: i.formaFacturacion ?? '', cantidadMensual: i.cantidadMensual ?? null
+          nombrePaciente: i.nombrePaciente ?? '', formaFacturacion: i.formaFacturacion ?? '', cantidadMensual: i.cantidadMensual ?? null
         };
       };
       this.form.set(guardado?.borradorId === r.id ? guardado.form : {
