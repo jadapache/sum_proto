@@ -19,8 +19,8 @@ export interface FilaOc {
   solicitud: string;
   proveedor: string;
   proveedorId: number;
+  /** Solo para buscar: una OC puede traer varios insumos y no cabe en la grilla. */
   insumo: string;
-  cantidad: number;
   total: number;
   sede: string;
   fecha: string;
@@ -97,8 +97,6 @@ export class ConsultarOrdenesComponent {
     { clave: 'numero', titulo: 'OC', tipo: 'enlace', valor: (f) => f.numero, orden: (f) => Number(f.numero) },
     { clave: 'solicitud', titulo: 'Solicitud', valor: (f) => f.solicitud, orden: (f) => Number(f.solicitud) || 0 },
     { clave: 'proveedor', titulo: 'Proveedor', valor: (f) => f.proveedor },
-    { clave: 'insumo', titulo: 'Insumo', valor: (f) => f.insumo },
-    { clave: 'cantidad', titulo: 'Cantidad', valor: (f) => String(f.cantidad), orden: (f) => f.cantidad },
     { clave: 'total', titulo: 'Valor total', valor: (f) => pesos(f.total), orden: (f) => f.total },
     { clave: 'sede', titulo: 'Sede', valor: (f) => f.sede },
     { clave: 'fecha', titulo: 'Fecha', valor: (f) => f.fecha, orden: (f) => f.oc.fecha },
@@ -115,7 +113,7 @@ export class ConsultarOrdenesComponent {
       oc, numero: oc.numero!, solicitud: oc.requerimientoNumero ?? 'Sin solicitud',
       proveedor: this.cot.proveedor(oc.proveedorId)?.nombre ?? String(oc.proveedorId), proveedorId: oc.proveedorId,
       insumo: lineasDeOc(oc).length > 1 ? lineasDeOc(oc).map((l) => l.insumo).join(', ') : oc.insumo,
-      cantidad: oc.cantidad, total: oc.valorTotal, sede: oc.sedeEntregaId ?? '', fecha: oc.fecha.slice(0, 10),
+      total: oc.valorTotal, sede: oc.sedeEntregaId ?? '', fecha: oc.fecha.slice(0, 10),
       envio: this.estadoEnvio(oc), origen: oc.requerimientoId ? 'SOLICITUD' as const : 'INDEPENDIENTE' as const
     }));
   });
