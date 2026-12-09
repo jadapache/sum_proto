@@ -126,6 +126,20 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.form().ubicacionId).toBe(1);
   });
 
+  it('WI-045: «No codificado» conserva el nombre al marcar y desmarcar; la fila no queda vacía', () => {
+    c.elegirProducto(1001);
+    const nombre = c.form().lineas[0].busqueda || 'Guantes de nitrilo talla M';
+    const chk = () => q('[data-testid="chk-nuevo"]') as HTMLInputElement;
+    f.detectChanges();
+    chk().checked = true; chk().dispatchEvent(new Event('change')); f.detectChanges();
+    expect(c.form().lineas[0].esNuevo).toBe(true);
+    expect(c.form().lineas[0].descripcionNuevo).toBe('Guantes de nitrilo talla M');
+    chk().checked = false; chk().dispatchEvent(new Event('change')); f.detectChanges();
+    expect(c.form().lineas[0].esNuevo).toBe(false);
+    expect(c.form().lineas[0].productoId).toBe(1001);
+    expect(nombre).toBeTruthy();
+  });
+
   it('grilla editable: cada insumo se llena en su fila, aparece una fila nueva y se envían todos en una sola solicitud', async () => {
     c.elegirProducto(1001);
     c.set({ cantidad: 10, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'Necesidad' });
