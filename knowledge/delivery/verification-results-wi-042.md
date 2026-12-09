@@ -70,3 +70,26 @@ created_at: 2026-12-07
 | D-17 | Espacio del requerimiento | El cuadro comparativo no se muestra hasta «Cerrar ofertas» y en su lugar aparece el texto «El cuadro comparativo se habilita al cerrar la recepción de ofertas.» | Media |
 | D-18 | Orden de compra | Los datos demo no dejan ningún requerimiento listo para OC (el 16 está en cotización y el 2 sin código), así que el caso del tablero y el modal de duplicidad no se pueden mostrar sin recorrer el flujo | Media (datos) |
 | D-19 | Buscador del encabezado | «Requerimientos» devuelve dos resultados con el mismo nombre (la pantalla y el informe renombrado) | Baja |
+
+## 5. Segunda verificación tras WI-043 (2026-12-09)
+
+Recorrido en Chrome sobre `ng serve` con los datos demo v2, con capturas.
+
+| Pantalla | Resultado |
+|---|---|
+| Menú lateral | Coincide: Insumos, Informes, Configuración, Ayuda (D-01 resuelto) |
+| Aprobar (Gerencia) | Barra sobre la card con los botones juntos a la derecha (D-05 resuelto) |
+| Asignación (Jefe de Compras) | Modal con margen, fecha 2026-12-09 y solo Usuario Aux. Compras 1/2/3 (D-07, D-08 resueltos). Se encontró y corrigió que el modal quedaba bajo el menú lateral (N-01) |
+| Expediente del 3 (Planeación) | Coincide con Detalle: cabecera, 5 etapas con guía, Detalles Solicitud, insumos, validación editable; modal de existencias con consignación por proveedor (D-13 resuelto) |
+| Pestaña Requerimiento | Prioridad Crítico/Alto/Medio/Bajo, card «Insumos solicitados», búsqueda `Cat*7`, Jefe del Servicio y «Falta información por ingresar» (D-09..D-12 resueltos). Corregido el espacio en «Solicitante Julio Florez» (N-02) |
+| Cotizaciones | «Actualizar» presente, vencidas en rojo (D-14, D-15 resueltos). Corregido el botón «Actualizar» partido en dos líneas (N-03) |
+| Espacio del 16 | Sin selector ni «Ofertas recibidas»; comparativo visible; «Registrar oferta» por proveedor (D-16, D-17 resueltos) |
+| Orden de compra | Formulario «Sin solicitud» desde el menú; OC del 15 igual al tablero; modal de duplicidad con solo «Ver orden existente» (D-18 resuelto) |
+
+Diferencias que quedan (menores):
+
+- N-04: en la grilla de insumos del formulario algunos encabezados se parten («Consum o», «Cant. mensua l») por el ancho de las columnas.
+- N-05: Cotizaciones abre con Período «Todo el historial»; el tablero muestra «Últimos 30 días». Se conserva para que los casos demo no desaparezcan con el paso de los días.
+- N-06: en el comparativo del 16, Soportes muestra «1 de 1»; el tablero dice «3 de 3» (las ofertas sembradas tienen un solo soporte).
+- D-19 sigue abierto (dos «Requerimientos» en el buscador).
+- Modales «Listado de atenciones», «Agregar proveedores» y homólogos no se capturaron en esta pasada.
