@@ -40,7 +40,28 @@ export class CatalogacionService {
 
   sedesDe(productoId: number): ProductoSede[] { return this._sedes().filter((s) => s.productoId === productoId); }
   proveedoresDe(productoId: number): ProductoProveedor[] { return this._proveedores().filter((p) => p.productoId === productoId); }
-  codigoDe(requerimientoId: string): ProductoCatalogado | undefined { return this._productos().find((p) => p.requerimientoId === requerimientoId); }
+  /** Código creado para una línea (insumo) del requerimiento; por omisión la primera. */
+  codigoDe(requerimientoId: string, linea = 0): ProductoCatalogado | undefined {
+    return this._productos().find((p) => p.requerimientoId === requerimientoId && (p.lineaIndex ?? 0) === linea);
+  }
+
+  /** Líneas del requerimiento que aún no tienen código (ni el del catálogo ni uno creado por Tablas Básicas). */
+  lineasSinCodigo(r: Requerimiento): number[] {
+    return r.items.flatMap((it, i) => (it.productoId == null && !this.codigoDe(r.id, i) ? [i] : []));
+  }
+
+  /** Primera línea sin código cuya solicitud falta o fue devuelta al auxiliar; null si no hay nada por solicitar. */
+  lineaPorSolicitar(r: Requerimiento): number | null {
+    return this.lineasSinCodigo(r).find((i) => {
+      const s = this.solicitudes.deRequerimiento(r.id, i);
+      return !s || s.estado === 'DEVUELTA';
+    }) ?? null;
+  }
+
+  /** Código activo de cada línea: el del catálogo o el creado por catalogación; null si falta. */
+  productoIdDeLinea(r: Requerimiento, linea: number): number | null {
+    return r.items[linea]?.productoId ?? this.codigoDe(r.id, linea)?.id ?? null;
+  }
 
   /** Adjudicados esperando continuar (TR-18/19). */
   adjudicados(): Requerimiento[] { return this.reqs.activas().filter((r) => r.etapa === 'ADJUDICADO'); }
@@ -57,16 +78,16 @@ export class CatalogacionService {
       throw new ServicioError('ESTADO_INVALIDO', `Solo se continúa desde ADJUDICADO (actual: ${r.estado}).`);
     }
     const usuario = this.usuarios.actual().usuario;
-    const productoId = r.items[0]?.productoId;
-    if (productoId == null) {
+    if (this.lineasSinCodigo(r).length) {
       return this.reqs.aplicar(requerimientoId, 'continuar', { tieneCodigoActivo: false }, usuario, { ruta: 'CATALOGACION' });
     }
+    const productoIds = r.items.map((_, i) => this.productoIdDeLinea(r, i)!);
+    const productoId = productoIds[0];
     const proveedorId = this.proveedorAdjudicado(requerimientoId);
     const previo = this._proveedores();
-    this._proveedores.set([...previo.filter((p) => !(p.productoId === productoId && p.proveedorId === proveedorId)),
-      { productoId, proveedorId, requerimientoId, fecha: new Date().toISOString() }]);
+    this._proveedores.set(this.conAsociaciones(previo, productoIds, proveedorId, requerimientoId));
     try {
-      const nuevo = this.reqs.aplicar(requerimientoId, 'continuar', { tieneCodigoActivo: true }, usuario, { ruta: 'ASOCIACION', productoId, proveedorId });
+      const nuevo = this.reqs.aplicar(requerimientoId, 'continuar', { tieneCodigoActivo: true }, usuario, { ruta: 'ASOCIACION', productoId, productoIds, proveedorId });
       escribirJson(CLAVE_PROV, this._proveedores());
       return nuevo;
     } catch (e) {
@@ -79,15 +100,21 @@ export class CatalogacionService {
    * «Solicitar código» del Auxiliar (WI-039, Anexo C paso 15): desde ADJUDICADO (insumo sin código) pasa a EN_CATALOGACION
    * y crea la solicitud con sus soportes; si la solicitud fue devuelta, la reenvía con los soportes completados (Pendiente).
    */
-  solicitarCodigo(requerimientoId: string, soportes: SoportesSolicitud): SolicitudCodigo {
+  solicitarCodigo(requerimientoId: string, soportes: SoportesSolicitud, lineaIndex?: number): SolicitudCodigo {
     this.exigirActor(ACTORES_COMPRAS);
     const r = this.reqs.obtener(requerimientoId);
     if (r.cancelacion || (r.etapa !== 'ADJUDICADO' && r.etapa !== 'EN_CATALOGACION')) {
       throw new ServicioError('ESTADO_INVALIDO', `El código se solicita con el requerimiento Cotizado (actual: ${r.estado}).`);
     }
-    const previa = this.solicitudes.deRequerimiento(requerimientoId);
-    if (r.etapa === 'EN_CATALOGACION' && previa?.estado !== 'DEVUELTA') {
-      throw new ServicioError('ESTADO_INVALIDO', 'La solicitud de código ya está en revisión de Tablas Básicas.');
+    // Cada insumo sin código tiene su propia solicitud (WI-024); sin línea indicada se toma la primera por solicitar.
+    const linea = lineaIndex ?? this.lineaPorSolicitar(r);
+    if (linea == null || !this.lineasSinCodigo(r).includes(linea)) {
+      throw new ServicioError('ESTADO_INVALIDO', this.lineasSinCodigo(r).length
+        ? 'Todos los insumos sin código ya tienen solicitud.' : 'El producto ya tiene código activo: genera la OC.');
+    }
+    const previa = this.solicitudes.deRequerimiento(requerimientoId, linea);
+    if (previa && previa.estado !== 'DEVUELTA') {
+      throw new ServicioError('ESTADO_INVALIDO', 'La solicitud de código de este insumo ya está en revisión de Tablas Básicas.');
     }
     const proveedorId = this.proveedorAdjudicado(requerimientoId);
     const limpios = Object.fromEntries(
@@ -96,18 +123,18 @@ export class CatalogacionService {
     if (previa) {
       return this.solicitudes.guardar({ ...previa, soportes: limpios, estado: 'PENDIENTE', devolucion: null });
     }
-    if (r.items.some((i) => i.productoId !== null)) {
-      throw new ServicioError('ESTADO_INVALIDO', 'El producto ya tiene código activo: genera la OC.');
+    if (r.etapa === 'ADJUDICADO') {
+      this.reqs.aplicar(requerimientoId, 'continuar', { tieneCodigoActivo: false }, this.usuarios.actual().usuario, { ruta: 'CATALOGACION' });
     }
-    this.reqs.aplicar(requerimientoId, 'continuar', { tieneCodigoActivo: false }, this.usuarios.actual().usuario, { ruta: 'CATALOGACION' });
     const tipo = r.tipoProducto ?? 'INSUMO';
+    const item = r.items[linea];
     return this.solicitudes.guardar({
-      id: crypto.randomUUID(), numero: r.numero, requerimientoId,
-      producto: r.items.map((i) => i.descripcionNuevo ?? '').filter(Boolean).join(', ') || 'Producto nuevo',
+      id: crypto.randomUUID(), numero: r.numero, requerimientoId, lineaIndex: linea,
+      producto: item.descripcionNuevo || 'Producto nuevo',
       tipo: tipo === 'INSUMO' ? 'Insumo médico' : TIPOS_PRODUCTO.find((t) => t.id === tipo)!.nombre,
       proveedorId, proveedor: PROVEEDORES.find((p) => p.id === proveedorId)?.nombre ?? String(proveedorId),
       solicitadoPor: this.usuarios.actual().nombre, fecha: new Date().toISOString().slice(0, 10),
-      soportes: limpios, nivelRiesgo: null, presentacionId: r.items[0]?.presentacionId ?? null, unidadMedida: 'Unidad',
+      soportes: limpios, nivelRiesgo: null, presentacionId: item.presentacionId ?? null, unidadMedida: 'Unidad',
       estado: 'PENDIENTE', devolucion: null, productoId: null, sedes: []
     });
   }
@@ -150,7 +177,7 @@ export class CatalogacionService {
     const producto: ProductoCatalogado = {
       id: this.siguienteId(), codigo, codigoBarras: barras, codLegal: codigo, codIac: codigo, nombre,
       tipoProducto: 3, presentacionId: datos.presentacionId, unidadMedida: datos.unidadMedida.trim(),
-      nivelRiesgo: datos.nivelRiesgo, activo: true, requerimientoId: r?.id ?? '', usuario, fecha: ahora
+      nivelRiesgo: datos.nivelRiesgo, activo: true, requerimientoId: r?.id ?? '', lineaIndex: s.lineaIndex ?? 0, usuario, fecha: ahora
     };
 
     // Operación atómica: producto + ProductoSede marcadas + producto-proveedor; si algo falla, se restaura todo.
@@ -161,7 +188,12 @@ export class CatalogacionService {
       if (proveedorId !== null) {
         this._proveedores.set([...snap.v, { productoId: producto.id, proveedorId, requerimientoId: r?.id ?? '', fecha: ahora }]);
       }
-      if (r) {
+      // El requerimiento avanza a la OC cuando todos sus insumos sin código ya tienen el suyo (WI-024).
+      if (r && this.lineasSinCodigo(r).length === 0) {
+        if (proveedorId !== null) {
+          const ids = r.items.map((_, i) => this.productoIdDeLinea(r, i)!);
+          this._proveedores.set(this.conAsociaciones(this._proveedores(), ids, proveedorId, r.id));
+        }
         this.reqs.aplicar(r.id, 'completarCatalogacion', { catalogacionCompleta: true }, usuario, {
           productoId: producto.id, codigo, sedes: [...sedes], proveedorId
         });
@@ -210,6 +242,14 @@ export class CatalogacionService {
       const campo = norm(creado.codigo) === norm(codigo) ? 'codigo' : 'codigoBarras';
       throw new ServicioError('CODIGO_DUPLICADO', `${campo === 'codigo' ? 'El código' : 'El código de barras'} ya existe: ${creado.codigo} — ${creado.nombre}.`, [campo]);
     }
+  }
+
+  /** Relación producto-proveedor de cada producto indicado, sin duplicar las existentes. */
+  private conAsociaciones(actuales: ProductoProveedor[], productoIds: number[], proveedorId: number, requerimientoId: string): ProductoProveedor[] {
+    const fecha = new Date().toISOString();
+    const nuevas = productoIds.filter((id) => !actuales.some((p) => p.productoId === id && p.proveedorId === proveedorId))
+      .map((productoId) => ({ productoId, proveedorId, requerimientoId, fecha }));
+    return [...actuales, ...nuevas];
   }
 
   private proveedorAdjudicado(requerimientoId: string): number {

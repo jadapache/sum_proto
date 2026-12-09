@@ -31,14 +31,19 @@ export class SolicitudCodigoService {
     return s;
   }
 
-  deRequerimiento(requerimientoId: string): SolicitudCodigo | undefined {
-    return this._lista().find((s) => s.requerimientoId === requerimientoId);
+  /** Solicitud de código de una línea (insumo) del requerimiento; por omisión la primera. */
+  deRequerimiento(requerimientoId: string, linea = 0): SolicitudCodigo | undefined {
+    return this._lista().find((s) => s.requerimientoId === requerimientoId && (s.lineaIndex ?? 0) === linea);
   }
 
-  /** La solicitud del requerimiento espera que el auxiliar complete soportes y la reenvíe. */
+  /** Todas las solicitudes de código del requerimiento (una por insumo sin código). */
+  delRequerimiento(requerimientoId: string): SolicitudCodigo[] {
+    return this._lista().filter((s) => s.requerimientoId === requerimientoId);
+  }
+
+  /** Alguna solicitud del requerimiento espera que el auxiliar complete soportes y la reenvíe. */
   devueltaAlAuxiliar(requerimientoId: string): boolean {
-    const s = this.deRequerimiento(requerimientoId);
-    return s?.estado === 'DEVUELTA';
+    return this.delRequerimiento(requerimientoId).some((s) => s.estado === 'DEVUELTA');
   }
 
   /** Crea o reemplaza la solicitud (uso interno de Catalogación). */

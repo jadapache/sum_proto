@@ -31,6 +31,8 @@ export interface SolicitudCodigo {
   numero: string;
   /** Requerimiento de origen; `null` en los datos demo sin requerimiento. */
   requerimientoId: string | null;
+  /** Línea (insumo) del requerimiento a codificar (WI-024): cada insumo sin código tiene su solicitud; sin valor equivale a la primera. */
+  lineaIndex?: number | null;
   producto: string;
   /** Tipo de producto tal como se muestra («Insumo médico», «Bien devolutivo»…). */
   tipo: string;

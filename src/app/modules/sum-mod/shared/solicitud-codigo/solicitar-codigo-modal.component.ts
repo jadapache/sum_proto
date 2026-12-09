@@ -12,7 +12,7 @@ import { SOPORTES_CODIGO, SOPORTES_VACIOS, SoporteCodigo, SoportesSolicitud } fr
   template: `
     <div class="sm-fondo" role="dialog" aria-modal="true" aria-label="Solicitar código" data-testid="solicitar-codigo-modal">
       <div class="sm-modal">
-        <h3>Solicitar código</h3>
+        <h3>Solicitar código@if (insumo()) { · {{ insumo() }} }</h3>
         @if (observacion()) { <p class="sm-obs" data-testid="sm-observacion"><b>Observación:</b> {{ observacion() }}</p> }
         @for (sp of tipos; track sp.id) {
           <label class="sm-fila" data-testid="sm-soporte">
@@ -46,6 +46,8 @@ import { SOPORTES_CODIGO, SOPORTES_VACIOS, SoporteCodigo, SoportesSolicitud } fr
 export class SolicitarCodigoModalComponent {
   readonly iniciales = input<SoportesSolicitud>(SOPORTES_VACIOS);
   readonly observacion = input('');
+  /** Insumo al que corresponde la solicitud cuando el requerimiento trae varios sin código (WI-024). */
+  readonly insumo = input('');
   readonly error = input('');
   readonly confirmar = output<SoportesSolicitud>();
   readonly cancelar = output<void>();

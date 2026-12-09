@@ -133,7 +133,7 @@ export function fechaConHora(iso: string): string {
         (confirmar)="firmar($event)" (cancelar)="firma.set(null)" />
     }
     @if (solicitandoCodigo(); as id) {
-      <app-solicitar-codigo-modal [iniciales]="soportesDe(id)" [observacion]="observacionDe(id)" [error]="errorCodigo()"
+      <app-solicitar-codigo-modal [iniciales]="soportesDe(id)" [observacion]="observacionDe(id)" [insumo]="insumoDe(id)" [error]="errorCodigo()"
         (confirmar)="solicitarCodigo($event)" (cancelar)="solicitandoCodigo.set(null)" />
     }
   `,
@@ -244,7 +244,7 @@ export class ConsultarRequerimientosComponent {
   private accionDeReq(r: Requerimiento) {
     const u = this.usuarios.actual();
     this.solicitudes.lista();
-    return accionDeFila(r, u.actor, u.usuario, u.ubicacionId, r.items.every((i) => i.productoId !== null), this.solicitudes.devueltaAlAuxiliar(r.id));
+    return accionDeFila(r, u.actor, u.usuario, u.ubicacionId, r.items.every((i) => i.productoId !== null), this.solicitudes.devueltaAlAuxiliar(r.id) || (r.etapa === 'EN_CATALOGACION' && this.catalogacion.lineaPorSolicitar(r) !== null));
   }
 
   private readonly visibles = computed(() => {
@@ -349,17 +349,26 @@ export class ConsultarRequerimientosComponent {
     this.resultadoFirma.set({ texto: `${ok} de ${fm.ids.length} ${verbo}.`, fallos });
   }
 
-  soportesDe(id: string): SoportesSolicitud { return this.solicitudes.deRequerimiento(id)?.soportes ?? SOPORTES_VACIOS; }
-  observacionDe(id: string): string { return this.solicitudes.deRequerimiento(id)?.devolucion?.observacion ?? ''; }
+  /** Insumo por solicitar: la primera línea sin código con solicitud faltante o devuelta (WI-024). */
+  private lineaCodigo(id: string): number { return this.catalogacion.lineaPorSolicitar(this.reqs.obtener(id)) ?? 0; }
+  soportesDe(id: string): SoportesSolicitud { return this.solicitudes.deRequerimiento(id, this.lineaCodigo(id))?.soportes ?? SOPORTES_VACIOS; }
+  observacionDe(id: string): string { return this.solicitudes.deRequerimiento(id, this.lineaCodigo(id))?.devolucion?.observacion ?? ''; }
+  /** Nombre del insumo en el título del modal; solo cuando la solicitud trae varios insumos. */
+  insumoDe(id: string): string {
+    const r = this.reqs.obtener(id);
+    return r.items.length > 1 ? r.items[this.lineaCodigo(id)]?.descripcionNuevo ?? '' : '';
+  }
 
   /** Crea (o reenvía, si fue devuelta) la solicitud de código con sus soportes. */
   solicitarCodigo(soportes: SoportesSolicitud): void {
     const id = this.solicitandoCodigo();
     if (!id) return;
     try {
-      this.catalogacion.solicitarCodigo(id, soportes);
-      this.solicitandoCodigo.set(null);
+      this.catalogacion.solicitarCodigo(id, soportes, this.lineaCodigo(id));
       this.ctx.reloj.set(Date.now());
+      // Con varios insumos sin código, el modal se reabre para el siguiente (WI-024).
+      if (this.catalogacion.lineaPorSolicitar(this.reqs.obtener(id)) === null) this.solicitandoCodigo.set(null);
+      else { this.solicitandoCodigo.set(null); queueMicrotask(() => this.solicitandoCodigo.set(id)); }
     } catch (e) {
       this.errorCodigo.set(e instanceof Error ? e.message : 'No se pudo solicitar el código.');
     }

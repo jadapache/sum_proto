@@ -106,6 +106,40 @@ describe('CatalogacionService (TEST-020..023)', () => {
     expect([a.codigo, b.codigo]).toEqual(['1', '2']);
   });
 
+  it('dos insumos sin código: una solicitud y un código por insumo; avanza a la OC con el último (WI-024)', async () => {
+    const cot = TestBed.inject(CotizacionService), comp = TestBed.inject(ComparativoService);
+    u.cambiar('solicitante');
+    const d = req(null);
+    d.items.push({ productoId: null, descripcionNuevo: 'Segundo insumo', presentacionId: 1, cantidad: 3, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    const id = reqs.crear(d).id; reqs.enviar(id);
+    await firmarTodas(id);
+    verificar(id);
+    u.cambiar('jefecompras'); reqs.asignar(id, 'compras');
+    u.cambiar('compras');
+    await cot.enviarRfq(id, [2]);
+    const o = await cot.registrarOferta(id, { ...oferta, valorUnitario: undefined, preciosLinea: [10, 20] });
+    cot.cerrarOfertas(id);
+    revisarOferta(id, o.id);
+    await comp.seleccionar(id, o.id);
+
+    const s0 = cat.solicitarCodigo(id, completos as never);
+    expect(s0.lineaIndex).toBe(0);
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION');
+    expect(cat.lineaPorSolicitar(reqs.obtener(id))).toBe(1);
+    const s1 = cat.solicitarCodigo(id, completos as never);
+    expect([s1.lineaIndex, s1.producto]).toEqual([1, 'Segundo insumo']);
+    expect(await code(() => cat.solicitarCodigo(id, completos as never))).toBe('ESTADO_INVALIDO');
+
+    u.cambiar('tablas');
+    await cat.crearCodigo(s0.id, datos({ codigo: 'A-1', codigoBarras: null }));
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION'); // falta el código del segundo insumo
+    await cat.crearCodigo(s1.id, datos({ codigo: 'A-2', codigoBarras: null }));
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
+    const r = reqs.obtener(id);
+    expect([cat.codigoDe(id, 0)?.codigo, cat.codigoDe(id, 1)?.codigo]).toEqual(['A-1', 'A-2']);
+    expect(cat.productoIdDeLinea(r, 1)).toBe(cat.codigoDe(id, 1)!.id);
+  });
+
   it('sin los 4 soportes no se crea ni activa el código (punto de control 4)', async () => {
     const id = await adjudicado(null);
     const sid = solicitar(id, { ...completos, CODIGO_UDI: null });

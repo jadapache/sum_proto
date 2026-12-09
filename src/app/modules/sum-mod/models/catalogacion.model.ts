@@ -19,6 +19,8 @@ export interface ProductoCatalogado {
   activo: boolean;
   /** Requerimiento que originó el código. */
   requerimientoId: string;
+  /** Línea (insumo) del requerimiento que originó el código (WI-024); sin valor equivale a la primera. */
+  lineaIndex?: number;
   usuario: string;
   fecha: string;
 }
