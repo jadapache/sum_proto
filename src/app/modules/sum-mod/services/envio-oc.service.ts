@@ -20,6 +20,7 @@ export const MAX_INTENTOS_ENVIO = 3;
 /** A19 EnvioOC: resultado del envío de una OC. */
 export interface EnvioOC {
   id: string;
+  /** Requerimiento de la OC; en una OC sin requerimiento (WI-043), el id de la OC. */
   requerimientoId: string;
   ocNumero: string;
   intentos: number;
@@ -99,6 +100,30 @@ export class EnvioOcService {
     return this.registrar({ requerimientoId, ocNumero: oc.numero, intentos, estado: 'ERROR', ultimoError, correoId: null });
   }
 
+  /**
+   * WI-043: envío de una OC sin requerimiento. Igual que API-020 (correo simulado con reintentos) pero sin expediente ni
+   * cambios de estado, porque no hay requerimiento; el envío queda registrado con el id de la OC.
+   */
+  async enviarIndependiente(ocId: string): Promise<EnvioOC> {
+    this.exigirCompras();
+    const oc = this.ordenes.porId(ocId);
+    if (!oc || oc.requerimientoId || oc.estado !== 'EMITIDA' || !oc.numero) throw new ServicioError('NO_ENCONTRADO', 'No hay una OC emitida sin requerimiento con ese id.');
+    const prov = this.cot.proveedor(oc.proveedorId);
+    if (!prov) throw new ServicioError('NO_ENCONTRADO', 'Proveedor de la OC no encontrado.');
+    let intentos = 0;
+    let ultimoError: string | null = null;
+    while (intentos < MAX_INTENTOS_ENVIO) {
+      intentos++;
+      if (this.retardoMs > 0) await new Promise((res) => setTimeout(res, this.retardoMs));
+      if (this.consumirFallo()) { ultimoError = `Fallo simulado del servidor de correo (intento ${intentos})`; continue; }
+      const correo = this.outbox.encolar({
+        requerimientoId: null, destinatario: prov.correo, asunto: `Orden de compra ${oc.numero}`, cuerpo: `Adjunto la orden de compra ${oc.numero}.`
+      });
+      return this.registrar({ requerimientoId: oc.id, ocNumero: oc.numero, intentos, estado: 'ENVIADO', ultimoError: null, correoId: correo.id });
+    }
+    return this.registrar({ requerimientoId: oc.id, ocNumero: oc.numero, intentos, estado: 'ERROR', ultimoError, correoId: null });
+  }
+
   /** API-021: reenvío manual desde ERROR_ENVIO (TR-24 → OC_EMITIDA) y nuevo ciclo de intentos. */
   async reenviar(requerimientoId: string): Promise<EnvioOC> {
     this.exigirCompras();
@@ -124,7 +149,7 @@ export class EnvioOcService {
     const sede = SEDES_ENTREGA[oc.sedeEntregaId!];
     const usuario = this.usuarios.actual();
     const bytes = generarPdfOc({
-      ocNumero, fecha: oc.fecha, requerimientoNumero: oc.requerimientoNumero,
+      ocNumero, fecha: oc.fecha, requerimientoNumero: oc.requerimientoNumero ?? '',
       proveedor: { nombre: prov.nombre, nit: prov.nit, correo: prov.correo },
       insumo: oc.insumo, cantidad: oc.cantidad, valorUnitario: oc.valorUnitario, ivaPct: oc.ivaPct, valorTotal: oc.valorTotal,
       modalidadPago: oc.modalidadPago ?? '', entrega: { sede: oc.sedeEntregaId!, direccion: oc.direccionEntrega ?? sede.direccion, horario: sede.horario },

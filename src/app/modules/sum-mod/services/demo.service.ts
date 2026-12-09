@@ -19,8 +19,8 @@ import { RequerimientoService } from './requerimiento.service';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 
-/** Marca de los casos de demo del rediseño ya cargados en este navegador (WI-042). */
-export const CLAVE_CASOS_DEMO = 'sum.demo.casos.v1';
+/** Marca de los casos de demo del rediseño ya cargados en este navegador (WI-042; v2 en WI-043: usuarios de Compras, 15 y relleno 23–34). */
+export const CLAVE_CASOS_DEMO = 'sum.demo.casos.v2';
 
 /** "Restablecer datos de demo": limpia los datos del prototipo en este navegador (D-002) y carga los casos de los tableros (WI-042). */
 @Injectable({ providedIn: 'root' })

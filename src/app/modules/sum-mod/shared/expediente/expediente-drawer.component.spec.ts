@@ -29,7 +29,8 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({ imports: [ExpedienteDrawerComponent] });
-    await TestBed.inject(DemoService).restablecer();
+    localStorage.clear();
+    await TestBed.inject(DemoService).restablecerConCasos();
     reqs = TestBed.inject(RequerimientoService);
     exp = TestBed.inject(ExpedienteService);
     ctx = TestBed.inject(RequerimientoContextService);
@@ -50,97 +51,98 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     expect(q('[data-testid="expediente-drawer"]')).toBeNull();
   });
 
-  it('TEST-036: encabezado con actor pendiente (nivel 2 = Jefe del Servicio), etapa y chip de estado', () => {
-    const r = reqs.crear(datos(1003));
-    reqs.enviar(r.id);
-    reqs.aplicar(r.id, 'aprobar', { nivelActual: 1, nivelesActivos: [1, 2] });
-    ctx.abrirExpediente(r.id);
-    f.detectChanges();
-    expect(q('[data-testid="exp-actor"]')!.textContent).toContain('Jefe del Servicio');
-    expect(texto()).toContain('Catéter venoso central');
-    expect(texto()).toContain('Etapa: Requerimiento');
-    expect(q('.chip')!.getAttribute('data-estado')).toBe('PENDIENTE_APROBACION');
+  const abrir = (id: string) => { ctx.abrirExpediente(id); f.detectChanges(); };
+  const qa = (s: string) => Array.from(f.nativeElement.querySelectorAll(s)) as HTMLElement[];
+  const etapaActual = () => qa('[data-testid="exp-etapa"]').find((e) => e.classList.contains('actual'))?.textContent?.trim();
+
+  it('D-13: cabecera del tablero (Solicitud Nro., chip, tiempo en la etapa, Ver PDF y Cerrar) sin las secciones anteriores', () => {
+    usuarios.cambiar('coordinacion');
+    abrir('demo-req-3');
+    expect(q('h3')!.textContent).toContain('Solicitud Nro. 3');
+    expect(q('[data-testid="exp-estado"]')!.textContent).toContain('Aprobado');
+    expect(q('[data-testid="exp-tiempo"]')!.textContent).toMatch(/en esta etapa$/);
+    expect(q('[data-testid="exp-ver-pdf"]')!.textContent).toContain('Ver PDF');
+    for (const viejo of ['Etapa:', 'Actor pendiente:', 'Línea de tiempo', 'Documentos relacionados', 'BORRADOR →']) expect(texto()).not.toContain(viejo);
   });
 
-  it('línea de tiempo lista los eventos, incluida la cancelación con motivo', () => {
-    const r = reqs.crear(datos(1003));
-    reqs.enviar(r.id);
-    reqs.cancelar(r.id, 'Falta soporte');
-    ctx.abrirExpediente(r.id);
-    f.detectChanges();
-    expect(f.nativeElement.querySelectorAll('[data-testid="exp-eventos"] tbody tr').length).toBe(4);
-    expect(texto()).toContain('cancelar');
+  it('D-13: línea de 5 etapas con la actual según el estado y su guía', () => {
+    usuarios.cambiar('coordinacion');
+    abrir('demo-req-3');
+    expect(qa('[data-testid="exp-etapa"]').map((e) => e.textContent!.trim())).toEqual(['Solicitado', 'En Revisión', 'Gestión de Compra', 'OC Enviada', 'Recibido']);
+    expect(etapaActual()).toBe('En Revisión');
+    expect(qa('[data-testid="exp-etapa"]').filter((e) => e.classList.contains('hecho'))).toHaveLength(2);
+    expect(q('[data-testid="guia-etapa"]')!.textContent).toContain('Para pasar a Gestión de Compra:');
+    for (const [id, etapa] of [['demo-req-5', 'Solicitado'], ['demo-req-8', 'Gestión de Compra'], ['demo-req-2', 'Gestión de Compra'], ['demo-req-1', 'Recibido'], ['demo-req-10', 'En Revisión']]) {
+      abrir(id);
+      expect(etapaActual()).toBe(etapa);
+    }
   });
 
-  it('documentos: empty state; solo el actor con acción vigente ve la carga (TEST-035)', () => {
-    const r = reqs.crear(datos(1003));
-    reqs.enviar(r.id); // pendiente: CDA
-    ctx.abrirExpediente(r.id);
+  it('D-13: Detalles Solicitud con servicio, impacto, tipo, prioridad y contactos', () => {
+    usuarios.cambiar('coordinacion');
+    abrir('demo-req-3');
+    const d = q('[data-testid="exp-detalles"]')!.textContent!;
+    for (const t of ['Detalles Solicitud', 'Cirugía (HIC)', '2026-12-01', 'ALTO', 'Insumo', 'Crítico', 'Carolina Mejía Duarte', 'Ext. 2300 · jefe.cirugia@hic.org', 'Ext. 2314 · solicitante@hic.org']) {
+      expect(d).toContain(t);
+    }
+  });
+
+  it('D-13: firmas por nivel con usuario y fecha-hora', () => {
+    usuarios.cambiar('coordinacion');
+    abrir('demo-req-3');
+    const firmas = qa('[data-testid="exp-firma"]').map((e) => e.textContent!.replace(/\s+/g, ' ').trim());
+    expect(firmas).toHaveLength(3);
+    expect(firmas[0]).toContain('Nivel 1 · Especialista');
+    expect(firmas[0]).toContain('especialista');
+    expect(firmas[0]).toContain('2026-12-01 09:12');
+    expect(firmas[1]).toContain('Nivel 2 · Jefe del Servicio');
+    expect(firmas[1]).toContain('jefe.cirugia');
+    expect(firmas[2]).toContain('Nivel 3 · Gerencia');
+    expect(firmas[2]).toContain('2026-12-02 08:05');
+    abrir('demo-req-5');
+    expect(qa('[data-testid="exp-firma"]')[2].textContent).toContain('Pendiente');
+  });
+
+  it('D-13: bitácora en lenguaje natural, más reciente primero', () => {
+    usuarios.cambiar('coordinacion');
+    abrir('demo-req-3');
+    (q('[data-testid="tab-bitacora"]') as HTMLButtonElement).click();
     f.detectChanges();
-    (q('[data-testid="tab-documentos"]') as HTMLButtonElement).click();
-    f.detectChanges();
-    expect(q('[data-testid="exp-vacio"]')).toBeTruthy();
-    for (const [u, ve] of [['solicitante', false], ['compras', false], ['gerencia', false], ['junior', false], ['especialista', true]] as const) {
+    const ev = qa('[data-testid="exp-evento"]').map((e) => e.textContent!.replace(/\s+/g, ' ').trim());
+    expect(ev[0]).toContain('Gerencia firmó el nivel 3 — pasa a Aprobado');
+    expect(ev[0]).toContain('2026-12-02 08:05');
+    expect(ev[1]).toContain('Jefe del Servicio firmó el nivel 2');
+    expect(ev.some((e) => e.includes('Se modificó la cantidad del ítem 1 (de 2 a 3 unidades) · solicitante'))).toBe(true);
+    expect(ev.at(-1)).toContain('Se creó la solicitud · solicitante');
+    expect(q('[data-testid="exp-bitacora"]')!.textContent).not.toMatch(/PENDIENTE_APROBACION|BORRADOR/);
+  });
+
+  it('D-13: insumos con las columnas del tablero; solo Planeación edita la validación', () => {
+    usuarios.cambiar('coordinacion');
+    abrir('demo-req-3');
+    const cab = q('[data-testid="vp-insumos"]')!.textContent!;
+    for (const c of ['Nombre del producto requerido', 'Marca y especificaciones', 'Nombre del paciente', 'Presentación', 'Forma de facturación',
+      'Consumo constante', 'Cant. mensual', 'Existencia', 'Producto homólogo', '¿Cubre la necesidad?']) expect(cab).toContain(c);
+    expect(cab).toContain('INS-004412');
+    expect(cab).toContain('Marta L. Quintero');
+    expect(q('[data-testid="vp-homologo-boton"]')!.textContent).toContain('Catéter venoso 7 Fr (otra marca)');
+    expect(q('[data-testid="vp-resumen"]')!.textContent).toContain('1 de 2 insumos validados');
+    expect(q('[data-testid="vp-confirmar"]')).toBeTruthy();
+    for (const u of ['compras', 'gerencia', 'solicitante']) {
       usuarios.cambiar(u);
       f.detectChanges();
-      expect(!!q('[data-testid="exp-cargar"]'), u).toBe(ve);
+      expect(q('[data-testid="vp-confirmar"]')).toBeNull();
+      expect(q('[data-testid="vp-cubre-si"]')).toBeNull();
+      expect(q('[data-testid="vp-homologo-boton"]')).toBeNull();
     }
-    expect(texto()).toContain('máximo 10 MB');
   });
 
-  it('TEST-037: historial de versiones, sin botón Eliminar', async () => {
-    const r = reqs.crear(datos(1003));
-    reqs.enviar(r.id);
-    const { documento } = await exp.agregarDocumento(r.id, { tipo: 'FICHA_TECNICA', titulo: 'Ficha' }, { nombre: 'a.pdf', mime: 'application/pdf', bytes: generarPdfSimple('a', []) });
-    await exp.nuevaVersion(documento.id, { nombre: 'b.pdf', mime: 'application/pdf', bytes: generarPdfSimple('b', []) });
-    ctx.abrirExpediente(r.id);
+  it('Ver PDF abre el visor con el formato de la solicitud', async () => {
+    usuarios.cambiar('coordinacion');
+    abrir('demo-req-3');
+    await f.componentInstance.verPdf();
     f.detectChanges();
-    (q('[data-testid="tab-documentos"]') as HTMLButtonElement).click();
-    f.detectChanges();
-    expect(texto()).toContain('v2');
-    (q('[data-testid="btn-historial"]') as HTMLButtonElement).click();
-    f.detectChanges();
-    expect(f.nativeElement.querySelectorAll('[data-testid="fila-version"]').length).toBe(2);
-    expect(texto().toLowerCase()).not.toContain('eliminar');
-    expect(texto().toLowerCase()).not.toContain('borrar');
-  });
-
-  it('TEST-044: la carga rechaza JPG y PDF > 10 MB mostrando el error y sin guardar', async () => {
-    const r = reqs.crear(datos(1003));
-    reqs.enviar(r.id);
-    usuarios.cambiar('especialista');
-    ctx.abrirExpediente(r.id);
-    f.detectChanges();
-    f.componentInstance.setPestana('documentos');
-    f.componentInstance.tituloNuevo.set('Soporte');
-    f.detectChanges();
-    const subir = async (file: File) => {
-      const input = q('[data-testid="exp-cargar"] input[type="file"]') as HTMLInputElement;
-      Object.defineProperty(input, 'files', { value: [file], configurable: true });
-      await f.componentInstance.cargarDocumento({ target: input } as unknown as Event);
-      f.detectChanges();
-    };
-    await subir(archivo('a.jpg', 'image/jpeg', new Uint8Array([0xff, 0xd8, 0xff, 1, 2])));
-    expect(q('[data-testid="exp-error"]')!.textContent).toContain('PDF');
-    const grande = new Uint8Array(10_485_760 + 100);
-    grande.set(generarPdfSimple('g', []));
-    await subir(archivo('g.pdf', 'application/pdf', grande));
-    expect(q('[data-testid="exp-error"]')!.textContent).toContain('10 MB');
-    expect(exp.documentosDe(r.id)).toHaveLength(0);
-    await subir(archivo('ok.pdf'));
-    expect(exp.documentosDe(r.id)).toHaveLength(1);
-    expect(q('[data-testid="exp-error"]')).toBeNull();
-  });
-
-  it('estado terminal: solo lectura (sin carga) y mensaje', () => {
-    const r = reqs.crear(datos(1001));
-    reqs.cancelar(r.id);
-    usuarios.cambiar('compras');
-    ctx.abrirExpediente(r.id);
-    f.componentInstance.setPestana('documentos');
-    f.detectChanges();
-    expect(q('[data-testid="exp-cargar"]')).toBeNull();
-    expect(texto()).toContain('solo lectura');
+    expect(q('[data-testid="exp-visor"]')).toBeTruthy();
   });
 
   it('RULE-025: el solicitante de otra ubicación no accede', () => {
@@ -169,13 +171,5 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     usuarios.cambiar('compras');
     f.detectChanges();
     expect(q('[data-testid="exp-cancelar"]')).toBeNull();
-  });
-
-  it('relacionados: empty state', () => {
-    const r = reqs.crear(datos(1003));
-    ctx.abrirExpediente(r.id);
-    f.componentInstance.setPestana('relacionados');
-    f.detectChanges();
-    expect(q('[data-testid="exp-relacionados-vacio"]')).toBeTruthy();
   });
 });

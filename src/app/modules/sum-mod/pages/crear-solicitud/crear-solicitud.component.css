@@ -90,8 +90,48 @@ button.peq { height: 26px; padding: 0 10px; }
 .cab-solicitante .falta { color: #b91c1c; font-weight: 600; margin-left: auto; }
 .panel-solicitante > div { padding: 0 14px 10px; }
 .contador { float: right; font-weight: 400; color: #6b7480; }
-.modal-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 1500; }
 .modal { background: #fff; border-radius: 16px; padding: 20px 24px; width: min(860px, 94vw); max-height: 80vh; overflow: auto; }
 .modal h3 { margin: 0 0 12px; font-size: 16px; }
 .modal tr[data-testid="atencion-fila"] { cursor: pointer; }
 .modal tr.activa { background: #eff6ff; }
+/* WI-043: cards y panel Solicitante del tablero NuevaSolicitud. */
+form > fieldset { gap: 16px; }
+.card { border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.panel-solicitante { border-radius: 14px; overflow: hidden; margin: 0; }
+.panel-solicitante.panel-falta { border: 1.5px solid #b91c1c; }
+.panel-falta .cab-solicitante { background: #fdf2f2; }
+.cab-solicitante { gap: 14px; padding: 11px 14px; }
+.cab-solicitante .rotulo { color: #5e5e5e; font-size: 12px; margin-right: 6px; }
+.cab-solicitante b { font-weight: 600; }
+.panel-solicitante > div { padding: 10px 14px; }
+.cab-insumos { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cab-insumos h3 { margin: 0; font-size: 15px; font-weight: 700; color: #14304f; }
+.cab-insumos button.sec { display: inline-flex; align-items: center; gap: 6px; height: 37px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+.buscador-insumos { position: relative; }
+.buscador-insumos label { font-weight: 500; }
+.buscador-insumos input { min-height: 38px; box-sizing: border-box; font-size: 13px; }
+.buscador-insumos .resultados { top: 62px; min-width: 0; width: 520px; border-radius: 14px; box-shadow: 0 12px 28px rgba(13, 21, 32, .18); }
+.buscador-insumos .vacio { margin-top: 6px; }
+.res-titulo { padding: 8px 12px; font-size: 11px; color: #5e5e5e; border-bottom: 1px solid #dee1e4; }
+.buscador-insumos .res-fila { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; font-size: 12.5px; }
+.buscador-insumos .res-fila:hover { background: #f6faff; }
+.res-codigo { color: #5e5e5e; }
+.nombre-insumo { all: unset; display: block; width: 100%; cursor: pointer; font-size: 12px; color: #24354e; }
+.nombre-insumo.invalido { outline: 1px solid #dc2626; border-radius: 6px; }
+.nombre-insumo .res-codigo { display: block; font-size: 11px; }
+.modal { padding: 0; border-radius: 20px; width: min(880px, 94vw); box-shadow: 0 24px 60px rgba(13, 21, 32, .35); display: flex; flex-direction: column; }
+.modal-cab { display: flex; justify-content: space-between; align-items: center; padding: 20px 26px; background: #f6faff; border-bottom: 1px solid #dee1e4; }
+.modal-cab h3 { margin: 0; font-size: 20px; font-weight: 700; color: #14304f; }
+.modal-cerrar { all: unset; cursor: pointer; display: inline-flex; }
+.modal-cuerpo { padding: 22px 26px; max-height: 430px; overflow-y: auto; }
+.tabla-atenciones { width: 100%; border-collapse: collapse; border-radius: 14px; overflow: hidden; }
+.tabla-atenciones th { text-align: left; padding: 16px 22px; font-size: 15px; font-weight: 700; color: #14304f; background: #d7e5f2; border-bottom: 1px solid #dee1e4; white-space: nowrap; }
+.tabla-atenciones td { padding: 10px; font-size: 14px; color: #5b6572; border-bottom: 1px solid #dee1e4; vertical-align: middle; }
+.tabla-atenciones td.cliente { padding: 14px 22px; }
+.chip-estado { display: block; width: fit-content; padding: 4px 14px; margin: 3px 0; border-radius: 12px; background: #d9f7e3; color: #166534; font-size: 13px; font-weight: 500; }
+.chip-estado.chip-cerrado { background: #eceef0; color: #5e5e5e; }
+.modal-pie { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px; border-top: 1px solid #dee1e4; }
+.modal-pie > span { font-size: 13.5px; color: #5e5e5e; }
+.modal-botones { display: flex; gap: 10px; }
+.modal-botones button { height: 42px; border-radius: 12px; font-size: 13px; font-weight: 500; }

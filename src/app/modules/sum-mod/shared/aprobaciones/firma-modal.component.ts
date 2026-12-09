@@ -48,7 +48,7 @@ export interface ConfirmacionFirma { contrasena: string; observacion: string }
     </div>
   `,
   styles: `
-    .fm-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 60; }
+    .fm-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 1500; }
     .fm-modal { background: #fff; border-radius: 16px; padding: 20px 24px; width: min(640px, 94vw); max-height: 86vh; overflow: auto; font-family: var(--font-family-primary, 'Poppins', sans-serif); color: #24354e; }
     .fm-modal h3 { margin: 0 0 12px; font-size: 16px; }
     .fm-tabla { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }

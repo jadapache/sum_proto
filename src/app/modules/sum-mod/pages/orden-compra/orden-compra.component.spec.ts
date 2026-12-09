@@ -146,4 +146,74 @@ describe('Orden de compra asistida (WI-040)', () => {
     q('[data-testid="volver-panel"]')!.click();
     expect(irA).toHaveBeenCalledWith('mnu_sum_proc_soli_cons_soli');
   });
+
+  describe('WI-043: desde el menú, OC con o sin requerimiento', () => {
+    let svc: OrdenCompraService;
+    const elegir = (s: string, v: string) => { const e = q(s) as HTMLSelectElement; e.value = v; e.dispatchEvent(new Event('change')); f.detectChanges(); };
+    const escribir = (s: string, v: string) => { const e = q(s) as HTMLInputElement; e.value = v; e.dispatchEvent(new Event('input')); f.detectChanges(); };
+    async function abrirDesdeMenu(): Promise<void> {
+      svc = TestBed.inject(OrdenCompraService);
+      TestBed.inject(RequerimientoContextService).ocRequerimientoId.set(null);
+      f = TestBed.createComponent(OrdenCompraComponent);
+      await render();
+    }
+
+    it('abre «Sin solicitud» con la card del tablero y ofrece los requerimientos pendientes de OC', async () => {
+      await abrirDesdeMenu();
+      expect(q('[data-testid="oc-asistida"] h3')!.textContent).toBe('Orden de compra asistida');
+      const sel = q('[data-testid="sel-solicitud"]') as HTMLSelectElement;
+      expect(sel.value).toBe('');
+      const opciones = [...sel.querySelectorAll('option')].map((o) => o.textContent!.trim());
+      expect(opciones[0]).toBe('Sin solicitud');
+      expect(opciones).toContain(reqs.obtener(id).numero);
+      expect(q('[data-testid="sel-sede"]')).not.toBeNull();
+      expect(txt('[data-testid="oc-envio"]')).toContain('Se enviará al emitir');
+    });
+
+    it('crea una OC sin requerimiento: no cambia el estado de ningún requerimiento', async () => {
+      await abrirDesdeMenu();
+      const antes = reqs.lista().map((r) => [r.id, r.etapa]);
+      elegir('[data-testid="sel-producto"]', '1001');
+      elegir('[data-testid="sel-proveedor"]', '1');
+      escribir('[data-testid="in-cantidad"]', '5');
+      escribir('[data-testid="in-unitario"]', '1000');
+      expect(txt('[data-testid="oc-total"]')).toBe('$ 5.950');
+      await f.componentInstance.emitir();
+      await render();
+      const oc = svc.ordenes().at(-1)!;
+      expect(oc).toMatchObject({ requerimientoId: null, origen: 'INDEPENDIENTE', productoId: 1001, proveedorId: 1, cantidad: 5, valorTotal: 5950, estado: 'EMITIDA' });
+      expect(reqs.lista().map((r) => [r.id, r.etapa])).toEqual(antes);
+      expect(txt('[data-testid="oc-solicitud"]')).toBe('Sin solicitud');
+      expect(txt('[data-testid="oc-numero"]')).toBe(`OC ${oc.numero}`);
+      expect(txt('[data-testid="oc-envio-estado"]')).toBe('Enviada');
+      expect(txt('[data-testid="mensaje-oc"]')).toBe(`Orden de compra ${oc.numero} emitida y enviada al proveedor.`);
+    });
+
+    it('sin datos no emite y marca en rojo; la duplicidad también bloquea la OC independiente', async () => {
+      await abrirDesdeMenu();
+      const n = svc.ordenes().length;
+      await f.componentInstance.emitir();
+      await render();
+      expect(q('[data-testid="error-oc"]')).not.toBeNull();
+      expect(q('[data-testid="sel-producto"]')!.classList.contains('oc-mal')).toBe(true);
+      elegir('[data-testid="sel-producto"]', '1003');
+      elegir('[data-testid="sel-proveedor"]', '1');
+      escribir('[data-testid="in-cantidad"]', '10');
+      escribir('[data-testid="in-unitario"]', '216000');
+      await f.componentInstance.emitir();
+      await render();
+      expect(txt('[data-testid="dup-texto"]')).toBe('Hay otra orden abierta para Catéter venoso central 7 Fr. No se puede crear una orden duplicada.');
+      expect(svc.ordenes()).toHaveLength(n);
+    });
+
+    it('elegir una Solicitud sigue el flujo del requerimiento (borrador heredado)', async () => {
+      await abrirDesdeMenu();
+      elegir('[data-testid="sel-solicitud"]', id);
+      await render();
+      expect((q('[data-testid="sel-solicitud"]') as HTMLSelectElement).value).toBe(id);
+      expect(txt('[data-testid="oc-proveedor"]')).toBe('Insumos Médicos Andinos S.A.S.');
+      expect(txt('[data-testid="oc-total"]')).toBe('$ 2.570.400');
+      expect(svc.ordenDe(id)?.estado).toBe('BORRADOR');
+    });
+  });
 });

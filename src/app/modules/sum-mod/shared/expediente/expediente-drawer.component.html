@@ -1,146 +1,130 @@
 @if (id()) {
   <div class="velo" (click)="cerrar()"></div>
-  <aside class="drawer" role="dialog" aria-label="Expediente" data-testid="expediente-drawer">
+  <aside class="drawer" role="dialog" aria-label="Detalle de solicitud" data-testid="expediente-drawer">
     <header class="top">
-      <h3 class="titulo">Solicitud Nro. {{ req()?.numero }}
-        @if (req(); as r) { <span class="chip" data-testid="exp-estado" [attr.data-estado]="r.etapa" [title]="r.etapa">{{ r | estadoFlujo }}</span> }
-      </h3>
-      <button type="button" class="cerrar" data-testid="cerrar-expediente" (click)="cerrar()">Cerrar</button>
+      <div>
+        <div class="miga">Requerimientos / Solicitud</div>
+        <div class="titulo">
+          <h3>Solicitud Nro. {{ req()?.numero }}</h3>
+          @if (req(); as r) {
+            <span class="chip" data-testid="exp-estado" [attr.data-estado]="r.etapa" [title]="r.etapa"
+              [style.background]="chip().fondo" [style.color]="chip().texto">{{ r | estadoFlujo }}</span>
+            <span class="tiempo" data-testid="exp-tiempo">{{ tiempoEtapa() }} en esta etapa</span>
+          }
+        </div>
+      </div>
+      <div class="acciones">
+        @if (req() && permitido()) {
+          <button type="button" class="btn primario" data-testid="exp-ver-pdf" (click)="verPdf()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
+            Ver PDF
+          </button>
+        }
+        <button type="button" class="btn" data-testid="cerrar-expediente" (click)="cerrar()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          Cerrar
+        </button>
+      </div>
     </header>
 
-    @if (!req()) {
-      <p class="vacio" data-testid="exp-no-existe">El requerimiento no existe.</p>
-    } @else if (!permitido()) {
-      <p class="vacio" data-testid="exp-sin-acceso">No tienes acceso a este expediente (el servicio solicitante solo ve los de su ubicación).</p>
-    } @else {
-      <section class="enc" data-testid="exp-encabezado">
-        <div class="meta">
-          <span>Servicio: {{ servicio() }}</span>
-          <span>Etapa: {{ carril() }}</span>
-          <span data-testid="exp-actor">
-            Actor pendiente:
-            @if (encabezado()!.actorPendienteNombre) { {{ encabezado()!.actorPendienteNombre }} } @else { — (terminal, solo lectura) }
-          </span>
-          <span data-testid="exp-tiempo">{{ tiempoEtapa() }} en esta etapa</span>
-        </div>
-        <ol class="carriles">
-          @for (c of carriles(); track c.carril) {
-            <li [class]="c.estado">{{ c.carril }}</li>
+    <div class="cuerpo">
+      @if (!req()) {
+        <p class="vacio" data-testid="exp-no-existe">El requerimiento no existe.</p>
+      } @else if (!permitido()) {
+        <p class="vacio" data-testid="exp-sin-acceso">No tienes acceso a este expediente (el servicio solicitante solo ve los de su ubicación).</p>
+      } @else {
+        <section data-testid="exp-etapas">
+          <div class="linea">
+            <span class="riel"></span>
+            <span class="riel avance" [style.width]="'calc((100% - 20%) * ' + progreso() + ')'"></span>
+            <ol class="pasos">
+              @for (p of linea().pasos; track p.nombre) {
+                <li data-testid="exp-etapa" [class.hecho]="p.hecho" [class.actual]="p.actual" [attr.aria-current]="p.actual ? 'step' : null">
+                  <span class="punto">
+                    @if (p.hecho) { <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg> }
+                  </span>
+                  <span class="nombre">{{ p.nombre }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+          @if (guia(); as g) {
+            <div class="guia" data-testid="guia-etapa"><span class="rombo"></span><span><b>{{ g.titulo }}</b> {{ g.texto }}</span></div>
           }
-        </ol>
-        @if (conValidacion()) { <app-validacion-planeacion [req]="req()!" /> } @else { <app-items-solicitud [req]="req()!" /> }
+        </section>
+
+        @if (detalles(); as d) {
+          <section class="recuadro" data-testid="exp-detalles">
+            <span class="leyenda">Detalles Solicitud</span>
+            <div class="rejilla">
+              <div class="dato"><span class="et">Servicio / sede</span><span class="va">{{ d.servicio }}</span></div>
+              <div class="dato"><span class="et">Registrada</span><span class="va">{{ d.registrada | date: 'yyyy-MM-dd' }}</span></div>
+              <div class="dato"><span class="et">Impacto clínico</span><span class="va">{{ d.impacto }}</span></div>
+              <div class="dato"><span class="et">Tipo de producto</span><span class="va">{{ d.tipo }}</span></div>
+              <div class="dato"><span class="et">Prioridad</span><span class="va">{{ d.prioridad }}</span></div>
+              <div class="contactos">
+                <div class="dato"><span class="et">Solicitante</span><span class="va">{{ d.solicitante }}</span><span class="sub">{{ d.solicitanteContacto }}</span></div>
+                <div class="dato"><span class="et">Jefe de Servicio</span><span class="va">{{ d.jefe }}</span><span class="sub">{{ d.jefeContacto }}</span></div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <app-validacion-planeacion [req]="req()!" />
+
         @if (req()!.atencion; as a) {
           <p class="paciente" data-testid="exp-paciente">Paciente (atención {{ a.numero }}): <b>{{ a.nombre }}</b> · CC {{ a.cedula }} · {{ a.diagnosticoPrincipal }}</p>
         }
+
+        <section>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" [class.on]="pestana() === 'firmas'" data-testid="tab-firmas" (click)="pestana.set('firmas')">Firmas</button>
+            <button type="button" role="tab" [class.on]="pestana() === 'bitacora'" data-testid="tab-bitacora" (click)="pestana.set('bitacora')">Bitácora</button>
+          </div>
+          @if (pestana() === 'firmas') {
+            <div data-testid="exp-firmas">
+              @for (f of firmas(); track f.nivel) {
+                <div class="firma" data-testid="exp-firma">
+                  <span class="marca" [class.ok]="f.decision === 'APROBADO'" [class.mal]="f.decision && f.decision !== 'APROBADO'">
+                    @if (f.decision === 'APROBADO') { <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#166534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg> }
+                  </span>
+                  <b class="nivel">{{ f.titulo }}</b>
+                  @if (f.decision) {
+                    <span class="gris">{{ f.usuario }}@if (f.decision !== 'APROBADO') { · {{ f.decision === 'DEVUELTO' ? 'Devolvió' : 'Rechazó' }}{{ f.observacion ? ': ' + f.observacion : '' }} }</span>
+                    <span class="fecha gris">{{ f.fecha | date: 'yyyy-MM-dd HH:mm' }}</span>
+                  } @else {
+                    <span class="gris">Pendiente</span>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <div data-testid="exp-bitacora">
+              @for (b of bitacora(); track b.id) {
+                <div class="evento" data-testid="exp-evento"><span class="fecha-ev">{{ b.fecha | date: 'yyyy-MM-dd HH:mm' }}</span><span>{{ b.frase }} <i>· {{ b.usuario }}</i></span></div>
+              } @empty { <p class="vacio">Sin eventos registrados.</p> }
+            </div>
+          }
+        </section>
+
         @if (puedeCancelar()) {
           <details class="cancelar" data-testid="exp-cancelar">
             <summary>Cancelar solicitud</summary>
             <div class="cancelar-cuerpo">
               <input data-testid="exp-motivo-cancelar" placeholder="Motivo de la cancelación" [value]="motivoCancelacion()" (input)="motivoCancelacion.set($any($event.target).value)" />
-              <button type="button" class="sec" data-testid="exp-btn-cancelar" (click)="cancelarSolicitud()">Confirmar cancelación</button>
+              <button type="button" class="btn" data-testid="exp-btn-cancelar" (click)="cancelarSolicitud()">Confirmar cancelación</button>
             </div>
           </details>
         }
-      </section>
-
-      <nav class="tabs">
-        <button type="button" [class.on]="pestana() === 'timeline'" (click)="setPestana('timeline')">Línea de tiempo</button>
-        <button type="button" [class.on]="pestana() === 'documentos'" data-testid="tab-documentos" (click)="setPestana('documentos')">Documentos ({{ documentos().length }})</button>
-        <button type="button" [class.on]="pestana() === 'relacionados'" (click)="setPestana('relacionados')">Documentos relacionados</button>
-      </nav>
-
-      @if (error(); as e) { <div class="error" data-testid="exp-error">{{ e }}</div> }
-      @if (cargando()) { <p class="vacio" data-testid="exp-cargando">Cargando…</p> }
-
-      @switch (pestana()) {
-        @case ('timeline') {
-          <h4>Firmas</h4>
-          @if (firmas().length) {
-            <ul class="lista" data-testid="exp-firmas">
-              @for (f of firmas(); track f.id) {
-                <li>{{ f.evento }} — {{ f.usuario }} — {{ f.fecha | date: 'yyyy-MM-dd HH:mm' }}{{ f.detalle?.['motivo'] ? ' — ' + f.detalle?.['motivo'] : '' }}</li>
-              }
-            </ul>
-          } @else { <p class="vacio">Sin firmas registradas.</p> }
-          <h4>Eventos</h4>
-          <table data-testid="exp-eventos">
-            <thead><tr><th>Fecha</th><th>Actor</th><th>Evento</th><th>Estado</th><th>Observación</th></tr></thead>
-            <tbody>
-              @for (e of eventos(); track e.id) {
-                <tr>
-                  <td>{{ e.fecha | date: 'yyyy-MM-dd HH:mm' }}</td><td>{{ e.usuario }}</td><td>{{ e.evento }}{{ e.transicionId ? ' (' + e.transicionId + ')' : '' }}</td>
-                  <td>{{ e.estadoAnterior ?? '∅' }} → {{ e.estadoNuevo }}</td><td>{{ e.detalle?.['motivo'] ?? '' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        }
-        @case ('documentos') {
-          @if (documentos().length) {
-            <table data-testid="exp-documentos">
-              <thead><tr><th>Documento</th><th>Tipo</th><th>Versión vigente</th><th>Autor</th><th>Fecha</th><th>Origen</th><th></th></tr></thead>
-              <tbody>
-                @for (x of documentos(); track x.doc.id) {
-                  <tr>
-                    <td>{{ x.doc.titulo }}</td><td>{{ x.doc.tipo }}</td><td>v{{ x.vigente.version }}</td>
-                    <td>{{ x.vigente.autor }}</td><td>{{ x.vigente.fecha | date: 'yyyy-MM-dd HH:mm' }}</td><td>{{ x.doc.origen }}</td>
-                    <td class="acc">
-                      <button type="button" data-testid="btn-ver" (click)="ver(x.vigente, x.doc.titulo)">Ver</button>
-                      <button type="button" (click)="descargar(x.vigente)">Descargar</button>
-                      <button type="button" data-testid="btn-historial" (click)="toggleHistorial(x.doc.id)">Historial ({{ x.versiones }})</button>
-                      @if (puedeCargar()) {
-                        <label class="up">Nueva versión
-                          <input type="file" accept="application/pdf,.pdf" (change)="cargarVersion(x.doc, $event)" />
-                        </label>
-                      }
-                    </td>
-                  </tr>
-                  @if (historialDe() === x.doc.id) {
-                    @for (v of historial(); track v.version) {
-                      <tr class="hist" data-testid="fila-version">
-                        <td colspan="7">
-                          v{{ v.version }} — {{ v.nombreArchivo }} — {{ v.tamano }} B — {{ v.autor }} — {{ v.fecha | date: 'yyyy-MM-dd HH:mm' }}
-                          — sha256 {{ v.hashSha256.slice(0, 12) }}…
-                          <button type="button" (click)="ver(v, x.doc.titulo)">Ver</button>
-                        </td>
-                      </tr>
-                    }
-                  }
-                }
-              </tbody>
-            </table>
-          } @else {
-            <p class="vacio" data-testid="exp-vacio">Aún no hay documentos.</p>
-          }
-
-          @if (puedeCargar()) {
-            <div class="cargar" data-testid="exp-cargar">
-              <input type="text" placeholder="Título del documento" [value]="tituloNuevo()" (input)="onTitulo($event)" />
-              <input type="file" accept="application/pdf,.pdf" (change)="cargarDocumento($event)" />
-              <span class="limite">Solo PDF, máximo 10 MB por archivo.</span>
-            </div>
-          } @else if (esTerminal()) {
-            <p class="vacio">Expediente cerrado: solo lectura.</p>
-          }
-
-          @if (visor(); as v) {
-            <div class="visor" data-testid="exp-visor">
-              <div class="visor-top"><strong>{{ v.titulo }}</strong><button type="button" (click)="cerrarVisor()">Cerrar visor</button></div>
-              <iframe [src]="v.url" title="Visor PDF"></iframe>
-            </div>
-          }
-        }
-        @case ('relacionados') {
-          @if (relacionados().length) {
-            <ul class="lista">
-              @for (x of relacionados(); track x.doc.id) { <li>{{ x.doc.tipo }} — {{ x.doc.titulo }}</li> }
-            </ul>
-          } @else {
-            <p class="vacio" data-testid="exp-relacionados-vacio">Aún no hay RFQ, cotizaciones, órdenes de compra ni recepciones para este requerimiento.</p>
-          }
-        }
+        @if (error(); as e) { <div class="error" data-testid="exp-error">{{ e }}</div> }
       }
-      <app-guia-etapa [req]="req()!" />
+    </div>
+
+    @if (visor(); as v) {
+      <div class="visor" data-testid="exp-visor">
+        <div class="visor-top"><strong>{{ v.titulo }}</strong><button type="button" class="btn" (click)="cerrarVisor()">Cerrar visor</button></div>
+        <iframe [src]="v.url" title="Visor PDF"></iframe>
+      </div>
     }
   </aside>
 }

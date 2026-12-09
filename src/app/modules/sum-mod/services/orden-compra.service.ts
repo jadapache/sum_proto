@@ -3,7 +3,7 @@ import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-
 import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS, SedeId } from '../models/enums';
 import {
-  DatosHomologoOC, DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA
+  DatosHomologoOC, DatosOcIndependiente, DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA
 } from '../models/orden-compra.model';
 import { Requerimiento } from '../models/requerimiento.model';
 import { CatalogacionService } from './catalogacion.service';
@@ -41,6 +41,20 @@ export class OrdenCompraService {
   ordenDe(requerimientoId: string): OrdenCompra | undefined { return this._ordenes().find((o) => o.requerimientoId === requerimientoId); }
   porId(id: string): OrdenCompra | undefined { return this._ordenes().find((o) => o.id === id); }
   pendientes(): Requerimiento[] { return this.reqs.activas().filter((r) => r.etapa === 'EN_ORDEN_COMPRA'); }
+  /**
+   * Requerimientos que se pueden elegir al abrir Orden de compra desde el menú (WI-043): los que ya están en orden de compra y
+   * los adjudicados con código activo (los que muestran «Generar OC»).
+   */
+  pendientesDeOc(): Requerimiento[] {
+    return this.reqs.activas().filter((r) => r.etapa === 'EN_ORDEN_COMPRA'
+      || (r.etapa === 'ADJUDICADO' && !!this.comparativo.seleccionDe(r.id) && !!this.productoDe(r) && this.sedesActivas(this.productoDe(r)!.id) > 0));
+  }
+  /** Productos con código activo para la OC sin requerimiento: los del catálogo vigente y los creados activos en alguna sede. */
+  productosActivos(): { id: number; codigo: string; nombre: string }[] {
+    const vigentes = PRODUCTOS.filter((p) => p.activo).map((p) => ({ id: p.id, codigo: p.codigo, nombre: p.nombre }));
+    const creados = this.catalogacion.productos().filter((p) => this.sedesActivas(p.id) > 0).map((p) => ({ id: p.id, codigo: this.codigoProducto(p.id), nombre: p.nombre }));
+    return [...vigentes, ...creados];
+  }
 
   /** Código visible del producto: el del catálogo vigente o, si lo creó Tablas Básicas, su número entero. */
   codigoProducto(productoId: number): string { return PRODUCTOS.find((p) => p.id === productoId)?.codigo ?? String(productoId); }
@@ -170,6 +184,39 @@ export class OrdenCompraService {
     };
     this.guardar(this._ordenes().map((o) => (o.id === oc.id ? emitida : o)));
     return emitida;
+  }
+
+  /**
+   * WI-043: emite una OC sin requerimiento (abierta desde el menú, «Sin solicitud»). Mismas reglas que la del flujo: código
+   * activo en la sede (RULE-016), entrega y pago obligatorios (RULE-020) y duplicidad bloqueante por producto (RULE-019).
+   * No cambia el estado de ningún requerimiento. El catálogo vigente no registra proveedores por código, así que el proveedor
+   * se acepta como en la OC por homólogo; un código creado por Tablas Básicas exige que el proveedor esté asociado.
+   */
+  emitirIndependiente(datos: DatosOcIndependiente, params: ParametrosOC): OrdenCompra {
+    this.exigirCompras();
+    const faltan: string[] = [];
+    const prod = this.productosActivos().find((p) => p.id === datos.productoId);
+    if (!prod) faltan.push('productoId');
+    if (!datos.proveedorId || !this.cot.proveedor(datos.proveedorId)) faltan.push('proveedorId');
+    if (!(datos.cantidad != null && datos.cantidad > 0 && Number.isInteger(datos.cantidad))) faltan.push('cantidad');
+    if (!(datos.valorUnitario != null && datos.valorUnitario > 0)) faltan.push('valorUnitario');
+    if (!params.sedeEntregaId) faltan.push('sedeEntregaId');
+    if (!params.direccionEntrega?.trim()) faltan.push('direccionEntrega');
+    if (!params.modalidadPago?.trim()) faltan.push('modalidadPago');
+    if (faltan.length) throw new ServicioError('VALIDACION', 'Completa los datos de la orden de compra.', faltan);
+    this.exigirCodigoActivoYAsociado(prod!.id, params.sedeEntregaId, datos.proveedorId!, true);
+    const dup = this.buscarDuplicada(prod!.id);
+    if (dup) throw new ServicioError('OC_DUPLICADA', `Ya existe la OC ${dup.ocNumero} abierta para este producto (saldo ${dup.saldo}).`, undefined, dup);
+    const cantidad = datos.cantidad!, valorUnitario = datos.valorUnitario!;
+    const oc: OrdenCompra = {
+      id: crypto.randomUUID(), numero: this.siguienteNumero(), requerimientoId: null, requerimientoNumero: null,
+      productoId: prod!.id, insumo: prod!.nombre, cantidad, cantidadRecibida: 0, proveedorId: datos.proveedorId!,
+      valorUnitario, ivaPct: datos.ivaPct, valorTotal: Math.round(valorUnitario * cantidad * (1 + datos.ivaPct / 100)), origen: 'INDEPENDIENTE',
+      estado: 'EMITIDA', sedeEntregaId: params.sedeEntregaId, direccionEntrega: params.direccionEntrega.trim(), modalidadPago: params.modalidadPago.trim(),
+      usuario: this.usuarios.actual().usuario, fecha: new Date().toISOString()
+    };
+    this.guardar([...this._ordenes(), oc]);
+    return oc;
   }
 
   /** WI-008: acumulado recibido de la OC; con saldo 0 deja de contar como abierta para la duplicidad (RULE-019). */

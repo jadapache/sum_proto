@@ -38,6 +38,8 @@ describe('orden de la grilla (WI-031)', () => {
     expect(flechaOrden({ clave: 'a', dir: 'asc' }, 'a')).toBe('↑');
     expect(flechaOrden({ clave: 'a', dir: 'desc' }, 'a')).toBe('↓');
     expect(flechaOrden({ clave: 'a', dir: 'desc' }, 'b')).toBe('↕');
+    expect(flechaOrden(null, 'prioridad', 'prioridad')).toBe('↑'); // D-02: columna del orden por defecto
+    expect(flechaOrden({ clave: 'a', dir: 'asc' }, 'prioridad', 'prioridad')).toBe('↕');
   });
   it('ordena números y textos; el empate usa el orden por defecto', () => {
     const f = [{ id: 'x', n: 10 }, { id: 'y', n: 2 }, { id: 'z', n: 10 }];

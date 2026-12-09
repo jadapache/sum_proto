@@ -1,42 +1,70 @@
-/* Por encima de la barra superior del shell (z-index 1100) para que "Cerrar" sea visible y clicable. */
-.velo { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.25); z-index: 1200; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(60vw, 920px); min-width: 320px; background: #fff; z-index: 1201;
-  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.18); overflow-y: auto; padding: 16px 20px; font-size: 12px; box-sizing: border-box; }
-.titulo { display: flex; align-items: center; gap: 10px; margin: 0; }
-.top { display: flex; justify-content: space-between; align-items: center; }
-h3 { margin: 0; font-size: 17px; }
-h4 { margin: 12px 0 6px; font-size: 12px; }
-button { border: 1px solid #dee1e4; background: #fff; border-radius: 12px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-.cerrar { font-weight: 600; }
-.enc { margin: 12px 0; padding: 12px; background: #f8fafc; border: 1px solid #dee1e4; border-radius: 8px; }
-.linea { display: flex; gap: 10px; align-items: center; }
-.meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0; color: #5e5e5e; }
-.chip { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #d7e5f2; color: #094e95; }
-.chip[data-estado='CERRADO'], .chip[data-estado='ATENDIDO'], .chip[data-estado='APROBADO'] { background: #dcfce7; color: #166534; }
-.chip[data-estado='RECHAZADO'], .chip[data-estado='CANCELADO'], .chip[data-estado='ERROR_ENVIO'] { background: #fee2e2; color: #991b1b; }
-.chip[data-estado^='PENDIENTE'] { background: #fef3c7; color: #92400e; }
-.carriles { display: flex; list-style: none; padding: 0; margin: 8px 0 0; gap: 4px; }
-.carriles li { flex: 1; text-align: center; padding: 4px; border-radius: 4px; background: #dee1e4; color: #5e5e5e; font-size: 11px; }
-.carriles li.hecho { background: #bbf7d0; color: #166534; }
-.carriles li.actual { background: #226cb6; color: #fff; font-weight: 600; }
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid #dee1e4; margin-bottom: 8px; }
-.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 12px; }
-.tabs button.on { border-bottom-color: #226cb6; color: #226cb6; font-weight: 600; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #dee1e4; vertical-align: top; }
-.acc { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-.hist td { background: #f8fafc; color: #5e5e5e; }
-.up { font-size: 11px; display: flex; flex-direction: column; }
-.lista { margin: 0; padding-left: 18px; }
+/* Panel lateral «Detalle de solicitud» (tablero Detalle). */
+.velo { position: fixed; inset: 0; background: rgba(13, 21, 32, .4); z-index: 1400; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 1040px; max-width: 100%; background: #fff; box-shadow: -20px 0 40px rgba(13, 21, 32, .18);
+  display: flex; flex-direction: column; z-index: 1401; color: #24354e; font-size: 13px; }
+
+.top { display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 24px; border-bottom: 1px solid #dee1e4; }
+.miga { font-size: 12px; color: #5e5e5e; }
+.titulo { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; }
+.titulo h3 { margin: 0; font-size: 20px; font-weight: 600; color: #0d1520; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.tiempo { font-size: 12px; color: #5e5e5e; }
+.acciones { display: flex; gap: 10px; align-items: flex-start; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 37px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; background: #fff; color: #24354e; border: 1px solid #dee1e4; }
+.btn.primario { background: #226cb6; color: #fff; border-color: #226cb6; }
+
+.cuerpo { padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; overflow: auto; flex: 1; }
 .vacio { color: #5e5e5e; }
-.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 12px; margin-bottom: 8px; }
-.cargar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #dee1e4; }
-.cargar input[type='text'] { border: 1px solid #dee1e4; border-radius: 12px; padding: 5px 8px; }
-.limite { color: #5e5e5e; font-size: 12px; }
-.visor { margin-top: 12px; border: 1px solid #dee1e4; border-radius: 8px; }
-.visor-top { display: flex; justify-content: space-between; padding: 6px 10px; background: #f8fafc; }
-iframe { width: 100%; height: 420px; border: 0; }
-.cancelar { margin-top: 8px; font-size: 12px; color: #475569; }
-.cancelar summary { cursor: pointer; width: fit-content; font-weight: 600; }
-.cancelar-cuerpo { display: flex; gap: 8px; margin-top: 6px; align-items: center; }
-.cancelar-cuerpo input { flex: 1; border: 1px solid #dee1e4; border-radius: 12px; padding: 6px 10px; font-size: 12px; }
+
+/* Línea de 5 etapas */
+.linea { position: relative; }
+.riel { position: absolute; top: 11px; left: 10%; right: 10%; height: 6px; background: #b5bac1; }
+.riel.avance { right: auto; background: #226cb6; }
+.pasos { display: flex; list-style: none; margin: 0; padding: 0; }
+.pasos li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; text-align: center; position: relative; z-index: 1; }
+.punto { width: 28px; height: 28px; border-radius: 14px; box-sizing: border-box; background: #fff; border: 3px solid #b5bac1; display: flex; align-items: center; justify-content: center; }
+.pasos li.hecho .punto { background: #226cb6; border: 0; }
+.nombre { font-size: 13px; color: #8a94a3; line-height: 1.25; }
+.pasos li.hecho .nombre { color: #24354e; }
+.pasos li.actual .nombre { font-weight: 700; color: #0d1520; }
+.guia { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 12px; border-radius: 12px; background: #f4f5f7; font-size: 12.5px; color: #24354e; }
+.guia b { font-weight: 600; }
+.rombo { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid #b5bac1; background: #fff; flex: none; box-sizing: border-box; }
+
+/* Detalles Solicitud */
+.recuadro { position: relative; border: 1px solid #dee1e4; border-radius: 20px; padding: 22px 20px 18px; margin-top: 6px; }
+.leyenda { position: absolute; top: -9px; left: 16px; padding: 0 8px; background: #fff; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #5e5e5e; }
+.rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, minmax(0, 1.5fr)); gap: 14px 20px; }
+.contactos { grid-column: 4 / span 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-left: 20px; border-left: 1px solid #dee1e4; }
+.dato { display: flex; flex-direction: column; gap: 2px; }
+.et { font-size: 11px; color: #5e5e5e; }
+.va { font-size: 12.5px; font-weight: 500; }
+.sub { font-size: 12px; color: #5e5e5e; }
+
+.paciente { margin: 0; font-size: 12.5px; }
+
+/* Firmas / Bitácora */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #dee1e4; margin-bottom: 4px; }
+.tabs button { padding: 8px 18px; font: inherit; font-size: 13px; font-weight: 500; color: #5e5e5e; cursor: pointer; background: none; border: 0;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: #226cb6; font-weight: 600; border-bottom-color: #226cb6; }
+.firma { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #dee1e4; font-size: 12.5px; }
+.marca { width: 20px; height: 20px; border-radius: 10px; background: #e3e8ee; display: flex; align-items: center; justify-content: center; flex: none; }
+.marca.ok { background: #d4edda; } .marca.mal { background: #f8d7da; }
+.nivel { font-weight: 600; width: 200px; }
+.gris { color: #5e5e5e; }
+.fecha { margin-left: auto; }
+.evento { display: flex; gap: 10px; font-size: 12px; padding: 5px 0; }
+.fecha-ev { color: #5e5e5e; width: 112px; flex: none; }
+.evento i { color: #5e5e5e; font-style: normal; }
+
+.cancelar summary { cursor: pointer; color: #b91c1c; font-size: 12.5px; }
+.cancelar-cuerpo { display: flex; gap: 8px; margin-top: 8px; }
+.cancelar-cuerpo input { flex: 1; height: 35px; padding: 0 10px; border: 1px solid #dee1e4; border-radius: 10px; font: inherit; }
+.error { color: #b91c1c; font-size: 12.5px; }
+
+.visor { position: absolute; inset: 90px 24px 24px; background: #fff; border: 1px solid #dee1e4; border-radius: 14px; box-shadow: 0 16px 40px rgba(13, 21, 32, .25);
+  display: flex; flex-direction: column; z-index: 5; overflow: hidden; }
+.visor-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #dee1e4; }
+.visor iframe { flex: 1; border: 0; }

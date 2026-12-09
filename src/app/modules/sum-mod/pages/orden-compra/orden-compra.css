@@ -23,3 +23,7 @@
 .oc-pie { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 4px 2px; }
 .oc-emitir { display: inline-flex; align-items: center; gap: 6px; }
 .oc-error { margin: 0; color: #c0392b; font-size: 12.5px; }
+/* WI-043: OC sin requerimiento (abierta desde el menú). */
+.oc-sel { min-height: 38px; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font: inherit; font-size: 13px; color: #24354e; max-width: 100%; }
+.oc-num { width: 110px; min-height: 34px; box-sizing: border-box; padding: 0 10px; border: 1px solid #dee1e4; border-radius: 10px; font: inherit; font-size: 12.5px; text-align: right; }
+.oc-mal { border-color: #dc2626 !important; }

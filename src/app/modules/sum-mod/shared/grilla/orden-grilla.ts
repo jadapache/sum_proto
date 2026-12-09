@@ -8,9 +8,10 @@ export function siguienteOrden(actual: OrdenGrilla, clave: string): OrdenGrilla 
   return actual.dir === 'asc' ? { clave, dir: 'desc' } : null;
 }
 
-/** Flecha del encabezado: ↑ ascendente, ↓ descendente, ↕ sin orden en esa columna. */
-export function flechaOrden(orden: OrdenGrilla, clave: string): '↑' | '↓' | '↕' {
-  if (!orden || orden.clave !== clave) return '↕';
+/** Flecha del encabezado: ↑ ascendente (o columna del orden por defecto), ↓ descendente, ↕ sin orden en esa columna. */
+export function flechaOrden(orden: OrdenGrilla, clave: string, porDefecto: string | null = null): '↑' | '↓' | '↕' {
+  if (!orden) return clave === porDefecto ? '↑' : '↕';
+  if (orden.clave !== clave) return '↕';
   return orden.dir === 'asc' ? '↑' : '↓';
 }
 

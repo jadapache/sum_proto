@@ -127,6 +127,61 @@ describe('Cotizaciones: lista y espacio por requerimiento (WI-038)', () => {
     expect(() => cot.agregarProveedores(id, [1])).toThrowError(/Compras/);
   });
 
+  it('D-14: la lista tiene el botón «Actualizar»', () => {
+    montar();
+    expect(q('[data-testid="btn-actualizar"]')!.textContent).toContain('Actualizar');
+    click('[data-testid="btn-actualizar"]');
+    expect(qa('[data-testid="gr-fila"]')).toHaveLength(1);
+  });
+
+  it('D-15: un vencimiento ya pasado se muestra en rojo; uno vigente no', async () => {
+    await cot.enviarRfq(id, [1]);
+    montar();
+    const celdaVence = () => qa('[data-testid="gr-fila"]')[0].querySelectorAll('td')[4] as HTMLElement;
+    expect(celdaVence().classList.contains('gr-vencida')).toBe(false);
+    ctx.reloj.set(Date.now() + 6 * 86_400_000); f.detectChanges();
+    expect(celdaVence().classList.contains('gr-vencida')).toBe(true);
+    expect(getComputedStyle(celdaVence()).color).toBe('rgb(185, 28, 28)');
+  });
+
+  describe('WI-043: registro de ofertas desde Seguimiento y comparativo siempre visible', () => {
+    const datosOferta = (proveedorId: number, valorUnitario: number) => ({
+      proveedorId, valorUnitario, ivaPct: 19, descuentoPct: 0, formaPago: '30 días', tiempoEntregaDias: 5, garantia: '12 meses', validezDias: 30, soporte: 'cot.pdf'
+    });
+    beforeEach(async () => {
+      await cot.enviarRfq(id, [1, 2]);
+      ctx.cotizacionAbiertaId.set(id);
+    });
+
+    it('D-16: sin selector «Requerimiento en cotización» ni «Ofertas recibidas»; «Registrar oferta» en la fila abre el modal', async () => {
+      montar();
+      expect(f.nativeElement.textContent).not.toContain('Requerimiento en cotización');
+      expect(f.nativeElement.textContent).not.toContain('Ofertas recibidas');
+      click('[data-testid="registrar-oferta"]');
+      expect((q('[data-testid="ro-proveedor"]') as HTMLInputElement).value).toBe(cot.proveedor(1)!.nombre);
+      click('[data-testid="ro-registrar"]'); await esperar();
+      expect(q('[data-testid="ro-error"]')!.textContent).toContain('Completa los campos marcados en rojo.');
+      const escribir = (s: string, v: string) => { const i = q(s) as HTMLInputElement; i.value = v; i.dispatchEvent(new Event('input')); };
+      escribir('[data-testid="ro-valor"]', '100'); escribir('[data-testid="ro-pago"]', 'Crédito 30 días'); escribir('[data-testid="ro-entrega"]', '5');
+      escribir('[data-testid="ro-validez"]', '30'); escribir('[data-testid="ro-garantia"]', '12 meses');
+      click('[data-testid="ro-registrar"]'); await esperar();
+      expect(q('[data-testid="registrar-oferta-modal"]')).toBeNull();
+      expect(cot.ofertasDe(id).map((o) => o.proveedorId)).toEqual([1]);
+      expect(qa('[data-testid="cr-estado"]')[0].textContent).toContain('Respondió');
+      expect(qa('[data-testid="registrar-oferta"]')).toHaveLength(1); // solo el que sigue pendiente
+    });
+
+    it('D-17: el cuadro comparativo se ve con los confirmados sin cerrar ofertas, y adjudicar cierra la recepción', async () => {
+      await cot.registrarOferta(id, datosOferta(1, 100));
+      montar();
+      expect(f.nativeElement.textContent).not.toContain('El cuadro comparativo se habilita al cerrar la recepción de ofertas.');
+      expect(q('[data-testid="cuadro-comparativo"] h3')!.textContent).toContain('1 proveedor confirmado');
+      expect(qa('[data-testid="cc-fila"]')).toHaveLength(1);
+      click('[data-testid="cc-adjudicar"]'); await esperar();
+      expect(reqs.obtener(id).estado).toBe('COTIZADO');
+    });
+  });
+
   describe('cuadro comparativo y adjudicación (WI-038, parte 2)', () => {
     const oferta = (proveedorId: number, valorUnitario: number, soporte: string | null = 'cot.pdf') => ({
       proveedorId, valorUnitario, ivaPct: 19, descuentoPct: 0, formaPago: '30 días', tiempoEntregaDias: 5, garantia: '12 meses', validezDias: 30, soporte

@@ -6,8 +6,8 @@
 .content-body { padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
 .lista-ancha { min-width: 0; }
 /* Panel lateral del detalle: mismo patrón del Expediente; por debajo del modal de confirmación. */
-.velo { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.25); z-index: 1200; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(60vw, 920px); min-width: 320px; background: #fff; z-index: 1201;
+.velo { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.25); z-index: 1400; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(60vw, 920px); min-width: 320px; background: #fff; z-index: 1401;
   box-shadow: -4px 0 16px rgba(0, 0, 0, 0.18); overflow-y: auto; padding: 16px 20px; box-sizing: border-box; }
 .drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .drawer-top .card-title { margin: 0; font-size: 17px; }
@@ -35,7 +35,7 @@ button.sec, .btn-sec { background: #fff; border: 1px solid #dee1e4; color: #2435
 .msg.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
 .msg.aviso { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
 .vacio { color: #5e5e5e; font-size: 12px; margin: 0; }
-.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); display: flex; align-items: center; justify-content: center; z-index: 1300; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); display: flex; align-items: center; justify-content: center; z-index: 1500; }
 .modal { background: #fff; border-radius: 10px; padding: 20px; width: min(440px, 92vw); display: flex; flex-direction: column; gap: 10px; }
 .modal h3 { margin: 0; font-size: 16px; }
 .modal p { margin: 0; font-size: 12px; }

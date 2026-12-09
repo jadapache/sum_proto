@@ -149,6 +149,14 @@ describe('Requerimientos › Consultar (WI-032)', () => {
     const f = montar();
     const numeros = qa(f, '[data-testid="gr-abrir"]').map((e) => e.textContent!.trim());
     expect(numeros).toEqual([reqs.obtener(ids.aprobado).numero, reqs.obtener(ids.pendiente).numero, reqs.obtener(ids.otraUbicacion).numero]);
+    expect(q(f, '[data-testid="gr-ord-prioridad"]')!.textContent).toContain('↑'); // D-02
+  });
+
+  it('D-03: el filtro Estado lista solo los 9 estados (sin «Cancelada»)', () => {
+    const f = montar();
+    const opciones = qa(f, '[data-testid="f-estado"] option').map((o) => o.textContent!.trim());
+    expect(opciones.length).toBe(10); // «Todos» + 9 estados
+    expect(opciones).not.toContain('Cancelada');
   });
 
   it('Buscar aplica los filtros escritos; Limpiar vuelve al valor por defecto', () => {
@@ -253,6 +261,7 @@ describe('Requerimientos › Consultar (WI-032)', () => {
       expect(q(f, '[data-testid="firma-modal"]')).toBeTruthy();
       expect(q(f, '[data-testid="firma-filas"]')!.textContent).toContain(reqs.obtener(ids.pendiente).numero);
       expect((q(f, '[data-testid="firma-firmante"]') as HTMLInputElement).readOnly).toBe(true);
+      expect((q(f, '[data-testid="firma-firmante"]') as HTMLInputElement).value).toBe('usuario2039 · Especialista');
       expect(abrirPantalla).not.toHaveBeenCalled();
     });
 
@@ -341,6 +350,11 @@ describe('Requerimientos › Consultar (WI-032)', () => {
       expect(q(f, '[data-testid="asignar-filas"]')!.textContent).toContain(reqs.obtener(verificado).numero);
       expect(q(f, '[data-testid="asignar-total"]')!.textContent).toContain('1 requerimiento');
       expect(q(f, '[data-testid="asignar-auxiliar"]')!.closest('label')!.textContent).toContain('en gestión');
+      const opciones = [...f.nativeElement.querySelectorAll('[data-testid="asignar-auxiliar"]')] as HTMLElement[];
+      expect(opciones.map((o) => o.closest('label')!.textContent)).toEqual([
+        expect.stringContaining('Usuario Aux. Compras 1'), expect.stringContaining('Usuario Aux. Compras 2'), expect.stringContaining('Usuario Aux. Compras 3')
+      ]);
+      expect((q(f, '[data-testid="asignar-fecha"]') as HTMLInputElement).value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
 
     it('sin elegir auxiliar no asigna y lo marca', () => {

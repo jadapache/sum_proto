@@ -49,7 +49,7 @@ import { DetalleOcDuplicada } from '../../../models/orden-compra.model';
     </div>
   `,
   styles: [`
-    .od-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .45); z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding-top: 150px; }
+    .od-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .45); z-index: 1500; display: flex; align-items: flex-start; justify-content: center; padding-top: 150px; }
     .od-modal { width: 760px; max-width: calc(100vw - 32px); background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(13, 21, 32, .35); overflow: hidden; }
     .od-cab { display: flex; align-items: center; padding: 20px 26px; background: #fff8e1; border-bottom: 1px solid #f0d98a; }
     .od-cab h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: #14304f; }

@@ -7,19 +7,19 @@ import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { AgregarProveedoresModalComponent, OpcionProveedor } from '../../shared/cotizaciones/agregar-proveedores-modal.component';
 import { CuadroComparativoComponent } from './comparativo/cuadro-comparativo.component';
-import { OfertasTabComponent } from './ofertas/ofertas-tab.component';
+import { RegistrarOfertaModalComponent } from './ofertas/registrar-oferta-modal.component';
 
 const fecha = (iso: string) => iso.slice(0, 10);
 
 /**
  * Espacio de un requerimiento en Cotizaciones (WI-038, tablero Cotizacion): seguimiento de las solicitudes de cotización
- * por proveedor, con «Agregar proveedor» y «Enviar RFQ». Registro de ofertas y comparativo siguen como estaban hasta la
- * segunda parte del WI-038.
+ * por proveedor, con «Agregar proveedor» y «Enviar RFQ», y el cuadro comparativo con los proveedores que respondieron.
+ * WI-043 (D-16): la oferta de un proveedor invitado se registra con la acción «Registrar oferta» de su fila (modal).
  */
 @Component({
   selector: 'app-cotizacion-requerimiento',
   standalone: true,
-  imports: [AgregarProveedoresModalComponent, OfertasTabComponent, CuadroComparativoComponent],
+  imports: [AgregarProveedoresModalComponent, RegistrarOfertaModalComponent, CuadroComparativoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cr-cab">
@@ -48,7 +48,12 @@ const fecha = (iso: string) => iso.slice(0, 10);
               <td>
                 @if (puedeActuar()) {
                   @if (f.estado === 'POR_ENVIAR') { <button type="button" class="cr-link" data-testid="quitar-proveedor" (click)="quitar(f.proveedor.id)">Quitar</button> }
-                  @else if (f.estado !== 'RESPONDIO') { <button type="button" class="cr-link" data-testid="recordatorio" (click)="recordar(f.proveedor.id)">Enviar recordatorio</button> }
+                  @else if (f.estado !== 'RESPONDIO') {
+                    <span class="cr-acciones">
+                      <button type="button" class="cr-link" data-testid="recordatorio" (click)="recordar(f.proveedor.id)">Enviar recordatorio</button>
+                      @if (recibeOfertas()) { <button type="button" class="cr-link" data-testid="registrar-oferta" (click)="ofertaDe.set(f.proveedor)">Registrar oferta</button> }
+                    </span>
+                  }
                 }
               </td>
             </tr>
@@ -57,8 +62,11 @@ const fecha = (iso: string) => iso.slice(0, 10);
       </table>
     </section>
 
-    <app-ofertas-tab />
     <app-cuadro-comparativo />
+    @if (ofertaDe(); as p) {
+      <app-registrar-oferta-modal [requerimientoId]="req()!.id" [proveedorId]="p.id" [proveedor]="p.nombre"
+        (registrada)="ofertaRegistrada(p.nombre)" (cancelar)="ofertaDe.set(null)" />
+    }
 
     @if (modal()) {
       <app-agregar-proveedores-modal [proveedores]="opciones()" [yaAgregados]="yaAgregados()" (confirmar)="agregar($event)" (cancelar)="modal.set(false)" />
@@ -78,6 +86,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
     .cr-tabla { width: 100%; border-collapse: collapse; font-size: 12px; } .cr-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; }
     .cr-tabla td { padding: 8px; border-bottom: 1px solid #eceef0; } .cr-vacio { color: #6b7480; text-align: center; }
     .cr-link { border: 0; background: none; color: #226cb6; font: inherit; cursor: pointer; padding: 0; }
+    .cr-acciones { display: inline-flex; gap: 14px; }
     .cr-est--RESPONDIO { color: #166534; font-weight: 600; } .cr-est--VENCIDA { color: #b91c1c; font-weight: 600; } .cr-est--SIN_RESPUESTA { color: #92400e; } .cr-est--POR_ENVIAR { color: #6b7480; }
   `
 })
@@ -88,6 +97,8 @@ export class CotizacionRequerimientoComponent {
   private readonly ctx = inject(RequerimientoContextService);
 
   readonly modal = signal(false);
+  /** Proveedor cuya oferta se está registrando (modal «Registrar oferta»). */
+  readonly ofertaDe = signal<{ id: number; nombre: string } | null>(null);
   readonly mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
 
   readonly req = computed(() => {
@@ -122,7 +133,15 @@ export class CotizacionRequerimientoComponent {
     });
   });
 
+  /** Las ofertas se registran mientras la RFQ está enviada y abierta (En cotización). */
+  readonly recibeOfertas = computed(() => this.req()?.etapa === 'EN_COTIZACION' && !this.req()?.cancelacion);
+
   volver(): void { this.ctx.cotizacionAbiertaId.set(null); }
+
+  ofertaRegistrada(proveedor: string): void {
+    this.ofertaDe.set(null);
+    this.mensaje.set({ tipo: 'ok', texto: `Oferta de ${proveedor} registrada.` });
+  }
 
   agregar(ids: number[]): void {
     this.ejecutar(() => this.cot.agregarProveedores(this.req()!.id, ids));
