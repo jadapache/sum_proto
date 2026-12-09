@@ -4056,6 +4056,34 @@ export const MENU_MODULES: MenuModule[] = [
             "url": "",
             "children": [
               {
+                "id": "mnu_sum_info_cop",
+                "name": "Consolidado por producto",
+                "orden": "03_01",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_info_cou",
+                "name": "Consolidado por ubicación",
+                "orden": "03_02",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_info_req",
+                "name": "Informe de requerimientos",
+                "orden": "03_03",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_info_ret",
+                "name": "Informe de requerimientos ampliado",
+                "orden": "03_04",
+                "url": "",
+                "children": []
+              },
+              {
                 "id": "mnu_sum_proc_info_cmsm",
                 "name": "Achivo Plano Compra de Medicamentos",
                 "orden": "",
@@ -4483,42 +4511,6 @@ export const MENU_MODULES: MenuModule[] = [
                 "children": []
               }
             ]
-          }
-        ]
-      },
-      {
-        "id": "mnu_sum_info",
-        "name": "Informes",
-        "orden": "",
-        "url": "",
-        "children": [
-          {
-            "id": "mnu_sum_info_cop",
-            "name": "Consolidado por producto",
-            "orden": "03_01",
-            "url": "",
-            "children": []
-          },
-          {
-            "id": "mnu_sum_info_cou",
-            "name": "Consolidado por ubicación",
-            "orden": "03_02",
-            "url": "",
-            "children": []
-          },
-          {
-            "id": "mnu_sum_info_req",
-            "name": "Informe de requerimientos",
-            "orden": "03_03",
-            "url": "",
-            "children": []
-          },
-          {
-            "id": "mnu_sum_info_ret",
-            "name": "Informe de requerimientos ampliado",
-            "orden": "03_04",
-            "url": "",
-            "children": []
           }
         ]
       },
