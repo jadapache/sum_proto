@@ -3848,7 +3848,7 @@ export const MENU_MODULES: MenuModule[] = [
               },
               {
                 "id": "mnu_sum_proc_inve_tran",
-                "name": "Recepción en bodega",
+                "name": "Recepción de Compra",
                 "orden": "",
                 "url": "",
                 "children": []

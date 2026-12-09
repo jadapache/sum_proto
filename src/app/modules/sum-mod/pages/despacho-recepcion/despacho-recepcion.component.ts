@@ -6,7 +6,7 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
 import { RecepcionTabComponent } from './recepcion/recepcion-tab.component';
 
 /**
- * Recepción en bodega (mnu_sum_proc_inve_tran, WI-041). Con D-011 ya no hay Despacho: las existencias se confirman
+ * Recepción de Compra (mnu_sum_proc_inve_tran, WI-041). Con D-011 ya no hay Despacho: las existencias se confirman
  * en En Revisión; esta pantalla queda con la Recepción de la mercancía de la OC (solo Bodega).
  */
 @Component({
