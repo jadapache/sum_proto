@@ -38,12 +38,29 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
           <dt>Recibido</dt><dd data-testid="recibido">{{ f.recibido }}</dd>
           <dt>Pendiente</dt><dd data-testid="pendiente">{{ f.pendiente }}</dd>
         </dl>
+        @if (f.lineas.length > 1) {
+          <table class="data-table" data-testid="tabla-lineas-oc">
+            <thead><tr><th>Insumo</th><th class="n-num">Ordenado</th><th class="n-num">Recibido</th><th class="n-num">Pendiente</th></tr></thead>
+            <tbody>
+              @for (l of f.lineas; track l.indice) {
+                <tr data-testid="fila-linea-oc"><td>{{ l.insumo }}</td><td class="n-num">{{ l.ordenado }}</td><td class="n-num">{{ l.recibido }}</td><td class="n-num">{{ l.pendiente }}</td></tr>
+              }
+            </tbody>
+          </table>
+        }
         @if (puedeActuar()) {
           <div class="form-oferta" style="margin-top:0;padding-top:12px">
-            <label class="campo">Cantidad recibida<input data-testid="in-cant-rec" type="number" min="1" [value]="f.pendiente" (input)="set(f.req.id, 'cantidad', $event)" /></label>
+            @if (f.lineas.length > 1) {
+              <label class="campo">Insumo
+                <select data-testid="in-linea" (change)="set(f.req.id, 'linea', $event)">
+                  @for (l of f.lineas; track l.indice) { <option [value]="l.indice" [selected]="l.indice === f.linea.indice" [disabled]="l.pendiente === 0">{{ l.insumo }} (pendiente {{ l.pendiente }})</option> }
+                </select>
+              </label>
+            }
+            <label class="campo">Cantidad recibida<input data-testid="in-cant-rec" type="number" min="1" [value]="f.linea.pendiente" (input)="set(f.req.id, 'cantidad', $event)" /></label>
             <label class="campo">Lote<input data-testid="in-lote" (input)="set(f.req.id, 'lote', $event)" /></label>
             <app-campo-fecha class="ancho2" etiqueta="Vencimiento" testid="in-venc" [value]="form()[f.req.id]?.['vencimiento'] ?? ''" (valueChange)="setValor(f.req.id, 'vencimiento', $event)" />
-            <div class="acciones-form"><button type="button" class="pri" data-testid="btn-recibir" [disabled]="procesando()" (click)="recibir(f.req.id, f.pendiente)">Registrar recepción</button></div>
+            <div class="acciones-form"><button type="button" class="pri" data-testid="btn-recibir" [disabled]="procesando()" (click)="recibir(f.req.id, f.linea.indice, f.linea.pendiente)">Registrar recepción</button></div>
           </div>
         }
       </div>
@@ -85,9 +102,13 @@ export class RecepcionTabComponent {
     const pendientes = [...this.svc.pendientes()].sort((a, b) => Number(b.id === elegido) - Number(a.id === elegido));
     return pendientes.map((req) => {
       const oc = this.ordenes.ordenDe(req.id);
+      const lineas = this.svc.lineasDe(req.id);
+      // Línea elegida en el formulario; por omisión, la primera con saldo pendiente.
+      const elegida = Number(this.form()[req.id]?.['linea'] ?? lineas.find((l) => l.pendiente > 0)?.indice ?? 0);
       return {
         req, ocNumero: oc?.numero ?? '—', insumo: oc?.insumo ?? '', ordenado: oc?.cantidad ?? 0,
-        recibido: this.svc.recibido(req.id), pendiente: this.svc.pendiente(req.id)
+        recibido: this.svc.recibido(req.id), pendiente: this.svc.pendiente(req.id),
+        lineas, linea: lineas[elegida] ?? { indice: 0, pendiente: this.svc.pendiente(req.id) }
       };
     });
   });
@@ -98,15 +119,17 @@ export class RecepcionTabComponent {
 
   set(id: string, campo: string, e: Event): void {
     const v = (e.target as HTMLInputElement).value;
-    this.form.update((m) => ({ ...m, [id]: { ...m[id], [campo]: v } }));
+    // Al cambiar de insumo se descarta la cantidad escrita para el anterior.
+    this.form.update((m) => ({ ...m, [id]: campo === 'linea' ? { linea: v } : { ...m[id], [campo]: v } }));
   }
 
-  async recibir(id: string, pendiente: number): Promise<void> {
+  async recibir(id: string, linea: number, pendiente: number): Promise<void> {
     this.mensaje.set(null);
     const f = this.form()[id] ?? {};
     this.procesando.set(true);
     try {
       const r = await this.svc.recibir(id, {
+        lineaIndex: this.svc.lineasDe(id).length > 1 ? linea : undefined,
         cantidad: f['cantidad'] === undefined ? pendiente : Number(f['cantidad']), lote: f['lote'] ?? '', vencimiento: f['vencimiento'] ?? ''
       });
       this.mensaje.set({

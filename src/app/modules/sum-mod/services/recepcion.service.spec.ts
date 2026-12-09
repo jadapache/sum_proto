@@ -135,3 +135,54 @@ describe('RecepcionService (TEST-030, TEST-031)', () => {
     expect(await codigo(() => rcp.recibir(id, rec(1)))).toBe('ESTADO_INVALIDO');
   });
 });
+
+describe('RecepcionService con varias líneas (WI-024)', () => {
+  let reqs: RequerimientoService, rcp: RecepcionService, u: UsuarioService, id: string;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({});
+    await TestBed.inject(DemoService).restablecer();
+    reqs = TestBed.inject(RequerimientoService); rcp = TestBed.inject(RecepcionService); u = TestBed.inject(UsuarioService);
+    const envio = TestBed.inject(EnvioOcService);
+    envio.retardoMs = 0;
+    const cot = TestBed.inject(CotizacionService), comp = TestBed.inject(ComparativoService), oc = TestBed.inject(OrdenCompraService);
+    u.cambiar('solicitante');
+    const linea = (productoId: number, cantidad: number) => ({ productoId, presentacionId: 1, cantidad, modalidadConsumo: 'PUNTUAL' as const, formaFacturacion: 'CONSUMO' as const });
+    id = reqs.crear({
+      sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'x', impactoClinico: 'ALTO',
+      items: [linea(1005, 4), linea(1004, 3)]
+    }).id;
+    reqs.enviar(id);
+    await firmarTodas(id);
+    u.cambiar('compras');
+    verificar(id);
+    await cot.enviarRfq(id, [2]);
+    const o = await cot.registrarOferta(id, { proveedorId: 2, preciosLinea: [100, 50], ivaPct: 19, descuentoPct: 0, formaPago: 'x', tiempoEntregaDias: 3, garantia: 'x', validezDias: 5 });
+    cot.cerrarOfertas(id);
+    revisarOferta(id, o.id);
+    await comp.seleccionar(id, o.id);
+    TestBed.inject(CatalogacionService).continuar(id);
+    oc.generarBorrador(id);
+    await oc.emitir(id, { sedeEntregaId: 'HIC', direccionEntrega: 'Calle 1', modalidadPago: 'Contado' });
+    await envio.enviar(id);
+    u.cambiar('bodega');
+  });
+
+  it('el saldo y el cierre se calculan por línea', async () => {
+    expect(rcp.lineasDe(id).map((l) => [l.productoId, l.ordenado, l.pendiente])).toEqual([[1005, 4, 4], [1004, 3, 3]]);
+    // con varias líneas hay que indicar cuál se recibe
+    expect(await codigo(() => rcp.recibir(id, rec(1)))).toBe('VALIDACION');
+    // no se puede recibir de una línea más de lo que le queda, aunque el total de la OC alcance
+    expect(await codigo(() => rcp.recibir(id, rec(5, { lineaIndex: 1 })))).toBe('CANTIDAD_EXCEDE');
+    const a = await rcp.recibir(id, rec(4, { lineaIndex: 0 }));
+    expect(a.requerimiento.etapa).toBe('RECEPCION_PARCIAL');
+    expect(a.recepcion.productoId).toBe(1005);
+    expect(rcp.pendiente(id, 0)).toBe(0);
+    expect(rcp.pendiente(id, 1)).toBe(3);
+    expect(await codigo(() => rcp.recibir(id, rec(1, { lineaIndex: 0 })))).toBe('CANTIDAD_EXCEDE');
+    const b = await rcp.recibir(id, rec(3, { lineaIndex: 1 }));
+    expect(b.recepcion.productoId).toBe(1004);
+    expect(b.requerimiento.etapa).toBe('CERRADO');
+    expect(TestBed.inject(OrdenCompraService).ordenDe(id)?.lineas?.map((l) => l.cantidadRecibida)).toEqual([4, 3]);
+  });
+});

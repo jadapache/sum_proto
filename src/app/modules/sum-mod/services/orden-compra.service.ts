@@ -238,8 +238,14 @@ export class OrdenCompraService {
   }
 
   /** WI-008: acumulado recibido de la OC; con saldo 0 deja de contar como abierta para la duplicidad (RULE-019). */
-  registrarRecibido(requerimientoId: string, acumulado: number): void {
-    this.guardar(this._ordenes().map((o) => (o.requerimientoId === requerimientoId ? { ...o, cantidadRecibida: acumulado } : o)));
+  registrarRecibido(requerimientoId: string, acumulado: number, linea = 0): void {
+    this.guardar(this._ordenes().map((o) => {
+      if (o.requerimientoId !== requerimientoId) return o;
+      if (!o.lineas?.length) return { ...o, cantidadRecibida: acumulado };
+      // Con varias líneas, el recibido de la línea es el aumento del acumulado de la OC.
+      const aumento = acumulado - o.cantidadRecibida;
+      return { ...o, cantidadRecibida: acumulado, lineas: o.lineas.map((l, i) => (i === linea ? { ...l, cantidadRecibida: l.cantidadRecibida + aumento } : l)) };
+    }));
   }
 
   restablecer(): void {
