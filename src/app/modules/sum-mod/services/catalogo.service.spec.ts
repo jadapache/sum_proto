@@ -23,7 +23,7 @@ describe('CatalogoService (catálogos de solo lectura, RULE-024)', () => {
 
   it('busca por nombre o por código, sin distinguir mayúsculas', () => {
     expect(c.insumos('guantes').map((p) => p.id)).toEqual([1001]);
-    expect(c.insumos('INS-0004').map((p) => p.id)).toEqual([1004]);
+    expect(c.insumos('INS-002108').map((p) => p.id)).toEqual([1004]);
     expect(c.insumos('  JERINGA  ').map((p) => p.id)).toEqual([1002]);
     expect(c.insumos('zzz')).toEqual([]);
   });

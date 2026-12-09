@@ -1,4 +1,6 @@
 import { Injectable, inject } from '@angular/core';
+import { escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { casosDemo, SECUENCIA_DEMO } from '../data/casos-demo.mock';
 import { AprobacionFlujoService } from './aprobacion-flujo.service';
 import { AprobacionService } from './aprobacion.service';
 import { CorreoOutboxService } from './correo-outbox.service';
@@ -17,7 +19,10 @@ import { RequerimientoService } from './requerimiento.service';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 
-/** "Restablecer datos de demo": limpia los datos del prototipo en este navegador (D-002). */
+/** Marca de los casos de demo del rediseño ya cargados en este navegador (WI-042). */
+export const CLAVE_CASOS_DEMO = 'sum.demo.casos.v1';
+
+/** "Restablecer datos de demo": limpia los datos del prototipo en este navegador (D-002) y carga los casos de los tableros (WI-042). */
 @Injectable({ providedIn: 'root' })
 export class DemoService {
   private readonly req = inject(RequerimientoService);
@@ -38,6 +43,7 @@ export class DemoService {
   private readonly recepciones = inject(RecepcionService);
   private readonly revision = inject(RevisionService);
 
+  /** Deja el prototipo vacío (sin requerimientos); las pruebas parten de aquí. */
   async restablecer(): Promise<void> {
     this.req.restablecer();
     this.traza.restablecer();
@@ -56,5 +62,28 @@ export class DemoService {
     this.recepciones.restablecer();
     this.revision.restablecer();
     await this.expediente.restablecer();
+  }
+
+  /** «Restablecer datos de demo» del selector de rol: limpia y carga los casos de los tableros. */
+  async restablecerConCasos(): Promise<void> {
+    await this.restablecer();
+    this.cargarCasos();
+  }
+
+  /** Al abrir la app: si este navegador aún no tiene los casos del rediseño, los carga (reemplaza los datos previos). */
+  async cargarSiFalta(): Promise<void> {
+    if (leerJson<boolean>(CLAVE_CASOS_DEMO, false)) return;
+    await this.restablecerConCasos();
+  }
+
+  private cargarCasos(): void {
+    const c = casosDemo();
+    this.req.cargarDemo(c.requerimientos, SECUENCIA_DEMO);
+    this.traza.cargarDemo(c.eventos);
+    this.flujo.cargarDemo(c.aprobaciones);
+    this.cotizacion.cargarDemo(c.rfqs, c.ofertas);
+    this.comparativo.cargarDemo(c.selecciones);
+    this.revision.cargarDemo(c.revisiones);
+    escribirJson(CLAVE_CASOS_DEMO, true);
   }
 }

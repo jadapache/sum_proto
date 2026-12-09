@@ -55,7 +55,7 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
   });
 
   it('BORRADOR lleva a Crear solicitud; una solicitud cancelada ya no tiene siguiente paso', () => {
-    expect(guiaEtapa('BORRADOR', ctx).opcion?.ruta).toBe('Requisiciones › Crear solicitud');
+    expect(guiaEtapa('BORRADOR', ctx).opcion?.ruta).toBe('Suministros › Insumos › Requerimientos › Requerimiento');
     const c = guiaEtapa('BORRADOR', { ...ctx, cancelada: true });
     expect(c.cierre).toBe(true);
     expect(c.opcion).toBeNull();

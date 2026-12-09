@@ -311,6 +311,12 @@ export class RequerimientoService {
     escribirJson(CLAVE_SEQ, 0);
   }
 
+  /** Carga los casos de demo (WI-042); la numeración sigue desde `secuencia`. */
+  cargarDemo(lista: Requerimiento[], secuencia: number): void {
+    this.guardar(lista);
+    escribirJson(CLAVE_SEQ, secuencia);
+  }
+
   // ---- internos ----
 
   /** Crear/editar/enviar/cancelar son acciones del Servicio solicitante (ACT-01, A14). */

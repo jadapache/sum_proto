@@ -224,7 +224,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   it('el filtro del buscador admite comodín: Cat*7 lista los catéteres de 7 Fr', () => {
     c.set({ busqueda: 'Cat*7' });
-    expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1003]);
+    expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1003, 1005, 1006, 1007, 1008, 1009]);
     c.set({ busqueda: 'gu*talla' });
     expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
   });

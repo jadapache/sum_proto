@@ -48,8 +48,8 @@ describe('InventarioService (existencias simuladas, RULE-002)', () => {
   });
 
   it('antecedentes de compra por producto; vacío si no hay (TEST-034)', () => {
-    expect(inv.antecedentes(1003)).toHaveLength(1);
-    expect(inv.antecedentes(1003)[0].ocNumero).toBe('OC-DEMO-0087');
+    expect(inv.antecedentes(1003)).toHaveLength(3);
+    expect(inv.antecedentes(1003)[0].ocNumero).toBe('112');
     expect(inv.antecedentes(1001)).toEqual([]);
   });
 });

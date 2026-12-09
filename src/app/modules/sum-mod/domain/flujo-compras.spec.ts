@@ -22,8 +22,9 @@ describe('flujo de compras: nueve estados (WI-030)', () => {
     expect(estadoDeEtapa('APROBADO')).toBe('APROBADO');
     expect(estadoDeEtapa('ATENDIDO')).toBe('ATENDIDO_SIN_COMPRA');
     expect(estadoDeEtapa('VERIFICADO')).toBe('VERIFICADO');
-    // La creación del código es interna: el requerimiento sigue en Cotizado hasta emitir la OC.
-    expect(['EN_COTIZACION', 'EN_COMPARATIVO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'].every((e) => estadoDeEtapa(e as never) === 'COTIZADO')).toBe(true);
+    expect(['EN_COTIZACION', 'EN_COMPARATIVO'].every((e) => estadoDeEtapa(e as never) === 'VERIFICADO')).toBe(true);
+    // Cotizado empieza con la adjudicación; la creación del código es interna y sigue en Cotizado hasta emitir la OC.
+    expect(['ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA'].every((e) => estadoDeEtapa(e as never) === 'COTIZADO')).toBe(true);
     expect(['OC_EMITIDA', 'OC_ENVIADA', 'ERROR_ENVIO', 'RECEPCION_PARCIAL'].every((e) => estadoDeEtapa(e as never) === 'ORDEN_COMPRA')).toBe(true);
     expect(estadoDeEtapa('CERRADO')).toBe('CERRADO');
   });
@@ -58,8 +59,8 @@ describe('migración de los 20 estados anteriores', () => {
     expect(estadoFlujoDe('BORRADOR')).toBe('PENDIENTE');
     expect(estadoFlujoDe('PENDIENTE_APROBACION')).toBe('PENDIENTE');
     expect(estadoFlujoDe('APROBADO')).toBe('APROBADO');
-    expect(estadoFlujoDe('EN_COMPARATIVO')).toBe('COTIZADO');
-    expect(estadoFlujoDe('PENDIENTE_APROB_SOBRECOSTO')).toBe('COTIZADO');
+    expect(estadoFlujoDe('EN_COMPARATIVO')).toBe('VERIFICADO');
+    expect(estadoFlujoDe('PENDIENTE_APROB_SOBRECOSTO')).toBe('VERIFICADO');
     expect(estadoFlujoDe('EN_CATALOGACION')).toBe('COTIZADO');
     expect(estadoFlujoDe('OC_ENVIADA')).toBe('ORDEN_COMPRA');
     expect(estadoFlujoDe('CERRADO')).toBe('CERRADO');
@@ -67,6 +68,6 @@ describe('migración de los 20 estados anteriores', () => {
 
   it('rechazadas y canceladas pasan a marca de cancelación sobre el último estado', () => {
     expect(migrarEstado('RECHAZADO')).toMatchObject({ estado: 'PENDIENTE', cancelada: true });
-    expect(migrarEstado('CANCELADO', 'EN_COMPARATIVO')).toMatchObject({ estado: 'COTIZADO', etapa: 'EN_COMPARATIVO', cancelada: true });
+    expect(migrarEstado('CANCELADO', 'EN_COMPARATIVO')).toMatchObject({ estado: 'VERIFICADO', etapa: 'EN_COMPARATIVO', cancelada: true });
   });
 });

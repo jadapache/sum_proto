@@ -16,54 +16,53 @@ Es un prototipo **sin backend**: los datos se guardan en el navegador (`localSto
 
 El prototipo admite navegación para cualquiera de los submenús de los módulos configurados en `menu-data.ts`. Los módulos con pantallas propias son:
 
-- **Suministros (`sum-mod`)** — proceso de compra completo. Registra 8 pantallas con ids de menú `mnu_sum_*`:
-  - Crear solicitud y Consulta de solicitudes (`soli_soli`, `soli_cons_soli`).
-  - Visto bueno y Aprobar solicitud, con pestaña Sobrecosto (`soli_vsol`, `soli_asol`).
-  - Cotizaciones, con pestañas RFQ, Ofertas, Validación técnica y Comparativo (`comp_coti`).
-  - Orden de compra, con modal de duplicidad y bloque de envío con reintentos (`comp_orde`).
-  - Transacciones de inventario: Recepción (`inve_tran`; ya no hay Despacho).
-  - Actualiza productos: código, activación multisede y asociación de proveedor (`conf_actp`).
-- **Requisiciones (`req-mod`)** — 15 opciones `mnu_req_*` que **reutilizan los mismos componentes y datos** de `sum-mod` (D-004): crear y consultar solicitudes, niveles de aprobación 1 y 2, tipo de compra, Tabulaciones (comparativo) y los 4 informes con exportación CSV.
+- **Suministros (`sum-mod`)** — proceso de compra completo (RM-014, D-015). La sección **Insumos** del menú reúne:
+  - **Requerimientos** (`soli_spen`; Ctrl+S abre la pestaña «Requerimiento»): pestañas **Requerimiento** (nuevo / corregir y reenviar) y **Consultar** (grilla con selección múltiple, «Requieren mi acción N», aprobación en lote con modal «Firmar aprobación», asignación del Jefe de Compras y expediente en panel lateral con la validación de Planeación).
+  - **Cotizaciones** (`comp_coti`): lista «Requerimientos por cotizar» con «Mis asignadas» y un espacio por requerimiento (seguimiento de RFQ, «Agregar proveedores», cuadro comparativo y adjudicación).
+  - **Solicitudes de código** (`conf_actp`): Tablas Básicas revisa, crea y activa el código en las 4 sedes o devuelve al auxiliar.
+  - **Orden de compra** (`comp_orde`): OC asistida; la duplicidad **bloquea** y solo ofrece «Ver orden existente»; envío en PDF con reintento.
+  - **Recepción en bodega** (`inve_tran`): la recepción total cierra el requerimiento.
+  - La sección **Informes** conserva los 4 informes con exportación CSV (`mnu_sum_info_*`). El módulo Requisiciones ya no existe en el menú.
 - **Admisiones (`adm-mod`)**: Gestión de citas, Alertas de admisiones, Atención del paciente.
 - **Contratos (`con-mod`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
 - **Administración de Aplicación (`apl-mod`)**: División política internacional, Documentos y valores de pago, Numeración.
 
-### Proceso de compra (siete estados, D-014)
+### Proceso de compra (nueve estados, D-015)
 
 ```
-Solicitado → Aprobado → Verificado → Cotizado → Producto Creado → Orden de Compra → Recibido
- (firmas)    (existencias,  (Compras y    (RFQ, ofertas,  (código de un    (OC emitida y    (ingreso en
-              homólogo,      Coordinación  revisión,        insumo nuevo)    enviada)         Bodega)
-              tipo compra)   validan)      adjudicación)
+Pendiente → Aprobado → Verificado → Cotizado → Orden de Compra → Cerrado
+ (3 firmas)  (Planeación   (Jefe de Compras  (adjudicado;     (OC enviada)     (Bodega
+             valida por     asigna; Auxiliar   código si hace                    recibe)
+             insumo)        cotiza)            falta)
+Salidas: Devuelto (rechaza Especialista o Jefe) · Rechazado (rechaza Gerencia) · Atendido sin compra (homólogo o existencia)
 ```
 
-- **Solicitado**: el Servicio registra y envía; la solicitud recibe cuatro firmas en orden: Especialista, Jefe del Servicio, Gerencia y Analista Junior de Calidad; la última la pasa a Aprobado.
-- **Aprobado**: el Profesional Junior de Compras y el Auxiliar validan existencias o homólogo con la Coord. de Planeación e Insumos Médicos, confirma con el servicio y asigna el tipo de compra. Salidas: existencias (Recibido), homólogo (OC) o verificación para cotizar.
-- **Verificado**: Compras y la Coordinación validaron y hay tipo de compra; solo así se envía la RFQ.
-- **Cotizado**: la oferta no se selecciona sin concepto favorable de la Coord. y del Especialista y confirmación del servicio.
-- **Producto Creado**: solo para insumos nuevos (catalogación del código).
-- No hay devolución ni rechazo. Solo el Servicio solicitante cancela, antes de emitir la OC, y la cancelación es una marca de cierre, no un estado.
-- Las pantallas muestran estos siete nombres; internamente el sistema conserva el estado detallado (visible al pasar el cursor sobre la etiqueta). `Requerimiento.estado` es siempre uno de los siete (`domain/flujo-compras.ts`); `etapa` guarda el paso interno dentro del estado (`domain/etapas-requerimiento.ts`) y `domain/migracion-estados.ts` los relaciona y migra los datos guardados con el modelo anterior de 20 estados. Son lógica pura; los servicios persisten el resultado y registran la trazabilidad.
+- **Pendiente**: el Servicio registra el requerimiento (Id entero autoincremental) y recibe tres firmas en orden: Especialista, Jefe del Servicio y Gerencia (Gerencia también en lote). Cada firma guarda usuario, fecha y hora. El rechazo exige observación: del Especialista o del Jefe → **Devuelto** («Corregir y reenviar» vuelve a Pendiente); de Gerencia → **Rechazado**.
+- **Aprobado**: la Coord. de Planeación e Insumos Médicos revisa por insumo en el expediente (existencias CSH/HIC/ICV, consignación, antecedentes, homólogo, «¿Cubre la necesidad?») y pulsa «Confirmar validación»: si cubre → **Atendido sin compra**; si no → **Verificado**.
+- **Verificado**: el Jefe de Compras asigna un Auxiliar (responsable y fecha); el Auxiliar envía la RFQ y sigue las respuestas.
+- **Cotizado**: proveedor adjudicado (justificación solo si no es la oferta de menor valor). Si el producto no tiene código activo, el Auxiliar solicita el código y Tablas Básicas lo crea (el estado sigue en Cotizado).
+- **Orden de Compra**: OC emitida y enviada. **Cerrado**: Bodega registró la recepción total.
+- Solo el Servicio cancela (marca de cierre, no estado). `Requerimiento.estado` es uno de los nueve (`domain/flujo-compras.ts`); `etapa` guarda el paso interno (`domain/etapas-requerimiento.ts`).
 
 ### Roles (demo)
 
 | Rol | Actúa en |
 |---|---|
-| Servicio solicitante | Crear/enviar y cancelar solicitudes, aval técnico (solo ve su ubicación) |
-| Especialista | Firma de nivel 1 y concepto técnico sobre las ofertas |
-| Jefe del Servicio | Firma de nivel 2 (solo ve su ubicación) |
-| Gerencia | Firma de nivel 3 y aprobación de sobrecosto |
-| Analista Junior de Calidad | Firma de nivel 4 (la última pasa la solicitud a Aprobado) |
-| Profesional Junior de Compras | Con las cuatro firmas, valida existencias/homólogo y opera la cotización y la OC con el Auxiliar |
-| Auxiliar de Compras | Validación, tipo de compra, RFQ, ofertas, comparativo, creación de códigos, OC y envío |
-| Coord. de Planeación e Insumos Médicos | Validación de existencias/homólogo y concepto sobre las ofertas |
-| Bodega/Almacén | Recepción de la mercancía (Orden de Compra → Recibido) |
+| Servicio solicitante | Crea y corrige/reenvía requerimientos devueltos; cancela (solo ve su ubicación) |
+| Especialista | Firma de nivel 1 (aprueba o devuelve) |
+| Jefe del Servicio | Firma de nivel 2 (aprueba o devuelve; solo ve su ubicación) |
+| Gerencia | Firma de nivel 3, también en lote (aprueba o rechaza) |
+| Coord. de Planeación e Insumos Médicos | Validación por insumo en el expediente |
+| Jefe de Compras | Asigna los Verificados a un Auxiliar de Compras |
+| Auxiliar de Compras (Auxiliar de Compras, Ana María Ríos, Carlos Mendoza, Laura Vélez) | RFQ, comparativo y adjudicación, solicitud de código y OC |
+| Tablas Básicas | Revisa las solicitudes de código, crea y activa el código o devuelve |
+| Bodega/Almacén | Recepción en bodega (Orden de Compra → Cerrado) |
 
 ## Datos y persistencia
 
-- Metadatos en `localStorage` con claves `sum.*.v1` (requerimientos, trazabilidad, ofertas, órdenes de compra, etc.); binarios PDF del expediente en IndexedDB (`sum-expediente`). Si no hay almacenamiento disponible, se usa memoria.
+- Metadatos en `localStorage` con claves `sum.*.vN` (requerimientos, trazabilidad, ofertas, órdenes de compra, etc.); binarios PDF del expediente en IndexedDB (`sum-expediente`). Si no hay almacenamiento disponible, se usa memoria.
 - Los adjuntos son solo **PDF de hasta 10 MB**; los documentos del sistema se generan como PDF, se versionan y no se pueden eliminar.
-- **Restablecer datos de demo** limpia todo y vuelve al rol Servicio solicitante.
+- Al abrir la app por primera vez se cargan los **casos de demo** de los tableros (marca `sum.demo.casos.v1`; `data/casos-demo.mock.ts`). **Restablecer datos de demo** limpia todo, vuelve a cargarlos y deja el rol Servicio solicitante. Guion: `knowledge/delivery/demo-script.md`.
 - Catálogos, proveedores, existencias y usuarios son datos ficticios en `modules/sum-mod/data/` (no provienen del sistema legado). Varias reglas son valores *PROPUESTO* pendientes de validar; están listadas en el guion de demo.
 
 ## Estructura principal
@@ -76,7 +75,6 @@ Solicitado → Aprobado → Verificado → Cotizado → Producto Creado → Orde
 - `src/app/core/storage/`: acceso seguro a `localStorage` (`safe-storage.ts`) y binarios en IndexedDB (`documento-storage.ts`).
 - `src/app/modules/sum-mod/`: módulo Suministros, con `sum-mod.registry.ts` y las carpetas:
   - `pages/` (una carpeta por pantalla), `services/` (estado en servicios *root* con signals), `domain/` (lógica pura: máquina de estados, PDF, CSV, mensajes guía), `models/`, `data/` (semillas) y `shared/` (expediente documental, bandejas, aprobaciones).
-- `src/app/modules/req-mod/req-mod.registry.ts`: registro de Requisiciones (reutiliza las pantallas de `sum-mod`).
 - `src/app/modules/{adm,con,apl}-mod/`: módulos con vistas mockeadas.
 
 ## Comandos

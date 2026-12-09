@@ -10,7 +10,7 @@ const CLAVE = 'sum.revision.v1';
 
 export type TipoValidacion = 'EXISTENCIA' | 'HOMOLOGO';
 
-/** Validación de un actor de Compras (Auxiliar/Profesional Junior o Coord. de Planeación e Insumos Médicos). */
+/** Validación de un actor de Compras (Auxiliar de Compras o Coord. de Planeación e Insumos Médicos). */
 export interface ValidacionRevision {
   tipo: TipoValidacion;
   actor: ActorId;
@@ -142,7 +142,7 @@ export class RevisionService {
 
   /**
    * Cierra la revisión por una de las tres salidas. Existencias → Recibido; homólogo → Enviado (orden de compra);
-   * cotización → Verificado (exige validación de Compras y de Coordinación, y el tipo de compra asignado).
+   * cotización → Verificado (exige validación de Compras y de Coordinación).
    */
   cerrar(id: string, camino: CaminoRevision): Requerimiento {
     this.exigirPlaneacion();
@@ -180,6 +180,12 @@ export class RevisionService {
   restablecer(): void {
     this._registros.set([]);
     borrarClave(CLAVE);
+  }
+
+  /** Carga la validación de Planeación de los casos de demo (WI-042). */
+  cargarDemo(registros: RevisionRegistro[]): void {
+    this._registros.set(registros);
+    escribirJson(CLAVE, registros);
   }
 
   // ---- internos ----

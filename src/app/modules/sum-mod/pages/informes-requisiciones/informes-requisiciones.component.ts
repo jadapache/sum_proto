@@ -28,7 +28,7 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
       <div class="page-header">
         <div class="header-left">
           <h2 class="page-title" data-testid="titulo-informe">{{ titulo() }}</h2>
-          <div class="breadcrumbs">Requisiciones / Informes / <span class="active-crumb">{{ titulo() }}</span></div>
+          <div class="breadcrumbs">Suministros / Informes / <span class="active-crumb">{{ titulo() }}</span></div>
         </div>
         <div class="fila-acc">
           <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>

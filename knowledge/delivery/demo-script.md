@@ -1,70 +1,53 @@
-# Guion de demo multi-rol — Compras y Suministros
+# Guion de demo multi-rol — Compras y Suministros (rediseño, D-015)
 
-Recorrido reproducible del prototipo de punta a punta. Todo corre en el navegador (sin backend): los datos viven en `localStorage` e IndexedDB, los proveedores, el catálogo y los correos son simulados.
+Recorrido reproducible del flujo unificado de Suministros (RM-014). Todo corre en el navegador (sin backend): los datos viven en `localStorage` e IndexedDB; proveedores, catálogo y correos son simulados. Actualizado en WI-042.
 
 ## Preparación
 
-1. `npm start` y abrir `http://localhost:4200`.
-2. **Restablecer datos de demo** (botón del encabezado) para partir de cero. Vuelve al rol *Servicio solicitante*.
-3. El **selector de rol** del encabezado cambia de actor sin autenticación. Se usará en cada paso.
-4. Buscar las pantallas con el buscador del encabezado (*Buscar en el sistema…*) por el nombre de la opción.
-5. Tener a mano un **PDF pequeño cualquiera** (≤ 10 MB) para la ficha técnica del paso 6.
+1. `npm start` y abrir `http://localhost:4200`. La primera vez se cargan los **casos de demo** de los tableros (plan de rediseño, sección 6).
+2. **Restablecer datos de demo** (botón del selector de rol) vuelve a esos casos y deja el rol *Servicio solicitante*.
+3. El **selector de rol** cambia de usuario sin autenticación: Servicio solicitante, Bodega/Almacén, Gerencia, Auxiliar de Compras, Ana María Ríos, Carlos Mendoza y Laura Vélez (auxiliares), Coord. Planeación e Insumos Médicos, Especialista, Jefe del Servicio, Jefe de Compras y Tablas Básicas.
+4. Pantallas en **Suministros › Insumos**: Requerimientos (pestañas Requerimiento y Consultar), Cotizaciones, Solicitudes de código, Orden de compra, Recepción en bodega.
+5. En **Consultar**, el botón **«Requieren mi acción N»** filtra lo que le toca al rol; cada fila tiene un solo botón de acción (o «Ver expediente»).
 
-> El expediente de un requerimiento se abre haciendo clic en su REQ-ID desde cualquier bandeja o pantalla del proceso. El mensaje guía del expediente dice siempre qué sigue, a quién le toca y en qué opción del menú continuar.
+### Casos sembrados (para comparar con los tableros)
 
-## Recorrido A — Insumo nuevo, con sobrecosto (flujo completo hasta CERRADO)
+| Id | Prioridad · Servicio | Estado | Para qué sirve |
+|---|---|---|---|
+| 5, 11, 12 | Crítico Cirugía · Alto Hospitalización · Medio Urgencias | Pendiente (falta Gerencia) | Aprobación en lote de Gerencia |
+| 6 | Medio Cirugía | Devuelto | «Corregir y reenviar» del Servicio |
+| 3 | Crítico Cirugía | Aprobado | Expediente completo y validación de Planeación |
+| 8, 18, 22 | Alto Laboratorio clínico · Medio Hospitalización · Alto Urgencias | Verificado sin responsable | Asignación del Jefe de Compras |
+| 9, 16, 17, 19 | Medio UCI · Crítico Cirugía · Alto Cirugía · Alto UCI | Asignados a Ana María Ríos | «Mis asignadas» en Cotizaciones (16: 2 de 4; 17: 4 de 4; 19: 1 de 3; 9: RFQ sin enviar) |
+| 2 | Crítico Cirugía | Cotizado (insumo nuevo) | «Solicitar código» |
+| 4 | Bajo Urgencias | Orden de Compra (OC 12, saldo 10) | Recepción en bodega y OC abierta que bloquea la duplicidad |
+| 10 | Bajo Laboratorio clínico | Atendido sin compra | Solo consulta |
+| 1 | Bajo Admisiones | Cerrado | Solo consulta |
+| 23–35 | Varios | Verificado asignado a Carlos Mendoza (9) y Laura Vélez (4) | Carga «N en gestión» del modal de asignación |
 
-| # | Rol | Opción del menú | Acción | Resultado esperado |
-|---|---|---|---|---|
-| 1 | Servicio solicitante | Suministros › Crear solicitud | Completar los campos obligatorios con un **insumo no codificado** (por descripción, p. ej. «Catéter de prueba»), cantidad 10. Enviar. | REQ-ID `REQ-AAAA-NNNNN`; queda **Pendiente** (firmas). |
-| 2 | Especialista, Jefe del Servicio, Gerencia y Analista Junior de Calidad (en este orden) | Suministros › Aprobar solicitud | Con cada rol, abrir la solicitud → Aprobar. | Tras la cuarta firma queda `APROBADO`. |
-| 3 | Profesional Junior de Compras | Suministros › Solicitudes por verificar | Con las cuatro firmas, inicia la validación de existencias/homólogo (ver paso siguiente). | La solicitud sigue `APROBADO` hasta verificarla. |
-| 4 | Compras | Requisiciones › Tipo de Compra | Asignar un tipo de compra (catálogo provisional). | El tipo queda asignado; sin él la RFQ se bloquea (`TIPO_COMPRA_REQUERIDO`). |
-| 5 | Compras | Suministros › Cotizaciones › **RFQ** | Elegir los 3 proveedores → Enviar RFQ. | `EN_COTIZACION`; 3 correos simulados. |
-| 5b | Compras | Cotizaciones › **Ofertas** | Registrar una oferta por proveedor, p. ej. valor unitario 120, 100 y 110. Probar el proveedor «no invitado» (`PROVEEDOR_NO_INVITADO`) y **Cerrar ofertas** antes de registrar (`SIN_OFERTAS`). Luego Cerrar ofertas. | Insumo nuevo → `EN_VALIDACION_TECNICA`. |
-| 6 | Analista de Códigos | Cotizaciones › **Validación técnica** | Riesgo IIB, registro INVIMA, vigencia futura, UDI, ficha técnica (el PDF), marcar la verificación manual → Guardar. Probar antes una vigencia vencida (`INVIMA_VENCIDO`) y sin UDI (`UDI_REQUERIDO`). | «Documentación completa». |
-| 6b | Servicio solicitante | Cotizaciones › **Validación técnica** | Escribir una observación → Otorgar aval. | `EN_COMPARATIVO`. |
-| 7 | Compras | Cotizaciones › **Comparativo** | Se sugiere la oferta de menor valor. Elegir **otra** (la de 120): exige justificación (`JUSTIFICACION_REQUERIDA`); escribirla → Solicitar aprobación de sobrecosto. | `PENDIENTE_APROB_SOBRECOSTO`. |
-| 7b | Gerencia | Suministros › Aprobar solicitud › pestaña **Sobrecosto** | Ver el comparativo real, la diferencia y la justificación. Rechazar (vuelve a `EN_COMPARATIVO`) y repetir el paso 7; esta vez Aprobar. | `ADJUDICADO`. |
-| 8 | Compras | Suministros › Actualiza productos | Continuar. | Insumo nuevo → `EN_CATALOGACION`. |
-| 8b | Analista de Códigos | Actualiza productos | Crear código (p. ej. `INS-9100`, con código de barras). Probar `INS-0001` (`CODIGO_DUPLICADO`, muestra el producto existente). | Activo en HIC, ICV, IMAP y COM, asociado al proveedor adjudicado → `EN_ORDEN_COMPRA`. |
-| 9 | Compras | Suministros › Orden de compra | Preparar OC (hereda REQ-ID, insumo, cantidad, proveedor y valor), elegir sede y modalidad de pago → Emitir. Probar emitir sin modalidad de pago. | `OC_EMITIDA`, número `OC-AAAA-NNNNN`. |
-| 10 | Compras | Orden de compra › **Envío de órdenes de compra** | Activar **Simular fallo de envío** → Enviar: 3 intentos fallidos. Desactivar el fallo → Reenviar. | `ERROR_ENVIO` y luego `OC_ENVIADA`; PDF de la OC en el expediente. |
-| 11 | Bodega/Almacén | Suministros › Transacciones de inventario › **Recepción** | Recibir 4 (lote y vencimiento futuro) → `RECEPCION_PARCIAL`. Intentar recibir más de lo pendiente (`CANTIDAD_EXCEDE`). Recibir las 6 restantes. | `CERRADO`. |
-| 12 | Cualquiera | Abrir el expediente del REQ-ID | Revisar línea de tiempo, documentos (formulario, aprobaciones, RFQ, cotizaciones, ficha, INVIMA, aval, comparativo, justificación, código, OC, recepciones) y el mensaje de cierre. | Trazabilidad y expediente completos. |
+Solicitudes de código sembradas: 21 Cánula nasal pediátrica (3 de 4, falta UDI), 20 Stent coronario y 18 Monitor de signos vitales (4 de 4).
 
-## Recorrido B — Insumo existente y bloqueo por duplicidad
+## Flujo principal
 
-1. **Servicio solicitante**: crear una solicitud de *Sutura Vicryl 3-0* para la sede HIC (la existencia sembrada está en ICV) y enviarla → aprobación.
-2. Repetir las cuatro firmas, tipo de compra, RFQ, oferta, cierre de ofertas (va directo a `EN_COMPARATIVO`, sin validación técnica) y adjudicar la oferta de menor valor.
-3. **Compras**: Actualiza productos → Continuar (asocia el proveedor, `EN_ORDEN_COMPRA`).
-4. **Compras**: Orden de compra → Preparar → Emitir con sede **HIC**: se muestra el **modal de OC duplicada** (`OC-DEMO-0150`, «Proveedor Demo C», 60 pendientes). Cambiar la sede de entrega a **ICV** y emitir.
+1. **Crear (Servicio solicitante).** Requerimientos › pestaña **Requerimiento**: Servicio Cirugía, prioridad crítica, tipo Insumo; buscar `Cat*7` y elegir *Catéter venoso central 7 Fr*; cantidad, presentación y justificación. **Guardar** → queda **Pendiente** con el siguiente Id (36).
+2. **Firma 1 (Especialista).** Consultar › «Requieren mi acción» → **Aprobar** → modal «Firmar aprobación» (cualquier contraseña no vacía) → «Firmar y aprobar».
+3. **Firma 2 (Jefe del Servicio).** Igual que el paso 2.
+4. **Firma 3 (Gerencia).** Marcar el nuevo requerimiento junto con 5, 11 y 12 → barra «N de M seleccionadas · se aprobarán como Gerencia (aprobación final)» → **Aprobar seleccionadas** → firmar. Quedan **Aprobado**.
+5. **Planeación valida (Coord. Planeación e Insumos Médicos).** Fila → **Revisar requerimiento** → expediente: lupa de existencias (bodegas, consignación y antecedentes), «Producto homólogo» y «¿Cubre la necesidad?» = No en cada insumo → **Confirmar validación** → **Verificado**. (El requerimiento 3 ya trae el catéter en «No cubre»: «1 de 2 insumos validados».)
+6. **Jefe de Compras asigna.** Marcar 8, 18 y 22 (o el nuevo) → **Asignar auxiliar** → elegir *Ana María Ríos* (ver «6 en gestión», Carlos 9, Laura 4) y la fecha → **Asignar**.
+7. **Auxiliar cotiza y adjudica (Ana María Ríos).** Cotizaciones › «Mis asignadas» → **Gestionar cotización** en 9 → «Agregar proveedor» (buscar `med`) → **Enviar RFQ**. En 16 se ven las respuestas de BioSuministros ($ 2.356.200, menor valor) e Insumos Médicos Andinos ($ 2.570.400); cerrar la recepción, abrir el cuadro comparativo y adjudicar: si se elige Andinos aparece «Supera en $ 214.200 (9,1 %)» y la justificación es obligatoria. El requerimiento pasa a **Cotizado**.
+8. **Solicitar código (Ana María Ríos).** En Consultar, el requerimiento 2 (insumo nuevo, adjudicado) muestra **Solicitar código**: ficha técnica, INVIMA, UDI y aval técnico.
+9. **Tablas Básicas crea el código.** Solicitudes de código → **Revisar** → marcar las 4 sedes → crear (o **Devolver al auxiliar** con observación). La 21 no se puede crear: le falta el UDI (3 de 4).
+10. **Orden de compra (Ana María Ríos).** Para el 16 (catéter con código activo `INS-004412`) → **Generar OC**: el modal «Ya existe una orden de compra abierta» **bloquea** por la OC 12 (MedEquip del Pacífico S.A., pedida 20, saldo 10) y solo ofrece «Ver orden existente».
+11. **Bodega recibe (Bodega/Almacén).** Requerimiento 4 → **Recibir mercancía** → Recepción en bodega → recibir las 10 unidades pendientes → el 4 queda **Cerrado** y la OC 12 sin saldo.
+12. **Orden de compra (Ana María Ríos).** Volver a **Generar OC** del 16: sede HIC, Crédito 30 días → emitir; se envía en PDF con reintento → **Orden de Compra**. Bodega la recibe → **Cerrado**.
 
-## Recorrido C — Existencias o homólogo (sin cotización)
+## Salidas laterales
 
-1. **Servicio solicitante**: solicitar un insumo (p. ej. *Guantes de nitrilo talla M*) y completar las cuatro firmas (Especialista, Jefe del Servicio, Gerencia y Analista Junior de Calidad) → Aprobado.
-2. **Compras** y **Coord. de Planeación e Insumos Médicos**: validar existencias; Compras registra la confirmación del servicio (puede ser por WhatsApp, con nota) → cierra por existencias (Recibido). Para cotizar, además asigna el tipo de compra (Requisiciones) y elige «Cotizar»: la solicitud queda Verificada y solo entonces se envía la RFQ.
-3. Si no hay existencia pero hay homólogo: validarlo igual y cerrar por homólogo → Orden de compra, con proveedor y valor definidos por Compras (sin cotización ni adjudicación) → Orden de Compra.
+- **Devuelto:** el Especialista (o el Jefe) pulsa **Rechazar** con observación obligatoria → Devuelto. El Servicio usa **Corregir y reenviar** (caso 6 sembrado) → vuelve a Pendiente y reinicia en el nivel 1.
+- **Rechazado:** Gerencia marca un Pendiente → **Rechazar seleccionadas** con observación → Rechazado (solo consulta).
+- **Atendido sin compra:** en la validación de Planeación, elegir un homólogo con existencia (p. ej. *Catéter venoso central trilumen 7 Fr*, 12 disp.) y «¿Cubre la necesidad?» = Sí → **Confirmar validación** → Atendido sin compra (caso 10 sembrado).
 
-## Recorrido D — Cancelación (opcional)
+## Valores supuestos o inventados en los datos de demo
 
-- Con *Servicio solicitante*, cancelar con motivo antes de emitir la OC: la solicitud conserva su último estado y queda cerrada con la marca de cancelación. No existen devolución ni rechazo (D-011).
-- Los **niveles de aprobación adicionales** existen en el modelo y están inactivos; no hay pantalla para activarlos, por lo que solo se demuestran con las pruebas automáticas (TEST-039).
-
-## Informes
-
-Con *Compras* o *Gerencia*: Requisiciones › Informes → Consolidado por Producto, por Ubicación, Requisiciones y Requisiciones Ampliado, con filtros y **Exportar CSV**. Con *Servicio solicitante* solo se ven las solicitudes de su ubicación.
-
-## Qué mostrar para validar el prototipo
-
-- **Trazabilidad**: cada paso deja un evento (REQ-ID, estado anterior/nuevo, usuario, fecha) en la línea de tiempo del expediente.
-- **Expediente documental**: los documentos generados por el sistema son PDF, versionados y no se pueden eliminar.
-- **Control por rol**: cada pantalla muestra «solo lectura» si el rol no es el que debe actuar; el expediente muestra el actor pendiente.
-- **Persistencia**: cambiar de opción y volver conserva filtros y el formulario a medio diligenciar; **Actualizar** relee los datos.
-
-## Limitaciones conocidas (prototipo)
-
-- Sin backend ni autenticación; los proveedores, catálogos, correos y el envío de OC son simulados; el PDF no tiene valor legal.
-- Decisiones propuestas pendientes de confirmar: mínimo de cotizaciones (Q-015), base de «menor valor» (Q-016), estados «abiertos» de OC (Q-007), modalidades de pago (Q-022), política de reintento (Q-019), recepción parcial sin cierre (Q-020), regla de codificación (Q-011), quién otorga el aval (Q-018) y comportamiento de UDI en riesgo IIA/I (Q-017).
-- Los pasos de este guion se verificaron con los 265 tests automáticos y con recorridos por pantalla de cada etapa; el recorrido A completo en una sola sesión de navegador no se grabó.
-- Trazabilidad de pruebas: `knowledge/delivery/test-traceability.md`.
+Plazo de RFQ de 5 días; correos, ciudades y NIT de proveedores no indicados en los tableros; el insumo nuevo del requerimiento 2 (*Malla quirúrgica de polipropileno 30 x 30 cm*) y sus ofertas; las ofertas de 17 y 19; los requerimientos 23–35; las horas de firma de los casos distintos del 3.

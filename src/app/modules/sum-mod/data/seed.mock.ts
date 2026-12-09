@@ -21,7 +21,11 @@ export const UBICACIONES: Ubicacion[] = [
   { id: 1, nombre: 'Cirugía', sedeId: 'HIC' },
   { id: 2, nombre: 'Urgencias', sedeId: 'HIC' },
   { id: 3, nombre: 'UCI Adultos', sedeId: 'ICV' },
-  { id: 4, nombre: 'Consulta Externa', sedeId: 'IMAP' }
+  { id: 4, nombre: 'Consulta Externa', sedeId: 'IMAP' },
+  // Servicios de los tableros del rediseño (WI-042).
+  { id: 5, nombre: 'Laboratorio clínico', sedeId: 'HIC' },
+  { id: 6, nombre: 'Admisiones', sedeId: 'HIC' },
+  { id: 7, nombre: 'Hospitalización', sedeId: 'HIC' }
 ];
 
 /**
@@ -52,7 +56,13 @@ export const PRODUCTOS: ProductoMock[] = [
   { id: 1001, codigo: 'INS-0001', nombre: 'Guantes de nitrilo talla M', tipoProducto: 3, activo: true, presentacionId: 3 },
   { id: 1002, codigo: 'INS-0002', nombre: 'Jeringa desechable 10 ml', tipoProducto: 3, activo: true, presentacionId: 2 },
   { id: 1003, codigo: 'INS-004412', nombre: 'Catéter venoso central 7 Fr', tipoProducto: 3, activo: true, presentacionId: 1 },
-  { id: 1004, codigo: 'INS-0004', nombre: 'Sutura Vicryl 3-0', tipoProducto: 3, activo: true, presentacionId: 2 },
+  { id: 1004, codigo: 'INS-002108', nombre: 'Sutura Vicryl 3-0', tipoProducto: 3, activo: true, presentacionId: 2 },
+  // Homólogos del catéter y resultados de la búsqueda «Cat*7» (plan de rediseño, sección 6; WI-042).
+  { id: 1005, codigo: 'INS-004530', nombre: 'Catéter venoso 7 Fr (otra marca)', tipoProducto: 3, activo: true, presentacionId: 1 },
+  { id: 1006, codigo: 'INS-004611', nombre: 'Catéter venoso central bilumen 7 Fr', tipoProducto: 3, activo: true, presentacionId: 1 },
+  { id: 1007, codigo: 'INS-004655', nombre: 'Catéter venoso central trilumen 7 Fr', tipoProducto: 3, activo: true, presentacionId: 1 },
+  { id: 1008, codigo: 'INS-001873', nombre: 'Catéter Foley 2 vías 7 Fr', tipoProducto: 3, activo: true, presentacionId: 1 },
+  { id: 1009, codigo: 'INS-003320', nombre: 'Catéter periférico 18G x 7 cm', tipoProducto: 3, activo: true, presentacionId: 1 },
   // Fuera de alcance a propósito para probar RULE-024 (medicamento, tipo ≠ 3)
   { id: 2001, codigo: 'MED-0001', nombre: 'Paracetamol 500 mg', tipoProducto: 1, activo: true, presentacionId: 2 },
   { id: 2002, codigo: 'MED-0002', nombre: 'Ceftriaxona 1 g', tipoProducto: 1, activo: true, presentacionId: 2 },
@@ -78,12 +88,26 @@ export const STOCK: StockBodega[] = [
   { productoId: 1003, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 0, minimo: 5 },
   { productoId: 1004, bodegaId: 'ICV-ALM', sedeId: 'ICV', existencia: 25, minimo: 10 },
   { productoId: 1001, bodegaId: 'CSH-CONS', sedeId: 'HIC', existencia: 120, minimo: 0, consignacion: true },
-  { productoId: 1003, bodegaId: 'CSH-CONS', sedeId: 'HIC', existencia: 8, minimo: 0, consignacion: true }
+  // Catéter venoso central 7 Fr (tablero DetalleExistencias): CSH 0, HIC 0, ICV 2; consignación HIC 3 (BioSuministros) e ICV 1 (Andinos).
+  { productoId: 1003, bodegaId: 'HIC-ALM', sedeId: 'HIC', existencia: 0, minimo: 5 },
+  { productoId: 1003, bodegaId: 'ICV-ALM', sedeId: 'ICV', existencia: 2, minimo: 5 },
+  { productoId: 1003, bodegaId: 'CSH-CONS', sedeId: 'HIC', existencia: 3, minimo: 0, consignacion: true },
+  { productoId: 1003, bodegaId: 'ICV-CONS', sedeId: 'ICV', existencia: 1, minimo: 0, consignacion: true },
+  // Homólogos del catéter (tablero DetalleHomologo): 5 disponibles, sin existencia y 12 disponibles.
+  { productoId: 1005, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 5, minimo: 0 },
+  { productoId: 1006, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 0, minimo: 0 },
+  { productoId: 1007, bodegaId: 'ICV-ALM', sedeId: 'ICV', existencia: 12, minimo: 0 }
 ];
+
+/** Productos homólogos por producto (tablero DetalleHomologo); sin entrada, el expediente ofrece los demás del mismo tipo. */
+export const HOMOLOGOS: Record<number, number[]> = { 1003: [1005, 1006, 1007] };
 
 export const ANTECEDENTES: AntecedenteCompra[] = [
   { productoId: 1002, fecha: '2026-09-12', proveedor: 'Proveedor Demo A', valorUnitario: 850, ocNumero: 'OC-DEMO-0101' },
-  { productoId: 1003, fecha: '2026-08-03', proveedor: 'Proveedor Demo B', valorUnitario: 145000, ocNumero: 'OC-DEMO-0087' }
+  // Catéter (tablero DetalleExistencias): OC 112, 64 y 19.
+  { productoId: 1003, fecha: '2026-08-14', proveedor: 'Insumos Médicos Andinos S.A.S.', valorUnitario: 238000, ocNumero: '112' },
+  { productoId: 1003, fecha: '2026-05-20', proveedor: 'BioSuministros Colombia Ltda.', valorUnitario: 229500, ocNumero: '64' },
+  { productoId: 1003, fecha: '2026-02-03', proveedor: 'MedEquip del Pacífico S.A.', valorUnitario: 241000, ocNumero: '19' }
 ];
 
 /** Un usuario por actor para la demo multi-rol (A14). */
@@ -92,6 +116,10 @@ export const USUARIOS: UsuarioMock[] = [
   { usuario: 'bodega', nombre: 'Bodega/Almacén', actor: 'ACT-02', ubicacionId: null },
   { usuario: 'gerencia', nombre: 'Gerencia', actor: 'ACT-04', ubicacionId: null },
   { usuario: 'compras', nombre: 'Auxiliar de Compras', actor: 'ACT-05', ubicacionId: null },
+  // Auxiliares de Compras de los tableros Asignación, Cotizaciones y Codigo (WI-042).
+  { usuario: 'arios', nombre: 'Ana María Ríos', actor: 'ACT-05', ubicacionId: null },
+  { usuario: 'cmendoza', nombre: 'Carlos Mendoza', actor: 'ACT-05', ubicacionId: null },
+  { usuario: 'lvelez', nombre: 'Laura Vélez', actor: 'ACT-05', ubicacionId: null },
   { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos', actor: 'ACT-11', ubicacionId: null },
   { usuario: 'especialista', nombre: 'Especialista', actor: 'ACT-12', ubicacionId: null },
   { usuario: 'jefe', nombre: 'Jefe del Servicio', actor: 'ACT-13', ubicacionId: 1 },

@@ -5,7 +5,7 @@ import { UsuarioService } from '../services/usuario.service';
 
 /**
  * Solo pruebas: lleva una solicitud Aprobada a Verificada (validación de existencias de Compras y de la Coord.
- * de Planeación, con el tipo de compra ya asignado) y devuelve al usuario que estaba activo.
+ * de Planeación) y devuelve al usuario que estaba activo.
  */
 export function verificar(requerimientoId: string): void {
   const rev = TestBed.inject(RevisionService);

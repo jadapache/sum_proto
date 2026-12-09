@@ -16,9 +16,9 @@ describe('UsuarioService (rol simulado)', () => {
     expect(u.actor()).toBe('ACT-01');
   });
 
-  it('hay un usuario demo por actor', () => {
+  it('hay un usuario demo por actor (y tres auxiliares de Compras de los tableros)', () => {
     const u = TestBed.inject(UsuarioService);
-    expect(u.usuarios.map((x) => x.actor)).toEqual(['ACT-01', 'ACT-02', 'ACT-04', 'ACT-05', 'ACT-11', 'ACT-12', 'ACT-13', 'ACT-15', 'ACT-16']);
+    expect(u.usuarios.map((x) => x.actor)).toEqual(['ACT-01', 'ACT-02', 'ACT-04', 'ACT-05', 'ACT-05', 'ACT-05', 'ACT-05', 'ACT-11', 'ACT-12', 'ACT-13', 'ACT-15', 'ACT-16']);
   });
 
   it('cambiar actualiza el actor y el usuario actual', () => {

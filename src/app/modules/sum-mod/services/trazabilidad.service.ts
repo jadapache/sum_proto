@@ -46,6 +46,12 @@ export class TrazabilidadService {
     this._eventos.set(leerJson<EventoTrazabilidad[]>(CLAVE, []));
   }
 
+  /** Carga la bitácora de los casos de demo (WI-042). */
+  cargarDemo(eventos: EventoTrazabilidad[]): void {
+    this._eventos.set(eventos);
+    escribirJson(CLAVE, eventos);
+  }
+
   restablecer(): void {
     this._eventos.set([]);
     borrarClave(CLAVE);

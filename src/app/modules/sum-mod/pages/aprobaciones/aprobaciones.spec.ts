@@ -6,7 +6,7 @@ import { AprobacionService } from '../../services/aprobacion.service';
 import { DemoService } from '../../services/demo.service';
 import { DatosRequerimiento, RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
-import { AprobacionesAprobacionReqComponent, AprobacionesSolicitudComponent } from './aprobaciones.variantes';
+import { AprobacionesSolicitudComponent } from './aprobaciones.variantes';
 
 const datos: DatosRequerimiento = {
   sedeId: 'HIC', ubicacionId: 1, prioridadId: 1, origen: 'NECESIDAD', justificacion: 'Necesidad', impactoClinico: 'ALTO',
@@ -19,7 +19,7 @@ describe('Aprobaciones (TASK-011, UI-L-05, D-014)', () => {
   let id: string;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [AprobacionesSolicitudComponent, AprobacionesAprobacionReqComponent] });
+    TestBed.configureTestingModule({ imports: [AprobacionesSolicitudComponent] });
     await TestBed.inject(DemoService).restablecer();
     reqs = TestBed.inject(RequerimientoService);
     u = TestBed.inject(UsuarioService);
@@ -110,18 +110,6 @@ describe('Aprobaciones (TASK-011, UI-L-05, D-014)', () => {
       if (filas(f)) click(f, '[data-testid="fila-pendiente"]');
       expect(q(f, '[data-testid="btn-aprobar"]'), usr).toBeNull();
     }
-  });
-
-  it('TEST-043: Suministros › Aprobar solicitud y Requisiciones › Aprobación muestran lo mismo; decidir en uno lo retira del otro', async () => {
-    u.cambiar('especialista');
-    const a = montar(AprobacionesSolicitudComponent);
-    const b = montar(AprobacionesAprobacionReqComponent);
-    expect(filas(a)).toBe(1);
-    expect(filas(b)).toBe(1);
-    expect(q(b, 'h2')!.textContent).toBe('Aprobación');
-    await firmar(a);
-    b.detectChanges();
-    expect(filas(b)).toBe(0);
   });
 
   it('el detalle se abre en un panel lateral al elegir la fila y se cierra con Cerrar o sobre el velo', () => {

@@ -86,7 +86,7 @@ export class CotizacionService {
     });
   }
 
-  /** API-009: VERIFICADO + tipo de compra + ≥ 1 proveedor (RULE-005/006/030) → TR-10. */
+  /** API-009: VERIFICADO + ≥ 1 proveedor (RULE-005/006) → TR-10. */
   async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
@@ -189,6 +189,14 @@ export class CotizacionService {
     this._ofertas.set([]);
     borrarClave(CLAVE_RFQ);
     borrarClave(CLAVE_OFERTAS);
+  }
+
+  /** Carga las RFQ y ofertas de los casos de demo (WI-042). */
+  cargarDemo(rfqs: Rfq[], ofertas: Oferta[]): void {
+    this._rfqs.set(rfqs);
+    this._ofertas.set(ofertas);
+    escribirJson(CLAVE_RFQ, rfqs);
+    escribirJson(CLAVE_OFERTAS, ofertas);
   }
 
   private descripcion(r: Requerimiento): string {

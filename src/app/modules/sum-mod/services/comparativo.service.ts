@@ -123,6 +123,12 @@ export class ComparativoService {
     borrarClave(CLAVE_SEL);
     borrarClave(CLAVE_BASE);
   }
+
+  /** Carga las adjudicaciones de los casos de demo (WI-042). */
+  cargarDemo(selecciones: SeleccionComparativo[]): void {
+    this._selecciones.set(selecciones);
+    escribirJson(CLAVE_SEL, selecciones);
+  }
 }
 
 function redondear(n: number): number {
