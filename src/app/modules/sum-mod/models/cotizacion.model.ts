@@ -3,6 +3,8 @@ export interface Proveedor {
   id: number;
   nombre: string;
   nit: string;
+  /** Última cotización anterior al prototipo (tablero CotizacionProveedores); la cubre una oferta más reciente. */
+  cotizacionPrevia?: string;
   correo: string;
   categoria: string;
   ciudad: string;

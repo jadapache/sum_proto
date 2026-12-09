@@ -51,7 +51,9 @@ export class CotizacionService {
   }
   /** Fecha de la última cotización recibida de un proveedor en cualquier requerimiento. */
   ultimaCotizacion(proveedorId: number): string | null {
-    return this._ofertas().filter((o) => o.proveedorId === proveedorId).map((o) => o.fecha).sort().at(-1)?.slice(0, 10) ?? null;
+    const previa = this.proveedor(proveedorId)?.cotizacionPrevia;
+    const fechas = this._ofertas().filter((o) => o.proveedorId === proveedorId).map((o) => o.fecha.slice(0, 10));
+    return [...fechas, ...(previa ? [previa] : [])].sort().at(-1) ?? null;
   }
 
   proveedores(): Proveedor[] { return PROVEEDORES; }
