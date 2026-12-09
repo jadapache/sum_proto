@@ -62,7 +62,7 @@ import { tieneFormulario } from '../../form-registry';
         [disabled]="!habilitado()"
         [class.leaf-active]="item().id === activeId()"
         [attr.aria-current]="item().id === activeId() ? 'page' : null"
-        [style.padding-left.px]="12 + (level() * 16)"
+        [style.padding-left.px]="14 + (level() * 22)"
         (click)="itemSelect.emit(item())"
         [title]="habilitado() ? item().name : item().name + ' (sin pantalla en el prototipo)'"
       >
@@ -154,14 +154,14 @@ import { tieneFormulario } from '../../form-registry';
     }
 
     .level-1-btn {
-      padding-left: 40px;
+      padding-left: 36px;
       font-size: 12px;
       font-weight: 500;
       color: #5e5e5e;
     }
 
     .level-gt1-btn {
-      padding-left: 56px;
+      padding-left: 58px;
       font-size: 12px;
       color: #5e5e5e;
     }
@@ -182,9 +182,18 @@ import { tieneFormulario } from '../../form-registry';
 
     .level-1-btn .node-label,
     .level-gt1-btn .node-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 400;
     }
+
+
+    .leaf-item-btn .grid-icon,
+    .level-1-btn .grid-icon,
+    .level-gt1-btn .grid-icon {
+      width: 14px;
+      height: 14px;
+    }
+
 
     .node-chevron {
       flex-shrink: 0;
@@ -257,7 +266,7 @@ import { tieneFormulario } from '../../form-registry';
 
     .leaf-label {
       flex: 1;
-      font-size: 11.5px;
+      font-size: 11px;
       line-height: 1.35;
       min-width: 0;
       overflow-wrap: break-word;
