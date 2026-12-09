@@ -29,7 +29,7 @@ const JERINGA = 1002;
 
 const item = (productoId: number | null, cantidad: number, extra: Partial<RequerimientoItem> = {}): RequerimientoItem => ({
   productoId, descripcionNuevo: null, cantidad, presentacionId: 1, modalidadConsumo: 'PUNTUAL', especificaciones: null,
-  nombrePaciente: null, precioEstimado: null, formaFacturacion: 'CONSUMO', cantidadMensual: null, esNuevo: productoId === null, ...extra
+  nombrePaciente: null, formaFacturacion: 'CONSUMO', cantidadMensual: null, esNuevo: productoId === null, ...extra
 });
 
 interface Caso {

@@ -18,7 +18,7 @@ import { InventarioService } from '../../services/inventario.service';
       <div class="etiqueta">Insumos solicitados ({{ filas().length }}) · Formato R-DCS 101-01</div>
       <table class="data-table" data-testid="tabla-items">
         <thead>
-          <tr><th>#</th><th>Nombre del producto requerido</th><th>Marca y especificaciones</th><th class="n-num">Precio estimado</th><th>Nombre del paciente</th><th class="n-num">Cantidad</th><th>Presentación</th><th>Forma de facturación</th><th>Consumo constante</th><th class="n-num">Cant. mensual</th>@if (conExistencia()) { <th class="n-num">Existencia en sede</th> }</tr>
+          <tr><th>#</th><th>Nombre del producto requerido</th><th>Marca y especificaciones</th><th>Nombre del paciente</th><th class="n-num">Cantidad</th><th>Presentación</th><th>Forma de facturación</th><th>Consumo constante</th><th class="n-num">Cant. mensual</th>@if (conExistencia()) { <th class="n-num">Existencia en sede</th> }</tr>
         </thead>
         <tbody>
           @for (f of filas(); track f.n) {
@@ -26,7 +26,6 @@ import { InventarioService } from '../../services/inventario.service';
               <td>{{ f.n }}</td>
               <td>{{ f.insumo }}@if (f.nuevo) { <span class="chip">no codificado</span> }</td>
               <td>{{ f.especificaciones }}</td>
-              <td class="n-num">{{ f.precio === null ? '—' : (f.precio | number) }}</td>
               <td>{{ f.paciente }}</td>
               <td class="n-num">{{ f.cantidad | number }}</td>
               <td>{{ f.presentacion }}</td>
@@ -67,7 +66,6 @@ export class ItemsSolicitudComponent {
       presentacion: this.catalogo.presentaciones().find((p) => p.id === i.presentacionId)?.nombre ?? '',
       cantidad: i.cantidad,
       modalidad: i.modalidadConsumo === 'CONSTANTE' ? 'Sí' : 'No',
-      precio: i.precioEstimado ?? null,
       cantidadMensual: i.cantidadMensual ?? null,
       facturacion: i.formaFacturacion === 'VENTA_PACIENTE' ? 'Venta a paciente' : 'Consumo',
       paciente: i.nombrePaciente ?? '',

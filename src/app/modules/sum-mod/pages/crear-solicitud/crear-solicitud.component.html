@@ -124,28 +124,27 @@
           <div data-testid="grid-lineas">
             <table class="grid-items editable">
               <colgroup>
-                <col style="width:3%" /><col style="width:15%" /><col style="width:11%" /><col style="width:8%" /><col style="width:9%" /><col style="width:7%" />
-                <col style="width:9%" /><col style="width:7%" /><col style="width:8%" /><col style="width:5%" /><col style="width:5%" /><col style="width:9%" /><col style="width:4%" />
+                <col style="width:16%" /><col style="width:15%" /><col style="width:13%" /><col style="width:12%" />
+                <col style="width:9%" /><col style="width:6%" /><col style="width:8%" /><col style="width:5%" /><col style="width:5%" /><col style="width:7%" /><col style="width:4%" />
               </colgroup>
               <thead>
                 <tr>
-                  <th rowspan="2">#</th><th rowspan="2">Nombre del producto requerido</th><th rowspan="2">Marca y especificaciones del equipo solicitado</th>
-                  <th rowspan="2" class="n">Precio estimado</th><th rowspan="2">Nombre del paciente</th><th rowspan="2" class="n col-cant">Cantidad</th><th rowspan="2">Presentación</th>
+                  <th rowspan="2">Nombre del producto requerido</th><th rowspan="2">Marca y especificaciones del equipo solicitado</th>
+                  <th rowspan="2">Nombre del paciente</th><th rowspan="2" class="n col-cant">Cantidad</th><th rowspan="2">Presentación</th>
                   <th colspan="2" class="grupo">Forma de facturación</th><th colspan="3" class="grupo">Producto para consumo constante</th>
                   <th rowspan="2"></th>
                 </tr>
                 <tr>
-                  <th class="c">Venta a paciente</th><th class="c">Consumo</th><th class="c">SÍ</th><th class="c">NO</th><th class="n">Cant. mensual</th>
+                  <th class="c" title="Venta a paciente">V. Pac.</th><th class="c">Consumo</th><th class="c">SÍ</th><th class="c">NO</th><th class="n">Cant. mensual</th>
                 </tr>
               </thead>
               <tbody>
                 @for (l of form().lineas; track $index; let i = $index) {
                   <tr data-testid="linea" [class.activa]="activa() === i">
-                    <td>{{ i + 1 }}</td>
                     <td class="celda-producto">
                       @if (l.esNuevo) {
-                        <input type="text" maxlength="500" data-testid="descripcion-nuevo" placeholder="Descripción del insumo nuevo" [class.invalido]="marca(l, 'insumo')"
-                          [value]="l.descripcionNuevo" (focus)="activar(i)" (input)="onDescripcion(i, $event)" />
+                        <textarea rows="1" maxlength="500" data-testid="descripcion-nuevo" placeholder="Descripción del insumo nuevo" [class.invalido]="marca(l, 'insumo')"
+                          [value]="l.descripcionNuevo" (focus)="activar(i)" (input)="onDescripcion(i, $event)"></textarea>
                       } @else {
                         <button type="button" class="nombre-insumo" data-testid="nombre-insumo" [class.invalido]="marca(l, 'insumo')" (click)="activar(i)">
                           @if (productoDe(l.productoId); as p) { <b>{{ p.nombre }}</b> <span class="res-codigo">{{ p.codigo }}</span> } @else { <span class="na">—</span> }
@@ -156,25 +155,21 @@
                       </label>
                     </td>
                     <td>
-                      <input type="text" data-testid="especificaciones" maxlength="200" placeholder="Marca, referencia, especificaciones"
-                        [value]="l.especificaciones" (focus)="activar(i)" (input)="onEspecificaciones(i, $event)" />
-                    </td>
-                    <td class="n">
-                      <input type="number" min="0" data-testid="precio-estimado" placeholder="Precio"
-                        [value]="l.precioEstimado ?? ''" (focus)="activar(i)" (input)="onPrecio(i, $event)" />
+                      <textarea rows="1" data-testid="especificaciones" maxlength="200" placeholder="Marca, referencia…"
+                        [value]="l.especificaciones" (focus)="activar(i)" (input)="onEspecificaciones(i, $event)"></textarea>
                     </td>
                     <td>
-                      <input type="text" data-testid="nombre-paciente" maxlength="200" placeholder="Nombre del paciente"
-                        [value]="l.nombrePaciente || (atencion()?.nombre ?? '')" (focus)="activar(i)" (input)="onNombrePaciente(i, $event)" />
+                      <textarea rows="1" data-testid="nombre-paciente" maxlength="200" placeholder="Nombre del paciente"
+                        [value]="l.nombrePaciente || (atencion()?.nombre ?? '')" (focus)="activar(i)" (input)="onNombrePaciente(i, $event)"></textarea>
                     </td>
                     <td class="n">
                       <input type="number" min="1" data-testid="cantidad" [class.invalido]="marca(l, 'cantidad')"
                         [value]="l.cantidad ?? ''" (focus)="activar(i)" (input)="onCantidad(i, $event)" />
                     </td>
                     <td class="celda-pres">
-                      <input type="text" autocomplete="off" data-testid="presentacion" [placeholder]="nombrePresentacion(l.presentacionId)"
-                        [value]="presAbierta() === i ? presQuery() : nombrePresentacion(l.presentacionId)"
-                        (focus)="activar(i); abrirPresentacion(i)" (input)="onPresQuery($event)" (blur)="cerrarPresentacion()" />
+                      <textarea rows="1" autocomplete="off" data-testid="presentacion" [placeholder]="nombrePresentacion(l.presentacionId)"
+                        [value]="presAbierta() === i ? presQuery() : nombrePresentacion(l.presentacionId)" (keydown.enter)="$event.preventDefault()"
+                        (focus)="activar(i); abrirPresentacion(i)" (input)="onPresQuery($event)" (blur)="cerrarPresentacion()"></textarea>
                       @if (presAbierta() === i) {
                         <div class="resultados res-pres" data-testid="resultados-presentacion" (mousedown)="$event.preventDefault()">
                           <div class="res-fila res-cab"><span>Presentación</span></div>

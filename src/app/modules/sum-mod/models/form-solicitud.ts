@@ -15,7 +15,6 @@ export interface LineaForm {
   especificaciones: string;
   /** Si se deja vacío, se usa el paciente de la atención. */
   nombrePaciente: string;
-  precioEstimado: number | null;
   /** Obligatoria: sin valor por defecto. */
   formaFacturacion: FormaFacturacion | '';
   /** Solo con modalidad Constante. */
@@ -23,7 +22,7 @@ export interface LineaForm {
 }
 
 export function lineaVacia(): LineaForm {
-  return { busqueda: '', productoId: null, esNuevo: false, descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', especificaciones: '', nombrePaciente: '', precioEstimado: null, formaFacturacion: '', cantidadMensual: null };
+  return { busqueda: '', productoId: null, esNuevo: false, descripcionNuevo: '', presentacionId: 1, cantidad: null, modalidadConsumo: '', especificaciones: '', nombrePaciente: '', formaFacturacion: '', cantidadMensual: null };
 }
 
 /** Estado del formulario Crear solicitud (no es un Requerimiento hasta que se guarda/envía). */
