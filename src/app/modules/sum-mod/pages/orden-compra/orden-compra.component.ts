@@ -21,6 +21,11 @@ const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
  * WI-043: abierta desde el menú (sin «Generar OC»), el formulario empieza «Sin solicitud» para una OC independiente; la
  * Solicitud ofrece los requerimientos pendientes de OC para seguir el flujo de siempre.
  */
+/** Formulario de la OC sin solicitud: IVA 19 % como las ofertas por defecto y una fila de insumo en blanco. */
+function formularioVacio(): DatosOcIndependiente {
+  return { proveedorId: null, ivaPct: 19, lineas: [{ productoId: null, cantidad: null, valorUnitario: null }] };
+}
+
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
@@ -219,7 +224,7 @@ export class OrdenCompraComponent {
   readonly productos = computed(() => this.svc.productosActivos());
 
   /** OC sin requerimiento (WI-043): datos del formulario. IVA 19 % como las ofertas por defecto. */
-  readonly ind = signal<DatosOcIndependiente>({ proveedorId: null, ivaPct: 19, lineas: [{ productoId: null, cantidad: null, valorUnitario: null }] });
+  readonly ind = signal<DatosOcIndependiente>(formularioVacio());
   /** Producto de la OC independiente que bloquea por duplicidad (nombre para el aviso). */
   readonly productoDuplicado = signal('');
   readonly camposMal = signal<string[]>([]);
@@ -355,6 +360,7 @@ export class OrdenCompraComponent {
     this.emitiendo.set(true);
     try {
       const oc = this.svc.emitirIndependiente(this.ind(), { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: this.pagoActual() });
+      this.limpiarFormulario();
       this.ctx.ocConsultaId.set(oc.id);
       const envio = await this.envios.enviarIndependiente(oc.id);
       this.mensaje.set(envio.estado === 'ENVIADO'
@@ -387,7 +393,18 @@ export class OrdenCompraComponent {
     this.ctx.ocConsultaId.set(ocId);
   }
 
+  /** Deja el formulario «Sin solicitud» como nuevo: sin proveedor, con una sola fila en blanco y sin marcas de error. */
+  private limpiarFormulario(): void {
+    this.ind.set(formularioVacio());
+    this.camposMal.set([]);
+    this.productoDuplicado.set('');
+    this.sede.set(null);
+    this.pago.set(null);
+  }
+
   volver(): void {
+    this.limpiarFormulario();
+    this.error.set('');
     this.ctx.ocConsultaId.set(null);
     this.ctx.ocRequerimientoId.set(null);
     this.solicitud.set('');

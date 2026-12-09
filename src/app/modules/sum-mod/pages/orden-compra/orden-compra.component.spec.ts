@@ -176,6 +176,8 @@ describe('Orden de compra asistida (WI-040)', () => {
       const oc = svc.ordenes().at(-1)!;
       expect(oc).toMatchObject({ requerimientoId: null, origen: 'INDEPENDIENTE', productoId: 1001, proveedorId: 1, cantidad: 5, valorTotal: 5950, estado: 'EMITIDA' });
       expect(reqs.lista().map((r) => [r.id, r.etapa])).toEqual(antes);
+      // el formulario queda limpio para la siguiente OC
+      expect(f.componentInstance.ind()).toEqual({ proveedorId: null, ivaPct: 19, lineas: [{ productoId: null, cantidad: null, valorUnitario: null }] });
       expect(txt('[data-testid="oc-solicitud"]')).toBe('Sin solicitud');
       expect(txt('[data-testid="oc-numero"]')).toBe(`OC ${oc.numero}`);
       expect(txt('[data-testid="oc-envio-estado"]')).toBe('Enviada');
