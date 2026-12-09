@@ -22,7 +22,7 @@
           <section class="card">
           <div class="row">
             <label>Servicio / ubicación
-              <select [class.invalido]="tieneError('ubicacionId')" (change)="onNumero('ubicacionId', $event)">
+              <select [class.invalido]="tieneError('ubicacionId')" [disabled]="usuarios.actual().ubicacionId !== null" data-testid="ubicacion" (change)="onNumero('ubicacionId', $event)">
                 @for (u of ubicaciones; track u.id) {
                   <option [value]="u.id" [selected]="u.id === form().ubicacionId">{{ u.nombre }} ({{ u.sedeId }})</option>
                 }

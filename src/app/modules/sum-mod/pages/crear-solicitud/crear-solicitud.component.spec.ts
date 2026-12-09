@@ -121,6 +121,11 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultado()!.existencia).toBe(40);
   });
 
+  it('WI-045: «Servicio / ubicación» queda fijo en la ubicación del usuario', () => {
+    expect((q('[data-testid="ubicacion"]') as HTMLSelectElement).disabled).toBe(true);
+    expect(c.form().ubicacionId).toBe(1);
+  });
+
   it('grilla editable: cada insumo se llena en su fila, aparece una fila nueva y se envían todos en una sola solicitud', async () => {
     c.elegirProducto(1001);
     c.set({ cantidad: 10, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO', justificacion: 'Necesidad' });
