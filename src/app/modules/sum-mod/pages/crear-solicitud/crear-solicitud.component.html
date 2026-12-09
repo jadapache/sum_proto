@@ -143,7 +143,7 @@
                   <tr data-testid="linea" [class.activa]="activa() === i">
                     <td class="celda-producto">
                       @if (l.esNuevo) {
-                        <textarea rows="2" maxlength="500" data-testid="descripcion-nuevo" placeholder="Descripción del insumo nuevo" [class.invalido]="marca(l, 'insumo')"
+                        <textarea rows="1" maxlength="500" data-testid="descripcion-nuevo" placeholder="Descripción del insumo nuevo" [class.invalido]="marca(l, 'insumo')"
                           [value]="l.descripcionNuevo" (focus)="activar(i)" (input)="onDescripcion(i, $event)"></textarea>
                       } @else {
                         <button type="button" class="nombre-insumo" data-testid="nombre-insumo" [class.invalido]="marca(l, 'insumo')" (click)="activar(i)">
@@ -159,7 +159,7 @@
                         [value]="l.especificaciones" (focus)="activar(i)" (input)="onEspecificaciones(i, $event)" />
                     </td>
                     <td>
-                      <textarea rows="2" data-testid="nombre-paciente" maxlength="200" placeholder="Nombre del paciente"
+                      <textarea rows="1" data-testid="nombre-paciente" maxlength="200" placeholder="Nombre del paciente"
                         [value]="l.nombrePaciente || (atencion()?.nombre ?? '')" (focus)="activar(i)" (input)="onNombrePaciente(i, $event)"></textarea>
                     </td>
                     <td class="n">
