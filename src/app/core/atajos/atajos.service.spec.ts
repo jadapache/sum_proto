@@ -61,7 +61,7 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
   describe('acceso a pantallas de Suministros (legado)', () => {
     it('Ctrl+S abre Crear solicitud y cancela el guardado del navegador', () => {
       const e = presionar(CTRL_S);
-      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_soli', 'Nuevo requerimiento');
+      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_cons_soli', 'Nuevo requerimiento');
       expect(e.defaultPrevented).toBe(true);
     });
 
@@ -252,11 +252,11 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
 
   describe('menú', () => {
     it('muestra el atajo en las opciones que lo tienen, sin modificar el menú original', () => {
-      const original = buscar(MENU_MODULES.find((m) => m.code === 'sum')!.items, 'mnu_sum_proc_soli_soli');
+      const original = buscar(MENU_MODULES.find((m) => m.code === 'sum')!.items, 'mnu_sum_proc_soli_cons_soli');
       const antes = original?.shortcut;
       const modulos = svc.decorarMenu(MENU_MODULES);
       const sum = modulos.find((m) => m.code === 'sum')!;
-      expect(buscar(sum.items, 'mnu_sum_proc_soli_soli')?.shortcut).toBe('Ctrl+S');
+      expect(buscar(sum.items, 'mnu_sum_proc_soli_cons_soli')?.shortcut).toBe('Ctrl+S');
       expect(buscar(sum.items, 'mnu_sum_proc_comp_orde')?.shortcut).toBe('Ctrl+O');
       expect(buscar(sum.items, 'mnu_sum_proc_inve_tran')?.shortcut).toBe('Alt+T');
       expect(buscar(sum.items, 'mnu_sum_proc_comp_coti')?.shortcut).toBeUndefined();
