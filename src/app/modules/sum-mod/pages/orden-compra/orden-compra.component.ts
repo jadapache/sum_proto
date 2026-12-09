@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
+import { FILTROS_OC_VACIOS } from '../../domain/filtros-ordenes';
 import { DatosOcIndependiente, DetalleOcDuplicada, LineaOcIndependiente, OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { EnvioOcService } from '../../services/envio-oc.service';
@@ -33,14 +34,16 @@ function formularioVacio(): DatosOcIndependiente {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css'],
   template: `
-    <div class="page-container">
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title">Orden de compra</h2>
-          <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Orden de compra</span></div>
+    <div [class.page-container]="!incrustado()">
+      @if (!incrustado()) {
+        <div class="page-header">
+          <div class="header-left">
+            <h2 class="page-title">Orden de compra</h2>
+            <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Orden de compra</span></div>
+          </div>
         </div>
-      </div>
-      <div class="content-body">
+      }
+      <div [class.content-body]="!incrustado()">
         @if (mensaje()) { <p class="msg ok" data-testid="mensaje-oc">{{ mensaje() }}</p> }
         @if (vista() || independiente()) {
           <section class="oc-card" data-testid="oc-asistida">
@@ -190,10 +193,12 @@ function formularioVacio(): DatosOcIndependiente {
       </div>
     </div>
     @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoDuplicado()" (ver)="verExistente($event)" /> }
-    <app-expediente-drawer />
+    @if (!incrustado()) { <app-expediente-drawer /> }
   `
 })
 export class OrdenCompraComponent {
+  /** Dentro de la pantalla con pestañas (Crear Orden / Consultar Orden) no repite el encabezado ni el expediente. */
+  readonly incrustado = input(false);
   readonly svc = inject(OrdenCompraService);
   private readonly envios = inject(EnvioOcService);
   private readonly cot = inject(CotizacionService);
@@ -340,11 +345,8 @@ export class OrdenCompraComponent {
     this.emitiendo.set(true);
     try {
       const oc = await this.svc.emitir(id, { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: pago });
-      this.ctx.ocConsultaId.set(oc.id);
-      const envio = await this.envios.enviar(id);
-      this.mensaje.set(envio.estado === 'ENVIADO'
-        ? `Orden de compra ${oc.numero} emitida y enviada al proveedor.`
-        : `Orden de compra ${oc.numero} emitida. El envío falló tras ${envio.intentos} intentos: ${envio.ultimoError}`);
+      this.redirigirAConsulta(oc);
+      this.avisarEnvio(oc, await this.envios.enviar(id));
     } catch (e) {
       if (e instanceof ServicioError && e.code === 'OC_DUPLICADA') this.duplicada.set(e.detalle as DetalleOcDuplicada);
       else this.mostrarError(e);
@@ -361,11 +363,8 @@ export class OrdenCompraComponent {
     try {
       const oc = this.svc.emitirIndependiente(this.ind(), { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: this.pagoActual() });
       this.limpiarFormulario();
-      this.ctx.ocConsultaId.set(oc.id);
-      const envio = await this.envios.enviarIndependiente(oc.id);
-      this.mensaje.set(envio.estado === 'ENVIADO'
-        ? `Orden de compra ${oc.numero} emitida y enviada al proveedor.`
-        : `Orden de compra ${oc.numero} emitida. El envío falló tras ${envio.intentos} intentos: ${envio.ultimoError}`);
+      this.redirigirAConsulta(oc);
+      this.avisarEnvio(oc, await this.envios.enviarIndependiente(oc.id));
     } catch (e) {
       if (e instanceof ServicioError && e.code === 'OC_DUPLICADA') {
         const bloqueada = this.ind().lineas.find((l) => l.productoId != null && this.svc.buscarDuplicada(l.productoId));
@@ -391,6 +390,24 @@ export class OrdenCompraComponent {
     this.duplicada.set(null);
     this.mensaje.set('');
     this.ctx.ocConsultaId.set(ocId);
+  }
+
+  /** Tras emitir, pasa a «Consultar Orden» con la OC creada filtrada por su número. */
+  private redirigirAConsulta(oc: OrdenCompra): void {
+    this.ctx.filtrosOrdenes.set({ ...FILTROS_OC_VACIOS, numero: oc.numero ?? '' });
+    this.ctx.mensajeOrdenes.set(`Orden de compra ${oc.numero} emitida. Enviando al proveedor…`);
+    this.ctx.ocConsultaId.set(null);
+    this.ctx.ocRequerimientoId.set(null);
+    this.solicitud.set('');
+    this.ctx.pestanaOrdenes.set('CONSULTAR');
+  }
+
+  private avisarEnvio(oc: OrdenCompra, envio: { estado: string; intentos: number; ultimoError?: string | null }): void {
+    const texto = envio.estado === 'ENVIADO'
+      ? `Orden de compra ${oc.numero} emitida y enviada al proveedor.`
+      : `Orden de compra ${oc.numero} emitida. El envío falló tras ${envio.intentos} intentos: ${envio.ultimoError}`;
+    this.mensaje.set(texto);
+    this.ctx.mensajeOrdenes.set(texto);
   }
 
   /** Deja el formulario «Sin solicitud» como nuevo: sin proveedor, con una sola fila en blanco y sin marcas de error. */

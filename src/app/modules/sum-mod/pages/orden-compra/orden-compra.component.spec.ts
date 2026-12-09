@@ -117,9 +117,13 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect(q('[data-testid="modal-duplicada"]')).toBeNull();
     expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
     expect(estadoDeEtapa(reqs.obtener(id).etapa)).toBe('ORDEN_COMPRA');
-    expect(txt('[data-testid="oc-numero"]')).toBe('OC 13');
-    expect(txt('[data-testid="oc-envio-estado"]')).toBe('Enviada');
-    expect(txt('[data-testid="mensaje-oc"]')).toBe('Orden de compra 13 emitida y enviada al proveedor.');
+    // al emitir pasa a «Consultar Orden» con la OC creada filtrada y el aviso del envío
+    const ctx = TestBed.inject(RequerimientoContextService);
+    expect(ctx.pestanaOrdenes()).toBe('CONSULTAR');
+    expect(ctx.filtrosOrdenes().numero).toBe('13');
+    expect(ctx.ocConsultaId()).toBeNull();
+    expect(envio.envioDe(id)?.estado).toBe('ENVIADO');
+    expect(ctx.mensajeOrdenes()).toBe('Orden de compra 13 emitida y enviada al proveedor.');
   });
 
   it('reintento automático: dos fallos y al tercer intento se envía', async () => {
@@ -178,10 +182,10 @@ describe('Orden de compra asistida (WI-040)', () => {
       expect(reqs.lista().map((r) => [r.id, r.etapa])).toEqual(antes);
       // el formulario queda limpio para la siguiente OC
       expect(f.componentInstance.ind()).toEqual({ proveedorId: null, ivaPct: 19, lineas: [{ productoId: null, cantidad: null, valorUnitario: null }] });
-      expect(txt('[data-testid="oc-solicitud"]')).toBe('Sin solicitud');
-      expect(txt('[data-testid="oc-numero"]')).toBe(`OC ${oc.numero}`);
-      expect(txt('[data-testid="oc-envio-estado"]')).toBe('Enviada');
-      expect(txt('[data-testid="mensaje-oc"]')).toBe(`Orden de compra ${oc.numero} emitida y enviada al proveedor.`);
+      const ctx = TestBed.inject(RequerimientoContextService);
+      expect(ctx.pestanaOrdenes()).toBe('CONSULTAR');
+      expect(ctx.filtrosOrdenes().numero).toBe(oc.numero);
+      expect(ctx.mensajeOrdenes()).toBe(`Orden de compra ${oc.numero} emitida y enviada al proveedor.`);
     });
 
     it('sin datos no emite y marca en rojo; la duplicidad también bloquea la OC independiente', async () => {
