@@ -8,6 +8,8 @@ const CLAVE = 'sum.usuarioActual.v1';
 /** Usuario/rol simulado para la demo multi-actor (sin autenticación real). */
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
+  /** Usuario de sesión del encabezado (sin autenticación real); el rol simulado lo elige el selector. */
+  readonly sesion = 'usuario2039';
   readonly usuarios: readonly UsuarioMock[] = USUARIOS;
   private readonly _actual = signal<UsuarioMock>(
     USUARIOS.find((u) => u.usuario === leerJson<string>(CLAVE, '')) ?? USUARIOS[0]

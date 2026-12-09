@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
+import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, NIVELES_PRIORIDAD, NivelPrioridad, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
 import { mencionaCirugia } from '../../domain/cirugia';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
 import { ContactoServicio, Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { AtencionPaciente, CONTACTO_DEMO, PRIORIDAD_POR_DEFECTO } from '../../data/seed.mock';
+import { AtencionPaciente, CONTACTO_DEMO, JEFES_SERVICIO, PRIORIDAD_POR_DEFECTO, PRIORIDAD_POR_NIVEL } from '../../data/seed.mock';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
 import { DatosItem, DatosRequerimiento, RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
@@ -18,6 +18,9 @@ import { UsuarioService } from '../../services/usuario.service';
  * `RequerimientoContextService.edicionId`. Las reglas se validan también en el servicio.
  */
 import { etiquetaEstado } from '../../domain/migracion-estados';
+
+/** Jefe del Servicio de la ubicación; sin dato, vacío (el panel lo marca como «Falta información por ingresar»). */
+const jefeDe = (ubicacionId: number) => JEFES_SERVICIO[ubicacionId] ?? { jefeNombre: '', jefeCelular: '', jefeCorreo: '' };
 
 const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 'descripcionNuevo', 'presentacionId', 'cantidad', 'modalidadConsumo', 'especificaciones', 'nombrePaciente', 'precioEstimado', 'formaFacturacion', 'cantidadMensual'];
 
@@ -37,7 +40,8 @@ export class CrearSolicitudComponent {
   readonly usuarios = inject(UsuarioService);
 
   readonly ubicaciones = this.catalogo.ubicaciones();
-  readonly prioridades = this.catalogo.prioridades();
+  /** Prioridad del tablero: Crítico, Alto, Medio, Bajo (D-09); se guarda como la prioridad del legado de ese nivel. */
+  readonly niveles = NIVELES_PRIORIDAD;
   readonly presentaciones = this.catalogo.presentaciones();
   readonly tiposProducto = TIPOS_PRODUCTO;
   readonly solicitudesPor = SOLICITUD_POR;
@@ -74,6 +78,16 @@ export class CrearSolicitudComponent {
   readonly esCirugia = computed(() => mencionaCirugia(this.form().justificacion));
   /** Datos del paciente de la atención ingresada. */
   readonly atencion = computed(() => (this.esCirugia() ? this.catalogo.atencion(this.form().numeroAtencion) : null));
+  /** Nivel de la prioridad elegida. */
+  readonly nivel = computed<NivelPrioridad>(() => this.catalogo.prioridades().find((p) => p.id === this.form().prioridadId)?.nivel ?? 'MEDIO');
+  /** Fila que llena el buscador de la card «Insumos solicitados»: la activa si aún no tiene insumo; si no, la primera vacía. */
+  readonly lineaDestino = computed(() => {
+    const lineas = this.form().lineas;
+    const libre = (l: LineaForm) => !l.esNuevo && !l.productoId;
+    if (libre(lineas[this.activa()] ?? lineas[0])) return Math.min(this.activa(), lineas.length - 1);
+    const i = lineas.findIndex(libre);
+    return i >= 0 ? i : lineas.length;
+  });
   readonly productoActivoId = computed(() => this.form().lineas[this.activa()]?.productoId ?? null);
   readonly productoSeleccionado = computed(() => {
     const id = this.productoActivoId();
@@ -94,7 +108,7 @@ export class CrearSolicitudComponent {
     effect(() => {
       const u = this.usuarios.actual();
       untracked(() => {
-        if (u.ubicacionId && !this.borradorId() && !this.contexto.borradorFormulario()) this.set({ ubicacionId: u.ubicacionId }, false);
+        if (u.ubicacionId && !this.borradorId() && !this.contexto.borradorFormulario()) this.set({ ubicacionId: u.ubicacionId, contactos: { ...(this.form().contactos ?? CONTACTO_DEMO), ...jefeDe(u.ubicacionId) } }, false);
       });
     });
   }
@@ -148,7 +162,32 @@ export class CrearSolicitudComponent {
   }
 
   onNumero(campo: 'ubicacionId' | 'prioridadId', e: Event): void {
-    this.set({ [campo]: Number((e.target as HTMLSelectElement).value) });
+    const valor = Number((e.target as HTMLSelectElement).value);
+    if (campo === 'ubicacionId') this.set({ ubicacionId: valor, contactos: { ...(this.form().contactos ?? CONTACTO_DEMO), ...jefeDe(valor) } });
+    else this.set({ prioridadId: valor });
+  }
+
+  onNivel(e: Event): void {
+    this.set({ prioridadId: PRIORIDAD_POR_NIVEL[(e.target as HTMLSelectElement).value as NivelPrioridad] });
+  }
+
+  /** Buscador de la card: escribe en la fila destino (si no hay fila libre, agrega una). */
+  onBusquedaCard(e: Event): void {
+    const i = this.lineaDestino();
+    if (i >= this.form().lineas.length) this.form.update((f) => ({ ...f, lineas: [...f.lineas, lineaVacia()] }));
+    this.onBusqueda(i, e);
+  }
+
+  productoDe(id: number | null) {
+    return id ? this.catalogo.producto(id) ?? null : null;
+  }
+
+  /** «Agregar insumo»: deja lista una fila vacía y lleva el foco al buscador. */
+  agregarInsumo(buscador?: HTMLInputElement): void {
+    const i = this.form().lineas.findIndex((l) => !l.esNuevo && !l.productoId && !l.busqueda.trim());
+    if (i < 0) this.form.update((f) => ({ ...f, lineas: [...f.lineas, lineaVacia()] }));
+    this.activa.set(i < 0 ? this.form().lineas.length - 1 : i);
+    buscador?.focus();
   }
 
   onContacto(campo: keyof ContactoServicio, e: Event): void {
@@ -463,14 +502,16 @@ export class CrearSolicitudComponent {
     this.activa.set(0);
     if (limpiarMensaje) this.mensaje.set(null);
     const u = this.usuarios.actual();
-    if (u.ubicacionId) this.set({ ubicacionId: u.ubicacionId }, false);
+    if (u.ubicacionId) this.set({ ubicacionId: u.ubicacionId, contactos: { ...CONTACTO_DEMO, ...jefeDe(u.ubicacionId) } }, false);
   }
 
   private formInicial(): FormState {
+    const ubicacionId = this.usuarios?.actual().ubicacionId ?? 1;
     return {
-      ubicacionId: this.usuarios?.actual().ubicacionId ?? 1,
+      ubicacionId,
       prioridadId: PRIORIDAD_POR_DEFECTO, solicitudPor: 'NUEVO', tipoProducto: 'INSUMO', numeroAtencion: '', justificacion: '',
-      contactos: { ...CONTACTO_DEMO },
+      // Solicitante de la sesión y Jefe del Servicio de la ubicación (D-11).
+      contactos: { ...CONTACTO_DEMO, ...jefeDe(ubicacionId) },
       lineas: [lineaVacia()]
     };
   }

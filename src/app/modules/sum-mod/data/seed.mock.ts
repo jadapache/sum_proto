@@ -13,8 +13,10 @@ export interface Presentacion { id: number; nombre: string }
 export interface ProductoMock { id: number; codigo: string; nombre: string; tipoProducto: number; activo: boolean; presentacionId: number }
 export interface StockBodega { productoId: number; bodegaId: string; sedeId: SedeId; existencia: number; minimo: number;
   /** Bodega de consignación: no cuenta como existencia local. */
-  consignacion?: boolean }
-export interface AntecedenteCompra { productoId: number; fecha: string; proveedor: string; valorUnitario: number; ocNumero: string }
+  consignacion?: boolean;
+  /** Proveedor dueño de la mercancía en consignación (modal de existencias, H-06). */
+  proveedorConsignacion?: string }
+export interface AntecedenteCompra { productoId: number; fecha: string; proveedor: string; valorUnitario: number; ocNumero: string; cantidad?: number }
 export interface UsuarioMock { usuario: string; nombre: string; actor: ActorId; ubicacionId: number | null }
 
 export const UBICACIONES: Ubicacion[] = [
@@ -45,6 +47,8 @@ export const PRIORIDADES: Prioridad[] = [
 ];
 /** Prioridad por defecto del formulario: «Un Día». */
 export const PRIORIDAD_POR_DEFECTO = 9;
+/** Prioridad del legado que guarda cada nivel elegido en el formulario (Crítico, Alto, Medio, Bajo; WI-043, D-09). */
+export const PRIORIDAD_POR_NIVEL = { CRITICO: 3, ALTO: 1, MEDIO: 9, BAJO: 7 } as const;
 
 export const PRESENTACIONES: Presentacion[] = [
   { id: 1, nombre: 'Unidad' },
@@ -91,8 +95,8 @@ export const STOCK: StockBodega[] = [
   // Catéter venoso central 7 Fr (tablero DetalleExistencias): CSH 0, HIC 0, ICV 2; consignación HIC 3 (BioSuministros) e ICV 1 (Andinos).
   { productoId: 1003, bodegaId: 'HIC-ALM', sedeId: 'HIC', existencia: 0, minimo: 5 },
   { productoId: 1003, bodegaId: 'ICV-ALM', sedeId: 'ICV', existencia: 2, minimo: 5 },
-  { productoId: 1003, bodegaId: 'CSH-CONS', sedeId: 'HIC', existencia: 3, minimo: 0, consignacion: true },
-  { productoId: 1003, bodegaId: 'ICV-CONS', sedeId: 'ICV', existencia: 1, minimo: 0, consignacion: true },
+  { productoId: 1003, bodegaId: 'HIC-CONS', sedeId: 'HIC', existencia: 3, minimo: 0, consignacion: true, proveedorConsignacion: 'BioSuministros Colombia Ltda.' },
+  { productoId: 1003, bodegaId: 'ICV-CONS', sedeId: 'ICV', existencia: 1, minimo: 0, consignacion: true, proveedorConsignacion: 'Insumos Médicos Andinos S.A.S.' },
   // Homólogos del catéter (tablero DetalleHomologo): 5 disponibles, sin existencia y 12 disponibles.
   { productoId: 1005, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 5, minimo: 0 },
   { productoId: 1006, bodegaId: 'CSH-ALM', sedeId: 'HIC', existencia: 0, minimo: 0 },
@@ -105,9 +109,9 @@ export const HOMOLOGOS: Record<number, number[]> = { 1003: [1005, 1006, 1007] };
 export const ANTECEDENTES: AntecedenteCompra[] = [
   { productoId: 1002, fecha: '2026-09-12', proveedor: 'Proveedor Demo A', valorUnitario: 850, ocNumero: 'OC-DEMO-0101' },
   // Catéter (tablero DetalleExistencias): OC 112, 64 y 19.
-  { productoId: 1003, fecha: '2026-08-14', proveedor: 'Insumos Médicos Andinos S.A.S.', valorUnitario: 238000, ocNumero: '112' },
-  { productoId: 1003, fecha: '2026-05-20', proveedor: 'BioSuministros Colombia Ltda.', valorUnitario: 229500, ocNumero: '64' },
-  { productoId: 1003, fecha: '2026-02-03', proveedor: 'MedEquip del Pacífico S.A.', valorUnitario: 241000, ocNumero: '19' }
+  { productoId: 1003, fecha: '2026-08-14', proveedor: 'Insumos Médicos Andinos S.A.S.', valorUnitario: 238000, ocNumero: '112', cantidad: 10 },
+  { productoId: 1003, fecha: '2026-05-20', proveedor: 'BioSuministros Colombia Ltda.', valorUnitario: 229500, ocNumero: '64', cantidad: 20 },
+  { productoId: 1003, fecha: '2026-02-03', proveedor: 'MedEquip del Pacífico S.A.', valorUnitario: 241000, ocNumero: '19', cantidad: 10 }
 ];
 
 /** Un usuario por actor para la demo multi-rol (A14). */
@@ -115,11 +119,10 @@ export const USUARIOS: UsuarioMock[] = [
   { usuario: 'solicitante', nombre: 'Servicio solicitante', actor: 'ACT-01', ubicacionId: 1 },
   { usuario: 'bodega', nombre: 'Bodega/Almacén', actor: 'ACT-02', ubicacionId: null },
   { usuario: 'gerencia', nombre: 'Gerencia', actor: 'ACT-04', ubicacionId: null },
-  { usuario: 'compras', nombre: 'Auxiliar de Compras', actor: 'ACT-05', ubicacionId: null },
-  // Auxiliares de Compras de los tableros Asignación, Cotizaciones y Codigo (WI-042).
-  { usuario: 'arios', nombre: 'Ana María Ríos', actor: 'ACT-05', ubicacionId: null },
-  { usuario: 'cmendoza', nombre: 'Carlos Mendoza', actor: 'ACT-05', ubicacionId: null },
-  { usuario: 'lvelez', nombre: 'Laura Vélez', actor: 'ACT-05', ubicacionId: null },
+  // Auxiliares de Compras de los tableros Asignación, Cotizaciones y Codigo (WI-043: sin auxiliar genérico).
+  { usuario: 'compras', nombre: 'Usuario Aux. Compras 1', actor: 'ACT-05', ubicacionId: null },
+  { usuario: 'compras2', nombre: 'Usuario Aux. Compras 2', actor: 'ACT-05', ubicacionId: null },
+  { usuario: 'compras3', nombre: 'Usuario Aux. Compras 3', actor: 'ACT-05', ubicacionId: null },
   { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos', actor: 'ACT-11', ubicacionId: null },
   { usuario: 'especialista', nombre: 'Especialista', actor: 'ACT-12', ubicacionId: null },
   { usuario: 'jefe', nombre: 'Jefe del Servicio', actor: 'ACT-13', ubicacionId: 1 },
@@ -140,6 +143,14 @@ export const CONTACTO_DEMO: ContactoServicio = {
   solicitanteNombre: 'Julio Florez', solicitanteCelular: '3134231122', solicitanteCorreo: 'julioflorez@fcv.org'
 };
 
+/**
+ * Jefe del Servicio de cada ubicación (WI-043, D-11; tablero NuevaSolicitud: Cirugía → «Dr. Carlos Mejía», sin celular ni
+ * mail). Las ubicaciones sin entrada quedan sin jefe: el formulario lo marca con «Falta información por ingresar».
+ */
+export const JEFES_SERVICIO: Record<number, Pick<ContactoServicio, 'jefeNombre' | 'jefeCelular' | 'jefeCorreo'>> = {
+  1: { jefeNombre: 'Dr. Carlos Mejía', jefeCelular: '', jefeCorreo: '' }
+};
+
 const solicitudDemo = (s: Pick<SolicitudCodigo, 'numero' | 'producto' | 'tipo' | 'proveedorId' | 'proveedor' | 'solicitadoPor' | 'fecha' | 'soportes' | 'nivelRiesgo'>): SolicitudCodigo => ({
   ...s, id: `demo-codigo-${s.numero}`, requerimientoId: null, presentacionId: 1, unidadMedida: 'Unidad',
   estado: 'PENDIENTE', devolucion: null, productoId: null, sedes: []
@@ -149,17 +160,17 @@ const solicitudDemo = (s: Pick<SolicitudCodigo, 'numero' | 'producto' | 'tipo' |
 export const SOLICITUDES_CODIGO_DEMO: SolicitudCodigo[] = [
   solicitudDemo({
     numero: '21', producto: 'Cánula nasal de alto flujo pediátrica', tipo: 'Insumo médico', proveedorId: 3, proveedor: 'BioSuministros Colombia Ltda.',
-    solicitadoPor: 'Ana María Ríos', fecha: '2026-12-03', nivelRiesgo: 'IIB',
+    solicitadoPor: 'Usuario Aux. Compras 1', fecha: '2026-12-03', nivelRiesgo: 'IIB',
     soportes: { FICHA_TECNICA: 'ficha_tecnica_canula_pediatrica.pdf', REGISTRO_INVIMA: 'INVIMA 2023DM-0018845', CODIGO_UDI: null, AVAL_TECNICO: 'aval_neonatologia.pdf' }
   }),
   solicitudDemo({
     numero: '20', producto: 'Stent coronario liberador de fármaco', tipo: 'Insumo médico', proveedorId: null, proveedor: 'MedEquip del Pacífico S.A.',
-    solicitadoPor: 'Carlos Mendoza', fecha: '2026-12-02', nivelRiesgo: 'III',
+    solicitadoPor: 'Usuario Aux. Compras 2', fecha: '2026-12-02', nivelRiesgo: 'III',
     soportes: { FICHA_TECNICA: 'ficha_tecnica_stent_coronario.pdf', REGISTRO_INVIMA: 'INVIMA 2022DM-0024517', CODIGO_UDI: 'udi_stent_coronario.pdf', AVAL_TECNICO: 'aval_hemodinamia.pdf' }
   }),
   solicitudDemo({
     numero: '18', producto: 'Monitor de signos vitales', tipo: 'Bien devolutivo', proveedorId: 1, proveedor: 'Insumos Médicos Andinos S.A.S.',
-    solicitadoPor: 'Laura Vélez', fecha: '2026-12-01', nivelRiesgo: 'IIB',
+    solicitadoPor: 'Usuario Aux. Compras 3', fecha: '2026-12-01', nivelRiesgo: 'IIB',
     soportes: { FICHA_TECNICA: 'ficha_tecnica_monitor_signos.pdf', REGISTRO_INVIMA: 'INVIMA 2021EBC-0007312', CODIGO_UDI: 'udi_monitor_signos.pdf', AVAL_TECNICO: 'aval_uci_adultos.pdf' }
   })
 ];

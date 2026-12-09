@@ -12,7 +12,7 @@ import { Location, NgComponentOutlet } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { getForm, tieneFormulario, FormDefinition } from '../../form-registry';
 import { MENU_MODULES } from '../../menu-data';
-import { MenuModule, MenuItem } from '../../models/menu.model';
+import { MenuModule, MenuItem, menuVisible } from '../../models/menu.model';
 import { InicioViewComponent } from '../inicio-view.component';
 import { MenuUsuarioComponent } from '../menu-usuario/menu-usuario.component';
 import { MenuNodeComponent } from '../menu-node/menu-node.component';
@@ -59,7 +59,7 @@ export class AppShellComponent implements OnInit {
 
   readonly filteredItems = computed<MenuItem[]>(() => {
     const q = this.searchQuery().trim().toLowerCase();
-    const items = this.currentModule()?.items ?? [];
+    const items = menuVisible(this.currentModule()?.items ?? []);
     if (!q) return items;
     return this.filterTree(items, q);
   });
@@ -170,7 +170,7 @@ export class AppShellComponent implements OnInit {
     const limit = 20;
 
     for (const mod of this.allModules) {
-      this.collectModuleMatches(mod.items, mod.code, mod.name, query, results, limit);
+      this.collectModuleMatches(menuVisible(mod.items), mod.code, mod.name, query, results, limit);
       if (results.length >= limit) break;
     }
     return results;

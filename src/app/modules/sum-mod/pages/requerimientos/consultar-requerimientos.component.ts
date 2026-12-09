@@ -7,7 +7,7 @@ import {
   FILTROS_REQ_VACIOS, FiltrosRequerimientos, OPCIONES_PERIODO, PeriodoRequerimientos, aplicarFiltrosRequerimientos, filtrosActivos
 } from '../../domain/filtros-requerimientos';
 import { resumenItems } from '../../domain/items-requerimiento';
-import { NIVELES_PRIORIDAD, NivelPrioridad, TIPOS_PRODUCTO, ordenNivelPrioridad } from '../../models/enums';
+import { ACTOR_NOMBRE, NIVELES_PRIORIDAD, NivelPrioridad, TIPOS_PRODUCTO, ordenNivelPrioridad } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
 import { AprobacionService } from '../../services/aprobacion.service';
@@ -104,17 +104,21 @@ export function fechaConHora(iso: string): string {
     </app-barra-filtros>
 
     <app-grilla titulo="Requerimientos" [columnas]="columnas" [filas]="filas()" [idDe]="idDe" [seleccionable]="true"
-      [accionDe]="accionDe" [ordenPorDefecto]="porDefecto"
+      [accionDe]="accionDe" [ordenPorDefecto]="porDefecto" columnaPorDefecto="prioridad"
       [vacio]="hayFiltros() ? 'No hay requerimientos para los filtros indicados.' : 'No hay requerimientos registrados.'"
       (abrir)="abrirExpediente($event)" (accion)="ejecutar($event)" (seleccionCambia)="seleccionados.set($event)">
       <div grilla-barra class="rq-masiva" data-testid="barra-masiva">
         @if (aprobables().length) {
           <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · se aprobarán como {{ nombreNivel() }}{{ esFinal() ? ' (aprobación final)' : '' }}</span>
-          <button type="button" class="rq-btn rq-btn--peligro" data-testid="rechazar-seleccionadas" (click)="abrirFirma(aprobables(), true)">Rechazar seleccionadas</button>
-          <button type="button" class="rq-btn rq-btn--pri" data-testid="aprobar-seleccionadas" (click)="abrirFirma(aprobables(), false)">Aprobar seleccionadas</button>
+          <div class="rq-masiva__botones">
+            <button type="button" class="rq-btn rq-btn--peligro" data-testid="rechazar-seleccionadas" (click)="abrirFirma(aprobables(), true)">Rechazar seleccionadas</button>
+            <button type="button" class="rq-btn rq-btn--pri" data-testid="aprobar-seleccionadas" (click)="abrirFirma(aprobables(), false)">Aprobar seleccionadas</button>
+          </div>
         } @else if (asignables().length) {
           <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · se asignarán al auxiliar de compras que elijas</span>
-          <button type="button" class="rq-btn rq-btn--pri" data-testid="asignar-seleccionadas" (click)="abrirAsignar(asignables())">Asignar auxiliar</button>
+          <div class="rq-masiva__botones">
+            <button type="button" class="rq-btn rq-btn--pri" data-testid="asignar-seleccionadas" (click)="abrirAsignar(asignables())">Asignar auxiliar</button>
+          </div>
         } @else {
           <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ filas().length }} seleccionadas · ninguna espera tu acción</span>
         }
@@ -135,8 +139,9 @@ export function fechaConHora(iso: string): string {
   `,
   styles: `
     app-consultar-requerimientos { display: flex; flex-direction: column; gap: 16px; }
-    .rq-masiva { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px; font-size: 13px; }
-    .rq-masiva span { margin-right: auto; }
+    .rq-masiva { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+    .rq-masiva > span { font-weight: 500; color: #094e95; }
+    .rq-masiva__botones { display: flex; gap: 8px; }
     .rq-btn { height: 34px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
     .rq-btn--pri { background: #226cb6; border-color: #226cb6; color: #fff; }
     .rq-btn--peligro { color: #b91c1c; border-color: #fecaca; }
@@ -209,11 +214,12 @@ export class ConsultarRequerimientosComponent {
     return this.filas().filter((f) => ids.includes(f.req.id)).map((f) => ({ id: f.req.id, numero: f.req.numero, prioridad: f.prioridad, servicio: f.servicio, fecha: f.fecha }));
   });
   readonly firmante = computed(() => {
-    const u = this.usuarios.actual();
-    return `${u.usuario} · ${u.nombre}`;
+    // Usuario de sesión · rol, como el tablero («usuario2039 · Gerencia», D-06).
+    return `${this.usuarios.sesion} · ${ACTOR_NOMBRE[this.usuarios.actor()]}`;
   });
 
-  readonly estados = OPCIONES_ESTADO;
+  /** Los nueve estados del tablero (D-03); las canceladas no son un estado del filtro. */
+  readonly estados = OPCIONES_ESTADO.filter((e) => e.valor !== 'CANCELADA');
   readonly tipos = TIPOS_PRODUCTO;
   readonly periodos = OPCIONES_PERIODO;
   readonly servicios = this.catalogo.ubicaciones();

@@ -59,14 +59,21 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(TestBed.inject(exp).documentosDe(reqId)[0].tipo).toBe('FORMULARIO_REQUERIMIENTO');
   });
 
-  it('contacto del formato R-DCS 101-01: Jefe del Servicio y solicitante precargados; se guardan en la requisición', async () => {
+  it('contacto del formato R-DCS 101-01: Jefe del Servicio de la ubicación y solicitante precargados; se guardan en la requisición', async () => {
     expect(q('[data-testid="solicitante-detalle"]')).toBeNull();
-    expect(q('[data-testid="falta-informacion"]')).toBeNull();
+    // D-11: Cirugía tiene su propio Jefe del Servicio (sin celular ni mail) → falta información, en rojo.
+    expect(q('[data-testid="resumen-jefe"]')!.textContent).toBe('Dr. Carlos Mejía');
+    expect(q('[data-testid="resumen-solicitante"]')!.textContent).toBe('Julio Florez');
+    expect(q('[data-testid="falta-informacion"]')!.textContent).toContain('Falta información por ingresar');
     abrirSolicitante();
     const v = (id: string) => (q(`[data-testid="${id}"]`) as HTMLInputElement).value;
-    expect(v('contacto-jefe-nombre')).toBe('Julio Florez');
-    expect(v('contacto-jefe-celular')).toBe('3134231122');
-    expect(v('contacto-jefe-correo')).toBe('julioflorez@fcv.org');
+    expect(v('contacto-jefe-nombre')).toBe('Dr. Carlos Mejía');
+    expect(v('contacto-jefe-celular')).toBe('');
+    expect(v('contacto-jefe-correo')).toBe('');
+    const escribir = (id: string, valor: string) => { const i = q(`[data-testid="${id}"]`) as HTMLInputElement; i.value = valor; i.dispatchEvent(new Event('input')); f.detectChanges(); };
+    escribir('contacto-jefe-celular', '3001234567');
+    escribir('contacto-jefe-correo', 'cmejia@fcv.org');
+    expect(q('[data-testid="falta-informacion"]')).toBeNull();
     expect(v('contacto-sol-nombre')).toBe('Julio Florez');
     expect(v('contacto-sol-correo')).toBe('julioflorez@fcv.org');
     expect(q('[data-testid="contacto-jefe-firma"]')).toBeNull(); // la firma del Jefe no se incluye por ahora
@@ -75,7 +82,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     llenar(1001, 2);
     await c.enviar();
     const r = TestBed.inject(RequerimientoService).lista()[0];
-    expect(r.contactos).toMatchObject({ jefeNombre: 'Julio Florez', solicitanteCorreo: 'solicitante@fcv.org' });
+    expect(r.contactos).toMatchObject({ jefeNombre: 'Dr. Carlos Mejía', solicitanteCorreo: 'solicitante@fcv.org' });
   });
 
   it('un correo de contacto con formato inválido no deja enviar', async () => {
@@ -134,14 +141,26 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultado()!.existencias).toHaveLength(3);
   });
 
-  it('el desplegable del buscador muestra Existencia Local y Existencias Consignación por separado', () => {
-    c.set({ busqueda: 'guantes' });
-    f.detectChanges();
+  it('D-10: card «Insumos solicitados» con «Agregar insumo» y buscador tipo like con la lista de resultados (nombre y código)', () => {
+    expect(q('[data-testid="card-insumos"] h3')!.textContent).toBe('Insumos solicitados');
+    expect(q('[data-testid="agregar-insumo"]')!.textContent).toContain('Agregar insumo');
+    const buscador = q('[data-testid="busqueda-insumo"]') as HTMLInputElement;
+    expect(buscador.closest('label')!.textContent).toContain('Buscar por código o nombre');
+    buscador.value = 'Cat*7'; buscador.dispatchEvent(new Event('input')); f.detectChanges();
     const lista = q('[data-testid="resultados"]')!;
-    expect(lista.textContent).toContain('Existencia Local');
-    expect(lista.textContent).toContain('Existencias Consignación');
-    expect(q('[data-testid="res-local"]')!.textContent).toBe('500'); // la bodega de consignación (120) no suma a la local
-    expect(q('[data-testid="res-consignacion"]')!.textContent).toBe('120');
+    expect(lista.textContent).toContain('Resultados');
+    expect(lista.textContent).toContain('Catéter venoso central 7 Fr');
+    expect(lista.textContent).toContain('INS-004412');
+    (q('[data-testid="resultado"]') as HTMLButtonElement).click(); f.detectChanges();
+    expect(c.form().lineas[0].productoId).toBe(1003);
+    expect(q('[data-testid="nombre-insumo"]')!.textContent).toContain('Catéter venoso central 7 Fr');
+    // el siguiente insumo va a la fila vacía de abajo
+    buscador.value = 'guantes'; buscador.dispatchEvent(new Event('input')); f.detectChanges();
+    (q('[data-testid="resultado"]') as HTMLButtonElement).click(); f.detectChanges();
+    expect(c.form().lineas.map((l) => l.productoId)).toEqual([1003, 1001, null]);
+    // la existencia local y en consignación se siguen calculando para el expediente
+    c.activar(2); c.set({ busqueda: 'guantes' });
+    expect(c.resultadosBusqueda()[0]).toMatchObject({ local: 500, consignacion: 120 });
   });
 
   it('la columna de la grilla se llama como el formato: Nombre del producto requerido', () => {
@@ -149,10 +168,10 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(f.nativeElement.textContent).not.toContain('Insumo (catálogo de insumos médicos)');
   });
 
-  it('el card lateral de existencias no aparece al elegir un insumo: la información va en el desplegable', () => {
+  it('el card lateral de existencias no aparece al elegir un insumo (el desplegable muestra nombre y código, como el tablero)', () => {
     c.set({ busqueda: 'guantes' });
     f.detectChanges();
-    expect(q('[data-testid="res-ultima"]')!.textContent).toContain('Sin compras');
+    expect(q('[data-testid="resultados"]')!.textContent).toContain('Guantes');
     c.elegirProducto(1001);
     f.detectChanges();
     expect(q('app-stock-panel')).toBeNull();
@@ -229,7 +248,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
   });
 
-  it('«Solicitud por:» reemplaza a Observación y solo ofrece Baja y Nuevo', () => {
+  it('«Solicitud por» reemplaza a Observación y solo ofrece Baja y Nuevo', () => {
     const opciones = [...f.nativeElement.querySelectorAll('[data-testid="solicitud-por"] option')].map((o) => (o as HTMLElement).textContent!.trim());
     expect(opciones).toEqual(['Nuevo', 'Baja']);
     expect(f.nativeElement.textContent).not.toContain('Observación');
@@ -255,25 +274,27 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
 
   it('la grilla trae Nombre del paciente y Forma de facturación', () => {
     const cab = q('[data-testid="grid-lineas"] thead')!.textContent!;
-    expect(cab).toContain('Nombre del Paciente');
+    expect(cab).toContain('Nombre del paciente');
     expect(cab).toContain('Forma de facturación');
     expect(cab).toContain('Precio estimado');
-    expect(cab).toContain('Cant mensual');
-    expect(cab.indexOf('Precio estimado')).toBeLessThan(cab.indexOf('Nombre del Paciente'));
+    expect(cab).toContain('Producto para consumo constante');
+    expect(cab).toContain('SÍ');
+    expect(cab).toContain('Cant. mensual');
+    expect(cab.indexOf('Precio estimado')).toBeLessThan(cab.indexOf('Nombre del paciente'));
+    expect(f.nativeElement.textContent).not.toContain('Solicitud por:');
     const forma = [...f.nativeElement.querySelectorAll('[data-testid^="facturacion-"]')].map((o) => (o as HTMLElement).getAttribute('aria-label'));
     expect(forma).toEqual(['Venta a paciente', 'Consumo']);
     expect(q('[data-testid="constante-si"]')).toBeTruthy();
     expect(q('[data-testid="constante-no"]')).toBeTruthy();
   });
 
-  it('Prioridad usa las opciones del legado (por defecto Un Día) y reemplaza a Impacto clínico', () => {
-    const sel = f.nativeElement.querySelector('select') as HTMLSelectElement;
-    const todas = [...f.nativeElement.querySelectorAll('label')].find((l) => (l as HTMLElement).textContent!.trim().startsWith('Prioridad'))!.querySelectorAll('option');
-    expect([...todas].map((o) => (o as HTMLElement).textContent!.trim())).toEqual([
-      'Antes de 6 Horas', 'Crítico 1 hora', 'Crítico 3 días', 'Crítico 6 horas', 'Inmediato', 'Neonatos - Primera Vez', 'Otros Días', 'Resultado Crítico', 'Un Día'
-    ]);
-    expect(sel).toBeTruthy();
+  it('D-09: Prioridad ofrece Crítico, Alto, Medio y Bajo (por defecto Medio) y reemplaza a Impacto clínico', () => {
+    const sel = q('[data-testid="prioridad"]') as HTMLSelectElement;
+    expect([...sel.querySelectorAll('option')].map((o) => o.textContent!.trim())).toEqual(['Crítico', 'Alto', 'Medio', 'Bajo']);
+    expect(sel.value).toBe('MEDIO');
     expect(c.form().prioridadId).toBe(9);
+    sel.value = 'CRITICO'; sel.dispatchEvent(new Event('change')); f.detectChanges();
+    expect(c.nivel()).toBe('CRITICO');
     expect(f.nativeElement.textContent).not.toContain('Impacto clínico');
     expect(q('[data-testid="impacto"]')).toBeNull();
   });

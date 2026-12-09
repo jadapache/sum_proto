@@ -18,6 +18,8 @@ export interface ColumnaGrilla<T> {
   /** Valor para ordenar si difiere del texto mostrado (p. ej. nivel de prioridad). */
   orden?: (fila: T) => string | number;
   ordenable?: boolean;
+  /** Fecha ya pasada (p. ej. vencimiento): el texto va en rojo, sin más marca (D-15). */
+  vencida?: (fila: T) => boolean;
 }
 
 /** Acción de la fila: icono + texto. `null` en la configuración = sin acción para ese rol y estado. */
@@ -36,6 +38,9 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
   encapsulation: ViewEncapsulation.None,
   imports: [TarjetaResultadosComponent],
   template: `
+    @if (seleccionable() && seleccion.cantidad() > 0) {
+      <div class="gr-barra" data-testid="gr-barra"><ng-content select="[grilla-barra]" /></div>
+    }
     <app-tarjeta-resultados [titulo]="titulo()" [pista]="pistaSeleccion()" [vacio]="vacio()" [total]="filasOrdenadas().length"
       [numerada]="true" [(pagina)]="pagina" [(porPagina)]="porPagina">
       @if (seleccionable()) {
@@ -43,9 +48,6 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
           <input type="checkbox" data-testid="gr-seleccionar-todos" [checked]="todos()" [indeterminate]="parcial()" (change)="alternarTodos()" />
           Seleccionar todos
         </label>
-        @if (seleccion.cantidad() > 0) {
-          <div class="gr-barra" data-testid="gr-barra"><ng-content select="[grilla-barra]" /></div>
-        }
       }
       <table class="gr-tabla" data-testid="gr-tabla">
         <thead>
@@ -55,7 +57,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
               <th [attr.aria-sort]="ariaSort(c)">
                 @if (c.ordenable !== false) {
                   <button type="button" class="gr-th" [attr.data-testid]="'gr-ord-' + c.clave" (click)="ordenar(c.clave)">
-                    {{ primeraLinea(c.titulo) }}@if (segundaLinea(c.titulo); as l2) {<br />{{ l2 }}}<span class="gr-flecha" [class.gr-flecha--on]="orden()?.clave === c.clave">{{ flecha(c.clave) }}</span>
+                    {{ primeraLinea(c.titulo) }}@if (segundaLinea(c.titulo); as l2) {<br />{{ l2 }}}<span class="gr-flecha" [class.gr-flecha--on]="flecha(c.clave) !== '↕'">{{ flecha(c.clave) }}</span>
                   </button>
                 } @else {
                   {{ primeraLinea(c.titulo) }}@if (segundaLinea(c.titulo); as l2) {<br />{{ l2 }}}
@@ -72,7 +74,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
                 <td class="gr-c"><input type="checkbox" data-testid="gr-seleccionar" [checked]="seleccion.estaSeleccionado(idDe()(f))" (change)="seleccion.alternar(idDe()(f)); emitirSeleccion()" /></td>
               }
               @for (c of columnas(); track c.clave) {
-                <td>
+                <td [class.gr-vencida]="c.vencida?.(f)">
                   @switch (c.tipo ?? 'texto') {
                     @case ('enlace') { <button type="button" class="gr-enlace" data-testid="gr-abrir" (click)="abrir.emit(f)">{{ c.valor(f) }}</button> }
                     @case ('estado') { <span class="gr-chip" data-testid="gr-estado" [style.background]="chip(c.valor(f)).fondo" [style.color]="chip(c.valor(f)).texto">{{ etiquetaEstado(c.valor(f)) }}</span> }
@@ -102,7 +104,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
     app-grilla .tr-card { border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); overflow: hidden; }
     app-grilla .tr-head { font-size: 15px; font-weight: 400; }
     .gr-todos { display: flex; align-items: center; gap: 12px; padding: 14px 20px; font-size: 14px; color: #24354e; }
-    .gr-barra { padding: 0 20px 12px; }
+    .gr-barra { margin-bottom: 12px; padding: 12px 18px; background: #eaf2fb; border: 1px solid #a8c8e4; border-radius: 14px; }
     .gr-tabla { width: 100%; border-collapse: separate; border-spacing: 0; }
     .gr-tabla th { text-align: left; padding: 10px 12px; font-size: 13px; font-weight: 700; color: #14304f; background: #d7e5f2; border-bottom: 1px solid #dee1e4; line-height: 1.25; white-space: nowrap; }
     .gr-tabla td { padding: 12px 10px; font-size: 12.5px; color: #24354e; border-bottom: 1px solid #dee1e4; vertical-align: middle; }
@@ -110,6 +112,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
     .gr-accion { position: sticky; right: 0; min-width: 170px; background: #fff; }
     .gr-tabla th.gr-accion { background: #d7e5f2; }
     .gr-sel td { background: #eef4fa; }
+    .gr-tabla td.gr-vencida { color: #b91c1c; }
     .gr-resaltada td { background: #e9eef4; }
     .gr-th { all: unset; cursor: pointer; font: inherit; font-weight: 700; color: inherit; }
     .gr-flecha { margin-left: 4px; color: #5e5e5e; font-size: 11px; }
@@ -135,6 +138,8 @@ export class GrillaComponent<T> {
   readonly resaltadoId = input<string | null>(null);
   /** Orden cuando ninguna columna está activa (p. ej. prioridad y antigüedad). */
   readonly ordenPorDefecto = input<(a: T, b: T) => number>(() => 0);
+  /** Columna que encabeza el orden por defecto: muestra ↑ mientras ninguna otra está activa (tableros, D-02). */
+  readonly columnaPorDefecto = input<string | null>(null);
 
   readonly abrir = output<T>();
   readonly accion = output<EventoAccion<T>>();
@@ -172,7 +177,7 @@ export class GrillaComponent<T> {
   }
 
   ordenar(clave: string): void { this.orden.update((o) => siguienteOrden(o, clave)); }
-  flecha(clave: string): string { return flechaOrden(this.orden(), clave); }
+  flecha(clave: string): string { return flechaOrden(this.orden(), clave, this.columnaPorDefecto()); }
   ariaSort(c: ColumnaGrilla<T>): string | null {
     const o = this.orden();
     return o && o.clave === c.clave ? (o.dir === 'asc' ? 'ascending' : 'descending') : null;

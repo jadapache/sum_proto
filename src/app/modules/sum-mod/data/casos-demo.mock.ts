@@ -40,9 +40,9 @@ interface Caso {
 const id = (n: number): string => `demo-req-${n}`;
 
 /** Auxiliares de Compras de los tableros (usuarios en `USUARIOS`). */
-export const AUX_ANA = 'arios';
-export const AUX_CARLOS = 'cmendoza';
-export const AUX_LAURA = 'lvelez';
+export const AUX_ANA = 'compras';
+export const AUX_CARLOS = 'compras2';
+export const AUX_LAURA = 'compras3';
 
 const CASOS: Caso[] = [
   // Tablero Main (sección 6): 12 requerimientos.
@@ -51,10 +51,11 @@ const CASOS: Caso[] = [
     items: [item(null, 4, { descripcionNuevo: 'Malla quirúrgica de polipropileno 30 x 30 cm' })] },
   { numero: 3, nivel: 'CRITICO', servicio: 'Cirugía', fecha: '2026-12-01 08:47', etapa: 'APROBADO', justificacion: 'Requerido para cirugía',
     items: [
-      item(CATETER, 3, { nombrePaciente: 'Marta L. Quintero', modalidadConsumo: 'CONSTANTE', cantidadMensual: 20, formaFacturacion: 'VENTA_PACIENTE' }),
+      item(CATETER, 3, { nombrePaciente: 'Marta L. Quintero', modalidadConsumo: 'CONSTANTE', cantidadMensual: 20, formaFacturacion: 'CONSUMO' }),
       item(SUTURA, 12, { presentacionId: 1 })
     ] },
-  { numero: 4, nivel: 'BAJO', servicio: 'Urgencias', fecha: '2026-11-22 11:20', etapa: 'RECEPCION_PARCIAL', items: [item(CATETER, 20)], auxiliar: AUX_ANA, asignada: '2026-11-24 08:30' },
+  // WI-043: el 4 (OC 12 en recepción) pasa a Aux. Compras 3 para que Aux. Compras 1 conserve «6 en gestión» con el 15.
+  { numero: 4, nivel: 'BAJO', servicio: 'Urgencias', fecha: '2026-11-22 11:20', etapa: 'RECEPCION_PARCIAL', items: [item(CATETER, 20)], auxiliar: AUX_LAURA, asignada: '2026-11-24 08:30' },
   { numero: 5, nivel: 'CRITICO', servicio: 'Cirugía', fecha: '2026-12-02 09:12', etapa: 'PENDIENTE_APROBACION', nivelFirma: 3, items: [item(SUTURA, 24)] },
   { numero: 6, nivel: 'MEDIO', servicio: 'Cirugía', fecha: '2026-12-03 14:05', etapa: 'DEVUELTO', items: [item(JERINGA, 50, { presentacionId: 2 })] },
   { numero: 8, nivel: 'ALTO', servicio: 'Laboratorio clínico', fecha: '2026-11-29 10:30', etapa: 'VERIFICADO', items: [item(GUANTES, 10, { presentacionId: 3 })] },
@@ -68,16 +69,22 @@ const CASOS: Caso[] = [
   { numero: 17, nivel: 'ALTO', servicio: 'Cirugía', fecha: '2026-11-30 10:45', etapa: 'EN_COTIZACION', items: [item(SUTURA, 30)], auxiliar: AUX_ANA, asignada: '2026-12-02 14:30' },
   { numero: 18, nivel: 'MEDIO', servicio: 'Hospitalización', fecha: '2026-11-30 08:05', etapa: 'VERIFICADO', items: [item(JERINGA, 40, { presentacionId: 2 })] },
   { numero: 19, nivel: 'ALTO', servicio: 'UCI', fecha: '2026-11-29 16:30', etapa: 'EN_COTIZACION', items: [item(GUANTES, 30, { presentacionId: 3 })], auxiliar: AUX_ANA, asignada: '2026-11-25 11:45' },
-  // Requerimientos que dan la carga «N en gestión» de Carlos Mendoza (9) y Laura Vélez (4) en el modal de asignación.
+  // WI-043 (D-18): listo para OC como el tablero OrdenCompra (catéter INS-004412 × 10 adjudicado a Insumos Médicos Andinos a
+  // $ 257.040 con IVA, código activo en las 4 sedes). El 16 sigue en cotización (Mis asignadas), así que se usa el Id libre 15;
+  // «Generar OC» → «Emitir» choca con la OC 12 abierta del mismo producto (modal de duplicidad). Bajo y reciente para no
+  // desplazar los casos del tablero Main.
+  { numero: 15, nivel: 'BAJO', servicio: 'Cirugía', fecha: '2026-12-02 08:10', etapa: 'ADJUDICADO', items: [item(CATETER, 10)], auxiliar: AUX_ANA, asignada: '2026-12-02 11:00' },
+  // Requerimientos que dan la carga «N en gestión» de Usuario Aux. Compras 2 (9) y Usuario Aux. Compras 3 (4, con el 4) en el
+  // modal de asignación. WI-043 (D-04): prioridad Bajo y fechas recientes para que queden después de los casos del tablero Main.
   ...[23, 24, 25, 26, 27, 28, 29, 30, 31].map((n, i): Caso => ({
-    numero: n, nivel: (['ALTO', 'MEDIO', 'BAJO'] as Nivel[])[i % 3], servicio: (['Urgencias', 'Hospitalización', 'UCI'] as Servicio[])[i % 3],
-    fecha: `2026-11-${String(10 + i).padStart(2, '0')} 09:00`, etapa: 'VERIFICADO', items: [item([GUANTES, JERINGA, SUTURA][i % 3], 10 + i)],
-    auxiliar: AUX_CARLOS, asignada: `2026-11-${String(12 + i).padStart(2, '0')} 10:00`
+    numero: n, nivel: 'BAJO', servicio: (['Urgencias', 'Hospitalización', 'UCI'] as Servicio[])[i % 3],
+    fecha: `2026-12-05 ${String(8 + i).padStart(2, '0')}:00`, etapa: 'VERIFICADO', items: [item([GUANTES, JERINGA, SUTURA][i % 3], 10 + i)],
+    auxiliar: AUX_CARLOS, asignada: `2026-12-06 ${String(8 + i).padStart(2, '0')}:00`
   })),
-  ...[32, 33, 34, 35].map((n, i): Caso => ({
-    numero: n, nivel: (['MEDIO', 'BAJO'] as Nivel[])[i % 2], servicio: (['Laboratorio clínico', 'Admisiones'] as Servicio[])[i % 2],
-    fecha: `2026-11-${String(14 + i).padStart(2, '0')} 11:00`, etapa: 'VERIFICADO', items: [item([GUANTES, JERINGA][i % 2], 6 + i)],
-    auxiliar: AUX_LAURA, asignada: `2026-11-${String(16 + i).padStart(2, '0')} 10:00`
+  ...[32, 33, 34].map((n, i): Caso => ({
+    numero: n, nivel: 'BAJO', servicio: (['Laboratorio clínico', 'Admisiones'] as Servicio[])[i % 2],
+    fecha: `2026-12-06 ${String(9 + i).padStart(2, '0')}:00`, etapa: 'VERIFICADO', items: [item([GUANTES, JERINGA][i % 2], 6 + i)],
+    auxiliar: AUX_LAURA, asignada: `2026-12-07 ${String(9 + i).padStart(2, '0')}:00`
   }))
 ];
 
@@ -93,6 +100,12 @@ const FIRMANTES = [
 /** Horas de firma: las del requerimiento 3 salen del tablero Detalle; las demás se desplazan desde la fecha de registro. */
 const FIRMAS_REQ3 = ['2026-12-01 09:12', '2026-12-01 14:40', '2026-12-02 08:05'];
 const mas = (iso: string, horas: number): string => new Date(new Date(iso).getTime() + horas * 3_600_000).toISOString();
+
+/** Contactos del requerimiento 3 (tablero Detalle, «Detalles Solicitud»): extensión y correo. */
+const CONTACTO_REQ3 = {
+  solicitanteNombre: 'solicitante', solicitanteCelular: '2314', solicitanteCorreo: 'solicitante@hic.org',
+  jefeNombre: 'Carolina Mejía Duarte', jefeCelular: '2300', jefeCorreo: 'jefe.cirugia@hic.org'
+};
 
 /** Etapas posteriores a las tres firmas, en orden. */
 const ORDEN: Etapa[] = ['APROBADO', 'ATENDIDO', 'VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO', 'ADJUDICADO', 'EN_CATALOGACION', 'EN_ORDEN_COMPRA', 'OC_EMITIDA', 'OC_ENVIADA', 'RECEPCION_PARCIAL', 'CERRADO'];
@@ -114,9 +127,9 @@ export function casosDemo(): CasosDemo {
   const aprobaciones: Aprobacion[] = [];
   const ev = (reqId: string, anterior: Etapa | null, nuevo: Etapa, evento: string, usuario: string, fecha: string, detalle: Record<string, unknown> | null = null) =>
     eventos.push({ id: `demo-ev-${eventos.length + 1}`, requerimientoId: reqId, estadoAnterior: anterior, estadoNuevo: nuevo, evento, transicionId: null, usuario, fecha, detalle });
-  const firma = (reqId: string, nivel: number, fecha: string, decision: Aprobacion['decision'] = 'APROBADO', observacion: string | null = null) => {
+  const firma = (reqId: string, nivel: number, fecha: string, decision: Aprobacion['decision'] = 'APROBADO', observacion: string | null = null, usuario?: string) => {
     const fm = FIRMANTES[nivel - 1];
-    aprobaciones.push({ requerimientoId: reqId, tipo: 'REQUERIMIENTO', nivel, rolRequerido: fm.rol, decision, observacion, usuario: fm.usuario, fecha });
+    aprobaciones.push({ requerimientoId: reqId, tipo: 'REQUERIMIENTO', nivel, rolRequerido: fm.rol, decision, observacion, usuario: usuario ?? fm.usuario, fecha });
   };
 
   const requerimientos = CASOS.map((c): Requerimiento => {
@@ -138,8 +151,10 @@ export function casosDemo(): CasosDemo {
       const firmadas = c.etapa === 'PENDIENTE_APROBACION' ? (c.nivelFirma ?? 1) - 1 : 3;
       for (let n = 1; n <= firmadas; n++) {
         const fecha = c.numero === 3 ? f(FIRMAS_REQ3[n - 1]) : mas(registro, n * 2);
-        firma(rid, n, fecha);
-        ev(rid, 'PENDIENTE_APROBACION', n === 3 ? 'APROBADO' : 'PENDIENTE_APROBACION', 'aprobar', FIRMANTES[n - 1].usuario, fecha, { nivel: n });
+        // En el tablero Detalle el Jefe del Servicio del 3 firma como «jefe.cirugia».
+        const usuario = c.numero === 3 && n === 2 ? 'jefe.cirugia' : FIRMANTES[n - 1].usuario;
+        firma(rid, n, fecha, 'APROBADO', null, usuario);
+        ev(rid, 'PENDIENTE_APROBACION', n === 3 ? 'APROBADO' : 'PENDIENTE_APROBACION', 'aprobar', usuario, fecha, { nivel: n });
         ultima = fecha;
       }
       if (c.etapa !== 'PENDIENTE_APROBACION' && c.etapa !== 'APROBADO') {
@@ -170,7 +185,7 @@ export function casosDemo(): CasosDemo {
       origen: 'NECESIDAD', solicitudPor: 'NUEVO', tipoProducto: c.tipo ?? 'INSUMO', atencion: null,
       justificacion: c.justificacion ?? 'Reposición de insumos del servicio', impactoClinico: c.nivel === 'CRITICO' || c.nivel === 'ALTO' ? 'ALTO' : c.nivel,
       estado: estadoDeEtapa(c.etapa), etapa: c.etapa, cancelacion: null, items: c.items, solicitanteUsuario: 'solicitante',
-      contactos: { ...CONTACTO_DEMO, jefeNombre: 'Dr. Carlos Mejía' }, fechaRegistro: registro, fechaModifica: ultima,
+      contactos: c.numero === 3 ? CONTACTO_REQ3 : { ...CONTACTO_DEMO, jefeNombre: 'Dr. Carlos Mejía' }, fechaRegistro: registro, fechaModifica: ultima,
       auxiliarId: c.auxiliar ?? null, fechaAsignacion: c.asignada ? f(c.asignada) : null,
       nivelAprobacionActual: c.etapa === 'PENDIENTE_APROBACION' ? (c.nivelFirma ?? 1) : null
     };
@@ -183,7 +198,8 @@ export function casosDemo(): CasosDemo {
     rfq(16, [3, 1, 5, 6], '2026-12-01 17:00'),
     rfq(17, [1, 3, 5, 6], '2026-11-30 12:00'),
     rfq(19, [1, 3, 5], '2026-11-28 15:30'),
-    rfq(2, [3, 1], '2026-11-28 09:00', AUX_ANA, f('2026-12-01 10:00'))
+    rfq(2, [3, 1], '2026-11-28 09:00', AUX_ANA, f('2026-12-01 10:00')),
+    rfq(15, [3, 1], '2026-12-02 14:00', AUX_ANA, f('2026-12-04 10:00'))
   ];
   const oferta = (n: number, proveedorId: number, valorUnitario: number, tiempoEntregaDias: number, fecha: string, extra: Partial<Oferta> = {}): Oferta => ({
     id: `demo-of-${n}-${proveedorId}`, requerimientoId: id(n), proveedorId, valorUnitario, ivaPct: 19, descuentoPct: 0, formaPago: 'Crédito 30 días',
@@ -199,14 +215,21 @@ export function casosDemo(): CasosDemo {
     oferta(17, 6, 18_100, 5, '2026-12-02 08:30'),
     oferta(19, 1, 42_000, 4, '2026-11-29 10:00'),
     oferta(2, 3, 310_000, 7, '2026-11-29 11:00'),
-    oferta(2, 1, 328_000, 5, '2026-11-30 09:30')
+    oferta(2, 1, 328_000, 5, '2026-11-30 09:30'),
+    // 15 (tablero OrdenCompra): las mismas ofertas del 16; se adjudica Insumos Médicos Andinos (entrega en 5 días).
+    oferta(15, 3, 198_000, 8, '2026-12-03 10:30'),
+    oferta(15, 1, 216_000, 5, '2026-12-03 16:10')
   ];
   const selecciones: SeleccionComparativo[] = [{
     requerimientoId: id(2), ofertaId: 'demo-of-2-3', proveedorId: 3, base: 'TOTAL_IVA', valorSeleccionado: 310_000 * 4 * 1.19,
     valorMenor: 310_000 * 4 * 1.19, esMenorValor: true, justificacion: null, usuario: AUX_ANA, fecha: f('2026-12-01 11:00')
+  }, {
+    requerimientoId: id(15), ofertaId: 'demo-of-15-1', proveedorId: 1, base: 'TOTAL_IVA', valorSeleccionado: 216_000 * 10 * 1.19,
+    valorMenor: 198_000 * 10 * 1.19, esMenorValor: false,
+    justificacion: 'La oferta de menor valor entrega en 8 días; el servicio de Cirugía necesita el insumo en 5 días.', usuario: AUX_ANA, fecha: f('2026-12-04 11:00')
   }];
-  // Expediente del 3 (tablero Detalle): «1 de 2 insumos validados · No cubre 1».
-  const revisiones: CasosDemo['revisiones'] = [{ requerimientoId: id(3), validaciones: [], insumos: [{ linea: 0, homologoId: null, cubre: false }] }];
+  // Expediente del 3 (tablero Detalle): homólogo elegido para el catéter, sutura «No cubre» → «1 de 2 insumos validados · No cubre 1».
+  const revisiones: CasosDemo['revisiones'] = [{ requerimientoId: id(3), validaciones: [], insumos: [{ linea: 0, homologoId: 1005, cubre: null }, { linea: 1, homologoId: null, cubre: false }] }];
 
   eventos.sort((a, b) => a.fecha.localeCompare(b.fecha));
   return { requerimientos, eventos, aprobaciones, rfqs, ofertas, selecciones, revisiones };

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { FiltroEstado, OPCIONES_ESTADO } from '../../domain/bandeja';
 import { FILTROS_REQ_VACIOS, FiltrosRequerimientos, OPCIONES_PERIODO, aplicarFiltrosRequerimientos } from '../../domain/filtros-requerimientos';
 import { resumenItems } from '../../domain/items-requerimiento';
@@ -17,7 +18,7 @@ import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../shared/grilla/
 import { CotizacionRequerimientoComponent } from './cotizacion-requerimiento.component';
 import { fechaConHora } from '../requerimientos/consultar-requerimientos.component';
 
-interface FilaCot { req: Requerimiento; nivel: NivelPrioridad; prioridad: string; servicio: string; asignada: string; vence: string; estado: string }
+interface FilaCot { req: Requerimiento; nivel: NivelPrioridad; prioridad: string; servicio: string; asignada: string; vence: string; vencida: boolean; estado: string }
 
 const ICONO_GESTIONAR = 'M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M12 2v3 M12 19v3 M2 12h3 M19 12h3';
 /** Etapas en las que el requerimiento está en manos de Compras para cotizar. */
@@ -39,6 +40,12 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
           <h2 class="page-title">Cotizaciones</h2>
           <div class="breadcrumbs">Suministros / Insumos / <span class="active-crumb">Cotizaciones</span></div>
         </div>
+        @if (!ctx.cotizacionAbiertaId()) {
+          <button type="button" class="btn-sec btn-actualizar" data-testid="btn-actualizar" (click)="actualizar()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            Actualizar
+          </button>
+        }
       </div>
       <div class="content-body">
         @if (ctx.cotizacionAbiertaId()) {
@@ -82,7 +89,7 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
           </app-barra-filtros>
 
           <app-grilla titulo="Requerimientos por cotizar" [columnas]="columnas" [filas]="filas()" [idDe]="idDe"
-            [accionDe]="accionDe" [ordenPorDefecto]="porDefecto" vacio="No hay requerimientos por cotizar para los filtros indicados."
+            [accionDe]="accionDe" [ordenPorDefecto]="porDefecto" columnaPorDefecto="prioridad" vacio="No hay requerimientos por cotizar para los filtros indicados."
             (abrir)="abrirExpediente($event)" (accion)="gestionar($event.fila)" />
         }
       </div>
@@ -92,6 +99,7 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
   styleUrls: ['../../shared/estilos/pantalla.css', './cotizaciones.css'],
   styles: `
     app-cotizaciones .content-body { display: flex; flex-direction: column; gap: 16px; }
+    app-cotizaciones .btn-actualizar { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
   `
 })
 export class CotizacionesComponent {
@@ -118,7 +126,7 @@ export class CotizacionesComponent {
     { clave: 'prioridad', titulo: 'Prioridad', valor: (f) => f.prioridad, orden: (f) => ordenNivelPrioridad(f.nivel) },
     { clave: 'servicio', titulo: 'Servicio', valor: (f) => f.servicio },
     { clave: 'asignada', titulo: 'Fecha\nAsignada', valor: (f) => f.asignada },
-    { clave: 'vence', titulo: 'Fecha\nVencimiento', valor: (f) => f.vence },
+    { clave: 'vence', titulo: 'Fecha\nVencimiento', valor: (f) => f.vence, vencida: (f) => f.vencida },
     { clave: 'estado', titulo: 'Estado', valor: (f) => f.estado }
   ];
   readonly porDefecto = (a: FilaCot, b: FilaCot) => ordenNivelPrioridad(a.nivel) - ordenNivelPrioridad(b.nivel) || a.asignada.localeCompare(b.asignada);
@@ -151,6 +159,7 @@ export class CotizacionesComponent {
         servicio: this.servicios.find((x) => x.id === r.ubicacionId)?.nombre ?? '',
         asignada: r.fechaAsignacion ? fechaConHora(r.fechaAsignacion) : '—',
         vence: venc ? fechaConHora(venc) : '—',
+        vencida: !!venc && Date.parse(venc) < this.ctx.reloj(),
         estado: rfq ? `${recibidas} de ${total} recibidas` : 'RFQ sin enviar'
       };
     });
@@ -163,6 +172,17 @@ export class CotizacionesComponent {
   }
   private puedeGestionar(r: Requerimiento): boolean {
     return this.usuarios.actor() === 'ACT-05' && r.auxiliarId === this.usuarios.actual().usuario;
+  }
+
+  constructor() {
+    // F5 ejecuta Actualizar mientras esta pantalla está activa (WI-013).
+    injectAccionActualizar(() => this.actualizar());
+  }
+
+  /** Botón «Actualizar» (tablero CotizacionLista, D-14): relee lo guardado y recalcula vencimientos. */
+  actualizar(): void {
+    this.reqs.recargar();
+    this.ctx.reloj.set(Date.now());
   }
 
   valor(e: Event): string { return (e.target as HTMLInputElement | HTMLSelectElement).value; }

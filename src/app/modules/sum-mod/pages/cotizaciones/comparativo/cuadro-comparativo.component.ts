@@ -21,9 +21,7 @@ const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
     @if (mensaje(); as m) { <div class="cc-msg" [class.cc-msg--error]="m.tipo === 'error'" data-testid="cc-mensaje">{{ m.texto }}</div> }
     <section class="cc-card" data-testid="cuadro-comparativo">
       <h3>Cuadro comparativo — {{ filas().length }} {{ filas().length === 1 ? 'proveedor confirmado' : 'proveedores confirmados' }}</h3>
-      @if (!enComparativo()) {
-        <p class="cc-vacio" data-testid="cc-no-disponible">El cuadro comparativo se habilita al cerrar la recepción de ofertas.</p>
-      } @else {
+      @if (filas().length) {
         <table class="cc-tabla">
           <thead><tr><th></th><th>Proveedor</th><th>Valor total con IVA</th><th>Entrega (días)</th><th>Pago</th><th>Garantía</th><th>Soportes</th></tr></thead>
           <tbody>
@@ -37,7 +35,7 @@ const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
             }
           </tbody>
         </table>
-        @if (puedeActuar()) {
+        @if (puedeActuar() && adjudicable()) {
           <h4>Selección del proveedor</h4>
           @if (diferencia(); as d) {
             <p class="cc-aviso" data-testid="cc-aviso">No es la oferta de menor valor. Supera en {{ pesos(d.monto) }} ({{ d.porcentaje }} %) a {{ d.contra }}; requiere justificación.</p>
@@ -85,7 +83,13 @@ export class CuadroComparativoComponent {
 
   private readonly reqId = computed(() => this.ctx.cotizacionAbiertaId());
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
-  readonly enComparativo = computed(() => { const id = this.reqId(); return !!id && this.reqs.obtener(id).etapa === 'EN_COMPARATIVO'; });
+  /** WI-043 (D-17): el cuadro se muestra siempre con los proveedores confirmados (con oferta); se adjudica en cotización o comparativo. */
+  readonly adjudicable = computed(() => {
+    const id = this.reqId();
+    this.cot.ofertas();
+    const r = id ? this.reqs.lista().find((x) => x.id === id) : undefined;
+    return !!r && !r.cancelacion && (r.etapa === 'EN_COTIZACION' || r.etapa === 'EN_COMPARATIVO');
+  });
   readonly filas = computed(() => { const id = this.reqId(); this.cot.ofertas(); return id ? this.svc.filas(id) : []; });
   /** Sin elección manual, se sugiere la de menor valor. */
   readonly elegida = computed(() => this.elegidaManual() ?? this.filas().find((f) => f.esMenor)?.ofertaId ?? null);
@@ -119,6 +123,8 @@ export class CuadroComparativoComponent {
     if (this.diferencia() && !this.justificacion().trim()) return;
     this.mensaje.set(null);
     try {
+      // Sin paso «Cerrar ofertas» en el tablero: al adjudicar se cierra la recepción de ofertas (EN_COTIZACION → EN_COMPARATIVO).
+      if (this.reqs.obtener(id).etapa === 'EN_COTIZACION') this.cot.cerrarOfertas(id);
       await this.svc.seleccionar(id, oferta, this.justificacion());
       this.mensaje.set({ tipo: 'ok', texto: 'Proveedor adjudicado. El requerimiento queda Cotizado.' });
     } catch (e) {

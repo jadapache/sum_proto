@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { toSlug, getSlugForForm, resolveFormBySlugs } from './slug-router';
+import { MENU_MODULES } from '../menu-data';
+import { menuVisible } from '../models/menu.model';
 
 describe('slug-router', () => {
   it('should normalize strings into url-friendly slugs', () => {
@@ -35,5 +37,12 @@ describe('slug-router', () => {
     expect(getSlugForForm('mnu_sum_proc_soli_cons_soli', 'Requerimientos', 'sum')?.moduleCode).toBe('sum');
     expect(getSlugForForm('mnu_sum_info_req', 'Requisiciones', 'sum')?.moduleCode).toBe('sum');
     expect(getSlugForForm('mnu_req_proc_csl', 'Crear solicitud', 'req')?.moduleCode).not.toBe('req');
+  });
+  it('WI-043: el árbol de Suministros muestra solo Insumos, Informes, Configuración y Ayuda; las pantallas ocultas siguen con ruta', () => {
+    const sum = MENU_MODULES.find((m) => m.code === 'sum')!;
+    expect(menuVisible(sum.items).map((i) => i.name)).toEqual(['Insumos', 'Informes', 'Configuración', 'Ayuda']);
+    for (const id of ['mnu_sum_proc_soli_soli', 'mnu_sum_proc_soli_spen', 'mnu_sum_proc_soli_asol']) {
+      expect(getSlugForForm(id, undefined, 'sum')?.moduleCode, id).toBe('sum');
+    }
   });
 });
