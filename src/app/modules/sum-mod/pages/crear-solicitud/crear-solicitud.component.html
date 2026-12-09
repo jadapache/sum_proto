@@ -124,7 +124,7 @@
           <div data-testid="grid-lineas">
             <table class="grid-items editable">
               <colgroup>
-                <col style="width:17%" /><col style="width:17%" /><col style="width:14%" /><col style="width:8%" />
+                <col style="width:16%" /><col style="width:15%" /><col style="width:13%" /><col style="width:12%" />
                 <col style="width:9%" /><col style="width:6%" /><col style="width:8%" /><col style="width:5%" /><col style="width:5%" /><col style="width:7%" /><col style="width:4%" />
               </colgroup>
               <thead>
@@ -155,8 +155,8 @@
                       </label>
                     </td>
                     <td>
-                      <input type="text" data-testid="especificaciones" maxlength="200" placeholder="Marca, referencia, especificaciones"
-                        [value]="l.especificaciones" (focus)="activar(i)" (input)="onEspecificaciones(i, $event)" />
+                      <textarea rows="1" data-testid="especificaciones" maxlength="200" placeholder="Marca, referencia…"
+                        [value]="l.especificaciones" (focus)="activar(i)" (input)="onEspecificaciones(i, $event)"></textarea>
                     </td>
                     <td>
                       <textarea rows="1" data-testid="nombre-paciente" maxlength="200" placeholder="Nombre del paciente"
@@ -167,9 +167,9 @@
                         [value]="l.cantidad ?? ''" (focus)="activar(i)" (input)="onCantidad(i, $event)" />
                     </td>
                     <td class="celda-pres">
-                      <input type="text" autocomplete="off" data-testid="presentacion" [placeholder]="nombrePresentacion(l.presentacionId)"
-                        [value]="presAbierta() === i ? presQuery() : nombrePresentacion(l.presentacionId)"
-                        (focus)="activar(i); abrirPresentacion(i)" (input)="onPresQuery($event)" (blur)="cerrarPresentacion()" />
+                      <textarea rows="1" autocomplete="off" data-testid="presentacion" [placeholder]="nombrePresentacion(l.presentacionId)"
+                        [value]="presAbierta() === i ? presQuery() : nombrePresentacion(l.presentacionId)" (keydown.enter)="$event.preventDefault()"
+                        (focus)="activar(i); abrirPresentacion(i)" (input)="onPresQuery($event)" (blur)="cerrarPresentacion()"></textarea>
                       @if (presAbierta() === i) {
                         <div class="resultados res-pres" data-testid="resultados-presentacion" (mousedown)="$event.preventDefault()">
                           <div class="res-fila res-cab"><span>Presentación</span></div>
