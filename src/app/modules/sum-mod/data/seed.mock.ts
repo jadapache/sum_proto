@@ -17,7 +17,11 @@ export interface StockBodega { productoId: number; bodegaId: string; sedeId: Sed
   /** Proveedor dueño de la mercancía en consignación (modal de existencias, H-06). */
   proveedorConsignacion?: string }
 export interface AntecedenteCompra { productoId: number; fecha: string; proveedor: string; valorUnitario: number; ocNumero: string; cantidad?: number }
-export interface UsuarioMock { usuario: string; nombre: string; actor: ActorId; ubicacionId: number | null }
+export interface UsuarioMock {
+  usuario: string; nombre: string; actor: ActorId; ubicacionId: number | null;
+  /** Solo aparece en el modal de asignación (ejemplo del flujo), no en el selector de rol. */
+  soloAsignacion?: boolean;
+}
 
 export const UBICACIONES: Ubicacion[] = [
   { id: 1, nombre: 'Cirugía', sedeId: 'HIC' },
@@ -83,7 +87,13 @@ export const ATENCIONES: AtencionPaciente[] = [
   { numero: '100234', nombre: 'María Fernanda Rojas Pardo', cedula: '52114337', diagnosticoPrincipal: 'K80.0 Colelitiasis con colecistitis aguda', tipoAtencion: 'Cirugía programada', fechaIngreso: '2026-12-03T08:15:00', medico: 'SILVA SIEGER FEDERICO ARTURO', estado: 'Activado/Habilitado' },
   { numero: '100235', nombre: 'Carlos Andrés Mejía Ruiz', cedula: '80456123', diagnosticoPrincipal: 'I25.1 Enfermedad aterosclerótica del corazón', tipoAtencion: 'Hospitalización por urgencias', fechaIngreso: '2026-03-14T18:11:00', medico: 'NARANJO GOMEZ AMANDA LILIANA', estado: 'Activado/Habilitado' },
   { numero: '100236', nombre: 'Luz Marina Cárdenas', cedula: '41667890', diagnosticoPrincipal: 'M17.1 Gonartrosis primaria unilateral', tipoAtencion: 'Cirugía programada', fechaIngreso: '2026-11-20T07:30:00', medico: 'SILVA SIEGER FEDERICO ARTURO', estado: 'Activado/Habilitado' },
-  { numero: '100237', nombre: 'María Fernanda Rojas Pardo', cedula: '52114337', diagnosticoPrincipal: 'K80.2 Colelitiasis', tipoAtencion: 'Consulta externa', fechaIngreso: '2026-10-02T09:00:00', medico: 'NARANJO GOMEZ AMANDA LILIANA', estado: 'Cerrado' }
+  { numero: '100237', nombre: 'María Fernanda Rojas Pardo', cedula: '52114337', diagnosticoPrincipal: 'K80.2 Colelitiasis', tipoAtencion: 'Consulta externa', fechaIngreso: '2026-10-02T09:00:00', medico: 'NARANJO GOMEZ AMANDA LILIANA', estado: 'Cerrado' },
+  // Tableros NuevaSolicitud y NuevaSolicitudModal (plan, sección 6). La cédula de Marta L. Quintero viene enmascarada en el tablero: valor de demo.
+  { numero: '1048223', nombre: 'Marta L. Quintero', cedula: '1113456789', diagnosticoPrincipal: 'K80.2 · Colelitiasis (cálculo de la vesícula biliar con otra colecistitis)', tipoAtencion: 'Cirugía programada', fechaIngreso: '2026-12-03T08:15:00', medico: 'SILVA SIEGER FEDERICO ARTURO', estado: 'Activado/Habilitado' },
+  { numero: '100166', nombre: 'Paciente 100166', cedula: '100166', diagnosticoPrincipal: '—', tipoAtencion: 'Hospitalización por urgencias', fechaIngreso: '2026-03-14T18:11:00', medico: 'NARANJO GOMEZ AMANDA LILIANA', estado: 'Activado/Habilitado' },
+  { numero: '101707', nombre: 'Paciente 101707', cedula: '101707', diagnosticoPrincipal: '—', tipoAtencion: 'Hospitalización por urgencias', fechaIngreso: '2026-02-26T21:01:00', medico: 'FREIRE CARLIER IVAN DARIO', estado: 'Activado/Habilitado' },
+  { numero: '102947', nombre: 'Paciente 102947', cedula: '102947', diagnosticoPrincipal: '—', tipoAtencion: 'Hospitalización por urgencias', fechaIngreso: '2026-03-17T10:12:00', medico: 'RINCON JUAN CAMILO', estado: 'Activado/Habilitado' },
+  { numero: '103662', nombre: 'Paciente 103662', cedula: '103662', diagnosticoPrincipal: '—', tipoAtencion: 'Observación de urgencias', fechaIngreso: '2026-03-19T10:44:00', medico: 'MUÑOZ DIAZ INGHAR JANETH', estado: 'Activado/Habilitado' }
 ];
 
 export const STOCK: StockBodega[] = [
@@ -121,8 +131,8 @@ export const USUARIOS: UsuarioMock[] = [
   { usuario: 'gerencia', nombre: 'Gerencia', actor: 'ACT-04', ubicacionId: null },
   // Auxiliares de Compras de los tableros Asignación, Cotizaciones y Codigo (WI-043: sin auxiliar genérico).
   { usuario: 'compras', nombre: 'Usuario Aux. Compras 1', actor: 'ACT-05', ubicacionId: null },
-  { usuario: 'compras2', nombre: 'Usuario Aux. Compras 2', actor: 'ACT-05', ubicacionId: null },
-  { usuario: 'compras3', nombre: 'Usuario Aux. Compras 3', actor: 'ACT-05', ubicacionId: null },
+  { usuario: 'compras2', nombre: 'Usuario Aux. Compras 2', actor: 'ACT-05', ubicacionId: null, soloAsignacion: true },
+  { usuario: 'compras3', nombre: 'Usuario Aux. Compras 3', actor: 'ACT-05', ubicacionId: null, soloAsignacion: true },
   { usuario: 'coordinacion', nombre: 'Coord. Planeación e Insumos Médicos', actor: 'ACT-11', ubicacionId: null },
   { usuario: 'especialista', nombre: 'Especialista', actor: 'ACT-12', ubicacionId: null },
   { usuario: 'jefe', nombre: 'Jefe del Servicio', actor: 'ACT-13', ubicacionId: 1 },

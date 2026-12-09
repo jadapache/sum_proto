@@ -68,7 +68,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
   `,
   styleUrls: ['../../shared/estilos/pantalla.css'],
   styles: `
-    app-solicitudes-codigo .content-body { display: flex; flex-direction: column; gap: 16px; }
+    :host .content-body { display: flex; flex-direction: column; gap: 16px; }
     .sc-actualizar { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
     .sc-mal { border-color: #dc2626 !important; background: #fef2f2; }
     .sc-error { color: #b91c1c; font-size: 12px; font-weight: 400; }

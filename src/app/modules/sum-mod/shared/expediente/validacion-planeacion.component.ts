@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { HOMOLOGOS } from '../../data/seed.mock';
 import { FORMAS_FACTURACION, codigoTipoProducto } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
@@ -56,9 +56,9 @@ import { ExistenciasModalComponent } from './existencias-modal.component';
               <td class="vp-homologo">
                 @if (editable()) {
                   <button type="button" class="vp-select" data-testid="vp-homologo-boton" [class.abierto]="abierta() === f.linea" [class.vacio]="!f.homologoNombre"
-                    (click)="alternar(f.linea)">{{ f.homologoNombre || 'Sin homólogo' }} <span class="vp-flecha">{{ abierta() === f.linea ? '▴' : '▾' }}</span></button>
+                    (click)="alternar(f.linea, $event)">{{ f.homologoNombre || 'Sin homólogo' }} <span class="vp-flecha">{{ abierta() === f.linea ? '▴' : '▾' }}</span></button>
                   @if (abierta() === f.linea) {
-                    <div class="vp-lista" data-testid="vp-homologos">
+                    <div class="vp-lista" data-testid="vp-homologos" [style.top.px]="posLista().top" [style.bottom.px]="posLista().bottom" [style.left.px]="posLista().left" [style.max-height.px]="posLista().alto">
                       <div class="vp-filtro">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#5e5e5e" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
                         <input type="text" data-testid="vp-homologo" placeholder="Buscar homólogo" autocomplete="off" [value]="consulta()" (input)="consulta.set($any($event.target).value)" />
@@ -121,8 +121,8 @@ import { ExistenciasModalComponent } from './existencias-modal.component';
       border: 1px solid #dee1e4; border-radius: 10px; background: #fff; font: inherit; font-size: 12px; color: #24354e; cursor: pointer; }
     .vp-select.vacio { color: #6b7480; } .vp-select.abierto { border: 1.5px solid #226cb6; box-shadow: 0 0 0 3px #d7e5f2; }
     .vp-flecha { color: #5e5e5e; }
-    .vp-lista { position: absolute; z-index: 6; top: 46px; right: 0; width: 380px; background: #fff; border: 1px solid #dee1e4; border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(13, 21, 32, .25); overflow: hidden; white-space: normal; }
+    .vp-lista { position: fixed; z-index: 1700; width: 380px; overflow-y: auto; background: #fff; border: 1px solid #dee1e4; border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(13, 21, 32, .25); white-space: normal; }
     .vp-filtro { display: flex; align-items: center; gap: 8px; margin: 10px; padding: 0 12px; height: 36px; border: 1.5px solid #226cb6; border-radius: 12px; }
     .vp-filtro input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 13px; color: #24354e; }
     .vp-cab { padding: 0 14px 6px; font-size: 11.5px; color: #5e5e5e; }
@@ -191,15 +191,43 @@ export class ValidacionPlaneacionComponent {
     return (f?.homologos ?? []).filter((h) => !t || h.nombre.toLowerCase().includes(t) || h.codigo.toLowerCase().includes(t));
   });
 
-  /** Homólogos: los registrados para el producto (`HOMOLOGOS`); sin registro, otros productos activos del mismo tipo. */
+  /** Homólogos: solo los registrados para el producto (`HOMOLOGOS`); sin registro, la lista queda vacía y se ofrece «Sin homólogo». */
   private homologosDe(productoId: number, tipo: Parameters<typeof codigoTipoProducto>[0]) {
-    const registrados = HOMOLOGOS[productoId];
-    return this.catalogo.productos(codigoTipoProducto(tipo)).filter((p) => p.id !== productoId && (!registrados || registrados.includes(p.id)))
+    const registrados = HOMOLOGOS[productoId] ?? [];
+    return this.catalogo.productos(codigoTipoProducto(tipo)).filter((p) => p.id !== productoId && registrados.includes(p.id))
       .map((p) => ({ id: p.id, nombre: p.nombre, codigo: p.codigo, disponible: this.inventario.existenciaTotal(p.id) }));
   }
 
-  alternar(linea: number): void {
+  /** Posición de la lista en la ventana: la tabla tiene scroll y recortaría una lista absoluta. */
+  constructor() {
+    // La lista es fija en la ventana: si se desplaza el panel o la tabla, se cierra para no quedar flotando lejos del campo.
+    const alDesplazar = (e: Event) => {
+      if (this.abierta() === null) return;
+      if (e.target instanceof Element && e.target.closest('.vp-lista')) return;
+      this.abierta.set(null);
+    };
+    document.addEventListener('scroll', alDesplazar, true);
+    window.addEventListener('resize', alDesplazar);
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('scroll', alDesplazar, true);
+      window.removeEventListener('resize', alDesplazar);
+    });
+  }
+
+  readonly posLista = signal<{ top: number | null; bottom: number | null; left: number; alto: number }>({ top: 0, bottom: null, left: 0, alto: 360 });
+
+  alternar(linea: number, ev?: Event): void {
     this.consulta.set('');
+    const r = (ev?.currentTarget as HTMLElement | null)?.getBoundingClientRect();
+    if (r) {
+      // Abre hacia donde haya más espacio en la ventana y se desplaza por dentro si no cabe.
+      const abajo = window.innerHeight - r.bottom - 12;
+      const arriba = r.top - 12;
+      const left = Math.max(8, r.right - 380);
+      this.posLista.set(abajo >= 260 || abajo >= arriba
+        ? { top: r.bottom + 4, bottom: null, left, alto: Math.min(360, abajo) }
+        : { top: null, bottom: window.innerHeight - r.top + 4, left, alto: Math.min(360, arriba) });
+    }
     this.abierta.update((a) => (a === linea ? null : linea));
   }
   elegirHomologo(linea: number, id: number | null): void {

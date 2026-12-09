@@ -27,7 +27,7 @@ describe('Validación de Planeación (WI-035)', () => {
     usuarios = TestBed.inject(UsuarioService);
     revision = TestBed.inject(RevisionService);
     usuarios.cambiar('solicitante');
-    const r = reqs.crear(datos([1001, 1002]));
+    const r = reqs.crear(datos([1003, 1002]));
     reqs.enviar(r.id);
     id = r.id;
     const flujo = TestBed.inject(AprobacionFlujoService);
@@ -79,10 +79,10 @@ describe('Validación de Planeación (WI-035)', () => {
     q('[data-testid="vp-lupa"]')!.click(); f.detectChanges();
     expect(q('[data-testid="existencias-modal"]')).toBeTruthy();
     expect(q('[data-testid="existencias-bodegas"]')).toBeTruthy();
-    // Guantes (1001): 500 en CSH-ALM y 120 en consignación CSH-CONS.
-    expect(q('[data-testid="existencias-consignacion"]')!.textContent).toContain('120');
-    expect(q('[data-testid="existencias-bodegas"]')!.textContent).toContain('500');
-    expect(q('[data-testid="existencias-bodegas"]')!.textContent).not.toContain('120');
+    // Catéter (1003, tablero DetalleExistencias): consignación de BioSuministros y Andinos aparte de las bodegas propias.
+    expect(q('[data-testid="existencias-consignacion"]')!.textContent).toContain('BioSuministros Colombia Ltda.');
+    expect(q('[data-testid="existencias-bodegas"]')!.textContent).toContain('ICV');
+    expect(q('[data-testid="existencias-bodegas"]')!.textContent).not.toContain('BioSuministros');
     q('[data-testid="existencias-cerrar"]')!.click(); f.detectChanges();
     expect(q('[data-testid="existencias-modal"]')).toBeNull();
   });

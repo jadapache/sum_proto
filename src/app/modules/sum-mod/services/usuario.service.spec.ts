@@ -16,11 +16,11 @@ describe('UsuarioService (rol simulado)', () => {
     expect(u.actor()).toBe('ACT-01');
   });
 
-  it('hay un usuario demo por actor y los tres auxiliares de Compras de los tableros, sin auxiliar genérico (WI-043)', () => {
+  it('el selector tiene un usuario demo por actor; los auxiliares 2 y 3 solo existen para la asignación (WI-044)', () => {
     const u = TestBed.inject(UsuarioService);
-    expect(u.usuarios.map((x) => x.actor)).toEqual(['ACT-01', 'ACT-02', 'ACT-04', 'ACT-05', 'ACT-05', 'ACT-05', 'ACT-11', 'ACT-12', 'ACT-13', 'ACT-15', 'ACT-16']);
+    expect(u.usuarios.map((x) => x.actor)).toEqual(['ACT-01', 'ACT-02', 'ACT-04', 'ACT-05', 'ACT-11', 'ACT-12', 'ACT-13', 'ACT-15', 'ACT-16']);
     expect(u.usuarios.filter((x) => x.actor === 'ACT-05').map((x) => x.nombre))
-      .toEqual(['Usuario Aux. Compras 1', 'Usuario Aux. Compras 2', 'Usuario Aux. Compras 3']);
+      .toEqual(['Usuario Aux. Compras 1']);
     expect(u.usuarios.some((x) => x.nombre === 'Auxiliar de Compras')).toBe(false);
   });
 

@@ -93,3 +93,19 @@ Diferencias que quedan (menores):
 - N-06: en el comparativo del 16, Soportes muestra «1 de 1»; el tablero dice «3 de 3» (las ofertas sembradas tienen un solo soporte).
 - D-19 sigue abierto (dos «Requerimientos» en el buscador).
 - Modales «Listado de atenciones», «Agregar proveedores» y homólogos no se capturaron en esta pasada.
+
+## 6. Diferencias menores (WI-044, 2026-12-09)
+
+| Ref. | Resultado |
+| --- | --- |
+| D-19 | Informes renombrados a «Informe de requerimientos» y «Informe de requerimientos ampliado»; el buscador ya no repite «Requerimientos» |
+| N-04 | Los títulos de la grilla de insumos no parten palabras y «Cantidad»/«Presentación» no se enciman |
+| N-05 | Cotizaciones abre con «Últimos 30 días» |
+| N-06 | Se mantiene «1 de 1» (decisión del usuario: cada oferta tiene un soporte) |
+| Listado de atenciones | Coincide con el tablero; se agregaron las atenciones del tablero a la demo |
+| Homólogos | La lista se dibuja sobre la tabla, abre hacia el espacio libre y se cierra al desplazar; solo ofrece homólogos registrados |
+| Agregar proveedores | Coincide con el tablero; categorías y fechas de última cotización alineadas |
+| Separación de cards | Requerimientos y Solicitudes de código vuelven a tener 16 px entre cards (selector `:host`) |
+| Selector de rol | Un solo «Usuario Aux. Compras 1»; los auxiliares 2 y 3 solo aparecen en el modal de asignación. «Tablas Básicas» se mantiene (rol del plan) |
+
+Fuera de alcance: la aprobación de OC por SMMLV queda sin efecto (decisión del usuario).

@@ -17,8 +17,8 @@ export type TipoInforme = 'consolidado-producto' | 'consolidado-ubicacion' | 'li
 export const TITULOS_INFORME: Record<TipoInforme, string> = {
   'consolidado-producto': 'Consolidado por producto',
   'consolidado-ubicacion': 'Consolidado por ubicación',
-  listado: 'Requerimientos',
-  ampliado: 'Requerimientos ampliado'
+  listado: 'Informe de requerimientos',
+  ampliado: 'Informe de requerimientos ampliado'
 };
 
 export interface FiltrosInforme extends Omit<FiltrosBandeja, 'pendientes' | 'tipos'> {
