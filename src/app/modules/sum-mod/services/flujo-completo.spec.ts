@@ -141,9 +141,9 @@ describe('Flujo completo del requerimiento (TEST-032, TEST-038)', () => {
     expect(cot.cerrarOfertas(id).etapa).toBe('EN_COMPARATIVO');
   });
 
-  it('deep link: el slug de Crear solicitud abre el formulario (TEST-046)', () => {
-    const slugs = getSlugForForm('mnu_sum_proc_soli_soli', 'Crear solicitud', 'sum')!;
+  it('deep link: el slug de Requerimientos abre el formulario (TEST-046)', () => {
+    const slugs = getSlugForForm('mnu_sum_proc_soli_cons_soli', 'Requerimientos', 'sum')!;
     const r = resolveFormBySlugs(slugs.groupSlug, slugs.formSlug, slugs.moduleCode);
-    expect(r?.formDef.id).toBe('mnu_sum_proc_soli_soli');
+    expect(r?.formDef.id).toBe('mnu_sum_proc_soli_cons_soli');
   });
 });

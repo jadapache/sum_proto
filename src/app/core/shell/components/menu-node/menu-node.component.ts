@@ -26,8 +26,8 @@ import { tieneFormulario } from '../../form-registry';
             </svg>
           } @else {
             <!-- Window Grid Icon identical to screenshot -->
-            <svg class="node-icon grid-icon" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-              <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            <svg class="node-icon grid-icon" viewBox="0 0 16 16" width="18" height="18" fill="none">
+              <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M9.25 3.5h-2.5v2h2.5zM4 3.5h1.25v2H2.5V5A1.5 1.5 0 0 1 4 3.5M2.5 7h2.75v2H2.5zm0 3.5v.5A1.5 1.5 0 0 0 4 12.5h1.25v-2zm4.25 0v2h2.5v-2zm4 0v2H12a1.5 1.5 0 0 0 1.5-1.5v-.5zM13.5 9h-2.75V7h2.75zM9.25 9h-2.5V7h2.5zm1.5-5.5v2h2.75V5A1.5 1.5 0 0 0 12 3.5zM4 2a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3z"/>
             </svg>
           }
           <span class="node-label">{{ item().name }}</span>
@@ -62,7 +62,7 @@ import { tieneFormulario } from '../../form-registry';
         [disabled]="!habilitado()"
         [class.leaf-active]="item().id === activeId()"
         [attr.aria-current]="item().id === activeId() ? 'page' : null"
-        [style.padding-left.px]="12 + (level() * 12)"
+        [style.padding-left.px]="14 + (level() * 22)"
         (click)="itemSelect.emit(item())"
         [title]="habilitado() ? item().name : item().name + ' (sin pantalla en el prototipo)'"
       >
@@ -73,8 +73,8 @@ import { tieneFormulario } from '../../form-registry';
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
           </svg>
         } @else {
-          <svg class="node-icon grid-icon" viewBox="0 0 20 20" width="14" height="14" fill="currentColor">
-            <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          <svg class="node-icon grid-icon" viewBox="0 0 16 16" width="16" height="16" fill="none">
+            <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M9.25 3.5h-2.5v2h2.5zM4 3.5h1.25v2H2.5V5A1.5 1.5 0 0 1 4 3.5M2.5 7h2.75v2H2.5zm0 3.5v.5A1.5 1.5 0 0 0 4 12.5h1.25v-2zm4.25 0v2h2.5v-2zm4 0v2H12a1.5 1.5 0 0 0 1.5-1.5v-.5zM13.5 9h-2.75V7h2.75zM9.25 9h-2.5V7h2.5zm1.5-5.5v2h2.75V5A1.5 1.5 0 0 0 12 3.5zM4 2a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3z"/>
           </svg>
         }
         <span class="leaf-label">{{ item().name }}</span>
@@ -154,14 +154,14 @@ import { tieneFormulario } from '../../form-registry';
     }
 
     .level-1-btn {
-      padding-left: 24px;
+      padding-left: 36px;
       font-size: 12px;
       font-weight: 500;
       color: #5e5e5e;
     }
 
     .level-gt1-btn {
-      padding-left: 36px;
+      padding-left: 58px;
       font-size: 12px;
       color: #5e5e5e;
     }
@@ -179,6 +179,21 @@ import { tieneFormulario } from '../../form-registry';
       line-height: 1.35;
       word-break: break-word;
     }
+
+    .level-1-btn .node-label,
+    .level-gt1-btn .node-label {
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+
+    .leaf-item-btn .grid-icon,
+    .level-1-btn .grid-icon,
+    .level-gt1-btn .grid-icon {
+      width: 14px;
+      height: 14px;
+    }
+
 
     .node-chevron {
       flex-shrink: 0;
@@ -251,7 +266,7 @@ import { tieneFormulario } from '../../form-registry';
 
     .leaf-label {
       flex: 1;
-      font-size: 12px;
+      font-size: 11px;
       line-height: 1.35;
       min-width: 0;
       overflow-wrap: break-word;

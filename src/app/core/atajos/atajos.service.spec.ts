@@ -61,7 +61,7 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
   describe('acceso a pantallas de Suministros (legado)', () => {
     it('Ctrl+S abre Crear solicitud y cancela el guardado del navegador', () => {
       const e = presionar(CTRL_S);
-      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_soli', 'Nuevo requerimiento');
+      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_soli_cons_soli', 'Nuevo requerimiento');
       expect(e.defaultPrevented).toBe(true);
     });
 
@@ -91,12 +91,12 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
     });
   });
 
-  describe('Recepción en bodega: Ctrl+T solo en la aplicación instalada (PWA)', () => {
+  describe('Recepción de Compra: Ctrl+T solo en la aplicación instalada (PWA)', () => {
     it('en una pestaña responde a Alt+T y no a Ctrl+T', () => {
       presionar(CTRL_T);
       expect(host.abrirPantalla).not.toHaveBeenCalled();
       presionar(ALT_T);
-      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_inve_tran', 'Recepción en bodega');
+      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_inve_tran', 'Recepción de Compra');
       expect(svc.atajoDe('mnu_sum_proc_inve_tran', 'sum')).toBe('Alt+T');
     });
 
@@ -104,7 +104,7 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
       svc.instalada.set(true);
       TestBed.tick();
       const e = presionar(CTRL_T);
-      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_inve_tran', 'Recepción en bodega');
+      expect(host.abrirPantalla).toHaveBeenCalledWith('mnu_sum_proc_inve_tran', 'Recepción de Compra');
       expect(e.defaultPrevented).toBe(true);
       presionar(ALT_T);
       expect(host.abrirPantalla).toHaveBeenCalledTimes(2);
@@ -230,7 +230,7 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
       expect(g.map((x) => x.titulo)).toEqual(['1. Transversales', '2. Módulo activo: Suministros', '3. Pantalla activa: ninguna']);
       expect(g[0].items.map((i) => i.tecla)).toEqual(['F1', 'Esc', 'Ctrl+B', 'F5']);
       expect(g[1].items.map((i) => [i.titulo, i.tecla])).toEqual([
-        ['Nuevo requerimiento', 'Ctrl+S'], ['Solicitudes pendientes', 'Ctrl+D'], ['Orden de compra', 'Ctrl+O'], ['Recepción en bodega', 'Alt+T']
+        ['Nuevo requerimiento', 'Ctrl+S'], ['Solicitudes pendientes', 'Ctrl+D'], ['Orden de compra', 'Ctrl+O'], ['Recepción de Compra', 'Alt+T']
       ]);
       expect(g[2].items).toEqual([]);
       expect(g[2].vacio).toContain('Sin ventana activa');
@@ -252,11 +252,11 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
 
   describe('menú', () => {
     it('muestra el atajo en las opciones que lo tienen, sin modificar el menú original', () => {
-      const original = buscar(MENU_MODULES.find((m) => m.code === 'sum')!.items, 'mnu_sum_proc_soli_soli');
+      const original = buscar(MENU_MODULES.find((m) => m.code === 'sum')!.items, 'mnu_sum_proc_soli_cons_soli');
       const antes = original?.shortcut;
       const modulos = svc.decorarMenu(MENU_MODULES);
       const sum = modulos.find((m) => m.code === 'sum')!;
-      expect(buscar(sum.items, 'mnu_sum_proc_soli_soli')?.shortcut).toBe('Ctrl+S');
+      expect(buscar(sum.items, 'mnu_sum_proc_soli_cons_soli')?.shortcut).toBe('Ctrl+S');
       expect(buscar(sum.items, 'mnu_sum_proc_comp_orde')?.shortcut).toBe('Ctrl+O');
       expect(buscar(sum.items, 'mnu_sum_proc_inve_tran')?.shortcut).toBe('Alt+T');
       expect(buscar(sum.items, 'mnu_sum_proc_comp_coti')?.shortcut).toBeUndefined();
@@ -269,7 +269,7 @@ describe('AtajosService (comandos y atajos, WI-013)', () => {
       expect(buscar(adm.items, 'mnu_Adm_Proc_Cita')?.shortcut).toBe('Ctrl+I');
     });
 
-    it('instalada, Recepción en bodega muestra Ctrl+T', () => {
+    it('instalada, Recepción de Compra muestra Ctrl+T', () => {
       svc.instalada.set(true);
       const sum = svc.decorarMenu(MENU_MODULES).find((m) => m.code === 'sum')!;
       expect(buscar(sum.items, 'mnu_sum_proc_inve_tran')?.shortcut).toBe('Ctrl+T');

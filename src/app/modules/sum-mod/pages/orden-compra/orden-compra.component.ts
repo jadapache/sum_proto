@@ -12,7 +12,6 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 
 const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
-const PANEL = 'mnu_sum_proc_soli_cons_soli';
 
 /**
  * Orden de compra asistida (WI-040, tablero OrdenCompra; mnu_sum_proc_comp_orde). El Auxiliar llega con «Generar OC»
@@ -33,12 +32,8 @@ const PANEL = 'mnu_sum_proc_soli_cons_soli';
       <div class="page-header">
         <div class="header-left">
           <h2 class="page-title">Orden de compra</h2>
-          <div class="breadcrumbs">Suministros / Insumos / <span class="active-crumb">Orden de compra</span></div>
+          <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Orden de compra</span></div>
         </div>
-        <button type="button" class="btn-sec oc-volver" data-testid="volver-panel" (click)="volver()">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
-          Volver al panel
-        </button>
       </div>
       <div class="content-body">
         @if (mensaje()) { <p class="msg ok" data-testid="mensaje-oc">{{ mensaje() }}</p> }
@@ -368,7 +363,6 @@ export class OrdenCompraComponent {
     this.ctx.ocConsultaId.set(null);
     this.ctx.ocRequerimientoId.set(null);
     this.solicitud.set('');
-    this.atajos.irA(PANEL);
   }
 
   private mostrarError(e: unknown): void {

@@ -1242,6 +1242,183 @@ export const MENU_MODULES: MenuModule[] = [
     ]
   },
   {
+    "code": "req",
+    "name": "Requisiciones",
+    "items": [
+      {
+        "id": "mnu_req_inic",
+        "name": "Inicio",
+        "orden": "01",
+        "url": "",
+        "children": [
+          {
+            "id": "mnu_req_inic_act",
+            "name": "Actualizar contraseña",
+            "orden": "01_02",
+            "url": "/faces/publico/paginas/actualizarContrasenna.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_inic_actu",
+            "name": "Actualizar contraseña",
+            "orden": "NULL",
+            "url": "NULL",
+            "children": []
+          },
+          {
+            "id": "mnu_req_inic_msl",
+            "name": "Mis Solicitudes",
+            "orden": "01_01",
+            "url": "/faces/publico/paginas/estado.jsp",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "mnu_req_proc",
+        "name": "Procesos",
+        "orden": "02",
+        "url": "",
+        "children": [
+          {
+            "id": "mnu_req_proc_dev",
+            "name": "Actualizar Solicitudes Devueltas",
+            "orden": "02_07",
+            "url": "/faces/publico/paginas/actualizarsolicitud.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_apr",
+            "name": "Aprobacion",
+            "orden": "02_05",
+            "url": "/faces/publico/paginas/aprobacion.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_apde",
+            "name": "Aprobacion Dir.Ejecutivo",
+            "orden": "NULL",
+            "url": "NULL",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_apd",
+            "name": "Aprobacion Presidencia",
+            "orden": "02_06",
+            "url": "/faces/publico/paginas/aprobaciondirejecutivo.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_csl",
+            "name": "Crear solicitud",
+            "orden": "02_01",
+            "url": "/faces/publico/paginas/solicitud.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_pap",
+            "name": "PreAprobacion",
+            "orden": "02_02",
+            "url": "/faces/publico/paginas/prerevision.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_tab",
+            "name": "Tabulaciones",
+            "orden": "02_09",
+            "url": "/faces/publico/paginas/solicitudesTab.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_tic",
+            "name": "Tipo de Compra",
+            "orden": "02_08",
+            "url": "/faces/publico/paginas/tipocompra.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_vod",
+            "name": "V.B Direccion/Gerencia",
+            "orden": "02_04",
+            "url": "/faces/publico/paginas/revisiondirejecutivo.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_vob",
+            "name": "Visto Bueno",
+            "orden": "02_03",
+            "url": "/faces/publico/paginas/revision.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_vibo",
+            "name": "Visto Bueno Costos Y Presupuesto",
+            "orden": "02_10",
+            "url": "/faces/publico/paginas/revisionpresupuesto.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_proc_vode",
+            "name": "Visto Bueno Director Ejecutivo",
+            "orden": "NULL",
+            "url": "NULL",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "mnu_req_info",
+        "name": "Informes",
+        "orden": "03",
+        "url": "",
+        "children": [
+          {
+            "id": "mnu_req_info_cop",
+            "name": "Consolidado por Producto",
+            "orden": "03_01",
+            "url": "/faces/publico/paginas/informe_consolidacion.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_info_cou",
+            "name": "Consolidado por Ubicacion",
+            "orden": "03_02",
+            "url": "/faces/publico/paginas/informe_consolidacion_ubi.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_info_req",
+            "name": "Requisiciones",
+            "orden": "03_03",
+            "url": "/faces/publico/paginas/informe_requisiciones.jsp",
+            "children": []
+          },
+          {
+            "id": "mnu_req_info_ret",
+            "name": "Requisiciones Ampliado",
+            "orden": "03_04",
+            "url": "/faces/publico/paginas/informe_requisicionesampliado.jsp",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "mnu_req_ayud",
+        "name": "Ayuda",
+        "orden": "04",
+        "url": "",
+        "children": []
+      },
+      {
+        "id": "mnu_req_sali",
+        "name": "Salir",
+        "orden": "05",
+        "url": "/faces/publico/paginas/inicio.jsp",
+        "children": []
+      }
+    ]
+  },
+  {
     "code": "acf",
     "name": "Activos Fijos",
     "items": [
@@ -3637,103 +3814,751 @@ export const MENU_MODULES: MenuModule[] = [
     "name": "Suministros",
     "items": [
       {
-        "id": "mnu_sum_insu",
-        "name": "Insumos",
-        "orden": "",
+        "id": "mnu_sum_proc",
+        "name": "Procesos",
+        "orden": "01",
         "url": "",
         "children": [
           {
-            "id": "mnu_sum_proc_soli_cons_soli",
-            "name": "Requerimientos",
+            "id": "mnu_sum_insu",
+            "name": "Insumos",
             "orden": "",
             "url": "",
-            "children": []
+            "children": [
+              {
+                "id": "mnu_sum_proc_soli_cons_soli",
+                "name": "Requerimientos",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_comp_coti",
+                "name": "Cotizaciones",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_conf_actp",
+                "name": "Solicitudes de código",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_tran",
+                "name": "Recepción de Compra",
+                "orden": "",
+                "url": "",
+                "children": []
+              }
+            ]
           },
           {
-            "id": "mnu_sum_proc_comp_coti",
-            "name": "Cotizaciones",
-            "orden": "",
+            "id": "mnu_sum_proc_soli",
+            "name": "Solicitudes",
+            "orden": "01",
             "url": "",
-            "children": []
+            "children": [
+              {
+                "id": "mnu_sum_proc_soli_epgr",
+                "name": "Envío de Productos Gabinete",
+                "orden": "01_02",
+                "url": "../GabineteRFID/envioproductos.xhtml",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_eugr",
+                "name": "Envío de Ubicaciones Gabinete",
+                "orden": "01_01",
+                "url": " ../GabineteRFID/envioubicaciones.xhtml",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_asol",
+                "name": "Aprobar solicitud",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_esol",
+                "name": "Cambiar estado solicitud",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_cons",
+                "name": "Consultas",
+                "orden": "",
+                "url": "",
+                "children": [
+                  {
+                    "id": "mnu_sum_proc_soli_cons_csol",
+                    "name": "Consolidados",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  },
+                  {
+                    "id": "mnu_sum_proc_soli_cons_Stoc",
+                    "name": "Stock",
+                    "orden": "",
+                    "url": "",
+                    "children": [
+                      {
+                        "id": "mnu_sum_proc_soli_cons_Stoc_sobr",
+                        "name": "Productos de mas en el Stock",
+                        "orden": "",
+                        "url": "",
+                        "children": []
+                      },
+                      {
+                        "id": "mnu_sum_proc_soli_cons_Stoc_prod",
+                        "name": "Productos del Stock",
+                        "orden": "",
+                        "url": "",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "mnu_sum_proc_soli_soli",
+                "name": "Crear solicitud",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_bion",
+                "name": "Crear Solicitud Bionexo",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_dmam",
+                "name": "Dispensación de Ordenes Ambulatorias",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_sdev",
+                "name": "Solicitud de devoluciones",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_spen",
+                "name": "Solicitudes pendientes",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_suge",
+                "name": "Solicitudes Sugeridas",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_soli_vsol",
+                "name": "Visto bueno solicitudes",
+                "orden": "",
+                "url": "",
+                "children": []
+              }
+            ]
           },
           {
-            "id": "mnu_sum_conf_actp",
-            "name": "Solicitudes de código",
+            "id": "mnu_sum_proc_comp",
+            "name": "Compras",
             "orden": "",
             "url": "",
-            "children": []
+            "children": [
+              {
+                "id": "mnu_sum_proc_comp_orde",
+                "name": "Orden de compra",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_comp_esoc",
+                "name": "Cambiar estado orden",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_comp_csol",
+                "name": "Consolidar solicitudes",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_comp_cons",
+                "name": "Consultas...",
+                "orden": "",
+                "url": "",
+                "children": [
+                  {
+                    "id": "mnu_sum_proc_comp_cons_orde",
+                    "name": "Ordenes",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  },
+                  {
+                    "id": "mnu_sum_proc_comp_cons_prov",
+                    "name": "Proveedores",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "mnu_sum_proc_comp_orba",
+                "name": "Orden de Bonificación Acumuladas",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_comp_ocac",
+                "name": "Orden de compra activo",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_comp_OCBX",
+                "name": "Subir Convenios BIONEXO",
+                "orden": "",
+                "url": "",
+                "children": []
+              }
+            ]
           },
           {
-            "id": "mnu_sum_proc_comp_orde",
-            "name": "Orden de compra",
+            "id": "mnu_sum_proc_info",
+            "name": "Informes",
             "orden": "",
             "url": "",
-            "children": []
+            "children": [
+              {
+                "id": "mnu_sum_info_cop",
+                "name": "Consolidado por producto",
+                "orden": "03_01",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_info_cou",
+                "name": "Consolidado por ubicación",
+                "orden": "03_02",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_info_req",
+                "name": "Informe de requerimientos",
+                "orden": "03_03",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_info_ret",
+                "name": "Informe de requerimientos ampliado",
+                "orden": "03_04",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_cmsm",
+                "name": "Achivo Plano Compra de Medicamentos",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_cmed",
+                "name": "Archivo Precios de Compra de Medicamentos",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_vmed",
+                "name": "Archivo Precios de Venta de Medicamentos",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_cons",
+                "name": "Consumo",
+                "orden": "",
+                "url": "",
+                "children": [
+                  {
+                    "id": "mnu_sum_proc_info_cons_mens",
+                    "name": "Consolidado Mes a Mes",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  },
+                  {
+                    "id": "mnu_sum_proc_info_cons_cons",
+                    "name": "Consumo",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "mnu_sum_proc_info_cost",
+                "name": "Control de costos y rentabilidad",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_cont_medi_paci",
+                "name": "Control de Medicamentos Por Paciente",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_cmpp",
+                "name": "Control medicamentos por paciente",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_conv",
+                "name": "Convenio proveedor",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_cven",
+                "name": "Convenios próximos a vencer",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_exis",
+                "name": "existencia de productos",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_cong",
+                "name": "Existencias de Consignaciones",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_gene",
+                "name": "Generador de reportes",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_open",
+                "name": "Ind Ordenes pendientes",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_jinv",
+                "name": "Juego de inventario",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_ppro",
+                "name": "Movimiento de productos por proveedor",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_mord",
+                "name": "Movimientos de ordenes",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_nove",
+                "name": "Novedades proveedor",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_eord",
+                "name": "Ordenes por estado",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_pere",
+                "name": "Personalizar reportes",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_rota",
+                "name": "Rotación de productos",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_sapr",
+                "name": "solicitudes aprobadas",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_spen",
+                "name": "Solicitudes pendientes",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_sest",
+                "name": "solicitudes por estado",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_venl",
+                "name": "Verificador Enlace Contable",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_vmsm",
+                "name": "Archivo Plano Venta de Medicamentos",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_cecc",
+                "name": "Cambio de sucursal por Ccosto",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_PROF",
+                "name": "Productos",
+                "orden": "",
+                "url": "",
+                "children": [
+                  {
+                    "id": "mnu_sum_proc_info_PROF_ACLI",
+                    "name": "Actualizar Listado",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  },
+                  {
+                    "id": "mnu_sum_proc_info_PROF_PAOF",
+                    "name": "Productos a Ofertar",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "mnu_sum_proc_info_prtp",
+                "name": "Productos Traídos por Paciente",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_info_varc",
+                "name": "Variación de Costo",
+                "orden": "",
+                "url": "",
+                "children": []
+              }
+            ]
           },
           {
-            "id": "mnu_sum_proc_inve_tran",
-            "name": "Recepción en bodega",
+            "id": "mnu_sum_proc_inte",
+            "name": "Interfaz Contable",
             "orden": "",
             "url": "",
-            "children": []
+            "children": [
+              {
+                "id": "mnu_sum_proc_inte_minv",
+                "name": "Movimiento de inventario",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inte_opag",
+                "name": "Ordenes de Pago",
+                "orden": "",
+                "url": "",
+                "children": []
+              }
+            ]
           },
           {
-            "id": "mnu_sum_proc_soli_soli",
-            "name": "Crear solicitud",
+            "id": "mnu_sum_proc_inve",
+            "name": "Inventarios",
             "orden": "",
             "url": "",
-            "children": [],
-            "oculto": true
+            "children": [
+              {
+                "id": "mnu_sum_proc_inve_amov",
+                "name": "Anular Movimiento",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_avim",
+                "name": "Autorizar venta productos valor menor costo",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_cons",
+                "name": "Consultas",
+                "orden": "",
+                "url": "",
+                "children": [
+                  {
+                    "id": "mnu_sum_proc_inve_cons_movi",
+                    "name": "consulta movimientos",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  },
+                  {
+                    "id": "mnu_sum_proc_inve_cons_kard",
+                    "name": "consulta tarjeta kardex",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  },
+                  {
+                    "id": "mnu_sum_proc_inve_cons_exis",
+                    "name": "Existencias",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "mnu_sum_proc_inve_cort",
+                "name": "Corte de inventario",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_ecan",
+                "name": "Entrega y Devolución de Canastas de Cirugía",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_etie",
+                "name": "Impresion de Etiquetas",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_etiq",
+                "name": "Impresión de etiquetas",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_fisi",
+                "name": "Inventario físico",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_pcan",
+                "name": "Preparación de Canastas de Cirugía",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_meex",
+                "name": "Impresión de etiquetas-Medicamentos externos",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_ivfr",
+                "name": "Impresion de vales de Farmacia Robotizada",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_inve_rnir",
+                "name": "Recalcular nivelres de inventario",
+                "orden": "",
+                "url": "",
+                "children": []
+              }
+            ]
           },
           {
-            "id": "mnu_sum_proc_soli_spen",
-            "name": "Solicitudes pendientes",
+            "id": "mnu_sum_proc_prov",
+            "name": "Proveedores",
             "orden": "",
             "url": "",
-            "children": [],
-            "oculto": true
+            "children": [
+              {
+                "id": "mnu_sum_proc_prov_cali",
+                "name": "Calificación proveedor",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_prov_conv",
+                "name": "Consulta convenio proveedores",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_prov_List",
+                "name": "Consulta Lista Proveedor",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_prov_ccon",
+                "name": "Crear Convenio proveedores",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
+              {
+                "id": "mnu_sum_proc_prov_nove",
+                "name": "Novedades Proveedores",
+                "orden": "",
+                "url": "",
+                "children": []
+              }
+            ]
           },
           {
-            "id": "mnu_sum_proc_soli_asol",
-            "name": "Aprobar solicitud",
+            "id": "mnu_sum_proc_undo",
+            "name": "Unidosis",
             "orden": "",
             "url": "",
-            "children": [],
-            "oculto": true
+            "children": [
+              {
+                "id": "mnu_sum_proc_undo_auto",
+                "name": "Autorización Nutriciones Parenterales",
+                "orden": "",
+                "url": "",
+                "children": []
+              }
+            ]
           }
         ]
       },
       {
-        "id": "mnu_sum_info",
-        "name": "Informes",
+        "id": "mnu_sum_arch",
+        "name": "Archivo",
         "orden": "",
         "url": "",
         "children": [
           {
-            "id": "mnu_sum_info_cop",
-            "name": "Consolidado por producto",
-            "orden": "03_01",
+            "id": "mnu_sum_arch_abri",
+            "name": "Abrir",
+            "orden": "",
             "url": "",
             "children": []
           },
           {
-            "id": "mnu_sum_info_cou",
-            "name": "Consolidado por ubicación",
-            "orden": "03_02",
+            "id": "mnu_sum_arch_elim",
+            "name": "Eliminar",
+            "orden": "",
             "url": "",
             "children": []
           },
           {
-            "id": "mnu_sum_info_req",
-            "name": "Informe de requerimientos",
-            "orden": "03_03",
+            "id": "mnu_sum_arch_guar",
+            "name": "Guardar",
+            "orden": "",
             "url": "",
             "children": []
           },
           {
-            "id": "mnu_sum_info_ret",
-            "name": "Informe de requerimientos ampliado",
-            "orden": "03_04",
+            "id": "mnu_sum_arch_impr",
+            "name": "Imprimir",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_arch_nuev",
+            "name": "Nuevo",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_arch_Sali",
+            "name": "Salir",
+            "orden": "",
             "url": "",
             "children": []
           }
@@ -3826,6 +4651,49 @@ export const MENU_MODULES: MenuModule[] = [
           {
             "id": "mnu_sum_ayud_cont",
             "name": "Contenido",
+            "orden": "",
+            "url": "",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "mnu_sum_edic",
+        "name": "Edición",
+        "orden": "",
+        "url": "",
+        "children": [
+          {
+            "id": "mnu_sum_edic_agre",
+            "name": "Agregar Registro",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_edic_busc",
+            "name": "Buscar",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_edic_copi",
+            "name": "Copiar",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_edic_desh",
+            "name": "Deshacer",
+            "orden": "",
+            "url": "",
+            "children": []
+          },
+          {
+            "id": "mnu_sum_edic_pega",
+            "name": "Pegar",
             "orden": "",
             "url": "",
             "children": []

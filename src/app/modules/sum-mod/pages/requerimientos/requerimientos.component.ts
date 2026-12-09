@@ -48,9 +48,10 @@ import { ConsultarRequerimientosComponent } from './consultar-requerimientos.com
     <app-expediente-drawer />
   `,
   styles: `
-    .rq-tabs { display: flex; gap: 6px; margin: 12px 24px 0; border-bottom: 1px solid #dee1e4; }
-    .rq-tab { border: 0; border-bottom: 2px solid transparent; background: none; padding: 12px 18px; font: inherit; font-size: 14px; font-weight: 500; color: #5e5e5e; cursor: pointer; }
-    .rq-tab--on { color: #226cb6; font-weight: 600; border-bottom-color: #226cb6; }
+    .rq-tabs { display: flex; gap: 8px; margin: 0; padding: 0 24px; background: #fff; border-bottom: 2px solid #e2e8f0; }
+    .rq-tab { background: transparent; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 10px 18px; font: inherit; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+    .rq-tab:hover { color: #0284c7; }
+    .rq-tab--on { color: #0284c7; border-bottom-color: #0284c7; }
   `
 })
 export class RequerimientosComponent {

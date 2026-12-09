@@ -23,7 +23,6 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
     @if (mensaje(); as m) {
       <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje-recepcion">{{ m.texto }}</div>
     }
-    <div class="msg aviso" data-testid="aviso-q020">Una recepción parcial deja el requerimiento en RECEPCION_PARCIAL (propuesto, Q-020 abierta); el movimiento de inventario es simulado.</div>
     @if (!puedeActuar()) { <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Bodega/Almacén registra recepciones.</div> }
 
     @for (f of filas(); track f.req.id) {

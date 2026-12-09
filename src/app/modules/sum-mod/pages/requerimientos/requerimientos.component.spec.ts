@@ -122,7 +122,7 @@ describe('Requerimientos › Consultar (WI-032)', () => {
     expect(q(f, '[data-testid="filtro-accion-contador"]')!.textContent).toBe('1');
   });
 
-  it('WI-041: Bodega cuenta las OC enviadas y «Recibir mercancía» abre Recepción en bodega; Cerrado muestra «Ver expediente»', () => {
+  it('WI-041: Bodega cuenta las OC enviadas y «Recibir mercancía» abre Recepción de Compra; Cerrado muestra «Ver expediente»', () => {
     const lista = (reqs as unknown as { _lista: WritableSignal<Requerimiento[]> })._lista;
     lista.update((l) => l.map((r) =>
       r.id === ids.aprobado ? { ...r, etapa: 'OC_ENVIADA', estado: 'ORDEN_COMPRA' } :

@@ -83,9 +83,9 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
     case 'ERROR_ENVIO':
       return g('El envío de la OC falló: reenvíala manualmente.', 'Reenvío de la OC', { ruta: `${SUM} › Orden de compra`, pestana: 'Envío de órdenes de compra' });
     case 'OC_ENVIADA':
-      return g('La OC fue enviada: Bodega debe registrar la recepción de la mercancía.', 'Recepción', { ruta: `${SUM} › Insumos › Recepción en bodega` });
+      return g('La OC fue enviada: Bodega debe registrar la recepción de la mercancía.', 'Recepción', { ruta: `${SUM} › Insumos › Recepción de Compra` });
     case 'RECEPCION_PARCIAL':
-      return g('Recepción parcial: Bodega debe registrar el saldo pendiente.', 'Recepción del saldo', { ruta: `${SUM} › Insumos › Recepción en bodega` });
+      return g('Recepción parcial: Bodega debe registrar el saldo pendiente.', 'Recepción del saldo', { ruta: `${SUM} › Insumos › Recepción de Compra` });
     case 'CERRADO':
       return g('Ciclo completo: el requerimiento se cerró por recepción total.', 'Cerrado', null, true);
     case 'ATENDIDO':

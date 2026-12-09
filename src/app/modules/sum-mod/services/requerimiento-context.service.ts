@@ -30,7 +30,7 @@ export class RequerimientoContextService {
   readonly ocRequerimientoId = signal<string | null>(null);
   /** OC emitida abierta en modo consulta («Ver orden existente», WI-040). */
   readonly ocConsultaId = signal<string | null>(null);
-  /** Requerimiento con el que se abre «Recepción en bodega» desde «Recibir mercancía» (WI-041). */
+  /** Requerimiento con el que se abre «Recepción de Compra» desde «Recibir mercancía» (WI-041). */
   readonly recepcionRequerimientoId = signal<string | null>(null);
 
   abrirExpediente(id: string): void {
