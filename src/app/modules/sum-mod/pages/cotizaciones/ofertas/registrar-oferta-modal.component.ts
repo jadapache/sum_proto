@@ -78,17 +78,18 @@ import { ServicioError } from '../../../services/servicio-error';
   `,
   styles: `
     .ro-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .45); display: flex; align-items: center; justify-content: center; z-index: 1500; }
-    .ro-modal { background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(13, 21, 32, .35); width: min(720px, 94vw); max-height: 88vh; overflow: auto; color: #24354e; font-size: 13px; }
+    .ro-modal { background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(13, 21, 32, .35); width: min(720px, 94vw); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; color: #24354e; font-size: 13px; }
     .ro-cab { display: flex; justify-content: space-between; align-items: center; padding: 20px 26px; background: #f6faff; border-bottom: 1px solid #dee1e4; border-radius: 20px 20px 0 0; }
     .ro-cab h3 { margin: 0; font-size: 20px; font-weight: 700; color: #14304f; }
     .ro-cerrar { all: unset; cursor: pointer; display: inline-flex; }
-    .ro-cuerpo { padding: 20px 26px; display: flex; flex-direction: column; gap: 14px; }
+    .ro-cuerpo { padding: 20px 26px; display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
     .ro-fila { display: flex; gap: 14px; } .ro-fila > .ro-campo { flex: 1; }
     .ro-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; }
     .ro-campo input { min-height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font: inherit; font-size: 13px; font-weight: 400; color: #24354e; }
     .ro-campo input[readonly] { background: #f4f5f7; color: #5e5e5e; }
     .ro-mal { border-color: #dc2626 !important; }
     .ro-error { margin: 0; color: #b91c1c; font-size: 12px; }
+    .ro-cab, .ro-pie { flex: 0 0 auto; }
     .ro-pie { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 26px; border-top: 1px solid #dee1e4; }
     .ro-btn { display: inline-flex; align-items: center; height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; color: #24354e; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
     .ro-pri { background: #226cb6; border-color: #226cb6; color: #fff; }
