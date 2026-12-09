@@ -45,7 +45,7 @@ describe('Mensaje guía en el drawer del expediente', () => {
     expect(el.querySelector('[data-testid=guia-mensaje]')?.textContent).toContain('cancelada');
   });
 
-  it('el drawer del expediente incluye la guía del requerimiento abierto', () => {
+  it('el drawer del expediente incluye la guía de la etapa del requerimiento abierto (D-13)', () => {
     u.cambiar('solicitante');
     const r = reqs.crear(datos);
     TestBed.inject(RequerimientoContextService).abrirExpediente(r.id);
@@ -53,6 +53,6 @@ describe('Mensaje guía en el drawer del expediente', () => {
     f.detectChanges();
     const guia = (f.nativeElement as HTMLElement).querySelector('[data-testid=guia-etapa]');
     expect(guia).not.toBeNull();
-    expect(guia?.textContent).toContain('A la espera de');
+    expect(guia?.textContent).toContain('Para pasar a En Revisión:');
   });
 });

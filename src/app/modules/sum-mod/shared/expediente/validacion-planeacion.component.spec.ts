@@ -47,14 +47,14 @@ describe('Validación de Planeación (WI-035)', () => {
   it('el requerimiento llega Aprobado y Planeación ve sus insumos sin validar', () => {
     expect(reqs.obtener(id).etapa).toBe('APROBADO');
     montar();
-    expect(qa('[data-testid="vp-fila"]')).toHaveLength(2);
+    expect(qa('[data-testid="fila-item"]')).toHaveLength(2);
     expect(q('[data-testid="vp-resumen"]')!.textContent).toContain('0 de 2 insumos validados');
   });
 
-  it('confirmar con insumos sin validar avisa y no cambia el estado', () => {
+  it('con insumos sin validar «Confirmar validación» está deshabilitado y el servicio lo rechaza', () => {
     montar();
-    q('[data-testid="vp-confirmar"]')!.click(); f.detectChanges();
-    expect(q('[data-testid="vp-error"]')!.textContent).toContain('Faltan 2 de 2');
+    expect((q('[data-testid="vp-confirmar"]') as HTMLButtonElement).disabled).toBe(true);
+    expect(() => revision.confirmarValidacion(id)).toThrowError(/Faltan 2 de 2/);
     expect(reqs.obtener(id).etapa).toBe('APROBADO');
   });
 
@@ -79,23 +79,28 @@ describe('Validación de Planeación (WI-035)', () => {
     q('[data-testid="vp-lupa"]')!.click(); f.detectChanges();
     expect(q('[data-testid="existencias-modal"]')).toBeTruthy();
     expect(q('[data-testid="existencias-bodegas"]')).toBeTruthy();
-    expect(q('[data-testid="existencias-consignacion"]')!.textContent).toContain('CSH-CONS');
-    expect(q('[data-testid="existencias-bodegas"]')!.textContent).not.toContain('CSH-CONS');
+    // Guantes (1001): 500 en CSH-ALM y 120 en consignación CSH-CONS.
+    expect(q('[data-testid="existencias-consignacion"]')!.textContent).toContain('120');
+    expect(q('[data-testid="existencias-bodegas"]')!.textContent).toContain('500');
+    expect(q('[data-testid="existencias-bodegas"]')!.textContent).not.toContain('120');
     q('[data-testid="existencias-cerrar"]')!.click(); f.detectChanges();
     expect(q('[data-testid="existencias-modal"]')).toBeNull();
   });
 
   it('el desplegable de homólogos filtra al escribir y elegir guarda el homólogo', () => {
     montar();
+    q('[data-testid="vp-homologo-boton"]')!.click(); f.detectChanges();
     const inp = q('[data-testid="vp-homologo"]') as HTMLInputElement;
-    inp.dispatchEvent(new Event('focus')); f.detectChanges();
     const todos = qa('[data-testid="vp-homologo-opcion"]').length;
     expect(todos).toBeGreaterThan(0);
-    const nombre = qa('[data-testid="vp-homologo-opcion"]')[0].textContent!.split(' — ')[0];
+    expect(q('[data-testid="vp-homologos"]')!.textContent).toMatch(/Homólogos de .+ · \d+ de \d+/);
+    expect(q('[data-testid="vp-sin-homologo"]')!.textContent).toContain('Sin homólogo');
+    const nombre = qa('[data-testid="vp-homologo-opcion"]')[0].getAttribute('data-nombre')!;
     inp.value = nombre.slice(0, 4); inp.dispatchEvent(new Event('input')); f.detectChanges();
     expect(qa('[data-testid="vp-homologo-opcion"]').length).toBeLessThanOrEqual(todos);
     qa('[data-testid="vp-homologo-opcion"]')[0].click(); f.detectChanges();
     expect(revision.insumosDe(id)[0].homologoId).not.toBeNull();
+    expect(q('[data-testid="vp-homologo-boton"]')!.textContent).toContain(nombre);
   });
 
   it('los demás roles ven la validación en solo lectura', () => {

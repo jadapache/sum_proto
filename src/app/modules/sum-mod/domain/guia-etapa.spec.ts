@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ETAPAS, ETAPAS_TERMINALES } from '../models/enums';
-import { guiaEtapa } from './guia-etapa';
+import { ETAPAS_EXPEDIENTE, etapaExpediente, guiaEtapa, guiaExpediente } from './guia-etapa';
+import { ESTADOS_FLUJO } from './flujo-compras';
 
 const ctx = { nivelAprobacionActual: null, cancelada: false };
 
@@ -71,5 +72,32 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
     expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 1 }).resumen).toBe('A la espera de firma del Especialista');
     expect(guiaEtapa('PENDIENTE_APROBACION', { ...ctx, nivelAprobacionActual: 2 }).resumen).toBe('A la espera de firma del Jefe del Servicio');
     expect(guiaEtapa('ENVIADO', ctx).resumen).toBe('En proceso por el sistema');
+  });
+});
+
+describe('etapa y guía del expediente (rediseño 3.1, tablero Detalle)', () => {
+  it('cinco etapas en el orden del tablero', () => {
+    expect(ETAPAS_EXPEDIENTE).toEqual(['Solicitado', 'En Revisión', 'Gestión de Compra', 'OC Enviada', 'Recibido']);
+  });
+
+  it('cada estado cae en su etapa', () => {
+    expect(etapaExpediente('PENDIENTE')).toBe('Solicitado');
+    expect(etapaExpediente('DEVUELTO')).toBe('Solicitado');
+    expect(etapaExpediente('RECHAZADO')).toBe('Solicitado');
+    expect(etapaExpediente('APROBADO')).toBe('En Revisión');
+    expect(etapaExpediente('ATENDIDO_SIN_COMPRA')).toBe('En Revisión');
+    expect(etapaExpediente('VERIFICADO')).toBe('Gestión de Compra');
+    expect(etapaExpediente('COTIZADO')).toBe('Gestión de Compra');
+    expect(etapaExpediente('ORDEN_COMPRA')).toBe('OC Enviada');
+    expect(etapaExpediente('CERRADO')).toBe('Recibido');
+  });
+
+  it('Aprobado usa el texto del tablero; todos los estados tienen guía', () => {
+    expect(guiaExpediente('APROBADO')).toEqual({
+      titulo: 'Para pasar a Gestión de Compra:',
+      texto: 'homólogo y existencias verificados; decisión de cotizar documentada y requerimiento asignado con responsable y fecha.'
+    });
+    for (const e of ESTADOS_FLUJO) expect(guiaExpediente(e).texto.length).toBeGreaterThan(0);
+    expect(guiaExpediente('PENDIENTE', true).titulo).toContain('cancelada');
   });
 });

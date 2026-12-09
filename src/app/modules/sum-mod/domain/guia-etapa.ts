@@ -1,4 +1,5 @@
 import { ACTOR_NOMBRE, ActorId, Etapa } from '../models/enums';
+import { EstadoFlujo } from './flujo-compras';
 import { EtapasRequerimiento } from './etapas-requerimiento';
 
 /** Opción del menú donde continuar con el requerimiento (solo informativa: no abre pantallas, Q-032). */
@@ -89,5 +90,60 @@ export function guiaEtapa(estado: Etapa, ctx: ContextoGuia): GuiaEtapa {
       return g('Ciclo completo: el requerimiento se cerró por recepción total.', 'Cerrado', null, true);
     case 'ATENDIDO':
       return g('Existencias confirmadas con el servicio; no requiere compra.', 'Recibido', null, true);
+  }
+}
+
+/** Las cinco etapas de la línea del expediente (plan de rediseño 3.1, tablero Detalle). */
+export const ETAPAS_EXPEDIENTE = ['Solicitado', 'En Revisión', 'Gestión de Compra', 'OC Enviada', 'Recibido'] as const;
+export type EtapaExpediente = (typeof ETAPAS_EXPEDIENTE)[number];
+
+const ETAPA_DE_ESTADO: Record<EstadoFlujo, EtapaExpediente> = {
+  PENDIENTE: 'Solicitado',
+  DEVUELTO: 'Solicitado',
+  RECHAZADO: 'Solicitado',
+  APROBADO: 'En Revisión',
+  ATENDIDO_SIN_COMPRA: 'En Revisión',
+  VERIFICADO: 'Gestión de Compra',
+  COTIZADO: 'Gestión de Compra',
+  ORDEN_COMPRA: 'OC Enviada',
+  CERRADO: 'Recibido'
+};
+
+/** Etapa del expediente en la que está un estado (mapeo de la sección 3.1). */
+export function etapaExpediente(estado: EstadoFlujo): EtapaExpediente {
+  return ETAPA_DE_ESTADO[estado];
+}
+
+/** Texto guía bajo la línea de etapas: «<b>Para pasar a X:</b> requisitos». */
+export interface GuiaExpediente {
+  titulo: string;
+  texto: string;
+}
+
+/**
+ * Texto guía de la etapa en el expediente (plan de rediseño, punto 15). El de Aprobado (En Revisión) es el del
+ * tablero Detalle; los demás son supuestos con la nomenclatura nueva, por confirmar con el usuario.
+ */
+export function guiaExpediente(estado: EstadoFlujo, cancelada = false): GuiaExpediente {
+  if (cancelada) return { titulo: 'Solicitud cancelada:', texto: 'el Servicio canceló la solicitud; no tiene más etapas.' };
+  switch (estado) {
+    case 'PENDIENTE':
+      return { titulo: 'Para pasar a En Revisión:', texto: 'firmas del Especialista (nivel 1), el Jefe del Servicio (nivel 2) y Gerencia (nivel 3).' };
+    case 'DEVUELTO':
+      return { titulo: 'Para volver a firmas:', texto: 'el Servicio corrige la solicitud según la observación registrada y la reenvía.' };
+    case 'RECHAZADO':
+      return { titulo: 'Solicitud rechazada:', texto: 'Gerencia la rechazó; queda cerrada con el motivo registrado.' };
+    case 'APROBADO':
+      return { titulo: 'Para pasar a Gestión de Compra:', texto: 'homólogo y existencias verificados; decisión de cotizar documentada y requerimiento asignado con responsable y fecha.' };
+    case 'ATENDIDO_SIN_COMPRA':
+      return { titulo: 'Atendido sin compra:', texto: 'la existencia o un homólogo cubre la necesidad; se despacha o traslada sin comprar.' };
+    case 'VERIFICADO':
+      return { titulo: 'Para pasar a Cotizado:', texto: 'solicitud de cotización enviada a los proveedores y proveedor adjudicado (con justificación si no es el de menor valor).' };
+    case 'COTIZADO':
+      return { titulo: 'Para pasar a OC Enviada:', texto: 'código del insumo creado y orden de compra emitida y enviada al proveedor.' };
+    case 'ORDEN_COMPRA':
+      return { titulo: 'Para pasar a Recibido:', texto: 'Bodega registra el ingreso de la mercancía.' };
+    case 'CERRADO':
+      return { titulo: 'Recibido:', texto: 'Bodega registró el ingreso; la solicitud está cerrada.' };
   }
 }
