@@ -3725,14 +3725,14 @@ export const MENU_MODULES: MenuModule[] = [
           },
           {
             "id": "mnu_sum_info_req",
-            "name": "Requerimientos",
+            "name": "Informe de requerimientos",
             "orden": "03_03",
             "url": "",
             "children": []
           },
           {
             "id": "mnu_sum_info_ret",
-            "name": "Requerimientos ampliado",
+            "name": "Informe de requerimientos ampliado",
             "orden": "03_04",
             "url": "",
             "children": []
