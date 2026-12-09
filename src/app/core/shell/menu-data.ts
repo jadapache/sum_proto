@@ -3847,13 +3847,6 @@ export const MENU_MODULES: MenuModule[] = [
                 "children": []
               },
               {
-                "id": "mnu_sum_proc_comp_orde",
-                "name": "Orden de compra",
-                "orden": "",
-                "url": "",
-                "children": []
-              },
-              {
                 "id": "mnu_sum_proc_inve_tran",
                 "name": "Recepción en bodega",
                 "orden": "",
@@ -3990,6 +3983,13 @@ export const MENU_MODULES: MenuModule[] = [
             "orden": "",
             "url": "",
             "children": [
+              {
+                "id": "mnu_sum_proc_comp_orde",
+                "name": "Orden de compra",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
               {
                 "id": "mnu_sum_proc_comp_esoc",
                 "name": "Cambiar estado orden",

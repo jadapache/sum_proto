@@ -4,7 +4,6 @@ import { APL_MOD_FORMS } from '../../modules/apl-mod/apl-mod.registry';
 import { CON_MOD_FORMS } from '../../modules/con-mod/con-mod.registry';
 import { ADM_MOD_FORMS } from '../../modules/adm-mod/adm-mod.registry';
 import { SUM_MOD_FORMS } from '../../modules/sum-mod/sum-mod.registry';
-import { REQ_MOD_FORMS } from '../../modules/req-mod/req-mod.registry';
 
 export interface FormDefinition {
   id: string;
@@ -25,8 +24,7 @@ export const APP_FORMS: Record<string, FormDefinition> = {
   ...CON_MOD_FORMS,
   ...APL_MOD_FORMS,
   ...ADM_MOD_FORMS,
-  ...SUM_MOD_FORMS,
-  ...REQ_MOD_FORMS
+  ...SUM_MOD_FORMS
 };
 
 /** Pantalla registrada para una opción del menú, o null si la opción aún no tiene componente. */

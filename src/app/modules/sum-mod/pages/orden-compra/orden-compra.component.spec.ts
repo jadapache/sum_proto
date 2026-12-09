@@ -66,8 +66,8 @@ describe('Orden de compra asistida (WI-040)', () => {
 
   it('card heredada del requerimiento con los textos del tablero y moneda es-CO', async () => {
     await montar();
-    expect(el().textContent).toContain('Suministros / Insumos / Orden de compra');
-    expect(txt('[data-testid="volver-panel"]')).toBe('Volver al panel');
+    expect(el().textContent).toContain('Suministros / Procesos / Compras / Orden de compra');
+    expect(q('[data-testid="volver-panel"]')).toBeNull();
     expect(txt('[data-testid="oc-solicitud"]')).toBe(reqs.obtener(id).numero);
     expect(txt('[data-testid="oc-codigo"]')).toBe('INS-004412');
     expect(txt('[data-testid="oc-sedes"]')).toBe('Activo en las 4 sedes');
@@ -138,13 +138,6 @@ describe('Orden de compra asistida (WI-040)', () => {
     await montar();
     expect(q('[data-testid="oc-asistida"]')).not.toBeNull();
     expect(q('[data-testid="btn-emitir"]')).toBeNull();
-  });
-
-  it('«Volver al panel» lleva a Requerimientos', async () => {
-    const irA = vi.spyOn(TestBed.inject(AtajosService), 'irA').mockImplementation(() => undefined);
-    await montar();
-    q('[data-testid="volver-panel"]')!.click();
-    expect(irA).toHaveBeenCalledWith('mnu_sum_proc_soli_cons_soli');
   });
 
   describe('WI-043: desde el menú, OC con o sin requerimiento', () => {
