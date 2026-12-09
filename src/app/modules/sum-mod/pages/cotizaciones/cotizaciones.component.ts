@@ -98,8 +98,8 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
   `,
   styleUrls: ['../../shared/estilos/pantalla.css', './cotizaciones.css'],
   styles: `
-    app-cotizaciones .content-body { display: flex; flex-direction: column; gap: 16px; }
-    app-cotizaciones .btn-actualizar { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+    :host .content-body { display: flex; flex-direction: column; gap: 16px; }
+    :host .btn-actualizar { display: inline-flex; white-space: nowrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
   `
 })
 export class CotizacionesComponent {

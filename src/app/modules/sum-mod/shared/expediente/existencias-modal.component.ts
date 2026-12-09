@@ -61,9 +61,9 @@ export const pesos = (v: number): string => '$ ' + Math.round(v).toString().repl
     </div>
   `,
   styles: `
-    .em-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .5); z-index: 70; }
+    .em-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .5); z-index: 1600; }
     .em-modal { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); width: min(760px, 94vw); max-height: calc(100vh - 90px); overflow: auto;
-      background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(13, 21, 32, .35); z-index: 71; color: #24354e; }
+      background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(13, 21, 32, .35); z-index: 1601; color: #24354e; }
     .em-cab { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; background: #f6faff; border-bottom: 1px solid #dee1e4; }
     .em-cab h3 { margin: 0; font-size: 18px; font-weight: 700; color: #14304f; }
     .em-prod { font-size: 12.5px; color: #5e5e5e; margin-top: 2px; }

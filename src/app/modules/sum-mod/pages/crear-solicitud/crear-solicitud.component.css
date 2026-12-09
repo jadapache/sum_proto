@@ -90,7 +90,7 @@ button.peq { height: 26px; padding: 0 10px; }
 .cab-solicitante .falta { color: #b91c1c; font-weight: 600; margin-left: auto; }
 .panel-solicitante > div { padding: 0 14px 10px; }
 .contador { float: right; font-weight: 400; color: #6b7480; }
-.modal-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 1500; }
 .modal { background: #fff; border-radius: 16px; padding: 20px 24px; width: min(860px, 94vw); max-height: 80vh; overflow: auto; }
 .modal h3 { margin: 0 0 12px; font-size: 16px; }
 .modal tr[data-testid="atencion-fila"] { cursor: pointer; }
@@ -102,7 +102,7 @@ form > fieldset { gap: 16px; }
 .panel-solicitante.panel-falta { border: 1.5px solid #b91c1c; }
 .panel-falta .cab-solicitante { background: #fdf2f2; }
 .cab-solicitante { gap: 14px; padding: 11px 14px; }
-.cab-solicitante .rotulo { color: #5e5e5e; font-size: 12px; }
+.cab-solicitante .rotulo { color: #5e5e5e; font-size: 12px; margin-right: 6px; }
 .cab-solicitante b { font-weight: 600; }
 .panel-solicitante > div { padding: 10px 14px; }
 .cab-insumos { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

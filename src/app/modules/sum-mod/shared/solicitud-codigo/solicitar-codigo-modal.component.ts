@@ -30,7 +30,7 @@ import { SOPORTES_CODIGO, SOPORTES_VACIOS, SoporteCodigo, SoportesSolicitud } fr
     </div>
   `,
   styles: `
-    .sm-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .45); display: flex; align-items: center; justify-content: center; z-index: 60; }
+    .sm-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .45); display: flex; align-items: center; justify-content: center; z-index: 1500; }
     .sm-modal { background: #fff; border-radius: 20px; padding: 20px 24px; width: min(640px, 94vw); font-family: var(--font-family-primary, 'Poppins', sans-serif); color: #24354e; display: flex; flex-direction: column; gap: 10px; }
     .sm-modal h3 { margin: 0; font-size: 16px; }
     .sm-obs { margin: 0; font-size: 13px; }

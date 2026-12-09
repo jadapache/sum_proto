@@ -66,7 +66,7 @@ function hoyIso(): string {
     </div>
   `,
   styles: `
-    .am-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .45); display: flex; align-items: center; justify-content: center; z-index: 60; }
+    .am-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .45); display: flex; align-items: center; justify-content: center; z-index: 1500; }
     .am-modal { background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(13, 21, 32, .35); width: min(880px, 94vw); max-height: 86vh; overflow: auto; color: #24354e; font-size: 13px; }
     .am-cab { display: flex; justify-content: space-between; align-items: center; padding: 20px 26px; background: #f6faff; border-bottom: 1px solid #dee1e4; border-radius: 20px 20px 0 0; }
     .am-cab h3 { margin: 0; font-size: 20px; font-weight: 700; color: #14304f; }
