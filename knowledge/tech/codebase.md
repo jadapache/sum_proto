@@ -45,6 +45,7 @@ Detalle de `sum-mod` (según `implementation-progress.md`): `models/`, `domain/`
 2. Variantes mediante subclases delgadas (outlet sin inputs).
 3. Cada pantalla futura incluye `<app-expediente-drawer />` y registra documentos con `registrarDocumentoSistema` (RULE-027).
 4. Acceso a storage seguro para SSR (`isPlatformBrowser` / `safe-storage.ts`).
+5. Las pantallas se registran con `loadComponent: () => import(...)` en `<modulo>.registry.ts` y se cargan bajo demanda (`FormHostComponent`); los atajos viven aparte en `<modulo>.atajos.ts` para no arrastrar las pantallas al bundle inicial.
 
 ## Estado de verificación
 Build OK y tests OK; **verificación visual en navegador pendiente** para TASK-006..013. Los 3 archivos con comentarios "documental" en `src/` no referencian la ruta `documental/` (solo el término).

@@ -8,7 +8,8 @@ import { SUM_MOD_FORMS } from '../../modules/sum-mod/sum-mod.registry';
 export interface FormDefinition {
   id: string;
   title: string;
-  component: Type<unknown>;
+  /** Carga diferida de la pantalla: cada una se descarga al abrirla por primera vez. */
+  loadComponent: () => Promise<Type<unknown>>;
   width: number;
   height: number;
 }
@@ -17,7 +18,7 @@ export const APP_FORMS: Record<string, FormDefinition> = {
   inicio: {
     id: 'inicio',
     title: 'Inicio - Bienvenido',
-    component: InicioViewComponent,
+    loadComponent: () => Promise.resolve(InicioViewComponent),
     width: 720,
     height: 480
   },

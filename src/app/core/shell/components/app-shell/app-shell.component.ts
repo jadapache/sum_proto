@@ -8,12 +8,13 @@ import {
   viewChild,
   OnInit
 } from '@angular/core';
-import { Location, NgComponentOutlet } from '@angular/common';
+import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { getForm, tieneFormulario, FormDefinition } from '../../form-registry';
 import { MENU_MODULES } from '../../menu-data';
 import { MenuModule, MenuItem, menuVisible } from '../../models/menu.model';
 import { InicioViewComponent } from '../inicio-view.component';
+import { FormHostComponent } from '../form-host/form-host.component';
 import { MenuUsuarioComponent } from '../menu-usuario/menu-usuario.component';
 import { MenuNodeComponent } from '../menu-node/menu-node.component';
 import { getSlugForForm, resolveFormBySlugs } from '../../services/slug-router';
@@ -33,7 +34,7 @@ export interface SearchResultItem {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [NgComponentOutlet, InicioViewComponent, MenuNodeComponent, MenuUsuarioComponent, CatalogoAtajosComponent],
+  imports: [FormHostComponent, InicioViewComponent, MenuNodeComponent, MenuUsuarioComponent, CatalogoAtajosComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css'
 })

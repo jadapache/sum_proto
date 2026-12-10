@@ -1,18 +1,4 @@
-import { inject } from '@angular/core';
-import { AtajoPantalla } from '../../core/atajos/atajos.model';
 import { FormDefinition } from '../../core/shell/form-registry';
-import { FILTROS_REQ_VACIOS } from './domain/filtros-requerimientos';
-import { RequerimientoContextService } from './services/requerimiento-context.service';
-import {
-  InformeConsolidadoProductoComponent, InformeConsolidadoUbicacionComponent, InformeRequisicionesAmpliadoComponent,
-  InformeRequisicionesListadoComponent
-} from './pages/informes-requisiciones/informes.variantes';
-import { RequerimientosComponent } from './pages/requerimientos/requerimientos.component';
-import { AprobacionesSolicitudComponent } from './pages/aprobaciones/aprobaciones.variantes';
-import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-recepcion.component';
-import { SolicitudesCodigoComponent } from './pages/solicitudes-codigo/solicitudes-codigo.component';
-import { OrdenesCompraComponent } from './pages/orden-compra/ordenes-compra.component';
-import { CotizacionesComponent } from './pages/cotizaciones/cotizaciones.component';
 
 /**
  * Formularios de Suministros (D-001, A23). Se agregan aquí con el id de menú legado
@@ -23,100 +9,64 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
   mnu_sum_proc_soli_cons_soli: {
     id: 'mnu_sum_proc_soli_cons_soli',
     title: 'Requerimientos',
-    component: RequerimientosComponent,
+    loadComponent: () => import('./pages/requerimientos/requerimientos.component').then((m) => m.RequerimientosComponent),
     width: 1100,
     height: 640
   },
   mnu_sum_proc_inve_tran: {
     id: 'mnu_sum_proc_inve_tran',
     title: 'Recepción de Compra',
-    component: DespachoRecepcionComponent,
+    loadComponent: () => import('./pages/despacho-recepcion/despacho-recepcion.component').then((m) => m.DespachoRecepcionComponent),
     width: 1100,
     height: 640
   },
   mnu_sum_conf_actp: {
     id: 'mnu_sum_conf_actp',
     title: 'Solicitudes de código',
-    component: SolicitudesCodigoComponent,
+    loadComponent: () => import('./pages/solicitudes-codigo/solicitudes-codigo.component').then((m) => m.SolicitudesCodigoComponent),
     width: 1100,
     height: 640
   },
   mnu_sum_proc_comp_orde: {
     id: 'mnu_sum_proc_comp_orde',
     title: 'Orden de compra',
-    component: OrdenesCompraComponent,
+    loadComponent: () => import('./pages/orden-compra/ordenes-compra.component').then((m) => m.OrdenesCompraComponent),
     width: 1100,
     height: 640
   },
   mnu_sum_proc_comp_coti: {
     id: 'mnu_sum_proc_comp_coti',
     title: 'Cotizaciones',
-    component: CotizacionesComponent,
+    loadComponent: () => import('./pages/cotizaciones/cotizaciones.component').then((m) => m.CotizacionesComponent),
     width: 1100,
     height: 640
   },
   mnu_sum_info_cop: {
     id: 'mnu_sum_info_cop',
     title: 'Consolidado por producto',
-    component: InformeConsolidadoProductoComponent,
+    loadComponent: () => import('./pages/informes-requisiciones/informes.variantes').then((m) => m.InformeConsolidadoProductoComponent),
     width: 1100,
     height: 640
   },
   mnu_sum_info_cou: {
     id: 'mnu_sum_info_cou',
     title: 'Consolidado por ubicación',
-    component: InformeConsolidadoUbicacionComponent,
+    loadComponent: () => import('./pages/informes-requisiciones/informes.variantes').then((m) => m.InformeConsolidadoUbicacionComponent),
     width: 1100,
     height: 640
   },
   mnu_sum_info_req: {
     id: 'mnu_sum_info_req',
     title: 'Informe de requerimientos',
-    component: InformeRequisicionesListadoComponent,
+    loadComponent: () => import('./pages/informes-requisiciones/informes.variantes').then((m) => m.InformeRequisicionesListadoComponent),
     width: 1100,
     height: 640
   },
   mnu_sum_info_ret: {
     id: 'mnu_sum_info_ret',
     title: 'Informe de requerimientos ampliado',
-    component: InformeRequisicionesAmpliadoComponent,
+    loadComponent: () => import('./pages/informes-requisiciones/informes.variantes').then((m) => m.InformeRequisicionesAmpliadoComponent),
     width: 1100,
     height: 640
   }
 };
-
-/**
- * Atajos de acceso a pantallas de Suministros, tomados del legado (menú Procesos). Solo están vigentes con el
- * módulo Suministros activo. `Ctrl+T` solo existe en la aplicación instalada (PWA): en una pestaña el navegador
- * lo reserva, así que ahí se usa `Alt+T`. Inventario físico (`Ctrl+F`) e Impresión de etiquetas (`Ctrl+E`) del
- * legado no tienen pantalla en el prototipo.
- */
-export const SUM_MOD_ATAJOS: AtajoPantalla[] = [
-  {
-    id: 'sum.crear-solicitud', modulo: 'sum', formId: 'mnu_sum_proc_soli_cons_soli', titulo: 'Nuevo requerimiento',
-    descripcion: 'Abrir Requerimientos en la pestaña «Requerimiento» para crear uno nuevo', teclas: [{ tecla: 'Control+S' }],
-    preparar: () => {
-      const ctx = inject(RequerimientoContextService);
-      ctx.edicionId.set(null);
-      ctx.pestanaRequerimientos.set('REQUERIMIENTO');
-    }
-  },
-  {
-    id: 'sum.solicitudes-pendientes', modulo: 'sum', formId: 'mnu_sum_proc_soli_cons_soli', titulo: 'Solicitudes pendientes',
-    descripcion: 'Abrir Requerimientos › Consultar con «Requieren mi acción»', teclas: [{ tecla: 'Control+D' }],
-    preparar: () => {
-      const ctx = inject(RequerimientoContextService);
-      ctx.filtrosRequerimientos.set({ ...FILTROS_REQ_VACIOS, requierenAccion: true });
-      ctx.pestanaRequerimientos.set('CONSULTAR');
-    }
-  },
-  {
-    id: 'sum.orden-compra', modulo: 'sum', formId: 'mnu_sum_proc_comp_orde', titulo: 'Orden de compra',
-    descripcion: 'Abrir Orden de compra', teclas: [{ tecla: 'Control+O' }]
-  },
-  {
-    id: 'sum.transacciones-inventario', modulo: 'sum', formId: 'mnu_sum_proc_inve_tran', titulo: 'Recepción de Compra',
-    descripcion: 'Abrir Recepción de Compra',
-    teclas: [{ tecla: 'Control+T', soloPwa: true }, { tecla: 'Alt+T' }]
-  }
-];
