@@ -1,5 +1,6 @@
 import { AlertaComponent } from '../../shared/alerta/alerta.component';
-import { ChangeDetectionStrategy, Component, input, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, input, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
 import { FILTROS_OC_VACIOS } from '../../domain/filtros-ordenes';
@@ -166,6 +167,7 @@ function formularioVacio(): DatosOcIndependiente {
             <div class="oc-envio oc-envio--pie" data-testid="oc-envio">
               <span class="oc-chip" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span>
               <span class="oc-et">PDF con firma y horarios de la sede · reintento automático ante fallas</span>
+              @if (vista()) { <button type="button" class="btn-sec" data-testid="btn-ver-pdf" (click)="verPdf()">Ver PDF</button> }
               @if (envioTexto() === 'Error de envío' && puedeActuar() && vista(); as v) {
                 <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(v.oc)">Reenviar</button>
               }
@@ -188,17 +190,26 @@ function formularioVacio(): DatosOcIndependiente {
         }
       </div>
     </div>
+    @if (visor(); as v) {
+      <div class="oc-visor-fondo" data-testid="oc-visor" (click)="cerrarVisor()">
+        <div class="oc-visor" (click)="$event.stopPropagation()">
+          <div class="oc-visor-top"><strong>{{ v.titulo }}</strong><button type="button" class="btn-sec" data-testid="oc-visor-cerrar" (click)="cerrarVisor()">Cerrar</button></div>
+          <iframe [src]="v.url" title="PDF de la orden de compra"></iframe>
+        </div>
+      </div>
+    }
     @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoDuplicado()" (ver)="verExistente($event)" (continuar)="continuarConDuplicada()" /> }
     @if (!incrustado()) { <app-expediente-drawer /> }
   `
 })
-export class OrdenCompraComponent {
+export class OrdenCompraComponent implements OnDestroy {
   /** Dentro de la pantalla con pestañas (Crear Orden / Consultar Orden) no repite el encabezado ni el expediente. */
   readonly incrustado = input(false);
   readonly svc = inject(OrdenCompraService);
   private readonly envios = inject(EnvioOcService);
   private readonly cot = inject(CotizacionService);
   private readonly usuarios = inject(UsuarioService);
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly atajos = inject(AtajosService);
   readonly ctx = inject(RequerimientoContextService);
 
@@ -423,6 +434,25 @@ export class OrdenCompraComponent {
     this.sede.set(null);
     this.pago.set(null);
   }
+
+  /** PDF de la orden de compra abierto en un visor (el mismo que recibe el proveedor). */
+  readonly visor = signal<{ titulo: string; url: SafeResourceUrl; crudo: string } | null>(null);
+  async verPdf(): Promise<void> {
+    const oc = this.vista()?.oc;
+    if (!oc) return;
+    try {
+      const bytes = await this.envios.pdfDe(oc.id);
+      this.cerrarVisor();
+      const crudo = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+      this.visor.set({ titulo: `Orden de compra ${oc.numero}`, url: this.sanitizer.bypassSecurityTrustResourceUrl(crudo), crudo });
+    } catch (e) { this.mostrarError(e); }
+  }
+  cerrarVisor(): void {
+    const v = this.visor();
+    if (v) URL.revokeObjectURL(v.crudo);
+    this.visor.set(null);
+  }
+  ngOnDestroy(): void { this.cerrarVisor(); }
 
   volver(): void {
     this.limpiarFormulario();
