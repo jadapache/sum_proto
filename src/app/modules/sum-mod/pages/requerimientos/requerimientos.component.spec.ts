@@ -274,6 +274,18 @@ describe('Requerimientos › Consultar (WI-032)', () => {
       expect(reqs.obtener(ids.pendiente).nivelAprobacionActual).toBe(1);
     });
 
+    it('el campo contraseña se puede mostrar u ocultar', () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      click(f, '[data-testid="gr-accion"]', filaDe(f, 'Pendiente'));
+      const campo = () => q(f, '[data-testid="firma-contrasena"]') as HTMLInputElement;
+      expect(campo().type).toBe('password');
+      click(f, '[data-testid="firma-ver-contrasena"]');
+      expect(campo().type).toBe('text');
+      click(f, '[data-testid="firma-ver-contrasena"]');
+      expect(campo().type).toBe('password');
+    });
+
     it('Firmar y aprobar pasa el requerimiento al siguiente nivel', async () => {
       usuarios.cambiar('especialista');
       const f = montar();

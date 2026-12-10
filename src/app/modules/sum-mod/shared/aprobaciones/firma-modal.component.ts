@@ -35,8 +35,19 @@ export interface ConfirmacionFirma { contrasena: string; observacion: string }
           </label>
         }
         <label class="fm-campo"><span>Contraseña <span class="req" aria-hidden="true">*</span></span>
-          <input type="password" autocomplete="off" data-testid="firma-contrasena" [class.fm-mal]="intento() && !contrasena()"
-            (input)="contrasena.set($any($event.target).value)" (keydown.enter)="firmar()" />
+          <span class="fm-clave">
+            <input [type]="verClave() ? 'text' : 'password'" autocomplete="off" data-testid="firma-contrasena" [class.fm-mal]="intento() && !contrasena()"
+              (input)="contrasena.set($any($event.target).value)" (keydown.enter)="firmar()" />
+            <button type="button" class="fm-ojo" data-testid="firma-ver-contrasena" [attr.aria-pressed]="verClave()"
+              [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'" [title]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="verClave.set(!verClave())">
+              @if (verClave()) {
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+              } @else {
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              }
+            </button>
+          </span>
           @if (intento() && !contrasena()) { <span class="fm-error" data-testid="firma-error-contrasena">Ingresa la contraseña para firmar.</span> }
         </label>
         @if (error()) { <p class="fm-error" data-testid="firma-error">{{ error() }}</p> }
@@ -57,6 +68,10 @@ export interface ConfirmacionFirma { contrasena: string; observacion: string }
     .fm-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; margin-bottom: 10px; }
     .fm-campo input, .fm-campo textarea { padding: 8px 12px; border: 1px solid #dee1e4; border-radius: 12px; font: inherit; font-size: 13px; }
     .fm-campo input[readonly] { background: #f5f5f5; color: #6b7480; }
+    .fm-clave { position: relative; display: flex; }
+    .fm-clave input { flex: 1; padding-right: 40px; }
+    .fm-ojo { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #6b7480; cursor: pointer; display: flex; padding: 4px; border-radius: 8px; }
+    .fm-ojo:hover { color: #226cb6; }
     .fm-mal { border-color: #dc2626 !important; background: #fef2f2; }
     .fm-error { color: #b91c1c; font-size: 12px; margin: 0; }
     .fm-acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
@@ -77,6 +92,7 @@ export class FirmaModalComponent {
   readonly contrasena = signal('');
   readonly observacion = signal('');
   readonly intento = signal(false);
+  readonly verClave = signal(false);
 
   firmar(): void {
     this.intento.set(true);
