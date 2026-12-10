@@ -54,6 +54,10 @@ export class CotizacionService {
   borradorDe(requerimientoId: string): number[] { return this._borradores()[requerimientoId] ?? []; }
   agregarProveedores(requerimientoId: string, ids: number[]): void {
     this.exigirCompras();
+    const r = this.reqs.obtener(requerimientoId);
+    if (!['VERIFICADO', 'EN_COTIZACION'].includes(r.etapa) || r.cancelacion) {
+      throw new ServicioError('ESTADO_INVALIDO', 'Ya no se pueden agregar proveedores a este requerimiento.');
+    }
     this._borradores.update((m) => ({ ...m, [requerimientoId]: [...new Set([...(m[requerimientoId] ?? []), ...ids])] }));
   }
   quitarProveedor(requerimientoId: string, id: number): void {
@@ -103,25 +107,31 @@ export class CotizacionService {
   async enviarRfq(requerimientoId: string, proveedorIds: number[]): Promise<Rfq> {
     this.exigirCompras();
     const r = this.reqs.obtener(requerimientoId);
-    if (r.etapa !== 'VERIFICADO' || r.cancelacion) {
-      throw new ServicioError('ESTADO_INVALIDO', `La RFQ solo se envía con el requerimiento VERIFICADO (actual: ${r.etapa}).`);
+    // Con la RFQ ya enviada (EN_COTIZACION) se pueden invitar más proveedores: se envía solo a los nuevos.
+    const previa = this.rfqDe(requerimientoId);
+    const amplia = r.etapa === 'EN_COTIZACION' && !!previa;
+    if (!(r.etapa === 'VERIFICADO' || amplia) || r.cancelacion) {
+      throw new ServicioError('ESTADO_INVALIDO', `La RFQ solo se envía con el requerimiento VERIFICADO o EN_COTIZACION (actual: ${r.etapa}).`);
     }
-    const ids = [...new Set(proveedorIds)];
+    let ids = [...new Set(proveedorIds)];
     if (ids.length < 1) {
       throw new ServicioError('VALIDACION', 'Selecciona al menos un proveedor (RULE-006).', ['proveedorIds']);
     }
     if (ids.some((id) => !this.proveedor(id))) {
       throw new ServicioError('VALIDACION', 'Proveedor inválido.', ['proveedorIds']);
     }
+    if (amplia) {
+      ids = ids.filter((id) => !previa!.proveedorIds.includes(id));
+      if (ids.length < 1) throw new ServicioError('VALIDACION', 'Esos proveedores ya recibieron la RFQ.', ['proveedorIds']);
+    }
     const usuario = this.usuarios.actual().usuario;
-    this.reqs.aplicar(requerimientoId, 'enviarRFQ', { rfqValida: true }, usuario, { proveedorIds: ids });
-    const rfq: Rfq = {
-      id: crypto.randomUUID(), numeros: this.numerar(ids), requerimientoId, proveedorIds: ids,
-      fechaEnvio: new Date().toISOString(), usuario, fechaCierre: null
-    };
-    this._rfqs.update((l) => [...l, rfq]);
+    if (!amplia) this.reqs.aplicar(requerimientoId, 'enviarRFQ', { rfqValida: true }, usuario, { proveedorIds: ids });
+    const rfq: Rfq = amplia
+      ? { ...previa!, proveedorIds: [...previa!.proveedorIds, ...ids], numeros: { ...previa!.numeros, ...this.numerar(ids) } }
+      : { id: crypto.randomUUID(), numeros: this.numerar(ids), requerimientoId, proveedorIds: ids, fechaEnvio: new Date().toISOString(), usuario, fechaCierre: null };
+    this._rfqs.update((l) => amplia ? l.map((x) => (x.id === rfq.id ? rfq : x)) : [...l, rfq]);
     escribirJson(CLAVE_RFQ, this._rfqs());
-    this._borradores.update((m) => ({ ...m, [requerimientoId]: [] }));
+    this._borradores.update((m) => ({ ...m, [requerimientoId]: (m[requerimientoId] ?? []).filter((x) => !ids.includes(x)) }));
     for (const id of ids) {
       const p = this.proveedor(id)!;
       this.outbox.encolar({

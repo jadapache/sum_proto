@@ -41,8 +41,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
         <h3>Seguimiento de solicitudes de cotización</h3>
         @if (puedeActuar()) {
           <div class="cr-botones">
-            <button type="button" class="cr-btn" data-testid="agregar-proveedor" [disabled]="!editable()" (click)="modal.set(true)">Agregar proveedor</button>
-            <button type="button" class="cr-btn cr-pri" data-testid="enviar-rfq" [disabled]="!editable()" (click)="enviar()">Enviar RFQ</button>
+            <button type="button" class="cr-btn" data-testid="agregar-proveedor" (click)="modal.set(true)">Agregar proveedor</button>
           </div>
         }
       </div>
@@ -56,7 +55,12 @@ const fecha = (iso: string) => iso.slice(0, 10);
               <td>
                 @if (f.estado !== 'POR_ENVIAR') { <button type="button" class="cr-link" data-testid="ver-pdf-rfq" (click)="verPdf(f.proveedor)">Ver PDF</button> }
                 @if (puedeActuar()) {
-                  @if (f.estado === 'POR_ENVIAR') { <button type="button" class="cr-link" data-testid="quitar-proveedor" (click)="quitar(f.proveedor.id)">Quitar</button> }
+                  @if (f.estado === 'POR_ENVIAR') {
+                    <span class="cr-acciones">
+                      <button type="button" class="cr-link" data-testid="enviar-rfq" (click)="enviar(f.proveedor.id)">Enviar RFQ</button>
+                      <button type="button" class="cr-link" data-testid="quitar-proveedor" (click)="quitar(f.proveedor.id)">Quitar</button>
+                    </span>
+                  }
                   @else if (f.estado !== 'RESPONDIO') {
                     <span class="cr-acciones">
                       <button type="button" class="cr-link" data-testid="recordatorio" (click)="recordar(f.proveedor.id)">Enviar recordatorio</button>
@@ -149,7 +153,7 @@ export class CotizacionRequerimientoComponent {
 
   readonly yaAgregados = computed(() => {
     const r = this.req();
-    return r ? [...new Set([...this.cot.borradorDe(r.id), ...(this.cot.rfqs().find((x) => x.requerimientoId === r.id)?.proveedorIds ?? [])])] : [];
+    return r ? [...new Set([...(this.cot.rfqs().find((x) => x.requerimientoId === r.id)?.proveedorIds ?? []), ...this.cot.borradorDe(r.id)])] : [];
   });
   readonly opciones = computed<OpcionProveedor[]>(() => {
     this.cot.ofertas();
@@ -188,8 +192,9 @@ export class CotizacionRequerimientoComponent {
   quitar(id: number): void { this.ejecutar(() => this.cot.quitarProveedor(this.req()!.id, id)); }
   recordar(id: number): void { this.ejecutar(() => this.cot.recordar(this.req()!.id, id), 'Recordatorio enviado (correo simulado).'); }
 
-  async enviar(): Promise<void> {
-    await this.ejecutar(() => this.cot.enviarRfq(this.req()!.id, this.cot.borradorDe(this.req()!.id)), 'RFQ enviada (correo simulado). El requerimiento pasa a En cotización.');
+  /** Envía la RFQ solo a ese proveedor; la primera vez el requerimiento pasa a En cotización. */
+  async enviar(proveedorId: number): Promise<void> {
+    await this.ejecutar(() => this.cot.enviarRfq(this.req()!.id, [proveedorId]), 'RFQ enviada (correo simulado).');
   }
 
   private async ejecutar(fn: () => unknown, ok = ''): Promise<void> {

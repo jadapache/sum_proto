@@ -92,17 +92,28 @@ describe('Cotizaciones: lista y espacio por requerimiento (WI-038)', () => {
     expect(qa('[data-testid="ap-fila"]')[0].textContent).toContain('Ya agregado');
   });
 
-  it('Enviar RFQ sin proveedores avisa; con proveedores pasa a En cotización y muestra el vencimiento', async () => {
+  it('Enviar RFQ es por proveedor: el primero pasa a En cotización y el otro se envía después', async () => {
     ctx.cotizacionAbiertaId.set(id);
     montar();
-    click('[data-testid="enviar-rfq"]'); await esperar();
-    expect(q('[data-testid="cr-mensaje"]')!.textContent).toContain('proveedor');
+    expect(q('[data-testid="enviar-rfq"]')).toBeNull();
     cot.agregarProveedores(id, [1, 2]); f.detectChanges();
-    click('[data-testid="enviar-rfq"]'); await esperar();
+    expect(qa('[data-testid="enviar-rfq"]')).toHaveLength(2);
+    click('[data-testid="enviar-rfq"]', 0); await esperar();
     expect(reqs.obtener(id).etapa).toBe('EN_COTIZACION');
+    expect(cot.rfqDe(id)!.proveedorIds).toEqual([1]);
     expect(qa('[data-testid="cr-estado"]')[0].textContent).toMatch(/Sin respuesta · vence en 5 días/);
-    expect((q('[data-testid="enviar-rfq"]') as HTMLButtonElement).disabled).toBe(true);
+    expect(qa('[data-testid="cr-estado"]')[1].textContent).toContain('Por enviar');
     expect(cot.vencimiento(id)).toBeTruthy();
+    click('[data-testid="enviar-rfq"]', 0); await esperar();
+    expect(cot.rfqDe(id)!.proveedorIds).toEqual([1, 2]);
+    expect(new Set(Object.values(cot.rfqDe(id)!.numeros)).size).toBe(2);
+    expect(q('[data-testid="enviar-rfq"]')).toBeNull();
+  });
+
+  it('Agregar proveedor nunca está deshabilitado; fuera de Verificado/En cotización avisa el motivo', () => {
+    ctx.cotizacionAbiertaId.set(id);
+    montar();
+    expect((q('[data-testid="agregar-proveedor"]') as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('con la RFQ enviada ofrece recordatorio, y una vencida lo indica', async () => {
