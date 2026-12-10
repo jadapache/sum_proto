@@ -117,10 +117,10 @@ form > fieldset { gap: 16px; }
 .buscador-insumos { position: relative; }
 
 .buscador-insumos input { box-sizing: border-box; }
-.buscador-insumos .resultados { top: 62px; min-width: 0; width: 520px; border-radius: 14px; box-shadow: 0 12px 28px rgba(13, 21, 32, .18); }
+.buscador-insumos .resultados { top: calc(100% + 4px); min-width: 0; width: min(900px, 100%); border-radius: 14px; box-shadow: 0 12px 28px rgba(13, 21, 32, .18); }
 .buscador-insumos .vacio { margin-top: 6px; }
-.res-titulo { padding: 8px 12px; font-size: 11px; color: #5e5e5e; border-bottom: 1px solid #dee1e4; }
-.buscador-insumos .res-fila { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; font-size: var(--fs-table-cell); }
+.buscador-insumos .res-fila { padding: 9px 12px; font-size: var(--fs-table-cell); }
+.buscador-insumos .res-cab { position: sticky; top: 0; background: #f4f5f7; color: #5e5e5e; font-size: var(--fs-caption); font-weight: var(--fw-strong); border-bottom: 1px solid #dee1e4; }
 .buscador-insumos .res-fila:hover { background: #f6faff; }
 .res-codigo { color: #5e5e5e; }
 .nombre-insumo { all: unset; display: block; width: 100%; cursor: pointer; font-size: var(--fs-table-cell); color: #24354e; }
@@ -149,6 +149,6 @@ form > fieldset { gap: 16px; }
 .campo-paciente { min-width: 220px; }
 .paciente-caja { display: flex; align-items: center; gap: 6px; }
 .paciente-caja input { flex: 1; min-width: 0; }
-.paciente-lupa { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid #dee1e4; border-radius: 10px; background: #fff; color: #226cb6; cursor: pointer; }
+.paciente-lupa { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height); min-height: var(--control-height); align-self: stretch; padding: 0; border: 1px solid #dee1e4; border-radius: var(--control-radius); background: #fff; color: #226cb6; cursor: pointer; }
 .paciente-lupa:hover { background: #f1f5f9; }
 .modal-buscar { width: 100%; box-sizing: border-box; margin-bottom: 10px; }

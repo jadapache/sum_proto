@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { valorDe } from '../../../../shared/utils/dom';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
+import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
 import { Proveedor } from '../../models/cotizacion.model';
 
@@ -11,7 +13,7 @@ const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 @Component({
   selector: 'app-agregar-proveedores-modal',
   standalone: true,
-  imports: [ModalComponent],
+  imports: [ModalComponent, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal data-testid="agregar-proveedores-modal" titulo="Agregar proveedores" [ancho]="960" (cerrar)="cancelar.emit()">
@@ -19,18 +21,8 @@ const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
             <label class="ui-campo ap-campo--buscar">Buscar
               <input type="text" data-testid="ap-buscar" [value]="q()" (input)="q.set(valor($event))" />
             </label>
-            <label class="ui-campo ap-campo--cat">Categoría
-              <select data-testid="ap-categoria" (change)="categoria.set(valor($event))">
-                <option value="" [selected]="!categoria()">Todas</option>
-                @for (c of categorias(); track c) { <option [value]="c" [selected]="c === categoria()">{{ c }}</option> }
-              </select>
-            </label>
-            <label class="ui-campo ap-campo--ciudad">Ciudad
-              <select data-testid="ap-ciudad" (change)="ciudad.set(valor($event))">
-                <option value="" [selected]="!ciudad()">Todas</option>
-                @for (c of ciudades(); track c) { <option [value]="c" [selected]="c === ciudad()">{{ c }}</option> }
-              </select>
-            </label>
+            <app-dropdown class="ap-campo--cat" etiqueta="Categoría" todos="Todas" testid="ap-categoria" [opciones]="opcionesCategoria()" [valor]="categoria()" (valorChange)="categoria.set($event)" />
+            <app-dropdown class="ap-campo--ciudad" etiqueta="Ciudad" todos="Todas" testid="ap-ciudad" [opciones]="opcionesCiudad()" [valor]="ciudad()" (valorChange)="ciudad.set($event)" />
             <button type="button" class="ui-btn" data-testid="ap-limpiar" (click)="limpiar()">Limpiar filtros</button>
           </div>
           <div class="ui-tabla-caja ap-caja">
@@ -78,6 +70,8 @@ export class AgregarProveedoresModalComponent {
 
   readonly categorias = computed(() => [...new Set(this.proveedores().map((p) => p.categoria))].sort());
   readonly ciudades = computed(() => [...new Set(this.proveedores().map((p) => p.ciudad))].sort());
+  readonly opcionesCategoria = computed(() => aOpciones(this.categorias(), (c) => c, (c) => c));
+  readonly opcionesCiudad = computed(() => aOpciones(this.ciudades(), (c) => c, (c) => c));
   readonly filtrados = computed(() => {
     const t = norm(this.q().trim());
     return this.proveedores().filter((p) =>

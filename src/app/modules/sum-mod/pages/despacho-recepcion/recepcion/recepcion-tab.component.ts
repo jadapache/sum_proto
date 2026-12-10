@@ -1,5 +1,6 @@
 import { AlertaComponent } from '../../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { DropdownComponent } from '../../../../../shared/ui/dropdown/dropdown.component';
 import { CampoFechaComponent } from '../../../../../shared/ui/filtros/campo-fecha.component';
 import { OrdenCompraService } from '../../../services/orden-compra.service';
 import { RecepcionService } from '../../../services/recepcion.service';
@@ -17,7 +18,7 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
 @Component({
   selector: 'app-recepcion-tab',
   standalone: true,
-  imports: [AlertaComponent, CampoFechaComponent, EstadoFlujoPipe],
+  imports: [AlertaComponent, CampoFechaComponent, DropdownComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'ui-pila' },
   styleUrls: ['../../../shared/estilos/pantalla.css', '../../cotizaciones/cotizaciones.css'],
@@ -53,11 +54,7 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
         @if (puedeActuar()) {
           <div class="form-oferta" style="margin-top:0;padding-top:12px">
             @if (f.lineas.length > 1) {
-              <label class="campo"><span>Insumo <span class="req" aria-hidden="true">*</span></span>
-                <select data-testid="in-linea" (change)="set(f.req.id, 'linea', $event)">
-                  @for (l of f.lineas; track l.indice) { <option [value]="l.indice" [selected]="l.indice === f.linea.indice" [disabled]="l.pendiente === 0">{{ l.insumo }} (pendiente {{ l.pendiente }})</option> }
-                </select>
-              </label>
+              <app-dropdown etiqueta="Insumo" [requerido]="true" testid="in-linea" [opciones]="f.opcionesLinea" [valor]="f.linea.indice" (valorChange)="elegirLinea(f.req.id, $event)" />
             }
             <label class="campo"><span>Cantidad recibida <span class="req" aria-hidden="true">*</span></span><input data-testid="in-cant-rec" type="number" min="1" [value]="f.linea.pendiente" (input)="set(f.req.id, 'cantidad', $event)" /></label>
             <label class="campo"><span>Lote <span class="req" aria-hidden="true">*</span></span><input data-testid="in-lote" (input)="set(f.req.id, 'lote', $event)" /></label>
@@ -110,13 +107,18 @@ export class RecepcionTabComponent {
       return {
         req, ocNumero: oc?.numero ?? '—', insumo: oc?.insumo ?? '', ordenado: oc?.cantidad ?? 0,
         recibido: this.svc.recibido(req.id), pendiente: this.svc.pendiente(req.id),
-        lineas, linea: lineas[elegida] ?? { indice: 0, pendiente: this.svc.pendiente(req.id) }
+        lineas, opcionesLinea: lineas.map((l) => ({ valor: l.indice, etiqueta: `${l.insumo} (pendiente ${l.pendiente})`, deshabilitada: l.pendiente === 0 })), linea: lineas[elegida] ?? { indice: 0, pendiente: this.svc.pendiente(req.id) }
       };
     });
   });
 
   setValor(id: string, campo: string, v: string): void {
     this.form.update((m) => ({ ...m, [id]: { ...m[id], [campo]: v } }));
+  }
+
+  elegirLinea(id: string, v: string): void {
+    // Al cambiar de insumo se descarta la cantidad escrita para el anterior.
+    this.form.update((m) => ({ ...m, [id]: { linea: v } }));
   }
 
   set(id: string, campo: string, e: Event): void {

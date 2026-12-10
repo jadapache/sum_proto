@@ -49,13 +49,10 @@
           } @else {
             <div class="oc-datos">
               <div>
-                <span class="oc-et">Solicitud</span>
                 @if (eligeSolicitud()) {
-                  <select class="oc-sel" data-testid="sel-solicitud" (change)="elegirSolicitud($event)">
-                    <option value="">Sin solicitud</option>
-                    @for (r of pendientesOc(); track r.id) { <option [value]="r.id" [selected]="r.id === requerimientoId()">{{ r.numero }}</option> }
-                  </select>
+                  <app-dropdown etiqueta="Solicitud" todos="Sin solicitud" testid="sel-solicitud" [opciones]="opcSolicitudes()" [valor]="requerimientoId()" (valorChange)="elegirSolicitud($event)" />
                 } @else {
+                  <span class="oc-et">Solicitud</span>
                   <span class="oc-val" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero ?? 'Sin solicitud' }}</span>
                 }
               </div>
@@ -87,18 +84,10 @@
           <!-- WI-043: OC desde el menú sin requerimiento: se eligen producto, proveedor, cantidad y valor unitario. -->
           <div class="oc-datos oc-datos--3" data-testid="oc-independiente">
             <div>
-              <span class="oc-et">Solicitud</span>
-              <select class="oc-sel" data-testid="sel-solicitud" (change)="elegirSolicitud($event)">
-                <option value="" selected>Sin solicitud</option>
-                @for (r of pendientesOc(); track r.id) { <option [value]="r.id">{{ r.numero }}</option> }
-              </select>
+              <app-dropdown etiqueta="Solicitud" todos="Sin solicitud" testid="sel-solicitud" [opciones]="opcSolicitudes()" [valor]="solicitud()" (valorChange)="elegirSolicitud($event)" />
             </div>
             <div>
-              <span class="oc-et">Proveedor <span class="req" aria-hidden="true">*</span></span>
-              <select class="oc-sel" data-testid="sel-proveedor" [class.oc-mal]="mal('proveedorId')" (change)="editar({ proveedorId: numero($event) })">
-                <option value="" [selected]="!ind().proveedorId">—</option>
-                @for (p of proveedores; track p.id) { <option [value]="p.id" [selected]="p.id === ind().proveedorId">{{ p.nombre }}</option> }
-              </select>
+              <app-dropdown etiqueta="Proveedor" [requerido]="true" todos="—" testid="sel-proveedor" [invalido]="mal('proveedorId')" [opciones]="opcProveedores" [valor]="ind().proveedorId" (valorChange)="editar({ proveedorId: $event === '' ? null : +$event })" />
             </div>
             <div>
               <span class="oc-et">Valor total</span><span class="oc-val" data-testid="oc-total">{{ pesos(totalIndependiente()) }}</span>
@@ -134,20 +123,13 @@
           <h3>Parametrización</h3>
         </div>
         <div class="oc-param">
-          <label class="oc-campo"><span>Sede de entrega @if (editable() || soloLectura()) { <span class="req" aria-hidden="true">*</span> }</span>
-            @if (editable() || soloLectura()) {
-              <select data-testid="sel-sede" (change)="elegirSede($event)">
-                @for (s of sedes; track s) { <option [value]="s" [selected]="s === sedeActual()">{{ s }}</option> }
-              </select>
-            } @else { <span class="oc-caja oc-caja--lectura" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span> }
-          </label>
-          <label class="oc-campo"><span>Modalidad de pago @if (editable() || soloLectura()) { <span class="req" aria-hidden="true">*</span> }</span>
-            @if (editable() || soloLectura()) {
-              <select data-testid="sel-pago" (change)="pago.set(valor($event))">
-                @for (m of svc.modalidades; track m) { <option [value]="m" [selected]="m === pagoActual()">{{ m }}</option> }
-              </select>
-            } @else { <span class="oc-caja oc-caja--lectura" data-testid="oc-pago">{{ vista()?.oc?.modalidadPago }}</span> }
-          </label>
+          @if (editable() || soloLectura()) {
+            <app-dropdown etiqueta="Sede de entrega" [requerido]="true" testid="sel-sede" [opciones]="opcSedes" [valor]="sedeActual()" (valorChange)="elegirSede($event)" />
+            <app-dropdown etiqueta="Modalidad de pago" [requerido]="true" testid="sel-pago" [opciones]="opcPagos" [valor]="pagoActual()" (valorChange)="pago.set($event)" />
+          } @else {
+            <label class="oc-campo"><span>Sede de entrega</span><span class="oc-caja oc-caja--lectura" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span></label>
+            <label class="oc-campo"><span>Modalidad de pago</span><span class="oc-caja oc-caja--lectura" data-testid="oc-pago">{{ vista()?.oc?.modalidadPago }}</span></label>
+          }
           <label class="oc-campo">Horario de recepción de la sede
             <span class="oc-caja oc-caja--lectura" data-testid="horario">{{ horario(editable() ? sedeActual() : vista()?.oc?.sedeEntregaId ?? null) }}</span>
           </label>

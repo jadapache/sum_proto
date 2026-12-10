@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
+import { DropdownComponent } from '../../../../../shared/ui/dropdown/dropdown.component';
+import { aOpciones } from '../../../../../shared/ui/dropdown/opcion-dropdown';
 import { valorDe } from '../../../../../shared/utils/dom';
 import { descripcionLinea } from '../../../domain/items-requerimiento';
 import { DatosOferta } from '../../../models/cotizacion.model';
@@ -17,7 +19,7 @@ import { ServicioError } from '../../../services/servicio-error';
 @Component({
   selector: 'app-registrar-oferta-modal',
   standalone: true,
-  imports: [ModalComponent],
+  imports: [ModalComponent, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal data-testid="registrar-oferta-modal" titulo="Registrar oferta" [ancho]="720" (cerrar)="cancelar.emit()">
@@ -45,12 +47,7 @@ import { ServicioError } from '../../../services/servicio-error';
             </label>
           </div>
           <div class="ro-fila">
-            <label class="ui-campo"><span>Forma de pago <span class="req" aria-hidden="true">*</span></span>
-              <select data-testid="ro-pago" [class.ui-mal]="mal('formaPago')" (change)="setTexto('formaPago', $event)">
-                <option value="" [selected]="!datos['formaPago']">Selecciona…</option>
-                @for (m of modalidades; track m) { <option [value]="m" [selected]="datos['formaPago'] === m">{{ m }}</option> }
-              </select>
-            </label>
+            <app-dropdown etiqueta="Forma de pago" [requerido]="true" todos="Selecciona…" testid="ro-pago" [opciones]="opcionesPago" [valor]="datos['formaPago']" [invalido]="mal('formaPago')" (valorChange)="datos['formaPago'] = $event" />
             <label class="ui-campo"><span>Entrega (días) <span class="req" aria-hidden="true">*</span></span>
               <input type="number" min="1" data-testid="ro-entrega" [class.ui-mal]="mal('tiempoEntregaDias')" (input)="set('tiempoEntregaDias', $event)" />
             </label>
@@ -74,7 +71,7 @@ import { ServicioError } from '../../../services/servicio-error';
     </app-modal>
   `,
   styles: `
-    .ro-fila { display: flex; gap: 14px; } .ro-fila > .ui-campo { flex: 1; }
+    .ro-fila { display: flex; gap: 14px; } .ro-fila > .ui-campo, .ro-fila > app-dropdown { flex: 1; }
   `
 })
 export class RegistrarOfertaModalComponent {
@@ -95,6 +92,7 @@ export class RegistrarOfertaModalComponent {
   })));
 
   readonly modalidades = MODALIDADES_PAGO;
+  readonly opcionesPago = aOpciones(MODALIDADES_PAGO, (m) => m, (m) => m);
   readonly datos: Record<string, number | string | null> = { ivaPct: 19, descuentoPct: 0, formaPago: '', garantia: '', soporte: null };
   readonly error = signal('');
   readonly campos = signal<string[]>([]);

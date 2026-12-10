@@ -7,6 +7,7 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 import { CONTACTO_DEMO, PRIORIDAD_POR_NIVEL } from '../../data/seed.mock';
 import { CAMPOS_LINEA, CampoLineaMarcable, campoLineaMarcado, contactosDe, datosDeFormulario, formDesdeRequerimiento, formInicial, lineaIdentificada } from '../../domain/solicitud-form';
 import { fechaHoraAmPm } from '../../../../shared/utils/formato';
+import { BuscarInsumosModalComponent, OpcionInsumo } from '../../shared/buscar-insumos/buscar-insumos-modal.component';
 import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
 import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { valorDe } from '../../../../shared/utils/dom';
@@ -29,7 +30,7 @@ import { etiquetaEstado } from '../../domain/migracion-estados';
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [AlertaComponent, DropdownComponent, ExpedienteDrawerComponent],
+  imports: [AlertaComponent, BuscarInsumosModalComponent, DropdownComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'
@@ -182,12 +183,26 @@ export class CrearSolicitudComponent {
     return id ? this.catalogo.producto(id) ?? null : null;
   }
 
-  /** «Agregar insumo»: deja lista una fila vacía y lleva el foco al buscador. */
-  agregarInsumo(buscador?: HTMLInputElement): void {
-    const i = this.form().lineas.findIndex((l) => !l.esNuevo && !l.productoId && !l.busqueda.trim());
-    if (i < 0) this.form.update((f) => ({ ...f, lineas: [...f.lineas, lineaVacia()] }));
-    this.activa.set(i < 0 ? this.form().lineas.length - 1 : i);
-    buscador?.focus();
+  /** Modal «Buscar insumos» (lupa de la card «Insumos solicitados»). */
+  readonly buscadorInsumos = signal(false);
+  /** Texto escrito en el cuadro de la card: llega al modal como filtro inicial. */
+  readonly consultaInsumos = signal('');
+  /** Catálogo del tipo de producto elegido, con la existencia en la sede del solicitante; solo se arma con el modal abierto. */
+  readonly insumosCatalogo = computed<OpcionInsumo[]>(() => {
+    const sede = this.sedeId();
+    return this.catalogo.productos(codigoTipoProducto(this.form().tipoProducto)).map((p) => ({
+      id: p.id, codigo: p.codigo, nombre: p.nombre,
+      local: this.inventario.existenciaTotal(p.id, sede),
+      consignacion: this.inventario.existenciaConsignacion(p.id, sede),
+      ultimaCompra: [...this.inventario.antecedentes(p.id)].sort((a, b) => b.fecha.localeCompare(a.fecha))[0]?.fecha.slice(0, 10) ?? null
+    }));
+  });
+  readonly insumosAgregados = computed(() => this.form().lineas.map((l) => l.productoId).filter((id): id is number => id !== null));
+
+  /** Cada insumo marcado en el modal ocupa la siguiente fila libre de la grilla. */
+  agregarDesdeBuscador(ids: number[]): void {
+    this.buscadorInsumos.set(false);
+    for (const id of ids) this.elegirProducto(id, this.lineaDestino());
   }
 
   onContacto(campo: keyof ContactoServicio, e: Event): void {

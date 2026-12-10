@@ -6,6 +6,8 @@ import { DatosCodigo, SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';
 import { SedeId } from '../../models/enums';
 import { ETIQUETA_RIESGO, SOPORTES_CODIGO, SolicitudCodigo, TIPOS_SOLICITUD, UNIDADES_MEDIDA, soportesCompletos } from '../../models/solicitud-codigo.model';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
+import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { valorDe } from '../../../../shared/utils/dom';
 
 const NOMBRE_SEDE: Record<string, string> = { HIC: 'HIC', ICV: 'ICV', IMAP: 'IMAP', COM: 'Comercializadora' };
@@ -20,7 +22,7 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
 @Component({
   selector: 'app-revisar-solicitud-codigo',
   standalone: true,
-  imports: [VisorPdfComponent],
+  imports: [VisorPdfComponent, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="rc-card" data-testid="revisar-codigo">
@@ -39,32 +41,16 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
           <label class="rc-campo"><span>Nombre del producto <span class="req" aria-hidden="true">*</span></span>
             <input type="text" maxlength="120" data-testid="rc-nombre" [value]="nombre()" [disabled]="soloConsulta()" (input)="nombre.set(valor($event))" />
           </label>
-          <label class="rc-campo"><span>Tipo de producto <span class="req" aria-hidden="true">*</span></span>
-            <select data-testid="rc-tipo" [disabled]="soloConsulta()" (change)="tipo.set(valor($event))">
-              @for (t of tiposDisponibles(); track t) { <option [value]="t" [selected]="t === tipo()">{{ t }}</option> }
-            </select>
-          </label>
+          <app-dropdown etiqueta="Tipo de producto" [requerido]="true" testid="rc-tipo" [deshabilitado]="soloConsulta()" [opciones]="opcTipos()" [valor]="tipo()" (valorChange)="tipo.set($event)" />
           <label class="rc-campo">Proveedor asociado
             <span class="rc-bloq" data-testid="rc-proveedor">{{ solicitud().proveedor }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg></span>
           </label>
         </div>
         <p class="rc-nota"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg>El proveedor se hereda de la adjudicación y no es editable</p>
         <div class="rc-grid">
-          <label class="rc-campo"><span>Clasificación de riesgo <span class="req" aria-hidden="true">*</span></span>
-            <select data-testid="rc-riesgo" [disabled]="soloConsulta()" (change)="riesgo.set($any(valor($event)) || null)">
-              @for (n of niveles; track n) { <option [value]="n" [selected]="n === riesgo()">{{ etiquetaRiesgo[n] }}</option> }
-            </select>
-          </label>
-          <label class="rc-campo"><span>Presentación <span class="req" aria-hidden="true">*</span></span>
-            <select data-testid="rc-presentacion" [disabled]="soloConsulta()" (change)="presentacion.set(+valor($event))">
-              @for (p of presentaciones; track p.id) { <option [value]="p.id" [selected]="p.id === presentacion()">{{ p.nombre }}</option> }
-            </select>
-          </label>
-          <label class="rc-campo"><span>Unidad de medida <span class="req" aria-hidden="true">*</span></span>
-            <select data-testid="rc-unidad" [disabled]="soloConsulta()" (change)="unidad.set(valor($event))">
-              @for (u of unidades; track u) { <option [value]="u" [selected]="u === unidad()">{{ u }}</option> }
-            </select>
-          </label>
+          <app-dropdown etiqueta="Clasificación de riesgo" [requerido]="true" testid="rc-riesgo" [deshabilitado]="soloConsulta()" [opciones]="opcRiesgos" [valor]="riesgo()" (valorChange)="riesgo.set($any($event) || null)" />
+          <app-dropdown etiqueta="Presentación" [requerido]="true" testid="rc-presentacion" [deshabilitado]="soloConsulta()" [opciones]="opcPresentaciones" [valor]="presentacion()" (valorChange)="presentacion.set(+$event)" />
+          <app-dropdown etiqueta="Unidad de medida" [requerido]="true" testid="rc-unidad" [deshabilitado]="soloConsulta()" [opciones]="opcUnidades" [valor]="unidad()" (valorChange)="unidad.set($event)" />
         </div>
       </div>
 
@@ -127,7 +113,6 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
     .rc-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; }
     .rc-campo input { height: 37px; border: 1px solid #dee1e4; border-radius: 12px; padding: 0 12px; font: inherit; font-size: 13px; color: #24354e; background: #fff; }
     .rc-campo input:disabled { background: #f5f5f5; color: #6b7480; }
-    .rc-campo select { height: 37px; border: 1px solid #dee1e4; border-radius: 12px; padding: 0 12px; font: inherit; font-size: 13px; color: #24354e; background: #fff; }
     .rc-bloq { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 37px; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #f5f5f5; color: #6b7480; font-size: 13px; font-weight: 400; }
     .rc-nota { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: #5e5e5e; }
     .rc-soporte { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #dee1e4; font-size: 13px; }
@@ -161,10 +146,9 @@ export class RevisarSolicitudCodigoComponent {
 
   readonly info = INFO;
   readonly candado = CANDADO;
-  readonly niveles = NIVELES_RIESGO;
-  readonly etiquetaRiesgo = ETIQUETA_RIESGO;
-  readonly presentaciones = PRESENTACIONES;
-  readonly unidades = UNIDADES_MEDIDA;
+  readonly opcRiesgos = aOpciones(NIVELES_RIESGO, (n) => n, (n) => ETIQUETA_RIESGO[n]);
+  readonly opcPresentaciones = aOpciones(PRESENTACIONES, (p) => p.id, (p) => p.nombre);
+  readonly opcUnidades = aOpciones(UNIDADES_MEDIDA, (u) => u, (u) => u);
   readonly soportes = SOPORTES_CODIGO;
   /** Visor del soporte: en el prototipo el archivo es un PDF en blanco. */
   readonly visor = signal<{ titulo: string; resumen: DatoResumen[]; bytes: Uint8Array } | null>(null);
@@ -174,7 +158,7 @@ export class RevisarSolicitudCodigoComponent {
   readonly sedesDisponibles = SEDES_ACTIVACION;
   readonly nombreSede = NOMBRE_SEDE;
 
-  readonly tiposDisponibles = () => (TIPOS_SOLICITUD.includes(this.tipo()) ? TIPOS_SOLICITUD : [this.tipo(), ...TIPOS_SOLICITUD]);
+  readonly opcTipos = computed(() => aOpciones(TIPOS_SOLICITUD.includes(this.tipo()) ? TIPOS_SOLICITUD : [this.tipo(), ...TIPOS_SOLICITUD], (t) => t, (t) => t));
   /** Código propuesto (siguiente consecutivo); Tablas Básicas lo puede cambiar. */
   readonly codigoSugerido = input('');
   readonly codigo = linkedSignal<string>(() => this.codigoSugerido());

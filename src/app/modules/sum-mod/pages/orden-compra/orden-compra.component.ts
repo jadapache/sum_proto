@@ -4,7 +4,7 @@ import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
 import { FILTROS_OC_VACIOS } from '../../domain/filtros-ordenes';
 import { conLineaEditada, estadoEnvioOc, formularioOcVacio, lineasVistaOc, textoSedesActivas, totalFormularioOc, totalLineaOc } from '../../domain/orden-compra-form';
-import { valorDe, numeroDe } from '../../../../shared/utils/dom';
+import { numeroDe } from '../../../../shared/utils/dom';
 import { DatosOcIndependiente, DetalleOcDuplicada, LineaOcIndependiente, OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { EnvioOcService } from '../../services/envio-oc.service';
@@ -15,6 +15,8 @@ import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
 import { SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtrable/selector-filtrable.component';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
+import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 import { pesos } from '../../../../shared/utils/formato';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
@@ -30,7 +32,7 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [PageHeaderComponent, AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent],
+  imports: [PageHeaderComponent, AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './orden-compra.component.html',
   styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css']
@@ -57,9 +59,11 @@ export class OrdenCompraComponent {
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
 
   readonly pesos = pesos;
-  protected readonly valor = valorDe;
   readonly numero = numeroDe;
   readonly proveedores = this.cot.proveedores();
+  readonly opcProveedores = aOpciones(this.proveedores, (p) => p.id, (p) => p.nombre);
+  readonly opcSedes = aOpciones(this.sedes, (x) => x, (x) => x);
+  readonly opcPagos = aOpciones(this.svc.modalidades, (m) => m, (m) => m);
   /** Requerimiento elegido en «Solicitud» al abrir desde el menú ('' = Sin solicitud). */
   readonly solicitud = signal('');
   /** Requerimiento a ordenar: el de «Generar OC» o el elegido en «Solicitud»; sin ninguno, OC sin requerimiento. */
@@ -67,6 +71,7 @@ export class OrdenCompraComponent {
   /** Desde el menú se puede cambiar la Solicitud; con «Generar OC» viene fija. */
   readonly eligeSolicitud = computed(() => !this.ctx.ocRequerimientoId());
   readonly pendientesOc = computed(() => { this.ctx.reloj(); this.svc.ordenes(); return this.svc.pendientesDeOc(); });
+  readonly opcSolicitudes = computed(() => aOpciones(this.pendientesOc(), (r) => r.id, (r) => r.numero));
   readonly productos = computed(() => this.svc.productosActivos());
   readonly opcionesProducto = computed(() => this.productos().map((p) => ({ id: p.id, etiqueta: `${p.codigo} · ${p.nombre}` })));
 
@@ -140,11 +145,11 @@ export class OrdenCompraComponent {
     return textoSedesActivas(this.svc.sedesActivas(productoId), this.sedes.length);
   }
 
-  elegirSede(e: Event): void { this.sede.set(valorDe(e) as SedeId); }
+  elegirSede(v: string): void { this.sede.set(v as SedeId); }
 
-  elegirSolicitud(e: Event): void {
+  elegirSolicitud(v: string): void {
     this.error.set(''); this.camposMal.set([]);
-    this.solicitud.set(valorDe(e));
+    this.solicitud.set(v);
   }
   editar(parcial: Partial<Pick<DatosOcIndependiente, 'proveedorId' | 'ivaPct'>>): void { this.ind.update((d) => ({ ...d, ...parcial })); }
   /** Edita una fila; al elegir el producto de la última se agrega una fila en blanco (como el grid de Crear solicitud). */

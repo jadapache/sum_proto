@@ -14,7 +14,7 @@
 .oc-tabla .n { text-align: right; }
 .oc-param { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .oc-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: #24354e; }
-.oc-campo select, .oc-caja { min-height: 38px; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font-weight: 400; font-size: 13px; color: #24354e; }
+.oc-caja { min-height: 38px; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font-weight: 400; font-size: 13px; color: #24354e; }
 .oc-caja { display: flex; align-items: center; }
 .oc-caja--lectura { background: #f6f7f8; }
 .oc-chip { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 11px; font-weight: 600; background: #d7e5f2; color: #094e95; white-space: nowrap; }
@@ -23,11 +23,9 @@
 .oc-emitir { display: inline-flex; align-items: center; gap: 6px; }
 .oc-error { margin: 0; color: #c0392b; font-size: 12.5px; }
 /* WI-043: OC sin requerimiento (abierta desde el menú). */
-.oc-sel { min-height: 38px; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font: inherit; font-size: 13px; color: #24354e; max-width: 100%; }
 .oc-num { width: 110px; min-height: 34px; box-sizing: border-box; padding: 0 10px; border: 1px solid #dee1e4; border-radius: 10px; font: inherit; font-size: 12.5px; text-align: right; }
 .oc-mal { border-color: #dc2626 !important; }
 .oc-cod { display: flex; flex-direction: column; gap: 2px; min-width: 260px; }
-.oc-cod .oc-sel { width: 100%; }
 .oc-quitar { width: 36px; text-align: center; }
 .oc-x { all: unset; cursor: pointer; width: 26px; height: 26px; border-radius: 8px; text-align: center; line-height: 24px; font-size: 18px; color: #5e5e5e; }
 .oc-x:hover { background: #f4f5f7; color: #b91c1c; }

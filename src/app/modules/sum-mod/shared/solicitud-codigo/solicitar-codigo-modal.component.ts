@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import { PRESENTACIONES } from '../../data/seed.mock';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';
 import { DatosProductoSolicitud, ETIQUETA_RIESGO, SOPORTES_CODIGO, SOPORTES_VACIOS, SoporteCodigo, SoportesSolicitud, TIPOS_SOLICITUD, UNIDADES_MEDIDA } from '../../models/solicitud-codigo.model';
 import { valorDe } from '../../../../shared/utils/dom';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
+import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
 
 export interface EnvioSolicitudCodigo { soportes: SoportesSolicitud; datos: DatosProductoSolicitud; }
@@ -14,7 +16,7 @@ export interface EnvioSolicitudCodigo { soportes: SoportesSolicitud; datos: Dato
 @Component({
   selector: 'app-solicitar-codigo-modal',
   standalone: true,
-  imports: [ModalComponent],
+  imports: [ModalComponent, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal data-testid="solicitar-codigo-modal" [titulo]="insumo() ? 'Solicitar código · ' + insumo() : 'Solicitar código'" [ancho]="640" [cerrable]="false">
@@ -23,26 +25,10 @@ export interface EnvioSolicitudCodigo { soportes: SoportesSolicitud; datos: Dato
           <label class="ui-campo sm-ancho"><span>Nombre del producto <span class="req" aria-hidden="true">*</span></span>
             <input type="text" maxlength="120" data-testid="sm-nombre" [value]="datos().nombre" (input)="editar({ nombre: valor($event) })" />
           </label>
-          <label class="ui-campo"><span>Tipo de producto <span class="req" aria-hidden="true">*</span></span>
-            <select data-testid="sm-tipo" (change)="editar({ tipo: valor($event) })">
-              @for (t of tiposDisponibles(); track t) { <option [value]="t" [selected]="t === datos().tipo">{{ t }}</option> }
-            </select>
-          </label>
-          <label class="ui-campo"><span>Clasificación de riesgo <span class="req" aria-hidden="true">*</span></span>
-            <select data-testid="sm-riesgo" (change)="editar({ nivelRiesgo: $any(valor($event)) || null })">
-              @for (n of niveles; track n) { <option [value]="n" [selected]="n === datos().nivelRiesgo">{{ etiquetaRiesgo[n] }}</option> }
-            </select>
-          </label>
-          <label class="ui-campo"><span>Presentación <span class="req" aria-hidden="true">*</span></span>
-            <select data-testid="sm-presentacion" (change)="editar({ presentacionId: +valor($event) })">
-              @for (p of presentaciones; track p.id) { <option [value]="p.id" [selected]="p.id === datos().presentacionId">{{ p.nombre }}</option> }
-            </select>
-          </label>
-          <label class="ui-campo"><span>Unidad de medida <span class="req" aria-hidden="true">*</span></span>
-            <select data-testid="sm-unidad" (change)="editar({ unidadMedida: valor($event) })">
-              @for (u of unidades; track u) { <option [value]="u" [selected]="u === datos().unidadMedida">{{ u }}</option> }
-            </select>
-          </label>
+          <app-dropdown etiqueta="Tipo de producto" [requerido]="true" testid="sm-tipo" [opciones]="opcionesTipo()" [valor]="datos().tipo" (valorChange)="editar({ tipo: $event })" />
+          <app-dropdown etiqueta="Clasificación de riesgo" [requerido]="true" testid="sm-riesgo" [opciones]="opcionesRiesgo" [valor]="datos().nivelRiesgo" (valorChange)="editar({ nivelRiesgo: $any($event) || null })" />
+          <app-dropdown etiqueta="Presentación" [requerido]="true" testid="sm-presentacion" [opciones]="opcionesPresentacion" [valor]="datos().presentacionId" (valorChange)="editar({ presentacionId: +$event })" />
+          <app-dropdown etiqueta="Unidad de medida" [requerido]="true" testid="sm-unidad" [opciones]="opcionesUnidad" [valor]="datos().unidadMedida" (valorChange)="editar({ unidadMedida: $event })" />
         </div>
         @for (sp of tipos; track sp.id) {
           <label class="sm-fila" data-testid="sm-soporte">
@@ -86,6 +72,10 @@ export class SolicitarCodigoModalComponent {
   readonly unidades = UNIDADES_MEDIDA;
   readonly datos = linkedSignal<DatosProductoSolicitud>(() => ({ ...this.producto() }));
   readonly tiposDisponibles = () => (TIPOS_SOLICITUD.includes(this.datos().tipo) ? TIPOS_SOLICITUD : [this.datos().tipo, ...TIPOS_SOLICITUD]);
+  readonly opcionesTipo = computed(() => aOpciones(this.tiposDisponibles(), (t) => t, (t) => t));
+  readonly opcionesRiesgo = aOpciones(NIVELES_RIESGO, (n) => n, (n) => ETIQUETA_RIESGO[n]);
+  readonly opcionesPresentacion = aOpciones(PRESENTACIONES, (p) => p.id, (p) => p.nombre);
+  readonly opcionesUnidad = aOpciones(UNIDADES_MEDIDA, (u) => u, (u) => u);
   readonly valor = valorDe;
   editar(p: Partial<DatosProductoSolicitud>): void { this.datos.update((d) => ({ ...d, ...p })); }
   enviar(): void {

@@ -121,28 +121,17 @@
           <section class="card card-insumos" data-testid="card-insumos">
             <div class="cab-insumos">
               <h3>Insumos solicitados</h3>
-              <button type="button" class="sec" data-testid="agregar-insumo" (click)="agregarInsumo(buscador)">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Agregar insumo
-              </button>
             </div>
             <div class="buscador-insumos">
-              <label>Buscar por código o nombre
-                <input #buscador type="text" autocomplete="off" data-testid="busqueda-insumo" [class.invalido]="tieneError('insumo') && !form().lineas[lineaDestino()]?.productoId"
-                  [value]="form().lineas[lineaDestino()]?.busqueda ?? ''" (focus)="activar(lineaDestino())" (input)="onBusquedaCard($event)" />
+              <label class="campo-paciente">Buscar por código o nombre
+                <span class="paciente-caja">
+                  <input type="text" autocomplete="off" placeholder="Código o nombre del insumo" data-testid="busqueda-insumo" [class.invalido]="tieneError('insumo') && !insumosAgregados().length"
+                    [value]="consultaInsumos()" (input)="consultaInsumos.set(valor($event))" (keydown.enter)="buscadorInsumos.set(true)" />
+                  <button type="button" class="paciente-lupa" data-testid="abrir-buscador-insumos" title="Buscar insumos" aria-label="Buscar insumos" (click)="buscadorInsumos.set(true)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                  </button>
+                </span>
               </label>
-              @if (resultadosBusqueda().length) {
-                <div class="resultados" data-testid="resultados">
-                  <div class="res-titulo">Resultados</div>
-                  @for (r of resultadosBusqueda(); track r.producto.id) {
-                    <button type="button" class="res-fila" data-testid="resultado" (click)="elegirProducto(r.producto.id, activa())">
-                      <span>{{ r.producto.nombre }}</span><span class="res-codigo">{{ r.producto.codigo }}</span>
-                    </button>
-                  }
-                </div>
-              } @else if (form().lineas[activa()]?.busqueda?.trim() && !form().lineas[activa()]?.productoId && !form().lineas[activa()]?.esNuevo) {
-                <p class="vacio" data-testid="sin-resultados">Sin resultados.</p>
-              }
             </div>
 
           <div data-testid="grid-lineas">
@@ -257,4 +246,7 @@
     </div>
   </div>
 </div>
+@if (buscadorInsumos()) {
+  <app-buscar-insumos-modal [consulta]="consultaInsumos()" [insumos]="insumosCatalogo()" [yaAgregados]="insumosAgregados()" (confirmar)="agregarDesdeBuscador($event)" (cancelar)="buscadorInsumos.set(false)" />
+}
 <app-expediente-drawer />

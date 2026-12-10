@@ -167,26 +167,40 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultado()!.existencias).toHaveLength(3);
   });
 
-  it('D-10: card «Insumos solicitados» con «Agregar insumo» y buscador tipo like con la lista de resultados (nombre y código)', () => {
+  it('D-10: card «Insumos solicitados» con buscador y lupa (sin lista desplegable al escribir ni botón «Agregar insumo»)', () => {
     expect(q('[data-testid="card-insumos"] h3')!.textContent).toBe('Insumos solicitados');
-    expect(q('[data-testid="agregar-insumo"]')!.textContent).toContain('Agregar insumo');
+    expect(q('[data-testid="agregar-insumo"]')).toBeNull();
     const buscador = q('[data-testid="busqueda-insumo"]') as HTMLInputElement;
     expect(buscador.closest('label')!.textContent).toContain('Buscar por código o nombre');
-    buscador.value = 'Cat*7'; buscador.dispatchEvent(new Event('input')); f.detectChanges();
-    const lista = q('[data-testid="resultados"]')!;
-    expect(lista.textContent).toContain('Resultados');
-    expect(lista.textContent).toContain('Catéter venoso central 7 Fr');
-    expect(lista.textContent).toContain('INS-004412');
-    (q('[data-testid="resultado"]') as HTMLButtonElement).click(); f.detectChanges();
-    expect(c.form().lineas[0].productoId).toBe(1003);
-    expect(q('[data-testid="nombre-insumo"]')!.textContent).toContain('Catéter venoso central 7 Fr');
-    // el siguiente insumo va a la fila vacía de abajo
+    expect(buscador.closest('.paciente-caja')!.querySelector('[data-testid="abrir-buscador-insumos"]')).not.toBeNull();
     buscador.value = 'guantes'; buscador.dispatchEvent(new Event('input')); f.detectChanges();
-    (q('[data-testid="resultado"]') as HTMLButtonElement).click(); f.detectChanges();
-    expect(c.form().lineas.map((l) => l.productoId)).toEqual([1003, 1001, null]);
-    // la existencia local y en consignación se siguen calculando para el expediente
-    c.activar(2); c.set({ busqueda: 'guantes' });
-    expect(c.resultadosBusqueda()[0]).toMatchObject({ local: 500, consignacion: 120 });
+    expect(q('[data-testid="resultados"]')).toBeNull();
+    expect(q('[data-testid="buscar-insumos-modal"]')).toBeNull();
+  });
+
+  it('lo escrito en el cuadro llega al modal como filtro y el modal muestra la existencia de cada insumo', () => {
+    const buscador = q('[data-testid="busqueda-insumo"]') as HTMLInputElement;
+    buscador.value = 'guantes'; buscador.dispatchEvent(new Event('input')); f.detectChanges();
+    (q('[data-testid="abrir-buscador-insumos"]') as HTMLButtonElement).click(); f.detectChanges();
+    expect((q('[data-testid="bi-buscar"]') as HTMLInputElement).value).toBe('guantes');
+    const fila = q('[data-testid="bi-fila"]')!;
+    expect(fila.textContent).toContain('Guantes');
+    expect(fila.textContent).toContain('500');
+    expect(fila.textContent).toContain('120');
+  });
+
+  it('la lupa abre el modal «Buscar insumos»: filtra el catálogo y agrega los marcados a la grilla', () => {
+    (q('[data-testid="abrir-buscador-insumos"]') as HTMLButtonElement).click(); f.detectChanges();
+    expect(q('[data-testid="buscar-insumos-modal"]')).not.toBeNull();
+    const buscar = q('[data-testid="bi-buscar"]') as HTMLInputElement;
+    buscar.value = 'guantes'; buscar.dispatchEvent(new Event('input')); f.detectChanges();
+    const filas = f.nativeElement.querySelectorAll('[data-testid="bi-fila"]');
+    expect(filas.length).toBeGreaterThan(0);
+    (filas[0].querySelector('[data-testid="bi-check"]') as HTMLInputElement).click(); f.detectChanges();
+    expect(q('[data-testid="bi-total"]')!.textContent).toContain('1 insumo seleccionado');
+    (q('[data-testid="bi-agregar"]') as HTMLButtonElement).click(); f.detectChanges();
+    expect(q('[data-testid="buscar-insumos-modal"]')).toBeNull();
+    expect(c.form().lineas[0].productoId).toBe(1001);
   });
 
   it('la columna de la grilla se llama como el formato: Nombre del producto requerido', () => {
@@ -194,10 +208,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(f.nativeElement.textContent).not.toContain('Insumo (catálogo de insumos médicos)');
   });
 
-  it('el card lateral de existencias no aparece al elegir un insumo (el desplegable muestra nombre y código, como el tablero)', () => {
-    c.set({ busqueda: 'guantes' });
-    f.detectChanges();
-    expect(q('[data-testid="resultados"]')!.textContent).toContain('Guantes');
+  it('el card lateral de existencias no aparece al elegir un insumo', () => {
     c.elegirProducto(1001);
     f.detectChanges();
     expect(q('app-stock-panel')).toBeNull();
