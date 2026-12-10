@@ -84,6 +84,14 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     expect(cmp.valorComparable(o, reqs.obtener(id).items, 'TOTAL_IVA')).toBe(416.5);
   });
 
+  it('cada RFQ recibe un consecutivo propio autoincremental', async () => {
+    const a = await aprobado(1003); verificar(a);
+    const b = await aprobado(1004); verificar(b);
+    const r1 = await cot.enviarRfq(a, [1]);
+    const r2 = await cot.enviarRfq(b, [1]);
+    expect([r1.numero, r2.numero]).toEqual([1, 2]);
+  });
+
   it('solo Compras envía la RFQ', async () => {
     const id = await aprobado(1003);
     u.cambiar('solicitante');

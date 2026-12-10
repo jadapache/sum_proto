@@ -26,6 +26,14 @@ const CLAVE_OFERTAS = 'sum.ofertas.v1';
  * RFQ y ofertas (A24 API-009..011; TR-10, TR-11, TR-12). Mínimo de proveedores = 1 (RULE-006;
  * mínimo exacto pendiente Q-015). Correo simulado (D-002).
  */
+/** Las RFQ guardadas o sembradas sin consecutivo lo reciben en orden de envío, a continuación del mayor existente. */
+function conNumeros(l: Rfq[]): Rfq[] {
+  let n = Math.max(0, ...l.map((x) => x.numero ?? 0));
+  const sin = l.filter((x) => !x.numero).sort((a, b) => a.fechaEnvio.localeCompare(b.fechaEnvio));
+  const asignado = new Map(sin.map((x) => [x.id, ++n]));
+  return l.map((x) => (x.numero ? x : { ...x, numero: asignado.get(x.id)! }));
+}
+
 @Injectable({ providedIn: 'root' })
 export class CotizacionService {
   private readonly reqs = inject(RequerimientoService);
@@ -34,7 +42,7 @@ export class CotizacionService {
   private readonly traza = inject(TrazabilidadService);
   private readonly usuarios = inject(UsuarioService);
 
-  private readonly _rfqs = signal<Rfq[]>(leerJson<Rfq[]>(CLAVE_RFQ, []));
+  private readonly _rfqs = signal<Rfq[]>(conNumeros(leerJson<Rfq[]>(CLAVE_RFQ, [])));
   private readonly _ofertas = signal<Oferta[]>(leerJson<Oferta[]>(CLAVE_OFERTAS, []));
   readonly rfqs = this._rfqs.asReadonly();
   readonly ofertas = this._ofertas.asReadonly();
@@ -107,7 +115,7 @@ export class CotizacionService {
     const usuario = this.usuarios.actual().usuario;
     this.reqs.aplicar(requerimientoId, 'enviarRFQ', { rfqValida: true }, usuario, { proveedorIds: ids });
     const rfq: Rfq = {
-      id: crypto.randomUUID(), requerimientoId, proveedorIds: ids,
+      id: crypto.randomUUID(), numero: Math.max(0, ...this._rfqs().map((x) => x.numero)) + 1, requerimientoId, proveedorIds: ids,
       fechaEnvio: new Date().toISOString(), usuario, fechaCierre: null
     };
     this._rfqs.update((l) => [...l, rfq]);
@@ -125,8 +133,8 @@ export class CotizacionService {
       const p = this.proveedor(id)!;
       await this.expediente.agregarDocumento(
         requerimientoId,
-        { tipo: 'RFQ', titulo: `Cotización de insumos ${r.numero} - ${p.nombre}`, origen: 'SISTEMA', entidadOrigen: `${rfq.id}:${id}` },
-        { nombre: `cotizacion-${r.numero}-${id}.pdf`, mime: 'application/pdf', bytes: this.generarPdfRfq(r, p, rfq.fechaEnvio, usuario) },
+        { tipo: 'RFQ', titulo: `Cotización de insumos N° ${rfq.numero} - ${p.nombre}`, origen: 'SISTEMA', entidadOrigen: `${rfq.id}:${id}` },
+        { nombre: `cotizacion-${rfq.numero}-${id}.pdf`, mime: 'application/pdf', bytes: this.generarPdfRfq(r, p, rfq, usuario) },
         `Enviado a ${p.correo}`
       );
     }
@@ -208,7 +216,7 @@ export class CotizacionService {
 
   /** Carga las RFQ y ofertas de los casos de demo (WI-042). */
   cargarDemo(rfqs: Rfq[], ofertas: Oferta[]): void {
-    this._rfqs.set(rfqs);
+    this._rfqs.set(conNumeros(rfqs));
     this._ofertas.set(ofertas);
     escribirJson(CLAVE_RFQ, rfqs);
     escribirJson(CLAVE_OFERTAS, ofertas);
@@ -222,12 +230,12 @@ export class CotizacionService {
     const doc = this.expediente.documentosDe(requerimientoId).find((d) => d.tipo === 'RFQ' && d.entidadOrigen === `${rfq.id}:${proveedorId}`);
     const vigente = doc ? this.expediente.vigente(doc.id) : undefined;
     const guardado = vigente ? await this.expediente.leerBinario(vigente) : null;
-    return guardado ?? this.generarPdfRfq(this.reqs.obtener(requerimientoId), p, rfq.fechaEnvio, rfq.usuario);
+    return guardado ?? this.generarPdfRfq(this.reqs.obtener(requerimientoId), p, rfq, rfq.usuario);
   }
-  private generarPdfRfq(r: Requerimiento, p: Proveedor, fecha: string, usuario: string): Uint8Array {
+  private generarPdfRfq(r: Requerimiento, p: Proveedor, rfq: Rfq, usuario: string): Uint8Array {
     const comprador = this.usuarios.usuarios.find((u) => u.usuario === usuario)?.nombre ?? usuario;
     return generarPdfRfq({
-      numero: r.numero, fecha,
+      numero: String(rfq.numero), fecha: rfq.fechaEnvio,
       proveedor: { nombre: p.nombre, nit: p.nit, direccion: p.direccion ?? p.ciudad, telefono: p.telefono ?? '', correo: p.correo },
       comprador: { nombre: comprador, telefono: '097 - 6796470 Ext. 3*053-3*054-3*055', fax: '(7) 6498606' },
       items: r.items.map((i) => {

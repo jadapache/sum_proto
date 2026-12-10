@@ -16,6 +16,8 @@ export interface Proveedor {
 /** API-009: RFQ enviada a uno o más proveedores para un requerimiento. */
 export interface Rfq {
   id: string;
+  /** Consecutivo propio de la solicitud de cotización (1, 2, 3…); es el «N°.» del PDF enviado al proveedor. */
+  numero: number;
   requerimientoId: string;
   proveedorIds: number[];
   fechaEnvio: string;
