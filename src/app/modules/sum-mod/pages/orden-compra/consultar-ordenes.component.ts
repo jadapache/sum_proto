@@ -12,10 +12,9 @@ import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../
 import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
 import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
 import { OpcionCampo, aOpciones } from '../../../../shared/ui/campos/opcion-campo';
+import { EstadoEnvioOc, estadoEnvioOc } from '../../domain/orden-compra-form';
 
 const ICONO_VER = 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
-
-type EstadoEnvio = 'Enviada' | 'Enviando…' | 'Error de envío';
 
 export interface FilaOc {
   oc: OrdenCompra;
@@ -28,11 +27,11 @@ export interface FilaOc {
   total: number;
   sede: string;
   fecha: string;
-  envio: EstadoEnvio;
+  envio: EstadoEnvioOc;
   origen: 'SOLICITUD' | 'INDEPENDIENTE';
 }
 
-const CHIP_ENVIO: Record<EstadoEnvio, { fondo: string; texto: string }> = {
+const CHIP_ENVIO: Record<EstadoEnvioOc, { fondo: string; texto: string }> = {
   Enviada: { fondo: '#dcfce7', texto: '#166534' },
   'Enviando…': { fondo: '#e0efff', texto: '#14538f' },
   'Error de envío': { fondo: '#fee2e2', texto: '#991b1b' }
@@ -104,7 +103,7 @@ export class ConsultarOrdenesComponent {
       proveedor: this.cot.proveedor(oc.proveedorId)?.nombre ?? String(oc.proveedorId), proveedorId: oc.proveedorId,
       insumo: lineasDeOc(oc).length > 1 ? lineasDeOc(oc).map((l) => l.insumo).join(', ') : oc.insumo,
       total: oc.valorTotal, sede: oc.sedeEntregaId ?? '', fecha: oc.fecha.slice(0, 10),
-      envio: this.estadoEnvio(oc), origen: oc.requerimientoId ? 'SOLICITUD' as const : 'INDEPENDIENTE' as const
+      envio: estadoEnvioOc(oc, this.envios.envioDe(oc.requerimientoId ?? oc.id)), origen: oc.requerimientoId ? 'SOLICITUD' as const : 'INDEPENDIENTE' as const
     }));
   });
   readonly filas = computed(() => filtrarOrdenes(this.todas(), this.filtros()));
@@ -118,11 +117,4 @@ export class ConsultarOrdenesComponent {
   buscar(): void { this.ctx.ocConsultaId.set(null); this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...this.borrador() }); }
   limpiar(): void { this.ctx.ocConsultaId.set(null); this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...FILTROS_OC_VACIOS }); }
   ver(f: FilaOc | EventoAccion<FilaOc>['fila']): void { this.ctx.ocConsultaId.set(f.oc.id); }
-
-  /** Misma lectura que el detalle: sin registro de envío una OC de demo cuenta como enviada. */
-  private estadoEnvio(oc: OrdenCompra): EstadoEnvio {
-    const envio = this.envios.envioDe(oc.requerimientoId ?? oc.id);
-    if (envio?.estado === 'ERROR') return 'Error de envío';
-    return envio || oc.requerimientoId?.startsWith('demo-') ? 'Enviada' : 'Enviando…';
-  }
 }

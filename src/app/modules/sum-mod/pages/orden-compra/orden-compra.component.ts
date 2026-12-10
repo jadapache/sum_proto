@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, input, computed, effect, inject, si
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
 import { FILTROS_OC_VACIOS } from '../../domain/filtros-ordenes';
+import { conLineaEditada, estadoEnvioOc, formularioOcVacio, lineasVistaOc, textoSedesActivas, totalFormularioOc, totalLineaOc } from '../../domain/orden-compra-form';
+import { valorDe, numeroDe } from '../../../../shared/utils/dom';
 import { DatosOcIndependiente, DetalleOcDuplicada, LineaOcIndependiente, OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { EnvioOcService } from '../../services/envio-oc.service';
@@ -16,7 +18,6 @@ import { SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtr
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 import { pesos } from '../../../../shared/utils/formato';
 
-
 /**
  * Orden de compra asistida (WI-040, tablero OrdenCompra; mnu_sum_proc_comp_orde). El Auxiliar llega con «Generar OC»
  * desde Requerimientos: la OC hereda solicitud, código, proveedor y valor (RULE-016/017), se parametriza entrega y pago
@@ -25,200 +26,13 @@ import { pesos } from '../../../../shared/utils/formato';
  * WI-043: abierta desde el menú (sin «Generar OC»), el formulario empieza «Sin solicitud» para una OC independiente; la
  * Solicitud ofrece los requerimientos pendientes de OC para seguir el flujo de siempre.
  */
-/** Formulario de la OC sin solicitud: IVA 19 % como las ofertas por defecto y una fila de insumo en blanco. */
-function formularioVacio(): DatosOcIndependiente {
-  return { proveedorId: null, ivaPct: 19, lineas: [{ productoId: null, cantidad: null, valorUnitario: null }] };
-}
-
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
   imports: [AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css'],
-  template: `
-    <div [class.page-container]="!incrustado()">
-      @if (!incrustado()) {
-        <div class="page-header">
-          <div class="header-left">
-            <h2 class="page-title">Orden de compra</h2>
-            <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Orden de compra</span></div>
-          </div>
-        </div>
-      }
-      <div [class.content-body]="!incrustado()" [class.oc-cuerpo-incr]="incrustado()">
-        @if (mensaje()) { <app-alerta tipo="ok" data-testid="mensaje-oc">{{ mensaje() }}</app-alerta> }
-        @if (vista() || independiente()) {
-          @if (soloLectura()) {
-            <app-alerta tipo="aviso" data-testid="oc-rol-sin-permiso">No cuentas con los permisos suficientes.</app-alerta>
-          }
-          @if (vista(); as c) {
-            @if (c.consulta) {
-              <!-- Cabecera de la consulta, como «Factura *id» en la app real: título con id, estado a la izquierda y acciones a la derecha. -->
-              <section class="oc-card" data-testid="oc-cabecera">
-                <div class="oc-titulo"><h3 data-testid="oc-numero">Orden de Compra {{ c.oc.numero }}</h3></div>
-                <div class="oc-cab-fila">
-                  <span class="oc-chip oc-chip--grande" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span>
-                  <span class="oc-cab-acciones">
-                    @if (envioTexto() === 'Error de envío' && puedeActuar()) {
-                      <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(c.oc)">Reenviar</button>
-                    }
-                    <button type="button" class="btn-sec oc-btn-ico" data-testid="btn-cerrar" (click)="volver()">
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-                      Cerrar
-                    </button>
-                    <button type="button" class="pri oc-btn-ico" data-testid="btn-ver-pdf" (click)="verPdf()">
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
-                      Ver PDF
-                    </button>
-                  </span>
-                </div>
-              </section>
-            }
-          }
-          <section class="oc-card" data-testid="oc-asistida">
-            <div class="oc-titulo">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
-              <h3>{{ vista()?.consulta ? 'Datos de la orden' : 'Orden de Compra' }}</h3>
-            </div>
-            @if (vista(); as v) {
-              @if (v.consulta) {
-                <!-- Consulta: solo lectura, como en la app real (etiqueta sobre caja gris, sin asteriscos). -->
-                <div class="oc-param oc-param--4">
-                  <div class="oc-campo"><span>Solicitud</span><span class="oc-caja oc-caja--lectura" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero ?? 'Sin solicitud' }}</span></div>
-                  <div class="oc-campo"><span>Código</span><span class="oc-caja oc-caja--lectura" data-testid="oc-codigo">{{ v.codigo }}</span><span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span></div>
-                  <div class="oc-campo"><span>Proveedor</span><span class="oc-caja oc-caja--lectura" data-testid="oc-proveedor">{{ v.proveedor }}</span>@if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }</div>
-                  <div class="oc-campo"><span>Valor total</span><span class="oc-caja oc-caja--lectura" data-testid="oc-total">{{ v.total }}</span><span class="oc-et">IVA incluido</span></div>
-                </div>
-              } @else {
-                <div class="oc-datos">
-                  <div>
-                    <span class="oc-et">Solicitud</span>
-                    @if (eligeSolicitud()) {
-                      <select class="oc-sel" data-testid="sel-solicitud" (change)="elegirSolicitud($event)">
-                        <option value="">Sin solicitud</option>
-                        @for (r of pendientesOc(); track r.id) { <option [value]="r.id" [selected]="r.id === requerimientoId()">{{ r.numero }}</option> }
-                      </select>
-                    } @else {
-                      <span class="oc-val" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero ?? 'Sin solicitud' }}</span>
-                    }
-                  </div>
-                  <div>
-                    <span class="oc-et">Código</span><span class="oc-val" data-testid="oc-codigo">{{ v.codigo }}</span>
-                    <span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span>
-                  </div>
-                  <div>
-                    <span class="oc-et">Proveedor <span class="req" aria-hidden="true">*</span></span><span class="oc-val" data-testid="oc-proveedor">{{ v.proveedor }}</span>
-                    @if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }
-                  </div>
-                  <div>
-                    <span class="oc-et">Valor total</span><span class="oc-val" data-testid="oc-total">{{ v.total }}</span>
-                    <span class="oc-et">IVA incluido</span>
-                  </div>
-                </div>
-              }
-              <div class="oc-tabla">
-                <table>
-                  <thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th></tr></thead>
-                  <tbody>
-                    @for (l of v.lineas; track $index) {
-                      <tr data-testid="oc-linea"><td>{{ l.codigo }}</td><td>{{ l.insumo }}</td><td class="n">{{ l.cantidad }}</td><td class="n">{{ l.unitario }}</td><td class="n">{{ l.total }}</td></tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            } @else {
-              <!-- WI-043: OC desde el menú sin requerimiento: se eligen producto, proveedor, cantidad y valor unitario. -->
-              <div class="oc-datos oc-datos--3" data-testid="oc-independiente">
-                <div>
-                  <span class="oc-et">Solicitud</span>
-                  <select class="oc-sel" data-testid="sel-solicitud" (change)="elegirSolicitud($event)">
-                    <option value="" selected>Sin solicitud</option>
-                    @for (r of pendientesOc(); track r.id) { <option [value]="r.id">{{ r.numero }}</option> }
-                  </select>
-                </div>
-                <div>
-                  <span class="oc-et">Proveedor <span class="req" aria-hidden="true">*</span></span>
-                  <select class="oc-sel" data-testid="sel-proveedor" [class.oc-mal]="mal('proveedorId')" (change)="editar({ proveedorId: numero($event) })">
-                    <option value="" [selected]="!ind().proveedorId">—</option>
-                    @for (p of proveedores; track p.id) { <option [value]="p.id" [selected]="p.id === ind().proveedorId">{{ p.nombre }}</option> }
-                  </select>
-                </div>
-                <div>
-                  <span class="oc-et">Valor total</span><span class="oc-val" data-testid="oc-total">{{ pesos(totalIndependiente()) }}</span>
-                  <span class="oc-et">IVA incluido</span>
-                </div>
-              </div>
-              <div class="oc-tabla">
-                <table>
-                  <thead><tr><th>Producto <span class="req" aria-hidden="true">*</span></th><th class="n">Cantidad <span class="req" aria-hidden="true">*</span></th><th class="n">Valor unitario <span class="req" aria-hidden="true">*</span></th><th class="n">Total</th><th></th></tr></thead>
-                  <tbody>
-                    @for (l of ind().lineas; track $index; let i = $index) {
-                      <tr data-testid="oc-linea">
-                        <td class="oc-cod">
-                          <app-selector-filtrable data-testid="sel-producto" [class.oc-mal]="mal('lineas.' + i + '.productoId')" [invalido]="mal('lineas.' + i + '.productoId')"
-                            [opciones]="opcionesProducto()" [valor]="l.productoId" placeholder="Busca por código o nombre…" (seleccionar)="editarLinea(i, { productoId: $event })" />
-                          @if (l.productoId) { <span class="oc-et" data-testid="oc-sedes">{{ sedesTexto(l.productoId) }}</span> }
-                        </td>
-                        <td class="n"><input type="number" min="1" class="oc-num" data-testid="in-cantidad" [class.oc-mal]="mal('lineas.' + i + '.cantidad')" [value]="l.cantidad ?? ''" (input)="editarLinea(i, { cantidad: numero($event) })" /></td>
-                        <td class="n"><input type="number" min="0" class="oc-num" data-testid="in-unitario" [class.oc-mal]="mal('lineas.' + i + '.valorUnitario')" [value]="l.valorUnitario ?? ''" (input)="editarLinea(i, { valorUnitario: numero($event) })" /></td>
-                        <td class="n">{{ pesos(totalLinea(l)) }}</td>
-                        <td class="oc-quitar">@if (ind().lineas.length > 1 && l.productoId) { <button type="button" class="oc-x" data-testid="quitar-linea" aria-label="Quitar insumo" (click)="quitarLinea(i)">×</button> }</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-          </section>
-
-          <section class="oc-card">
-            <div class="oc-titulo">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
-              <h3>Parametrización</h3>
-            </div>
-            <div class="oc-param">
-              <label class="oc-campo"><span>Sede de entrega @if (editable() || soloLectura()) { <span class="req" aria-hidden="true">*</span> }</span>
-                @if (editable() || soloLectura()) {
-                  <select data-testid="sel-sede" (change)="sede.set($any($event.target).value)">
-                    @for (s of sedes; track s) { <option [value]="s" [selected]="s === sedeActual()">{{ s }}</option> }
-                  </select>
-                } @else { <span class="oc-caja oc-caja--lectura" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span> }
-              </label>
-              <label class="oc-campo"><span>Modalidad de pago @if (editable() || soloLectura()) { <span class="req" aria-hidden="true">*</span> }</span>
-                @if (editable() || soloLectura()) {
-                  <select data-testid="sel-pago" (change)="pago.set($any($event.target).value)">
-                    @for (m of svc.modalidades; track m) { <option [value]="m" [selected]="m === pagoActual()">{{ m }}</option> }
-                  </select>
-                } @else { <span class="oc-caja oc-caja--lectura" data-testid="oc-pago">{{ vista()?.oc?.modalidadPago }}</span> }
-              </label>
-              <label class="oc-campo">Horario de recepción de la sede
-                <span class="oc-caja oc-caja--lectura" data-testid="horario">{{ horario(editable() ? sedeActual() : vista()?.oc?.sedeEntregaId ?? null) }}</span>
-              </label>
-            </div>
-            @if (errorPago()) { <app-alerta tipo="error" data-testid="error-pago">{{ errorPago() }}</app-alerta> }
-          </section>
-
-          @if (error()) { <app-alerta tipo="error" data-testid="error-oc">{{ error() }}</app-alerta> }
-          @if (editable() || soloLectura()) {
-            <div class="oc-pie">
-              <button type="button" class="btn-sec" data-testid="btn-cancelar" (click)="volver()">Cancelar</button>
-              <button type="button" class="pri oc-emitir" data-testid="btn-emitir" [disabled]="emitiendo() || soloLectura()" (click)="emitir()">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>
-                Emitir orden de compra
-              </button>
-            </div>
-          }
-        } @else {
-          @if (error()) { <app-alerta tipo="error" data-testid="error-oc">{{ error() }}</app-alerta> }
-          <div class="content-card"><p class="vacio vacio-card" data-testid="sin-oc">{{ puedeActuar() ? 'No hay requerimientos pendientes de orden de compra.' : 'Solo el Auxiliar de Compras crea órdenes de compra.' }}</p></div>
-        }
-      </div>
-    </div>
-    @if (visor(); as v) { <app-visor-pdf titulo="Orden de Compra" [resumen]="v.resumen" [bytes]="v.bytes" (cerrar)="cerrarVisor()" /> }
-    @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoDuplicado()" (ver)="verExistente($event)" (continuar)="continuarConDuplicada()" /> }
-    @if (!incrustado()) { <app-expediente-drawer /> }
-  `
+  templateUrl: './orden-compra.component.html',
+  styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css']
 })
 export class OrdenCompraComponent {
   /** Dentro de la pantalla con pestañas (Crear Orden / Consultar Orden) no repite el encabezado ni el expediente. */
@@ -242,6 +56,8 @@ export class OrdenCompraComponent {
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
 
   readonly pesos = pesos;
+  protected readonly valor = valorDe;
+  readonly numero = numeroDe;
   readonly proveedores = this.cot.proveedores();
   /** Requerimiento elegido en «Solicitud» al abrir desde el menú ('' = Sin solicitud). */
   readonly solicitud = signal('');
@@ -254,7 +70,7 @@ export class OrdenCompraComponent {
   readonly opcionesProducto = computed(() => this.productos().map((p) => ({ id: p.id, etiqueta: `${p.codigo} · ${p.nombre}` })));
 
   /** OC sin requerimiento (WI-043): datos del formulario. IVA 19 % como las ofertas por defecto. */
-  readonly ind = signal<DatosOcIndependiente>(formularioVacio());
+  readonly ind = signal<DatosOcIndependiente>(formularioOcVacio());
   /** Producto de la OC independiente que bloquea por duplicidad (nombre para el aviso). */
   readonly productoDuplicado = signal('');
   readonly camposMal = signal<string[]>([]);
@@ -262,10 +78,7 @@ export class OrdenCompraComponent {
   readonly independiente = computed(() => !this.ctx.ocConsultaId() && !this.requerimientoId());
   /** Rol sin permiso para crear OC: el formulario se ve deshabilitado con su alerta. */
   readonly soloLectura = computed(() => this.independiente() && !this.puedeActuar());
-  readonly totalIndependiente = computed(() => {
-    const d = this.ind();
-    return Math.round(d.lineas.reduce((a, l) => a + this.totalLinea(l, d.ivaPct), 0));
-  });
+  readonly totalIndependiente = computed(() => totalFormularioOc(this.ind()));
 
   /** OC mostrada: la consultada («Ver orden existente», recién emitida) o el borrador del requerimiento. */
   readonly ocMostrada = computed<{ oc: OrdenCompra; consulta: boolean } | null>(() => {
@@ -297,23 +110,10 @@ export class OrdenCompraComponent {
       sedesTexto: this.sedesTexto(oc.productoId),
       proveedor: this.cot.proveedor(oc.proveedorId)?.nombre ?? String(oc.proveedorId),
       total: pesos(oc.valorTotal),
-      lineas: this.lineasVista(oc),
-      envio: !consulta ? 'Se enviará al emitir'
-        : envio?.estado === 'ERROR' ? 'Error de envío'
-        : envio || oc.requerimientoId?.startsWith('demo-') ? 'Enviada' : 'Enviando…'
+      lineas: lineasVistaOc(oc, (id) => this.svc.codigoProducto(id)),
+      envio: !consulta ? 'Se enviará al emitir' : estadoEnvioOc(oc, envio)
     };
   });
-  /** Líneas de la OC con su valor con IVA; el descuento de la oferta se reparte para que sumen el total de la OC. */
-  private lineasVista(oc: OrdenCompra) {
-    const lineas = lineasDeOc(oc);
-    const iva = 1 + oc.ivaPct / 100;
-    const bruto = lineas.reduce((a, l) => a + l.valorUnitario * l.cantidad * iva, 0);
-    const f = bruto > 0 ? oc.valorTotal / bruto : 1;
-    return lineas.map((l) => ({
-      codigo: this.svc.codigoProducto(l.productoId), insumo: l.insumo, cantidad: l.cantidad,
-      unitario: pesos(bruto > 0 ? l.valorUnitario * iva * f : oc.valorTotal / oc.cantidad), total: pesos(bruto > 0 ? l.valorUnitario * l.cantidad * iva * f : oc.valorTotal)
-    }));
-  }
   readonly envioTexto = computed(() => this.vista()?.envio ?? 'Se enviará al emitir');
 
   constructor() {
@@ -336,29 +136,22 @@ export class OrdenCompraComponent {
   horario(sede: SedeId | null): string { return sede ? SEDES_ENTREGA[sede].horario : ''; }
 
   sedesTexto(productoId: number): string {
-    const n = this.svc.sedesActivas(productoId), total = this.sedes.length;
-    return n === total ? `Activo en las ${n} sedes` : `Activo en ${n} de ${total} sedes`;
+    return textoSedesActivas(this.svc.sedesActivas(productoId), this.sedes.length);
   }
+
+  elegirSede(e: Event): void { this.sede.set(valorDe(e) as SedeId); }
 
   elegirSolicitud(e: Event): void {
     this.error.set(''); this.camposMal.set([]);
-    this.solicitud.set((e.target as HTMLSelectElement).value);
-  }
-  numero(e: Event): number | null {
-    const v = (e.target as HTMLInputElement | HTMLSelectElement).value;
-    return v === '' ? null : Number(v);
+    this.solicitud.set(valorDe(e));
   }
   editar(parcial: Partial<Pick<DatosOcIndependiente, 'proveedorId' | 'ivaPct'>>): void { this.ind.update((d) => ({ ...d, ...parcial })); }
   /** Edita una fila; al elegir el producto de la última se agrega una fila en blanco (como el grid de Crear solicitud). */
   editarLinea(i: number, parcial: Partial<LineaOcIndependiente>): void {
-    this.ind.update((d) => {
-      const lineas = d.lineas.map((l, k) => (k === i ? { ...l, ...parcial } : l));
-      if (lineas[lineas.length - 1].productoId != null) lineas.push({ productoId: null, cantidad: null, valorUnitario: null });
-      return { ...d, lineas };
-    });
+    this.ind.update((d) => conLineaEditada(d, i, parcial));
   }
   quitarLinea(i: number): void { this.ind.update((d) => ({ ...d, lineas: d.lineas.filter((_, k) => k !== i) })); }
-  totalLinea(l: LineaOcIndependiente, iva = this.ind().ivaPct): number { return (l.cantidad ?? 0) * (l.valorUnitario ?? 0) * (1 + iva / 100); }
+  totalLinea(l: LineaOcIndependiente): number { return totalLineaOc(l, this.ind().ivaPct); }
   mal(campo: string): boolean { return this.camposMal().includes(campo); }
 
   async emitir(reconocer = false): Promise<void> {
@@ -445,7 +238,7 @@ export class OrdenCompraComponent {
 
   /** Deja el formulario «Sin solicitud» como nuevo: sin proveedor, con una sola fila en blanco y sin marcas de error. */
   private limpiarFormulario(): void {
-    this.ind.set(formularioVacio());
+    this.ind.set(formularioOcVacio());
     this.camposMal.set([]);
     this.productoDuplicado.set('');
     this.sede.set(null);
