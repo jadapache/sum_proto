@@ -1,6 +1,5 @@
 import { AlertaComponent } from '../../shared/alerta/alerta.component';
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ACTORES_COMPRAS } from '../../models/enums';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
@@ -8,6 +7,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { AgregarProveedoresModalComponent, OpcionProveedor } from '../../shared/cotizaciones/agregar-proveedores-modal.component';
+import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
 import { CuadroComparativoComponent } from './comparativo/cuadro-comparativo.component';
 import { RegistrarOfertaModalComponent } from './ofertas/registrar-oferta-modal.component';
 
@@ -21,12 +21,12 @@ const fecha = (iso: string) => iso.slice(0, 10);
 @Component({
   selector: 'app-cotizacion-requerimiento',
   standalone: true,
-  imports: [AlertaComponent, AgregarProveedoresModalComponent, RegistrarOfertaModalComponent, CuadroComparativoComponent],
+  imports: [AlertaComponent, VisorPdfComponent, AgregarProveedoresModalComponent, RegistrarOfertaModalComponent, CuadroComparativoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cr-cab">
       <button type="button" class="cr-volver" data-testid="volver-cotizaciones" (click)="volver()">← Volver a cotizaciones</button>
-      <span class="cr-miga" data-testid="cr-miga">Suministros / Insumos / Cotizaciones / Requerimiento {{ req()?.numero }}</span>
+      <span class="cr-miga" data-testid="cr-miga">Suministros / Procesos / Compras / Cotizaciones / Requerimiento {{ req()?.numero }}</span>
     </div>
     @if (mensaje(); as m) { <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="cr-mensaje">{{ m.texto }}</app-alerta> }
 
@@ -66,14 +66,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
     </section>
 
     <app-cuadro-comparativo />
-    @if (visor(); as v) {
-      <div class="cr-fondo" data-testid="rfq-visor" (click)="cerrarVisor()">
-        <div class="cr-visor" (click)="$event.stopPropagation()">
-          <div class="cr-visor-top"><strong>{{ v.titulo }}</strong><button type="button" class="cr-btn" data-testid="rfq-visor-cerrar" (click)="cerrarVisor()">Cerrar</button></div>
-          <iframe [src]="v.url" title="PDF de la cotización"></iframe>
-        </div>
-      </div>
-    }
+    @if (visor(); as v) { <app-visor-pdf titulo="Cotización de insumos" [resumen]="v.resumen" [bytes]="v.bytes" (cerrar)="cerrarVisor()" /> }
     @if (ofertaDe(); as p) {
       <app-registrar-oferta-modal [requerimientoId]="req()!.id" [proveedorId]="p.id" [proveedor]="p.nombre"
         (registrada)="ofertaRegistrada(p.nombre)" (cancelar)="ofertaDe.set(null)" />
@@ -98,17 +91,12 @@ const fecha = (iso: string) => iso.slice(0, 10);
     .cr-tabla td { padding: 8px; border-bottom: 1px solid #eceef0; } .cr-vacio { color: #6b7480; text-align: center; }
     .cr-link { border: 0; background: none; color: #226cb6; font: inherit; cursor: pointer; padding: 0; }
     .cr-acciones { display: inline-flex; gap: 14px; } td .cr-link + .cr-acciones { margin-left: 14px; }
-    .cr-fondo { position: fixed; inset: 0; z-index: 1000; background: rgba(13, 21, 32, .45); display: flex; align-items: center; justify-content: center; padding: 24px; }
-    .cr-visor { display: flex; flex-direction: column; width: min(900px, 100%); height: 100%; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(13, 21, 32, .3); }
-    .cr-visor-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #dee1e4; }
-    .cr-visor iframe { flex: 1; border: 0; }
     .cr-est--RESPONDIO { color: #166534; font-weight: 600; } .cr-est--VENCIDA { color: #b91c1c; font-weight: 600; } .cr-est--SIN_RESPUESTA { color: #92400e; } .cr-est--POR_ENVIAR { color: #6b7480; }
   `
 })
-export class CotizacionRequerimientoComponent implements OnDestroy {
-  private readonly sanitizer = inject(DomSanitizer);
+export class CotizacionRequerimientoComponent {
   /** PDF de la «Cotización de insumos» enviada a un proveedor, abierto en un visor. */
-  readonly visor = signal<{ titulo: string; url: SafeResourceUrl; crudo: string } | null>(null);
+  readonly visor = signal<{ resumen: DatoResumen[]; bytes: Uint8Array | ArrayBuffer } | null>(null);
   private readonly cot = inject(CotizacionService);
   private readonly reqs = inject(RequerimientoService);
   private readonly usuarios = inject(UsuarioService);
@@ -128,19 +116,19 @@ export class CotizacionRequerimientoComponent implements OnDestroy {
     if (!r) return;
     try {
       const bytes = await this.cot.pdfRfq(r.id, p.id);
-      this.cerrarVisor();
-      const crudo = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-      this.visor.set({ titulo: `Cotización de insumos ${r.numero} · ${p.nombre}`, url: this.sanitizer.bypassSecurityTrustResourceUrl(crudo), crudo });
+      const rfq = this.cot.rfqDe(r.id);
+      this.visor.set({
+        bytes,
+        resumen: [
+          { etiqueta: 'Número', valor: String(rfq?.numeros[p.id] ?? '') }, { etiqueta: 'Fecha', valor: rfq ? fecha(rfq.fechaEnvio) : '' },
+          { etiqueta: 'Proveedor', valor: p.nombre }, { etiqueta: 'Solicitud', valor: r.numero }
+        ]
+      });
     } catch (e) {
       this.mensaje.set({ tipo: 'error', texto: e instanceof ServicioError ? e.message : 'No se pudo abrir el PDF.' });
     }
   }
-  cerrarVisor(): void {
-    const v = this.visor();
-    if (v) URL.revokeObjectURL(v.crudo);
-    this.visor.set(null);
-  }
-  ngOnDestroy(): void { this.cerrarVisor(); }
+  cerrarVisor(): void { this.visor.set(null); }
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   /** Se agregan proveedores y se envía la RFQ solo mientras está Verificado (sin RFQ enviada). */
   readonly editable = computed(() => this.req()?.etapa === 'VERIFICADO' && !this.req()?.cancelacion);

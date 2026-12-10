@@ -1,6 +1,5 @@
 import { AlertaComponent } from '../../shared/alerta/alerta.component';
-import { ChangeDetectionStrategy, Component, OnDestroy, input, computed, effect, inject, signal, untracked } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, input, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
 import { FILTROS_OC_VACIOS } from '../../domain/filtros-ordenes';
@@ -12,6 +11,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
+import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
 import { SelectorFiltrableComponent } from '../../shared/selector-filtrable/selector-filtrable.component';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 
@@ -33,7 +33,7 @@ function formularioVacio(): DatosOcIndependiente {
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent],
+  imports: [AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css'],
   template: `
@@ -215,44 +215,18 @@ function formularioVacio(): DatosOcIndependiente {
         }
       </div>
     </div>
-    @if (visor(); as v) {
-      <div class="oc-visor-fondo" data-testid="oc-visor" (click)="cerrarVisor()">
-        <div class="oc-visor" role="dialog" aria-label="Orden de compra" (click)="$event.stopPropagation()">
-          <div class="oc-visor-top">
-            <h3>Orden de Compra</h3>
-            <button type="button" class="oc-visor-x" data-testid="oc-visor-x" aria-label="Cerrar" (click)="cerrarVisor()">×</button>
-          </div>
-          <div class="oc-visor-cuerpo">
-            <dl class="oc-visor-resumen">
-              <div><dt>Número</dt><dd>{{ v.numero }}</dd></div>
-              <div><dt>Fecha</dt><dd>{{ v.fecha }}</dd></div>
-              <div class="oc-visor-ancho"><dt>Proveedor</dt><dd>{{ v.proveedor }}</dd></div>
-              <div class="oc-visor-ancho"><dt>Total</dt><dd>{{ v.total }}</dd></div>
-            </dl>
-            <iframe #marco [src]="v.url" title="PDF de la orden de compra"></iframe>
-          </div>
-          <div class="oc-visor-pie">
-            <button type="button" class="btn-sec" data-testid="oc-visor-cerrar" (click)="cerrarVisor()">Cerrar</button>
-            <button type="button" class="pri oc-btn-ico" data-testid="oc-visor-imprimir" (click)="imprimir(marco)">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"></path></svg>
-              Imprimir
-            </button>
-          </div>
-        </div>
-      </div>
-    }
+    @if (visor(); as v) { <app-visor-pdf titulo="Orden de Compra" [resumen]="v.resumen" [bytes]="v.bytes" (cerrar)="cerrarVisor()" /> }
     @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoDuplicado()" (ver)="verExistente($event)" (continuar)="continuarConDuplicada()" /> }
     @if (!incrustado()) { <app-expediente-drawer /> }
   `
 })
-export class OrdenCompraComponent implements OnDestroy {
+export class OrdenCompraComponent {
   /** Dentro de la pantalla con pestañas (Crear Orden / Consultar Orden) no repite el encabezado ni el expediente. */
   readonly incrustado = input(false);
   readonly svc = inject(OrdenCompraService);
   private readonly envios = inject(EnvioOcService);
   private readonly cot = inject(CotizacionService);
   private readonly usuarios = inject(UsuarioService);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly atajos = inject(AtajosService);
   readonly ctx = inject(RequerimientoContextService);
 
@@ -479,25 +453,19 @@ export class OrdenCompraComponent implements OnDestroy {
   }
 
   /** PDF de la orden de compra abierto en un visor (el mismo que recibe el proveedor). */
-  readonly visor = signal<{ numero: string; fecha: string; proveedor: string; total: string; url: SafeResourceUrl; crudo: string } | null>(null);
+  readonly visor = signal<{ resumen: DatoResumen[]; bytes: Uint8Array | ArrayBuffer } | null>(null);
   async verPdf(): Promise<void> {
-    const oc = this.vista()?.oc;
-    if (!oc) return;
+    const v = this.vista();
+    if (!v) return;
     try {
-      const bytes = await this.envios.pdfDe(oc.id);
-      this.cerrarVisor();
-      const crudo = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-      const v = this.vista()!;
-      this.visor.set({ numero: oc.numero ?? '', fecha: oc.fecha.slice(0, 10), proveedor: v.proveedor, total: v.total, url: this.sanitizer.bypassSecurityTrustResourceUrl(crudo), crudo });
+      const bytes = await this.envios.pdfDe(v.oc.id);
+      this.visor.set({
+        bytes,
+        resumen: [{ etiqueta: 'Número', valor: v.oc.numero ?? '' }, { etiqueta: 'Fecha', valor: v.oc.fecha.slice(0, 10) }, { etiqueta: 'Proveedor', valor: v.proveedor }, { etiqueta: 'Total', valor: v.total }]
+      });
     } catch (e) { this.mostrarError(e); }
   }
-  imprimir(marco: HTMLIFrameElement): void { marco.contentWindow?.print(); }
-  cerrarVisor(): void {
-    const v = this.visor();
-    if (v) URL.revokeObjectURL(v.crudo);
-    this.visor.set(null);
-  }
-  ngOnDestroy(): void { this.cerrarVisor(); }
+  cerrarVisor(): void { this.visor.set(null); }
 
   volver(): void {
     this.limpiarFormulario();

@@ -3833,13 +3833,6 @@ export const MENU_MODULES: MenuModule[] = [
                 "children": []
               },
               {
-                "id": "mnu_sum_proc_comp_coti",
-                "name": "Cotizaciones",
-                "orden": "",
-                "url": "",
-                "children": []
-              },
-              {
                 "id": "mnu_sum_conf_actp",
                 "name": "Solicitudes de código",
                 "orden": "",
@@ -3983,6 +3976,13 @@ export const MENU_MODULES: MenuModule[] = [
             "orden": "",
             "url": "",
             "children": [
+              {
+                "id": "mnu_sum_proc_comp_coti",
+                "name": "Cotizaciones",
+                "orden": "",
+                "url": "",
+                "children": []
+              },
               {
                 "id": "mnu_sum_proc_comp_orde",
                 "name": "Orden de compra",

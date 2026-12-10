@@ -38,7 +38,7 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
       <div class="page-header">
         <div class="header-left">
           <h2 class="page-title">Cotizaciones</h2>
-          <div class="breadcrumbs">Suministros / Insumos / <span class="active-crumb">Cotizaciones</span></div>
+          <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Cotizaciones</span></div>
         </div>
         @if (!ctx.cotizacionAbiertaId()) {
           <button type="button" class="btn-sec btn-actualizar" data-testid="btn-actualizar" (click)="actualizar()">
