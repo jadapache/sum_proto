@@ -177,7 +177,7 @@ export class CotizacionService {
     this.validarOferta(datos);
     const usuario = this.usuarios.actual().usuario;
     const oferta: Oferta = {
-      ...datos, valorUnitario: precios[0], preciosLinea: esMultiItem(r) ? precios : undefined, formaPago: datos.formaPago.trim(), garantia: datos.garantia.trim(), soporte: datos.soporte?.trim() || null,
+      ...datos, valorUnitario: precios[0], preciosLinea: esMultiItem(r) ? precios : undefined, formaPago: datos.formaPago.trim(), garantia: (datos.garantia ?? '').trim(), soporte: datos.soporte?.trim() || null,
       id: crypto.randomUUID(), requerimientoId, fecha: new Date().toISOString(), usuario
     };
     this._ofertas.update((l) => [...l, oferta]);
@@ -287,7 +287,6 @@ export class CotizacionService {
     if (!(d.descuentoPct >= 0 && d.descuentoPct <= 100)) mal.push('descuentoPct');
     if (!d.formaPago?.trim()) mal.push('formaPago');
     if (!(d.tiempoEntregaDias > 0)) mal.push('tiempoEntregaDias');
-    if (!d.garantia?.trim()) mal.push('garantia');
     if (!(d.validezDias > 0)) mal.push('validezDias');
     if (mal.length) throw new ServicioError('VALIDACION', `Datos de la oferta inválidos: ${mal.join(', ')}.`, mal);
   }

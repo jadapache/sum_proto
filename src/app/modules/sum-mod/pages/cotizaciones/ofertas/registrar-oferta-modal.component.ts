@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { descripcionLinea } from '../../../domain/items-requerimiento';
 import { DatosOferta } from '../../../models/cotizacion.model';
+import { MODALIDADES_PAGO } from '../../../models/orden-compra.model';
 import { CatalogoService } from '../../../services/catalogo.service';
 import { CotizacionService } from '../../../services/cotizacion.service';
 import { RequerimientoService } from '../../../services/requerimiento.service';
@@ -41,21 +42,24 @@ import { ServicioError } from '../../../services/servicio-error';
                 <input type="number" min="0" data-testid="ro-valor" [class.ro-mal]="mal('valorUnitario')" (input)="set('valorUnitario', $event)" />
               </label>
             }
-            <label class="ro-campo">IVA (%)
+            <label class="ro-campo"><span>IVA (%) <span class="req" aria-hidden="true">*</span></span>
               <input type="number" min="0" max="100" data-testid="ro-iva" [value]="datos['ivaPct']" [class.ro-mal]="mal('ivaPct')" (input)="set('ivaPct', $event)" />
             </label>
-            <label class="ro-campo">Descuento (%)
+            <label class="ro-campo"><span>Descuento (%) <span class="req" aria-hidden="true">*</span></span>
               <input type="number" min="0" max="100" data-testid="ro-descuento" [value]="datos['descuentoPct']" [class.ro-mal]="mal('descuentoPct')" (input)="set('descuentoPct', $event)" />
             </label>
           </div>
           <div class="ro-fila">
-            <label class="ro-campo">Forma de pago
-              <input type="text" maxlength="80" data-testid="ro-pago" [class.ro-mal]="mal('formaPago')" (input)="setTexto('formaPago', $event)" />
+            <label class="ro-campo"><span>Forma de pago <span class="req" aria-hidden="true">*</span></span>
+              <select data-testid="ro-pago" [class.ro-mal]="mal('formaPago')" (change)="setTexto('formaPago', $event)">
+                <option value="" [selected]="!datos['formaPago']">Selecciona…</option>
+                @for (m of modalidades; track m) { <option [value]="m" [selected]="datos['formaPago'] === m">{{ m }}</option> }
+              </select>
             </label>
-            <label class="ro-campo">Entrega (días)
+            <label class="ro-campo"><span>Entrega (días) <span class="req" aria-hidden="true">*</span></span>
               <input type="number" min="1" data-testid="ro-entrega" [class.ro-mal]="mal('tiempoEntregaDias')" (input)="set('tiempoEntregaDias', $event)" />
             </label>
-            <label class="ro-campo">Validez (días)
+            <label class="ro-campo"><span>Validez (días) <span class="req" aria-hidden="true">*</span></span>
               <input type="number" min="1" data-testid="ro-validez" [class.ro-mal]="mal('validezDias')" (input)="set('validezDias', $event)" />
             </label>
           </div>
@@ -86,6 +90,8 @@ import { ServicioError } from '../../../services/servicio-error';
     .ro-fila { display: flex; gap: 14px; } .ro-fila > .ro-campo { flex: 1; }
     .ro-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; }
     .ro-campo input { min-height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font: inherit; font-size: 13px; font-weight: 400; color: #24354e; }
+    .ro-campo select { min-height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font: inherit; font-size: 13px; font-weight: 400; color: #24354e; }
+    .ro-campo select.ro-mal { border-color: #dc2626; }
     .ro-campo input[readonly] { background: #f4f5f7; color: #5e5e5e; }
     .ro-mal { border-color: #dc2626 !important; }
     .ro-error { margin: 0; color: #b91c1c; font-size: 12px; }
@@ -112,6 +118,7 @@ export class RegistrarOfertaModalComponent {
     cantidad: i.cantidad, texto: descripcionLinea(i, (id) => this.catalogo.producto(id)?.nombre)
   })));
 
+  readonly modalidades = MODALIDADES_PAGO;
   readonly datos: Record<string, number | string | null> = { ivaPct: 19, descuentoPct: 0, formaPago: '', garantia: '', soporte: null };
   readonly error = signal('');
   readonly campos = signal<string[]>([]);
@@ -124,7 +131,7 @@ export class RegistrarOfertaModalComponent {
     const v = (e.target as HTMLInputElement).value;
     this.precios[i] = v === '' ? null : Number(v);
   }
-  setTexto(campo: string, e: Event): void { this.datos[campo] = (e.target as HTMLInputElement).value; }
+  setTexto(campo: string, e: Event): void { this.datos[campo] = (e.target as HTMLInputElement | HTMLSelectElement).value; }
   mal(campo: string): boolean { return this.campos().includes(campo); }
 
   async registrar(): Promise<void> {

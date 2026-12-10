@@ -172,8 +172,9 @@ describe('Cotizaciones: lista y espacio por requerimiento (WI-038)', () => {
       click('[data-testid="ro-registrar"]'); await esperar();
       expect(q('[data-testid="ro-error"]')!.textContent).toContain('Completa los campos marcados en rojo.');
       const escribir = (s: string, v: string) => { const i = q(s) as HTMLInputElement; i.value = v; i.dispatchEvent(new Event('input')); };
-      escribir('[data-testid="ro-valor"]', '100'); escribir('[data-testid="ro-pago"]', 'Crédito 30 días'); escribir('[data-testid="ro-entrega"]', '5');
-      escribir('[data-testid="ro-validez"]', '30'); escribir('[data-testid="ro-garantia"]', '12 meses');
+      const elegir = (s: string, v: string) => { const i = q(s) as HTMLSelectElement; i.value = v; i.dispatchEvent(new Event('change')); };
+      escribir('[data-testid="ro-valor"]', '100'); elegir('[data-testid="ro-pago"]', 'Crédito 30 días'); escribir('[data-testid="ro-entrega"]', '5');
+      escribir('[data-testid="ro-validez"]', '30'); // Garantía y Soporte son opcionales
       click('[data-testid="ro-registrar"]'); await esperar();
       expect(q('[data-testid="registrar-oferta-modal"]')).toBeNull();
       expect(cot.ofertasDe(id).map((o) => o.proveedorId)).toEqual([1]);
