@@ -1,11 +1,7 @@
 <div class="page-container">
-  <div class="page-header">
-    <div class="header-left">
-      <h2 class="page-title">{{ titulo }}</h2>
-      <div class="breadcrumbs">{{ breadcrumb }} / <span class="active-crumb">{{ titulo }}</span></div>
-    </div>
+  <app-page-header [titulo]="titulo" [migas]="[breadcrumb]">
     <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
-  </div>
+  </app-page-header>
 
   <div class="content-body">
     @if (mensaje(); as m) {

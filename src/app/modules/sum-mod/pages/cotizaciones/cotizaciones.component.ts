@@ -20,6 +20,7 @@ import { fechaConHora } from '../../../../shared/utils/formato';
 import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
 import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
 import { aOpciones } from '../../../../shared/ui/campos/opcion-campo';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 interface FilaCot { req: Requerimiento; nivel: NivelPrioridad; prioridad: string; servicio: string; asignada: string; vence: string; vencida: boolean; estado: string }
 
@@ -34,22 +35,18 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
 @Component({
   selector: 'app-cotizaciones',
   standalone: true,
-  imports: [BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, CotizacionRequerimientoComponent, ExpedienteDrawerComponent],
+  imports: [PageHeaderComponent, BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, CotizacionRequerimientoComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-container">
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title">Cotizaciones</h2>
-          <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Cotizaciones</span></div>
-        </div>
+      <app-page-header titulo="Cotizaciones" [migas]="['Suministros', 'Procesos', 'Compras']">
         @if (!ctx.cotizacionAbiertaId()) {
           <button type="button" class="btn-sec btn-actualizar" data-testid="btn-actualizar" (click)="actualizar()">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
             Actualizar
           </button>
         }
-      </div>
+      </app-page-header>
       <div class="content-body">
         <!-- Como en Consultar Orden: los filtros siguen visibles y el espacio del requerimiento se abre debajo. -->
         <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">

@@ -1,11 +1,6 @@
 <div [class.page-container]="!incrustado()">
   @if (!incrustado()) {
-    <div class="page-header">
-      <div class="header-left">
-        <h2 class="page-title">Orden de compra</h2>
-        <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Orden de compra</span></div>
-      </div>
-    </div>
+    <app-page-header titulo="Orden de compra" [migas]="['Suministros', 'Procesos', 'Compras']" />
   }
   <div [class.content-body]="!incrustado()" [class.oc-cuerpo-incr]="incrustado()">
     @if (mensaje()) { <app-alerta tipo="ok" data-testid="mensaje-oc">{{ mensaje() }}</app-alerta> }

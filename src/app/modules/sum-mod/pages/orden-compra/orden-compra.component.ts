@@ -17,6 +17,7 @@ import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/
 import { SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtrable/selector-filtrable.component';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 import { pesos } from '../../../../shared/utils/formato';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /**
  * Orden de compra asistida (WI-040, tablero OrdenCompra; mnu_sum_proc_comp_orde). El Auxiliar llega con «Generar OC»
@@ -29,7 +30,7 @@ import { pesos } from '../../../../shared/utils/formato';
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent],
+  imports: [PageHeaderComponent, AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './orden-compra.component.html',
   styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css']

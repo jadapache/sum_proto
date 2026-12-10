@@ -15,6 +15,7 @@ import { UsuarioService } from '../../services/usuario.service';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { etiquetaEstado } from '../../domain/migracion-estados';
 import { cantidadTotal, resumenItems } from '../../domain/items-requerimiento';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 export interface FilaAprobacion {
   req: Requerimiento;

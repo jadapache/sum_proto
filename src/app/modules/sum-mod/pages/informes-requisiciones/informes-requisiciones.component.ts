@@ -12,6 +12,7 @@ import { PanelFiltrosComponent } from '../../../../shared/ui/filtros/panel-filtr
 import { TarjetaResultadosComponent } from '../../../../shared/ui/filtros/tarjeta-resultados.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /**
  * FEATURE-030 Informes de Requisiciones (mnu_req_info_*): consolidado por producto y por ubicación,
@@ -20,21 +21,17 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
 @Component({
   selector: 'app-informes-requisiciones',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent],
+  imports: [PageHeaderComponent, ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', '../cotizaciones/cotizaciones.css'],
   template: `
     <div class="page-container">
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title" data-testid="titulo-informe">{{ titulo() }}</h2>
-          <div class="breadcrumbs">Suministros / Informes / <span class="active-crumb">{{ titulo() }}</span></div>
-        </div>
+      <app-page-header [titulo]="titulo()" [migas]="['Suministros', 'Informes']" testidTitulo="titulo-informe">
         <div class="fila-acc">
           <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
           <button type="button" class="pri" data-testid="btn-csv" [disabled]="!informe().filas.length" (click)="exportar()">Exportar CSV</button>
         </div>
-      </div>
+      </app-page-header>
       <div class="content-body">
         <app-panel-filtros textoBuscar="Generar informe" [activos]="activos()" (buscar)="buscar()" (limpiar)="limpiar()" data-testid="filtros">
           <div class="pf-campo">
