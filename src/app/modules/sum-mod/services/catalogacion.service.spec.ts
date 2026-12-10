@@ -65,6 +65,22 @@ describe('CatalogacionService (TEST-020..023)', () => {
     reqs = TestBed.inject(RequerimientoService); cat = TestBed.inject(CatalogacionService); u = TestBed.inject(UsuarioService);
   });
 
+  it('el auxiliar diligencia nombre, tipo, riesgo, presentación y unidad al solicitar el código', async () => {
+    const id = await adjudicado(null);
+    u.cambiar('compras');
+    const sc = cat.solicitarCodigo(id, completos as never, undefined, { nombre: ' Sonda Foley 16 Fr ', tipo: 'Bien devolutivo', nivelRiesgo: 'IIA', presentacionId: 2, unidadMedida: 'Caja' });
+    expect(sc).toMatchObject({ producto: 'Sonda Foley 16 Fr', tipo: 'Bien devolutivo', nivelRiesgo: 'IIA', presentacionId: 2, unidadMedida: 'Caja' });
+    u.cambiar('tablas');
+    const p = await cat.crearCodigo(sc.id, datos({ codigo: 'INS-9100', codigoBarras: null, nombre: 'Sonda Foley 16 Fr látex' }));
+    expect(p.nombre).toBe('Sonda Foley 16 Fr látex');
+  });
+
+  it('el nombre vacío no se acepta al solicitar el código', async () => {
+    const id = await adjudicado(null);
+    u.cambiar('compras');
+    expect(await code(() => cat.solicitarCodigo(id, completos as never, undefined, { nombre: '  ', tipo: 'Insumo médico', nivelRiesgo: 'I', presentacionId: 1, unidadMedida: 'Unidad' }))).toBe('VALIDACION');
+  });
+
   it('insumo nuevo adjudicado → continuar lo pasa a EN_CATALOGACION (TR-18)', async () => {
     const id = await adjudicado(null);
     expect(reqs.obtener(id).etapa).toBe('ADJUDICADO');

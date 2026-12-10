@@ -3,7 +3,7 @@ import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-
 import { PRODUCTOS } from '../data/seed.mock';
 import { PROVEEDORES } from '../data/proveedores.mock';
 import { DatosCodigo, ProductoCatalogado, ProductoProveedor, ProductoSede, SEDES_ACTIVACION } from '../models/catalogacion.model';
-import { SolicitudCodigo, SoportesSolicitud, soportesCompletos } from '../models/solicitud-codigo.model';
+import { DatosProductoSolicitud, SolicitudCodigo, SoportesSolicitud, soportesCompletos } from '../models/solicitud-codigo.model';
 import { SedeId, ACTORES_COMPRAS, ActorId, TIPOS_PRODUCTO } from '../models/enums';
 import { Requerimiento } from '../models/requerimiento.model';
 import { ComparativoService } from './comparativo.service';
@@ -100,7 +100,7 @@ export class CatalogacionService {
    * «Solicitar código» del Auxiliar (WI-039, Anexo C paso 15): desde ADJUDICADO (insumo sin código) pasa a EN_CATALOGACION
    * y crea la solicitud con sus soportes; si la solicitud fue devuelta, la reenvía con los soportes completados (Pendiente).
    */
-  solicitarCodigo(requerimientoId: string, soportes: SoportesSolicitud, lineaIndex?: number): SolicitudCodigo {
+  solicitarCodigo(requerimientoId: string, soportes: SoportesSolicitud, lineaIndex?: number, datos?: DatosProductoSolicitud): SolicitudCodigo {
     this.exigirActor(ACTORES_COMPRAS);
     const r = this.reqs.obtener(requerimientoId);
     if (r.cancelacion || (r.etapa !== 'ADJUDICADO' && r.etapa !== 'EN_CATALOGACION')) {
@@ -121,7 +121,7 @@ export class CatalogacionService {
       Object.entries(soportes).map(([k, v]) => [k, v?.trim() || null])
     ) as SoportesSolicitud;
     if (previa) {
-      return this.solicitudes.guardar({ ...previa, soportes: limpios, estado: 'PENDIENTE', devolucion: null });
+      return this.solicitudes.guardar({ ...previa, ...this.datosSolicitud(datos), soportes: limpios, estado: 'PENDIENTE', devolucion: null });
     }
     if (r.etapa === 'ADJUDICADO') {
       this.reqs.aplicar(requerimientoId, 'continuar', { tieneCodigoActivo: false }, this.usuarios.actual().usuario, { ruta: 'CATALOGACION' });
@@ -135,8 +135,16 @@ export class CatalogacionService {
       proveedorId, proveedor: PROVEEDORES.find((p) => p.id === proveedorId)?.nombre ?? String(proveedorId),
       solicitadoPor: this.usuarios.actual().nombre, fecha: new Date().toISOString().slice(0, 10),
       soportes: limpios, nivelRiesgo: null, presentacionId: item.presentacionId ?? null, unidadMedida: 'Unidad',
+      ...this.datosSolicitud(datos),
       estado: 'PENDIENTE', devolucion: null, productoId: null, sedes: []
     });
+  }
+  /** Lo que el auxiliar diligenció del producto (nombre, tipo, riesgo, presentación y unidad); vacío si no lo envió. */
+  private datosSolicitud(d?: DatosProductoSolicitud): Partial<SolicitudCodigo> {
+    if (!d) return {};
+    const nombre = d.nombre.trim();
+    if (!nombre) throw new ServicioError('VALIDACION', 'El nombre del producto es obligatorio.', ['nombre']);
+    return { producto: nombre, tipo: d.tipo.trim() || 'Insumo médico', nivelRiesgo: d.nivelRiesgo, presentacionId: d.presentacionId, unidadMedida: d.unidadMedida.trim() || 'Unidad' };
   }
 
   /**
@@ -260,6 +268,8 @@ export class CatalogacionService {
   }
 
   /** Código autoincremental, igual que el Id del requerimiento y de la OC. */
+  /** Código que se asignaría al crear un producto sin escribir uno (entero autoincremental). */
+  codigoSugerido(): string { return String(this.siguienteCodigo()); }
   private siguienteCodigo(): number {
     const numeros = this._productos().map((p) => Number(p.codigo)).filter((n) => Number.isInteger(n) && n > 0);
     return Math.max(0, ...numeros) + 1;

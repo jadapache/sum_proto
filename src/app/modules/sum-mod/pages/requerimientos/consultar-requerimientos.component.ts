@@ -13,7 +13,7 @@ import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service'
 import { AprobacionService } from '../../services/aprobacion.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { AsignarModalComponent, AuxiliarOpcion, ConfirmacionAsignacion, FilaAsignacion } from '../../shared/asignacion/asignar-modal.component';
-import { USUARIOS } from '../../data/seed.mock';
+import { PRESENTACIONES, USUARIOS } from '../../data/seed.mock';
 import { ConfirmacionFirma, FilaFirma, FirmaModalComponent } from '../../shared/aprobaciones/firma-modal.component';
 import { ExpedienteService } from '../../services/expediente.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
@@ -21,8 +21,8 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../shared/grilla/grilla.component';
 import { BarraFiltrosComponent } from '../../shared/grilla/barra-filtros.component';
-import { SolicitarCodigoModalComponent } from '../../shared/solicitud-codigo/solicitar-codigo-modal.component';
-import { SOPORTES_VACIOS, SoportesSolicitud } from '../../models/solicitud-codigo.model';
+import { EnvioSolicitudCodigo, SolicitarCodigoModalComponent } from '../../shared/solicitud-codigo/solicitar-codigo-modal.component';
+import { DatosProductoSolicitud, SOPORTES_VACIOS, SoportesSolicitud, UNIDADES_MEDIDA } from '../../models/solicitud-codigo.model';
 import { CatalogacionService } from '../../services/catalogacion.service';
 import { SolicitudCodigoService } from '../../services/solicitud-codigo.service';
 import { FiltroAccionComponent } from '../../shared/grilla/filtro-accion.component';
@@ -133,7 +133,7 @@ export function fechaConHora(iso: string): string {
         (confirmar)="firmar($event)" (cancelar)="firma.set(null)" />
     }
     @if (solicitandoCodigo(); as id) {
-      <app-solicitar-codigo-modal [iniciales]="soportesDe(id)" [observacion]="observacionDe(id)" [insumo]="insumoDe(id)" [error]="errorCodigo()"
+      <app-solicitar-codigo-modal [iniciales]="soportesDe(id)" [producto]="productoDe(id)" [observacion]="observacionDe(id)" [insumo]="insumoDe(id)" [error]="errorCodigo()"
         (confirmar)="solicitarCodigo($event)" (cancelar)="solicitandoCodigo.set(null)" />
     }
   `,
@@ -360,11 +360,26 @@ export class ConsultarRequerimientosComponent {
   }
 
   /** Crea (o reenvía, si fue devuelta) la solicitud de código con sus soportes. */
-  solicitarCodigo(soportes: SoportesSolicitud): void {
+  /** Datos del producto con que arranca el formulario: los ya enviados (solicitud devuelta) o los del insumo. */
+  productoDe(id: string): DatosProductoSolicitud {
+    const r = this.reqs.obtener(id);
+    const linea = this.lineaCodigo(id);
+    const s = this.solicitudes.deRequerimiento(id, linea);
+    const item = r.items[linea];
+    const tipo = r.tipoProducto ?? 'INSUMO';
+    return {
+      nombre: s?.producto ?? item?.descripcionNuevo ?? '',
+      tipo: s?.tipo ?? (tipo === 'INSUMO' ? 'Insumo médico' : TIPOS_PRODUCTO.find((t) => t.id === tipo)?.nombre ?? 'Insumo médico'),
+      nivelRiesgo: s?.nivelRiesgo ?? 'I',
+      presentacionId: s?.presentacionId ?? item?.presentacionId ?? PRESENTACIONES[0].id,
+      unidadMedida: s?.unidadMedida || UNIDADES_MEDIDA[0]
+    };
+  }
+  solicitarCodigo(envio: EnvioSolicitudCodigo): void {
     const id = this.solicitandoCodigo();
     if (!id) return;
     try {
-      this.catalogacion.solicitarCodigo(id, soportes, this.lineaCodigo(id));
+      this.catalogacion.solicitarCodigo(id, envio.soportes, this.lineaCodigo(id), envio.datos);
       this.ctx.reloj.set(Date.now());
       // Con varios insumos sin código, el modal se reabre para el siguiente (WI-024).
       if (this.catalogacion.lineaPorSolicitar(this.reqs.obtener(id)) === null) this.solicitandoCodigo.set(null);

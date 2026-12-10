@@ -54,6 +54,17 @@ export interface SolicitudCodigo {
   sedes: SedeId[];
 }
 
+/** Datos del producto que el auxiliar diligencia al solicitar el código y Tablas Básicas puede corregir al revisarla. */
+export interface DatosProductoSolicitud {
+  nombre: string;
+  tipo: string;
+  nivelRiesgo: NivelRiesgo | null;
+  presentacionId: number | null;
+  unidadMedida: string;
+}
+/** Tipos de producto que se pueden elegir en la solicitud. */
+export const TIPOS_SOLICITUD: readonly string[] = ['Insumo médico', 'Medicamento', 'Bien devolutivo', 'Reactivo'];
+
 /** Unidades de medida del código (lista del prototipo). */
 export const UNIDADES_MEDIDA: readonly string[] = ['Unidad', 'Caja', 'Paquete', 'Frasco', 'Kit'];
 

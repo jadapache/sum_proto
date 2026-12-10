@@ -40,7 +40,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
         @if (resultado()) { <p class="msg ok" data-testid="sc-resultado">{{ resultado() }}</p> }
         @if (abierta(); as s) {
           <div #card>
-            <app-revisar-solicitud-codigo [solicitud]="s" [soloConsulta]="s.estado !== 'PENDIENTE' || !esTablas()" [error]="error()"
+            <app-revisar-solicitud-codigo [solicitud]="s" [soloConsulta]="s.estado !== 'PENDIENTE' || !esTablas()" [codigoSugerido]="catalogacion.codigoSugerido()" [error]="error()"
               (cancelar)="cerrar()" (devolver)="abrirDevolver()" (crear)="crear($event)" />
           </div>
         }
@@ -76,7 +76,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
 })
 export class SolicitudesCodigoComponent {
   private readonly solicitudes = inject(SolicitudCodigoService);
-  private readonly catalogacion = inject(CatalogacionService);
+  readonly catalogacion = inject(CatalogacionService);
   private readonly reqs = inject(RequerimientoService);
   private readonly traza = inject(TrazabilidadService);
   private readonly usuarios = inject(UsuarioService);

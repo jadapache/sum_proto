@@ -3,7 +3,7 @@ import { PRESENTACIONES } from '../../data/seed.mock';
 import { DatosCodigo, SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';
 import { SedeId } from '../../models/enums';
-import { ETIQUETA_RIESGO, SOPORTES_CODIGO, SolicitudCodigo, UNIDADES_MEDIDA, soportesCompletos } from '../../models/solicitud-codigo.model';
+import { ETIQUETA_RIESGO, SOPORTES_CODIGO, SolicitudCodigo, TIPOS_SOLICITUD, UNIDADES_MEDIDA, soportesCompletos } from '../../models/solicitud-codigo.model';
 
 const NOMBRE_SEDE: Record<string, string> = { HIC: 'HIC', ICV: 'ICV', IMAP: 'IMAP', COM: 'Comercializadora' };
 const INFO = 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8h.01 M11 12h1v5h1';
@@ -11,7 +11,7 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
 
 /**
  * Card «Revisar solicitud de código» (WI-039, tablero Codigo): se abre encima de la grilla. Nombre, tipo y proveedor
- * vienen bloqueados; Clasificación de riesgo, Presentación y Unidad de medida son editables. «Crear y activar código»
+ * del auxiliar son editables (como Clasificación de riesgo, Presentación y Unidad de medida); el proveedor viene bloqueado. «Crear y activar código»
  * se habilita solo con los 4 soportes.
  */
 @Component({
@@ -29,11 +29,16 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
       <div class="rc-sec">
         <div class="rc-sec-t"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="info" /></svg><h4>Datos del código</h4></div>
         <div class="rc-grid">
+          <label class="rc-campo">Código del producto
+            <input type="text" maxlength="30" data-testid="rc-codigo" [value]="codigo()" [disabled]="soloConsulta()" (input)="codigo.set(valor($event))" />
+          </label>
           <label class="rc-campo">Nombre del producto
             <input type="text" maxlength="120" data-testid="rc-nombre" [value]="nombre()" [disabled]="soloConsulta()" (input)="nombre.set(valor($event))" />
           </label>
           <label class="rc-campo">Tipo de producto
-            <input type="text" maxlength="60" data-testid="rc-tipo" [value]="tipo()" [disabled]="soloConsulta()" (input)="tipo.set(valor($event))" />
+            <select data-testid="rc-tipo" [disabled]="soloConsulta()" (change)="tipo.set(valor($event))">
+              @for (t of tiposDisponibles(); track t) { <option [value]="t" [selected]="t === tipo()">{{ t }}</option> }
+            </select>
           </label>
           <label class="rc-campo">Proveedor asociado
             <span class="rc-bloq" data-testid="rc-proveedor">{{ solicitud().proveedor }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg></span>
@@ -96,7 +101,7 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
           <button type="button" class="rc-b" data-testid="rc-cancelar" (click)="cancelar.emit()">Cancelar</button>
           @if (!soloConsulta()) {
             <button type="button" class="rc-b" data-testid="rc-devolver" (click)="devolver.emit()">Devolver al auxiliar</button>
-            <button type="button" class="rc-b rc-b--pri" data-testid="rc-crear" [disabled]="!completos() || !sedes().length || !nombre().trim()" (click)="confirmar()">
+            <button type="button" class="rc-b rc-b--pri" data-testid="rc-crear" [disabled]="!completos() || !sedes().length || !nombre().trim() || !codigo().trim()" (click)="confirmar()">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
               Crear y activar código
             </button>
@@ -159,6 +164,10 @@ export class RevisarSolicitudCodigoComponent {
   readonly sedesDisponibles = SEDES_ACTIVACION;
   readonly nombreSede = NOMBRE_SEDE;
 
+  readonly tiposDisponibles = () => (TIPOS_SOLICITUD.includes(this.tipo()) ? TIPOS_SOLICITUD : [this.tipo(), ...TIPOS_SOLICITUD]);
+  /** Código propuesto (siguiente consecutivo); Tablas Básicas lo puede cambiar. */
+  readonly codigoSugerido = input('');
+  readonly codigo = linkedSignal<string>(() => this.codigoSugerido());
   readonly nombre = linkedSignal<string>(() => this.solicitud().producto);
   readonly tipo = linkedSignal<string>(() => this.solicitud().tipo);
   readonly riesgo = linkedSignal<NivelRiesgo | null>(() => this.solicitud().nivelRiesgo ?? 'I');
@@ -175,6 +184,6 @@ export class RevisarSolicitudCodigoComponent {
 
   confirmar(): void {
     if (!this.completos() || !this.sedes().length) return;
-    this.crear.emit({ nombre: this.nombre(), tipo: this.tipo(), nivelRiesgo: this.riesgo(), presentacionId: this.presentacion(), unidadMedida: this.unidad(), sedes: this.sedes() });
+    this.crear.emit({ codigo: this.codigo().trim() || undefined, nombre: this.nombre(), tipo: this.tipo(), nivelRiesgo: this.riesgo(), presentacionId: this.presentacion(), unidadMedida: this.unidad(), sedes: this.sedes() });
   }
 }
