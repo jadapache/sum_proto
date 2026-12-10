@@ -1,0 +1,35 @@
+<div class="ui-tarjeta">
+  <div class="ui-tarjeta-titulo">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+    Responsable y Acompañante
+  </div>
+
+  @for (persona of personas; track persona) {
+    <div class="ui-rejilla" style="--columnas: 1fr 220px 220px">
+      <label class="ui-campo">
+        <span>Nombre del {{ persona }}</span>
+        <span class="ui-contador-wrap"><input type="text" /><span class="ui-contador">0/50</span></span>
+      </label>
+      <label class="ui-campo">
+        <span>Teléfono</span>
+        <span class="ui-contador-wrap"><input type="text" /><span class="ui-contador">0/20</span></span>
+      </label>
+      @if (persona === 'Responsable') {
+        <app-dropdown etiqueta="Parentesco" todos="--" [opciones]="parentescos" />
+      }
+    </div>
+  }
+
+  <div class="radio-seccion">
+    <span class="radio-etiqueta">Tratamiento de Datos a Paciente</span>
+    <div class="radio-opciones">
+      <label><input type="radio" name="tratamiento" value="si" /> Sí</label>
+      <label><input type="radio" name="tratamiento" value="no" checked /> No</label>
+    </div>
+  </div>
+</div>
