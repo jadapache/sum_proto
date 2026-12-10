@@ -1,0 +1,14 @@
+node_modules
+dist
+.angular
+.git
+.husky
+.claude
+.kaddo
+knowledge
+*.md
+!README.md
+npm-debug.log
+Dockerfile
+docker-compose.yml
+.dockerignore

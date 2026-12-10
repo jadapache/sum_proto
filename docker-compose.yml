@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    image: erp-mockup:latest
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-localhost}
+    restart: unless-stopped
