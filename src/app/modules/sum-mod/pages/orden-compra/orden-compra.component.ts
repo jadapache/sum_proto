@@ -47,7 +47,10 @@ function formularioVacio(): DatosOcIndependiente {
       <div [class.content-body]="!incrustado()" [class.oc-cuerpo-incr]="incrustado()">
         @if (mensaje()) { <p class="msg ok" data-testid="mensaje-oc">{{ mensaje() }}</p> }
         @if (vista() || independiente()) {
-          <section class="oc-card" data-testid="oc-asistida">
+          @if (soloLectura()) {
+            <p class="msg error" role="alert" data-testid="oc-rol-sin-permiso">Tu rol no tiene habilitada la creación de órdenes de compra.</p>
+          }
+          <section class="oc-card" [class.oc-lectura]="soloLectura()" [attr.inert]="soloLectura() ? '' : null" data-testid="oc-asistida">
             <div class="oc-titulo">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
               <h3>Orden de compra asistida</h3>
@@ -134,21 +137,21 @@ function formularioVacio(): DatosOcIndependiente {
             }
           </section>
 
-          <section class="oc-card">
+          <section class="oc-card" [class.oc-lectura]="soloLectura()" [attr.inert]="soloLectura() ? '' : null">
             <div class="oc-titulo">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
               <h3>Parametrización</h3>
             </div>
             <div class="oc-param">
               <label class="oc-campo">Sede de entrega
-                @if (editable()) {
+                @if (editable() || soloLectura()) {
                   <select data-testid="sel-sede" (change)="sede.set($any($event.target).value)">
                     @for (s of sedes; track s) { <option [value]="s" [selected]="s === sedeActual()">{{ s }}</option> }
                   </select>
                 } @else { <span class="oc-caja" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span> }
               </label>
               <label class="oc-campo">Modalidad de pago
-                @if (editable()) {
+                @if (editable() || soloLectura()) {
                   <select data-testid="sel-pago" (change)="pago.set($any($event.target).value)">
                     @for (m of svc.modalidades; track m) { <option [value]="m" [selected]="m === pagoActual()">{{ m }}</option> }
                   </select>
@@ -226,7 +229,10 @@ export class OrdenCompraComponent {
   /** Producto de la OC independiente que bloquea por duplicidad (nombre para el aviso). */
   readonly productoDuplicado = signal('');
   readonly camposMal = signal<string[]>([]);
-  readonly independiente = computed(() => !this.ctx.ocConsultaId() && !this.requerimientoId() && this.puedeActuar());
+  /** OC sin requerimiento: el formulario se muestra a todos los roles; solo Compras puede diligenciarlo. */
+  readonly independiente = computed(() => !this.ctx.ocConsultaId() && !this.requerimientoId());
+  /** Rol sin permiso para crear OC: el formulario se ve deshabilitado con su alerta. */
+  readonly soloLectura = computed(() => this.independiente() && !this.puedeActuar());
   readonly totalIndependiente = computed(() => {
     const d = this.ind();
     return Math.round(d.lineas.reduce((a, l) => a + this.totalLinea(l, d.ivaPct), 0));

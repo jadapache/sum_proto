@@ -15,6 +15,7 @@ describe('Orden de compra: pestañas Crear Orden y Consultar Orden', () => {
   const q = (s: string) => el().querySelector(s) as HTMLElement | null;
   const qa = (s: string) => [...el().querySelectorAll(s)] as HTMLElement[];
   const render = async () => { f.detectChanges(); await f.whenStable(); f.detectChanges(); };
+  const txt = (s: string) => q(s)?.textContent?.trim() ?? '';
   const filas = () => qa('[data-testid="gr-fila"]').map((r) => r.textContent!.replace(/\s+/g, ' ').trim());
 
   beforeEach(async () => {
@@ -71,6 +72,15 @@ describe('Orden de compra: pestañas Crear Orden y Consultar Orden', () => {
     q('[data-testid="tab-crear-orden"]')!.click(); await render();
     expect(ctx.ocRequerimientoId()).toBeNull();
     expect((q('[data-testid="sel-solicitud"]') as HTMLSelectElement).value).toBe('');
+  });
+
+  it('un rol sin permiso ve el formulario deshabilitado con la alerta', async () => {
+    TestBed.inject(UsuarioService).cambiar('solicitante');
+    q('[data-testid="tab-crear-orden"]')!.click(); await render();
+    expect(txt('[data-testid="oc-rol-sin-permiso"]')).toContain('no tiene habilitada la creación de órdenes de compra');
+    expect(q('[data-testid="sel-solicitud"]')).not.toBeNull();
+    expect(qa('section.oc-card').every((c) => c.hasAttribute('inert'))).toBe(true);
+    expect(q('[data-testid="btn-emitir"]')).toBeNull();
   });
 
   it('«Generar OC» desde un requerimiento abre Crear Orden', async () => {
