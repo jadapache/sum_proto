@@ -9,11 +9,11 @@ import {
 import { resumenItems } from '../../domain/items-requerimiento';
 import { ACTOR_NOMBRE, NIVELES_PRIORIDAD, NivelPrioridad, TIPOS_PRODUCTO, ordenNivelPrioridad } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
-import { AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
+import { AccionesLoteService } from '../../services/acciones-lote.service';
+import { SolicitarCodigoFlujoService } from '../../services/solicitar-codigo-flujo.service';
 import { AprobacionService } from '../../services/aprobacion.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { AsignarModalComponent, AuxiliarOpcion, ConfirmacionAsignacion, FilaAsignacion } from '../../shared/asignacion/asignar-modal.component';
-import { PRESENTACIONES, USUARIOS } from '../../data/seed.mock';
 import { ConfirmacionFirma, FilaFirma, FirmaModalComponent } from '../../shared/aprobaciones/firma-modal.component';
 import { ExpedienteService } from '../../services/expediente.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
@@ -23,7 +23,7 @@ import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../
 import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
 import { BarraFiltrosComponent } from '../../../../shared/ui/barra-filtros/barra-filtros.component';
 import { EnvioSolicitudCodigo, SolicitarCodigoModalComponent } from '../../shared/solicitud-codigo/solicitar-codigo-modal.component';
-import { DatosProductoSolicitud, SOPORTES_VACIOS, SoportesSolicitud, UNIDADES_MEDIDA } from '../../models/solicitud-codigo.model';
+import { DatosProductoSolicitud, SoportesSolicitud } from '../../models/solicitud-codigo.model';
 import { CatalogacionService } from '../../services/catalogacion.service';
 import { SolicitudCodigoService } from '../../services/solicitud-codigo.service';
 import { FiltroAccionComponent } from '../../../../shared/ui/barra-filtros/filtro-accion.component';
@@ -71,64 +71,8 @@ const DESTINO: Partial<Record<AccionId, string>> = {
   standalone: true,
   imports: [AlertaComponent, BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent, AsignarModalComponent, SolicitarCodigoModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
-      <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="ID o insumo" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
-      <app-filtro-select etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="estados" [valor]="borrador().estado" (valorChange)="editar({ estado: $any($event) })" />
-      <app-filtro-select etiqueta="Tipo de producto" todos="Todos" testid="f-tipo" [opciones]="tipos" [valor]="borrador().tipo" (valorChange)="editar({ tipo: $event })" />
-      <app-filtro-select etiqueta="Servicio" todos="Todos" testid="f-servicio" [opciones]="servicios" [valor]="borrador().servicioId"
-        (valorChange)="editar({ servicioId: $event ? +$event : null })" />
-      <app-filtro-select etiqueta="Período" testid="f-periodo" [opciones]="periodos" [valor]="borrador().periodo" (valorChange)="editar({ periodo: $any($event) })" />
-      <app-filtro-accion bf-extra [etiqueta]="etiquetaAccion()" [contador]="contadorAccion()" [activo]="filtros().requierenAccion"
-        (activoChange)="aplicar({ requierenAccion: $event })" />
-    </app-barra-filtros>
-
-    @if (resultadoFirma(); as m) {
-      <app-alerta [tipo]="m.fallos.length ? 'error' : 'ok'" [class.rq-resultado--mal]="m.fallos.length" data-testid="resultado-firma">{{ m.texto }}@for (f of m.fallos; track f) { <br>{{ f }} }</app-alerta>
-    }
-
-    <app-grilla titulo="Requerimientos" [columnas]="columnas" [filas]="filas()" [idDe]="idDe" [seleccionable]="true" [seleccionableDe]="seleccionableDe"
-      [accionDe]="accionDe" [ordenPorDefecto]="porDefecto" columnaPorDefecto="prioridad"
-      [vacio]="hayFiltros() ? 'No hay requerimientos para los filtros indicados.' : 'No hay requerimientos registrados.'"
-      (abrir)="abrirExpediente($event)" (accion)="ejecutar($event)" (seleccionCambia)="seleccionados.set($event)">
-      <div grilla-barra class="rq-masiva" data-testid="barra-masiva">
-        @if (aprobables().length) {
-          <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ marcables() }} seleccionadas · se aprobarán como {{ nombreNivel() }}{{ esFinal() ? ' (aprobación final)' : '' }}</span>
-          <div class="rq-masiva__botones">
-            <button type="button" class="rq-btn rq-btn--peligro" data-testid="rechazar-seleccionadas" (click)="abrirFirma(aprobables(), true)">Rechazar seleccionadas</button>
-            <button type="button" class="rq-btn rq-btn--pri" data-testid="aprobar-seleccionadas" (click)="abrirFirma(aprobables(), false)">Aprobar seleccionadas</button>
-          </div>
-        } @else if (asignables().length) {
-          <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ marcables() }} seleccionadas · se asignarán al auxiliar de compras que elijas</span>
-          <div class="rq-masiva__botones">
-            <button type="button" class="rq-btn rq-btn--pri" data-testid="asignar-seleccionadas" (click)="abrirAsignar(asignables())">Asignar auxiliar</button>
-          </div>
-        } @else {
-          <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ marcables() }} seleccionadas · ninguna espera tu acción</span>
-        }
-      </div>
-    </app-grilla>
-    @if (asignacion(); as ids) {
-      <app-asignar-modal [filas]="filasAsignacion()" [auxiliares]="auxiliares()" (confirmar)="asignar($event)" (cancelar)="asignacion.set(null)" />
-    }
-    @if (firma(); as fm) {
-      <app-firma-modal [filas]="filasFirma()" [firmante]="firmante()" [rechazo]="fm.rechazo" [error]="errorFirma()"
-        (confirmar)="firmar($event)" (cancelar)="firma.set(null)" />
-    }
-    @if (solicitandoCodigo(); as id) {
-      <app-solicitar-codigo-modal [iniciales]="soportesDe(id)" [producto]="productoDe(id)" [observacion]="observacionDe(id)" [insumo]="insumoDe(id)" [error]="errorCodigo()"
-        (confirmar)="solicitarCodigo($event)" (cancelar)="solicitandoCodigo.set(null)" />
-    }
-  `,
-  styles: `
-    :host { display: flex; flex-direction: column; gap: 16px; }
-    .rq-masiva { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
-    .rq-masiva > span { font-weight: 500; color: #094e95; }
-    .rq-masiva__botones { display: flex; gap: 8px; }
-    .rq-btn { height: 34px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-    .rq-btn--pri { background: #226cb6; border-color: #226cb6; color: #fff; }
-    .rq-btn--peligro { color: #b91c1c; border-color: #fecaca; }
-  `
+  templateUrl: './consultar-requerimientos.component.html',
+  styleUrl: './consultar-requerimientos.component.css'
 })
 export class ConsultarRequerimientosComponent {
   private readonly reqs = inject(RequerimientoService);
@@ -137,7 +81,8 @@ export class ConsultarRequerimientosComponent {
   private readonly usuarios = inject(UsuarioService);
   private readonly atajos = inject(AtajosService);
   private readonly ctx = inject(RequerimientoContextService);
-  private readonly flujo = inject(AprobacionFlujoService);
+  private readonly lote = inject(AccionesLoteService);
+  private readonly codigo = inject(SolicitarCodigoFlujoService);
   private readonly aprobacion = inject(AprobacionService);
   private readonly catalogacion = inject(CatalogacionService);
   private readonly solicitudes = inject(SolicitudCodigoService);
@@ -169,10 +114,7 @@ export class ConsultarRequerimientosComponent {
   /** Auxiliares de Compras con los requerimientos que ya gestionan (asignados y no cerrados). */
   readonly auxiliares = computed<AuxiliarOpcion[]>(() => {
     this.ctx.reloj();
-    return USUARIOS.filter((u) => u.actor === 'ACT-05').map((u) => ({
-      usuario: u.usuario, nombre: u.nombre,
-      enGestion: this.reqs.lista().filter((r) => r.auxiliarId === u.usuario && r.etapa !== 'CERRADO' && !r.cancelacion).length
-    }));
+    return this.lote.auxiliaresConCarga();
   });
   readonly resultadoFirma = signal<{ texto: string; fallos: string[] } | null>(null);
 
@@ -288,18 +230,11 @@ export class ConsultarRequerimientosComponent {
 
   /** Asigna cada requerimiento por separado e informa «X de N asignados». */
   asignar(c: ConfirmacionAsignacion): void {
-    const ids = this.asignacion() ?? [];
-    const fallos: string[] = [];
-    let ok = 0;
-    for (const id of ids) {
-      try { this.reqs.asignar(id, c.auxiliarId, c.fecha); ok++; } catch (e) {
-        fallos.push(`${this.reqs.obtener(id).numero}: ${e instanceof Error ? e.message : 'No se pudo asignar.'}`);
-      }
-    }
+    const resultado = this.lote.asignar(this.asignacion() ?? [], c.auxiliarId, c.fecha);
     this.asignacion.set(null);
     this.seleccionados.set([]);
     this.ctx.reloj.set(Date.now());
-    this.resultadoFirma.set({ texto: `${ok} de ${ids.length} asignados.`, fallos });
+    this.resultadoFirma.set(resultado);
   }
 
   abrirFirma(filas: FilaReq[], rechazo: boolean): void {
@@ -312,60 +247,27 @@ export class ConsultarRequerimientosComponent {
   async firmar(c: ConfirmacionFirma): Promise<void> {
     const fm = this.firma();
     if (!fm) return;
-    const nivel = this.miNivel();
-    const fallos: string[] = [];
-    let ok = 0;
-    for (const id of fm.ids) {
-      const r = this.reqs.obtener(id);
-      try {
-        await this.flujo.decidir(id, r.nivelAprobacionActual ?? nivel ?? 0, fm.rechazo ? 'RECHAZAR' : 'APROBAR', c.observacion);
-        ok++;
-      } catch (e) {
-        fallos.push(`${r.numero}: ${e instanceof Error ? e.message : 'No se pudo firmar.'}`);
-      }
-    }
+    const resultado = await this.lote.decidir(fm.ids, fm.rechazo, c.observacion, this.miNivel());
     this.firma.set(null);
     this.seleccionados.set([]);
     this.ctx.reloj.set(Date.now());
-    const verbo = fm.rechazo ? 'rechazadas' : 'aprobadas';
-    this.resultadoFirma.set({ texto: `${ok} de ${fm.ids.length} ${verbo}.`, fallos });
+    this.resultadoFirma.set(resultado);
   }
 
-  /** Insumo por solicitar: la primera línea sin código con solicitud faltante o devuelta (WI-024). */
-  private lineaCodigo(id: string): number { return this.catalogacion.lineaPorSolicitar(this.reqs.obtener(id)) ?? 0; }
-  soportesDe(id: string): SoportesSolicitud { return this.solicitudes.deRequerimiento(id, this.lineaCodigo(id))?.soportes ?? SOPORTES_VACIOS; }
-  observacionDe(id: string): string { return this.solicitudes.deRequerimiento(id, this.lineaCodigo(id))?.devolucion?.observacion ?? ''; }
-  /** Nombre del insumo en el título del modal; solo cuando la solicitud trae varios insumos. */
-  insumoDe(id: string): string {
-    const r = this.reqs.obtener(id);
-    return r.items.length > 1 ? r.items[this.lineaCodigo(id)]?.descripcionNuevo ?? '' : '';
-  }
+  soportesDe(id: string): SoportesSolicitud { return this.codigo.soportesDe(id); }
+  observacionDe(id: string): string { return this.codigo.observacionDe(id); }
+  insumoDe(id: string): string { return this.codigo.insumoDe(id); }
+  productoDe(id: string): DatosProductoSolicitud { return this.codigo.productoDe(id); }
 
-  /** Crea (o reenvía, si fue devuelta) la solicitud de código con sus soportes. */
-  /** Datos del producto con que arranca el formulario: los ya enviados (solicitud devuelta) o los del insumo. */
-  productoDe(id: string): DatosProductoSolicitud {
-    const r = this.reqs.obtener(id);
-    const linea = this.lineaCodigo(id);
-    const s = this.solicitudes.deRequerimiento(id, linea);
-    const item = r.items[linea];
-    const tipo = r.tipoProducto ?? 'INSUMO';
-    return {
-      nombre: s?.producto ?? item?.descripcionNuevo ?? '',
-      tipo: s?.tipo ?? (tipo === 'INSUMO' ? 'Insumo médico' : TIPOS_PRODUCTO.find((t) => t.id === tipo)?.nombre ?? 'Insumo médico'),
-      nivelRiesgo: s?.nivelRiesgo ?? 'I',
-      presentacionId: s?.presentacionId ?? item?.presentacionId ?? PRESENTACIONES[0].id,
-      unidadMedida: s?.unidadMedida || UNIDADES_MEDIDA[0]
-    };
-  }
   solicitarCodigo(envio: EnvioSolicitudCodigo): void {
     const id = this.solicitandoCodigo();
     if (!id) return;
     try {
-      this.catalogacion.solicitarCodigo(id, envio.soportes, this.lineaCodigo(id), envio.datos);
+      const quedanInsumos = this.codigo.solicitar(id, envio);
       this.ctx.reloj.set(Date.now());
       // Con varios insumos sin código, el modal se reabre para el siguiente (WI-024).
-      if (this.catalogacion.lineaPorSolicitar(this.reqs.obtener(id)) === null) this.solicitandoCodigo.set(null);
-      else { this.solicitandoCodigo.set(null); queueMicrotask(() => this.solicitandoCodigo.set(id)); }
+      this.solicitandoCodigo.set(null);
+      if (quedanInsumos) queueMicrotask(() => this.solicitandoCodigo.set(id));
     } catch (e) {
       this.errorCodigo.set(e instanceof Error ? e.message : 'No se pudo solicitar el código.');
     }
