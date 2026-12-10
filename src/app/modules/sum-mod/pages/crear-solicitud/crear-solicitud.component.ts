@@ -8,6 +8,7 @@ import { CONTACTO_DEMO, PRIORIDAD_POR_NIVEL } from '../../data/seed.mock';
 import { CAMPOS_LINEA, CampoLineaMarcable, campoLineaMarcado, contactosDe, datosDeFormulario, formDesdeRequerimiento, formInicial, lineaIdentificada } from '../../domain/solicitud-form';
 import { fechaHoraAmPm } from '../../../../shared/utils/formato';
 import { BuscarInsumosModalComponent, OpcionInsumo } from '../../shared/buscar-insumos/buscar-insumos-modal.component';
+import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
 import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
 import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { valorDe } from '../../../../shared/utils/dom';
@@ -30,7 +31,7 @@ import { etiquetaEstado } from '../../domain/migracion-estados';
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [AlertaComponent, BuscarInsumosModalComponent, DropdownComponent, ExpedienteDrawerComponent],
+  imports: [AlertaComponent, ModalComponent, BuscarInsumosModalComponent, DropdownComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'

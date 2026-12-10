@@ -40,39 +40,29 @@
             <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención «{{ paciente.consulta() }}».</p>
           }
           @if (paciente.listadoAbierto()) {
-            <div class="modal-fondo" data-testid="modal-atenciones" role="dialog" aria-modal="true" aria-label="Listado de atenciones">
-              <div class="modal">
-                <div class="modal-cab">
-                  <h3>Listado de atenciones</h3>
-                  <button type="button" class="modal-cerrar" aria-label="Cerrar" (click)="paciente.listadoAbierto.set(false)">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#24354e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                  </button>
-                </div>
-                <div class="modal-cuerpo">
-                  <input type="text" class="modal-buscar" data-testid="modal-buscar" placeholder="Id de atención, inicio del documento o parte del nombre…"
-                    [value]="paciente.consultaModal()" (input)="paciente.filtrar(valor($event))" />
-                  <table class="tabla-atenciones">
-                    <thead><tr><th>Cliente</th><th>Tipo de atención</th><th>Fecha de ingreso</th><th>Médico</th><th>Estado</th></tr></thead>
-                    <tbody>
-                      @for (a of paciente.listado(); track a.numero) {
-                        <tr data-testid="atencion-fila" [class.activa]="paciente.elegida() === a.numero" [attr.aria-selected]="paciente.elegida() === a.numero" (click)="paciente.elegida.set(a.numero)">
-                          <td class="cliente">{{ a.nombre }}<br>{{ a.cedula }}</td><td>{{ a.tipoAtencion }}</td><td>{{ fechaIngreso(a.fechaIngreso) }}</td><td>{{ a.medico }}</td>
-                          <td>@for (e of a.estado.split('/'); track $index) { <span class="chip-estado" [class.chip-cerrado]="e === 'Cerrado'">{{ e }}</span> }</td>
-                        </tr>
-                      }
-                      @empty { <tr><td colspan="5" class="vacio" data-testid="atenciones-vacio">No se encontraron atenciones.</td></tr> }
-                    </tbody>
-                  </table>
-                </div>
-                <div class="modal-pie">
-                  <span data-testid="atenciones-total">Total registros encontrados: {{ paciente.listado().length }}</span>
-                  <div class="modal-botones">
-                    <button type="button" class="sec" data-testid="modal-cancelar" (click)="paciente.listadoAbierto.set(false)">Cancelar</button>
-                    <button type="button" class="pri" data-testid="modal-seleccionar" [disabled]="!paciente.elegida()" (click)="paciente.seleccionar()">Seleccionar</button>
-                  </div>
-                </div>
+            <app-modal data-testid="modal-atenciones" titulo="Listado de atenciones" [ancho]="880" (cerrar)="paciente.listadoAbierto.set(false)">
+              <input type="text" class="ui-campo modal-buscar" data-testid="modal-buscar" placeholder="Id de atención, inicio del documento o parte del nombre…"
+                [value]="paciente.consultaModal()" (input)="paciente.filtrar(valor($event))" />
+              <div class="ui-tabla-caja tabla-caja">
+                <table class="ui-tabla tabla-atenciones">
+                  <thead><tr><th>Cliente</th><th>Tipo de atención</th><th>Fecha de ingreso</th><th>Médico</th><th>Estado</th></tr></thead>
+                  <tbody>
+                    @for (a of paciente.listado(); track a.numero) {
+                      <tr data-testid="atencion-fila" [class.activa]="paciente.elegida() === a.numero" [attr.aria-selected]="paciente.elegida() === a.numero" (click)="paciente.elegida.set(a.numero)">
+                        <td>{{ a.nombre }}<br>{{ a.cedula }}</td><td>{{ a.tipoAtencion }}</td><td>{{ fechaIngreso(a.fechaIngreso) }}</td><td>{{ a.medico }}</td>
+                        <td>@for (e of a.estado.split('/'); track $index) { <span class="chip-estado" [class.chip-cerrado]="e === 'Cerrado'">{{ e }}</span> }</td>
+                      </tr>
+                    }
+                    @empty { <tr><td colspan="5" class="ui-vacio" data-testid="atenciones-vacio">No se encontraron atenciones.</td></tr> }
+                  </tbody>
+                </table>
               </div>
-            </div>
+              <ng-container modal-pie>
+                <span class="total-atenciones" data-testid="atenciones-total">Total registros encontrados: {{ paciente.listado().length }}</span>
+                <button type="button" class="ui-btn" data-testid="modal-cancelar" (click)="paciente.listadoAbierto.set(false)">Cancelar</button>
+                <button type="button" class="ui-btn ui-btn--pri" data-testid="modal-seleccionar" [disabled]="!paciente.elegida()" (click)="paciente.seleccionar()">Seleccionar</button>
+              </ng-container>
+            </app-modal>
           }
 
           <section class="panel-solicitante" [class.panel-falta]="faltaContacto()" data-testid="panel-solicitante">

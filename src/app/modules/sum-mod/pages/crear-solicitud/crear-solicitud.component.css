@@ -29,7 +29,6 @@ button.res-fila { cursor: pointer; }
 button.res-fila:hover { background: #f1f5f9; }
 .res-cab { background: #f1f5f9; color: #24354e; font-weight: 600; position: sticky; top: 0; }
 .res-fila .n { text-align: right; }
-.res-fila .ultima { color: #475569; }
 .grid-items.editable td { vertical-align: top; }
 .grid-items.editable input[type='text'], .grid-items.editable input[type='number'], .grid-items.editable select { width: 100%; box-sizing: border-box; }
 .grid-items.editable tr.activa { background: #f8fafc; }
@@ -38,12 +37,7 @@ button.res-fila:hover { background: #f1f5f9; }
 button.pri, button.sec { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
 button.pri { background: #226cb6; color: #fff; border: 0; }
 button.sec { background: #fff; color: #24354e; border: 1px solid #dee1e4; }
-.msg { padding: 10px 14px; border-radius: 8px; font-size: 12px; }
-.msg.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-.msg.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-.msg.aviso { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
 .vacio { color: #5e5e5e; font-size: var(--fs-caption); margin: 0; }
-.lateral { display: flex; flex-direction: column; gap: 12px; }
 .resultado h3 { margin: 0 0 6px; font-size: var(--fs-card-title); }
 .resultado p { margin: 4px 0; font-size: 12px; }
 
@@ -52,11 +46,6 @@ button.sec { background: #fff; color: #24354e; border: 1px solid #dee1e4; }
 .grid-items th, .grid-items td { border: 1px solid #dee1e4; padding: 6px 8px; text-align: left; }
 .grid-items th { background: #f1f5f9; color: #24354e; }
 .grid-items .n { text-align: right; }
-.chip { margin-left: 6px; padding: 1px 6px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 10px; }
-.acciones.izq { justify-content: flex-start; }
-button.peq { height: 26px; padding: 0 10px; }
-.panel-atencion { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; padding: 10px 12px; border: 1px solid #bae6fd; background: #f0f9ff; border-radius: 8px; }
-.panel-atencion label { flex: 0 0 200px; }
 .paciente { display: flex; gap: 24px; flex-wrap: wrap; margin: 0; font-size: 12px; }
 .paciente dt { font-size: 11px; color: #475569; }
 .paciente dd { margin: 2px 0 0; font-weight: 600; color: #0f172a; }
@@ -92,15 +81,9 @@ button.peq { height: 26px; padding: 0 10px; }
 .cab-solicitante { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border: 0; background: none; font: inherit; font-size: 13px; cursor: pointer; text-align: left; color: #24354e; }
 .cab-solicitante .flecha { display: inline-block; transition: transform .15s; }
 .cab-solicitante .flecha.abierta { transform: rotate(90deg); }
-.cab-solicitante .resumen { color: #5e5e5e; }
 .cab-solicitante .falta { color: #b91c1c; font-weight: 600; margin-left: auto; }
 .panel-solicitante > div { padding: 0 14px 10px; }
 .contador { float: right; font-weight: 400; color: #6b7480; }
-.modal-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 1500; }
-.modal { background: #fff; border-radius: 16px; padding: 20px 24px; width: min(860px, 94vw); max-height: 80vh; overflow: auto; }
-.modal h3 { margin: 0 0 12px; font-size: 16px; }
-.modal tr[data-testid="atencion-fila"] { cursor: pointer; }
-.modal tr.activa { background: #eff6ff; }
 /* WI-043: cards y panel Solicitante del tablero NuevaSolicitud. */
 form > fieldset { gap: 16px; }
 .card { border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -130,25 +113,16 @@ form > fieldset { gap: 16px; }
   word-break: normal; overflow-wrap: break-word; font: inherit; font-size: var(--fs-table-cell); line-height: 1.3; padding: 8px; border: 1px solid #c8d1db; border-radius: 8px; }
 .nombre-insumo.invalido { outline: 1px solid #dc2626; border-radius: 6px; }
 .nombre-insumo .res-codigo { display: block; font-size: 11px; }
-.modal { padding: 0; border-radius: 20px; width: min(880px, 94vw); box-shadow: 0 24px 60px rgba(13, 21, 32, .35); display: flex; flex-direction: column; }
-.modal-cab { display: flex; justify-content: space-between; align-items: center; padding: 20px 26px; background: #f6faff; border-bottom: 1px solid #dee1e4; }
 .modal-cab h3 { margin: 0; font-size: 20px; font-weight: 700; color: #14304f; }
-.modal-cerrar { all: unset; cursor: pointer; display: inline-flex; }
-.modal-cuerpo { padding: 22px 26px; max-height: 430px; overflow-y: auto; }
-.tabla-atenciones { width: 100%; border-collapse: collapse; border-radius: 14px; overflow: hidden; }
-.tabla-atenciones th { text-align: left; padding: 16px 22px; font-size: 15px; font-weight: 700; color: #14304f; background: #d7e5f2; border-bottom: 1px solid #dee1e4; white-space: nowrap; }
-.tabla-atenciones td { padding: 10px; font-size: 14px; color: #5b6572; border-bottom: 1px solid #dee1e4; vertical-align: middle; }
-.tabla-atenciones td.cliente { padding: 14px 22px; }
-.chip-estado { display: block; width: fit-content; padding: 4px 14px; margin: 3px 0; border-radius: 12px; background: #d9f7e3; color: #166534; font-size: 13px; font-weight: 500; }
-.chip-estado.chip-cerrado { background: #eceef0; color: #5e5e5e; }
-.modal-pie { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px; border-top: 1px solid #dee1e4; }
-.modal-pie > span { font-size: 13.5px; color: #5e5e5e; }
-.modal-botones { display: flex; gap: 10px; }
-.modal-botones button { height: 42px; border-radius: 12px; font-size: 13px; font-weight: 500; }
 
 .campo-paciente { min-width: 220px; }
 .paciente-caja { display: flex; align-items: center; gap: 6px; }
 .paciente-caja input { flex: 1; min-width: 0; }
 .paciente-lupa { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height); min-height: var(--control-height); align-self: stretch; padding: 0; border: 1px solid #dee1e4; border-radius: var(--control-radius); background: #fff; color: #226cb6; cursor: pointer; }
 .paciente-lupa:hover { background: #f1f5f9; }
+
 .modal-buscar { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+.tabla-caja { max-height: 360px; }
+.tabla-atenciones tr[data-testid="atencion-fila"] { cursor: pointer; }
+.tabla-atenciones tr.activa { background: #eff6ff; }
+.total-atenciones { margin-right: auto; font-size: var(--fs-table-cell); color: #5e5e5e; }
