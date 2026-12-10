@@ -30,16 +30,16 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
         <div class="rc-sec-t"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="info" /></svg><h4>Datos del código</h4></div>
         <div class="rc-grid">
           <label class="rc-campo">Nombre del producto
-            <span class="rc-bloq" data-testid="rc-nombre">{{ solicitud().producto }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg></span>
+            <input type="text" maxlength="120" data-testid="rc-nombre" [value]="nombre()" [disabled]="soloConsulta()" (input)="nombre.set(valor($event))" />
           </label>
           <label class="rc-campo">Tipo de producto
-            <span class="rc-bloq" data-testid="rc-tipo">{{ solicitud().tipo }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg></span>
+            <input type="text" maxlength="60" data-testid="rc-tipo" [value]="tipo()" [disabled]="soloConsulta()" (input)="tipo.set(valor($event))" />
           </label>
           <label class="rc-campo">Proveedor asociado
             <span class="rc-bloq" data-testid="rc-proveedor">{{ solicitud().proveedor }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg></span>
           </label>
         </div>
-        <p class="rc-nota"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg>No editable: heredado de la solicitud</p>
+        <p class="rc-nota"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg>El proveedor se hereda de la adjudicación y no es editable</p>
         <div class="rc-grid">
           <label class="rc-campo">Clasificación de riesgo
             <select data-testid="rc-riesgo" [disabled]="soloConsulta()" (change)="riesgo.set($any(valor($event)) || null)">
@@ -96,7 +96,7 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
           <button type="button" class="rc-b" data-testid="rc-cancelar" (click)="cancelar.emit()">Cancelar</button>
           @if (!soloConsulta()) {
             <button type="button" class="rc-b" data-testid="rc-devolver" (click)="devolver.emit()">Devolver al auxiliar</button>
-            <button type="button" class="rc-b rc-b--pri" data-testid="rc-crear" [disabled]="!completos() || !sedes().length" (click)="confirmar()">
+            <button type="button" class="rc-b rc-b--pri" data-testid="rc-crear" [disabled]="!completos() || !sedes().length || !nombre().trim()" (click)="confirmar()">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
               Crear y activar código
             </button>
@@ -115,6 +115,8 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
     .rc-sec-t h4 { margin: 0; font-size: 15px; font-weight: 700; color: #14304f; }
     .rc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .rc-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; }
+    .rc-campo input { height: 37px; border: 1px solid #dee1e4; border-radius: 12px; padding: 0 12px; font: inherit; font-size: 13px; color: #24354e; background: #fff; }
+    .rc-campo input:disabled { background: #f5f5f5; color: #6b7480; }
     .rc-campo select { height: 37px; border: 1px solid #dee1e4; border-radius: 12px; padding: 0 12px; font: inherit; font-size: 13px; color: #24354e; background: #fff; }
     .rc-bloq { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 37px; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #f5f5f5; color: #6b7480; font-size: 13px; font-weight: 400; }
     .rc-nota { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: #5e5e5e; }
@@ -157,6 +159,8 @@ export class RevisarSolicitudCodigoComponent {
   readonly sedesDisponibles = SEDES_ACTIVACION;
   readonly nombreSede = NOMBRE_SEDE;
 
+  readonly nombre = linkedSignal<string>(() => this.solicitud().producto);
+  readonly tipo = linkedSignal<string>(() => this.solicitud().tipo);
   readonly riesgo = linkedSignal<NivelRiesgo | null>(() => this.solicitud().nivelRiesgo ?? 'I');
   readonly presentacion = linkedSignal<number>(() => this.solicitud().presentacionId ?? PRESENTACIONES[0].id);
   readonly unidad = linkedSignal<string>(() => this.solicitud().unidadMedida || UNIDADES_MEDIDA[0]);
@@ -171,6 +175,6 @@ export class RevisarSolicitudCodigoComponent {
 
   confirmar(): void {
     if (!this.completos() || !this.sedes().length) return;
-    this.crear.emit({ nivelRiesgo: this.riesgo(), presentacionId: this.presentacion(), unidadMedida: this.unidad(), sedes: this.sedes() });
+    this.crear.emit({ nombre: this.nombre(), tipo: this.tipo(), nivelRiesgo: this.riesgo(), presentacionId: this.presentacion(), unidadMedida: this.unidad(), sedes: this.sedes() });
   }
 }

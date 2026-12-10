@@ -13,7 +13,7 @@ describe('PDF «Cotización de insumos»', () => {
   it('es un PDF con el título, el número, el proveedor y los insumos, sin precios', () => {
     const t = texto(generarPdfRfq(datos(2), null));
     expect(t.startsWith('%PDF-1.4')).toBe(true);
-    for (const s of ['COTIZACI', 'N\xB0. 24', '04-dic-26', 'Proveedor:', 'Comprador:', '19605', '19606', '150.0', 'FAVOR ENVIAR']) expect(t).toContain(s);
+    for (const s of ['COTIZACI', 'N\xB0. 24', '04-dic-26 05:00 a. m.', 'Proveedor:', 'Comprador:', '19605', '19606', '150.0', 'FAVOR ENVIAR']) expect(t).toContain(s);
     expect(t).not.toMatch(/Valor unitario|Precio/i);
   });
 
@@ -22,5 +22,5 @@ describe('PDF «Cotización de insumos»', () => {
     expect(t.match(/\/Type \/Page /g)).toHaveLength(1);
   });
 
-  it('formatea la fecha como dd-mmm-aa', () => expect(fechaRfq('2026-01-09T00:00:00Z')).toBe('09-ene-26'));
+  it('formatea fecha y hora (Colombia) como dd-mmm-aa hh:mm', () => expect(fechaRfq('2026-01-09T20:05:00Z')).toBe('09-ene-26 03:05 p. m.'));
 });

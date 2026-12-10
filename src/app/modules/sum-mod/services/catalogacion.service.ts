@@ -164,12 +164,13 @@ export class CatalogacionService {
     const sedes = SEDES_ACTIVACION.filter((x) => datos.sedes.includes(x));
     const mal: string[] = [];
     if (!sedes.length) mal.push('sedes');
+    if (datos.nombre !== undefined && !datos.nombre.trim()) mal.push('nombre');
     if (!datos.presentacionId) mal.push('presentacionId');
     if (!datos.unidadMedida?.trim()) mal.push('unidadMedida');
     if (mal.length) throw new ServicioError('VALIDACION', `Datos obligatorios incompletos: ${mal.join(', ')}.`, mal);
     const codigo = datos.codigo?.trim() || String(this.siguienteCodigo());
     const barras = datos.codigoBarras?.trim() || null;
-    const nombre = s.producto;
+    const nombre = datos.nombre?.trim() || s.producto;
     this.exigirUnico(codigo, barras);
 
     const usuario = this.usuarios.actual().usuario;
@@ -206,7 +207,7 @@ export class CatalogacionService {
     escribirJson(CLAVE_SEDES, this._sedes());
     escribirJson(CLAVE_PROV, this._proveedores());
     this.solicitudes.guardar({
-      ...s, estado: 'CREADA', devolucion: null, productoId: producto.id, sedes: [...sedes],
+      ...s, producto: nombre, tipo: datos.tipo?.trim() || s.tipo, estado: 'CREADA', devolucion: null, productoId: producto.id, sedes: [...sedes],
       nivelRiesgo: datos.nivelRiesgo, presentacionId: datos.presentacionId, unidadMedida: datos.unidadMedida.trim()
     });
     if (r) {

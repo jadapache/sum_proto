@@ -13,8 +13,13 @@ export interface DatosPdfRfq {
 }
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-/** 2026-12-04 → 04-dic-26 */
-export const fechaRfq = (iso: string) => `${iso.slice(8, 10)}-${MESES[+iso.slice(5, 7) - 1]}-${iso.slice(2, 4)}`;
+/** 2026-12-04T15:30:00Z → 04-dic-26 10:30 a. m. (hora de Colombia, UTC-5) */
+export function fechaRfq(iso: string): string {
+  const d = new Date(new Date(iso).getTime() - 5 * 3_600_000);
+  const h = d.getUTCHours();
+  const hora = `${String(h % 12 || 12).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  return `${String(d.getUTCDate()).padStart(2, '0')}-${MESES[d.getUTCMonth()]}-${String(d.getUTCFullYear()).slice(2)} ${hora}`;
+}
 
 const ANCHO = 560;
 const TAM = 8.5;

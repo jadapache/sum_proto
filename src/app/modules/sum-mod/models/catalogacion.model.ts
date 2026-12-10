@@ -42,6 +42,9 @@ export interface ProductoProveedor {
 
 /** Datos editables al «Crear y activar código» (WI-039). Nombre, tipo y proveedor se heredan de la solicitud. */
 export interface DatosCodigo {
+  /** Nombre y tipo del producto: se proponen los de la solicitud y se pueden corregir al crear el código. */
+  nombre?: string;
+  tipo?: string;
   nivelRiesgo: NivelRiesgo | null;
   presentacionId: number;
   unidadMedida: string;
