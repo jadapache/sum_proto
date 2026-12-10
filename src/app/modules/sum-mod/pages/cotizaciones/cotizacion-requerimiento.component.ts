@@ -57,8 +57,10 @@ const fecha = (iso: string) => iso.slice(0, 10);
                 @if (puedeActuar()) {
                   @if (f.estado === 'POR_ENVIAR') {
                     <span class="cr-acciones">
-                      <button type="button" class="cr-link" data-testid="enviar-rfq" (click)="enviar(f.proveedor.id)">Enviar RFQ</button>
-                      <button type="button" class="cr-link" data-testid="quitar-proveedor" (click)="quitar(f.proveedor.id)">Quitar</button>
+                      <button type="button" class="cr-btn cr-pri cr-btn--fila" data-testid="enviar-rfq" (click)="enviar(f.proveedor.id)">Enviar RFQ</button>
+                      <button type="button" class="cr-icono-quitar" data-testid="quitar-proveedor" title="Quitar proveedor" aria-label="Quitar proveedor" (click)="quitar(f.proveedor.id)">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                      </button>
                     </span>
                   }
                   @else if (f.estado !== 'RESPONDIO') {
@@ -101,6 +103,10 @@ const fecha = (iso: string) => iso.slice(0, 10);
     .cr-pri { background: #226cb6; border-color: #226cb6; color: #fff; } .cr-btn:disabled { opacity: .5; cursor: default; }
     .cr-tabla { width: 100%; border-collapse: collapse; font-size: 12px; } .cr-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; }
     .cr-tabla td { padding: 8px; border-bottom: 1px solid #eceef0; } .cr-vacio { color: #6b7480; text-align: center; }
+    .cr-btn--fila { height: 28px; padding: 0 12px; }
+    .cr-acciones { align-items: center; }
+    .cr-icono-quitar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid #dee1e4; border-radius: 8px; background: #fff; color: #991b1b; cursor: pointer; }
+    .cr-icono-quitar:hover { background: #fef2f2; border-color: #fecaca; }
     .cr-link { border: 0; background: none; color: #226cb6; font: inherit; cursor: pointer; padding: 0; }
     .cr-acciones { display: inline-flex; gap: 14px; } td .cr-link + .cr-acciones { margin-left: 14px; }
     .cr-est--RESPONDIO { color: #166534; font-weight: 600; } .cr-est--VENCIDA { color: #b91c1c; font-weight: 600; } .cr-est--SIN_RESPUESTA { color: #92400e; } .cr-est--POR_ENVIAR { color: #6b7480; }
