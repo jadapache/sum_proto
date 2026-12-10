@@ -1,3 +1,4 @@
+import { pesos } from '../../../../shared/utils/formato';
 import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FILTROS_OC_VACIOS, FiltrosOrdenes, filtrarOrdenes, hayFiltrosOrdenes } from '../../domain/filtros-ordenes';
@@ -8,8 +9,10 @@ import { OrdenCompraService } from '../../services/orden-compra.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { BarraFiltrosComponent } from '../../shared/grilla/barra-filtros.component';
 import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../shared/grilla/grilla.component';
+import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
+import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
+import { OpcionCampo, aOpciones } from '../../../../shared/ui/campos/opcion-campo';
 
-const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
 const ICONO_VER = 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
 
 type EstadoEnvio = 'Enviada' | 'Enviando…' | 'Error de envío';
@@ -42,38 +45,19 @@ const CHIP_ENVIO: Record<EstadoEnvio, { fondo: string; texto: string }> = {
 @Component({
   selector: 'app-consultar-ordenes',
   standalone: true,
-  imports: [AlertaComponent, BarraFiltrosComponent, GrillaComponent],
+  imports: [AlertaComponent, BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css'],
   styles: `:host { display: flex; flex-direction: column; gap: 16px; }`,
   template: `
     @if (ctx.mensajeOrdenes(); as m) { <app-alerta tipo="ok" data-testid="mensaje-ordenes">{{ m }}</app-alerta> }
     <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
-      <label class="bf-campo">N.º de OC
-        <input type="text" placeholder="Ej. 14" maxlength="12" data-testid="f-numero" [value]="borrador().numero" (input)="editar({ numero: valor($event) })" />
-      </label>
-      <label class="bf-campo bf-campo--ancho">Buscar
-        <input type="text" placeholder="Solicitud, insumo o proveedor" maxlength="80" data-testid="f-q" [value]="borrador().q" (input)="editar({ q: valor($event) })" />
-      </label>
-      <label class="bf-campo">Proveedor
-        <select data-testid="f-proveedor" (change)="editar({ proveedorId: valor($event) ? +valor($event) : null })">
-          <option value="" [selected]="borrador().proveedorId === null">Todos</option>
-          @for (p of proveedores; track p.id) { <option [value]="p.id" [selected]="p.id === borrador().proveedorId">{{ p.nombre }}</option> }
-        </select>
-      </label>
-      <label class="bf-campo">Sede
-        <select data-testid="f-sede" (change)="editar({ sede: valor($event) })">
-          <option value="" [selected]="!borrador().sede">Todas</option>
-          @for (s of sedes; track s) { <option [value]="s" [selected]="s === borrador().sede">{{ s }}</option> }
-        </select>
-      </label>
-      <label class="bf-campo">Origen
-        <select data-testid="f-origen" (change)="editar({ origen: $any(valor($event)) })">
-          <option value="" [selected]="!borrador().origen">Todos</option>
-          <option value="SOLICITUD" [selected]="borrador().origen === 'SOLICITUD'">Con solicitud</option>
-          <option value="INDEPENDIENTE" [selected]="borrador().origen === 'INDEPENDIENTE'">Sin solicitud</option>
-        </select>
-      </label>
+      <app-filtro-texto etiqueta="N.º de OC" placeholder="Ej. 14" [maxlength]="12" testid="f-numero" [valor]="borrador().numero" (valorChange)="editar({ numero: $event })" />
+      <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="Solicitud, insumo o proveedor" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
+      <app-filtro-select etiqueta="Proveedor" todos="Todos" testid="f-proveedor" [opciones]="proveedores" [valor]="borrador().proveedorId"
+        (valorChange)="editar({ proveedorId: $event ? +$event : null })" />
+      <app-filtro-select etiqueta="Sede" todos="Todas" testid="f-sede" [opciones]="sedes" [valor]="borrador().sede" (valorChange)="editar({ sede: $event })" />
+      <app-filtro-select etiqueta="Origen" todos="Todos" testid="f-origen" [opciones]="origenes" [valor]="borrador().origen" (valorChange)="editar({ origen: $any($event) })" />
     </app-barra-filtros>
 
     @if (!ocultarGrilla()) {
@@ -91,8 +75,9 @@ export class ConsultarOrdenesComponent {
   private readonly cot = inject(CotizacionService);
   private readonly envios = inject(EnvioOcService);
 
-  readonly proveedores = this.cot.proveedores();
-  readonly sedes = Object.keys(SEDES_ENTREGA);
+  readonly proveedores = aOpciones(this.cot.proveedores(), (p) => p.id, (p) => p.nombre);
+  readonly sedes = aOpciones(Object.keys(SEDES_ENTREGA), (s) => s, (s) => s);
+  readonly origenes: readonly OpcionCampo[] = [{ valor: 'SOLICITUD', etiqueta: 'Con solicitud' }, { valor: 'INDEPENDIENTE', etiqueta: 'Sin solicitud' }];
   /** Lo escrito en la barra; solo se aplica al pulsar «Buscar» (o Enter). */
   readonly borrador = signal<FiltrosOrdenes>({ ...this.ctx.filtrosOrdenes() });
   readonly filtros = this.ctx.filtrosOrdenes;
@@ -129,7 +114,6 @@ export class ConsultarOrdenesComponent {
     effect(() => this.borrador.set({ ...this.ctx.filtrosOrdenes() }));
   }
 
-  valor(e: Event): string { return (e.target as HTMLInputElement | HTMLSelectElement).value; }
   editar(parcial: Partial<FiltrosOrdenes>): void { this.borrador.update((b) => ({ ...b, ...parcial })); }
   buscar(): void { this.ctx.ocConsultaId.set(null); this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...this.borrador() }); }
   limpiar(): void { this.ctx.ocConsultaId.set(null); this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...FILTROS_OC_VACIOS }); }

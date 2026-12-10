@@ -16,7 +16,10 @@ import { BarraFiltrosComponent } from '../../shared/grilla/barra-filtros.compone
 import { FiltroAccionComponent } from '../../shared/grilla/filtro-accion.component';
 import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../shared/grilla/grilla.component';
 import { CotizacionRequerimientoComponent } from './cotizacion-requerimiento.component';
-import { fechaConHora } from '../requerimientos/consultar-requerimientos.component';
+import { fechaConHora } from '../../../../shared/utils/formato';
+import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
+import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
+import { aOpciones } from '../../../../shared/ui/campos/opcion-campo';
 
 interface FilaCot { req: Requerimiento; nivel: NivelPrioridad; prioridad: string; servicio: string; asignada: string; vence: string; vencida: boolean; estado: string }
 
@@ -31,7 +34,7 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
 @Component({
   selector: 'app-cotizaciones',
   standalone: true,
-  imports: [BarraFiltrosComponent, GrillaComponent, FiltroAccionComponent, CotizacionRequerimientoComponent, ExpedienteDrawerComponent],
+  imports: [BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, CotizacionRequerimientoComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-container">
@@ -50,38 +53,13 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
       <div class="content-body">
         <!-- Como en Consultar Orden: los filtros siguen visibles y el espacio del requerimiento se abre debajo. -->
         <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
-          <label class="bf-campo bf-campo--ancho">Buscar
-            <input type="text" placeholder="ID o insumo" maxlength="80" data-testid="f-q" [value]="borrador().q" (input)="editar({ q: valor($event) })" />
-          </label>
-          <label class="bf-campo">Estado
-            <select data-testid="f-estado" (change)="editar({ estado: $any(valor($event)) })">
-              <option value="" [selected]="!borrador().estado">Todos</option>
-              @for (e of estados; track e.valor) { <option [value]="e.valor" [selected]="e.valor === borrador().estado">{{ e.etiqueta }}</option> }
-            </select>
-          </label>
-          <label class="bf-campo">Prioridad
-            <select data-testid="f-prioridad" (change)="prioridad.set(valor($event))">
-              <option value="" [selected]="!prioridad()">Todas</option>
-              @for (p of niveles; track p.id) { <option [value]="p.id" [selected]="p.id === prioridad()">{{ p.nombre }}</option> }
-            </select>
-          </label>
-          <label class="bf-campo">Tipo de producto
-            <select data-testid="f-tipo" (change)="editar({ tipo: valor($event) })">
-              <option value="" [selected]="!borrador().tipo">Todos</option>
-              @for (t of tipos; track t.id) { <option [value]="t.id" [selected]="t.id === borrador().tipo">{{ t.nombre }}</option> }
-            </select>
-          </label>
-          <label class="bf-campo">Servicio
-            <select data-testid="f-servicio" (change)="editar({ servicioId: valor($event) ? +valor($event) : null })">
-              <option value="" [selected]="borrador().servicioId === null">Todos</option>
-              @for (u of servicios; track u.id) { <option [value]="u.id" [selected]="u.id === borrador().servicioId">{{ u.nombre }}</option> }
-            </select>
-          </label>
-          <label class="bf-campo">Período
-            <select data-testid="f-periodo" (change)="editar({ periodo: $any(valor($event)) })">
-              @for (p of periodos; track p.valor) { <option [value]="p.valor" [selected]="p.valor === borrador().periodo">{{ p.etiqueta }}</option> }
-            </select>
-          </label>
+          <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="ID o insumo" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
+          <app-filtro-select etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="estados" [valor]="borrador().estado" (valorChange)="editar({ estado: $any($event) })" />
+          <app-filtro-select etiqueta="Prioridad" todos="Todas" testid="f-prioridad" [opciones]="niveles" [valor]="prioridad()" (valorChange)="prioridad.set($event)" />
+          <app-filtro-select etiqueta="Tipo de producto" todos="Todos" testid="f-tipo" [opciones]="tipos" [valor]="borrador().tipo" (valorChange)="editar({ tipo: $event })" />
+          <app-filtro-select etiqueta="Servicio" todos="Todos" testid="f-servicio" [opciones]="servicios" [valor]="borrador().servicioId"
+            (valorChange)="editar({ servicioId: $event ? +$event : null })" />
+          <app-filtro-select etiqueta="Período" testid="f-periodo" [opciones]="periodos" [valor]="borrador().periodo" (valorChange)="editar({ periodo: $any($event) })" />
           <app-filtro-accion bf-extra etiqueta="Mis asignadas" [contador]="contadorMias()" [activo]="filtros().requierenAccion"
             (activoChange)="aplicar({ requierenAccion: $event })" />
         </app-barra-filtros>
@@ -112,10 +90,11 @@ export class CotizacionesComponent {
   readonly ctx = inject(RequerimientoContextService);
 
   readonly estados: { valor: FiltroEstado; etiqueta: string }[] = OPCIONES_ESTADO.filter((e) => ['VERIFICADO', 'COTIZADO'].includes(e.valor as string));
-  readonly niveles = NIVELES_PRIORIDAD;
-  readonly tipos = TIPOS_PRODUCTO;
+  readonly niveles = aOpciones(NIVELES_PRIORIDAD, (n) => n.id, (n) => n.nombre);
+  readonly tipos = aOpciones(TIPOS_PRODUCTO, (t) => t.id, (t) => t.nombre);
   readonly periodos = OPCIONES_PERIODO;
-  readonly servicios = this.catalogo.ubicaciones();
+  readonly serviciosCatalogo = this.catalogo.ubicaciones();
+  readonly servicios = aOpciones(this.serviciosCatalogo, (u) => u.id, (u) => u.nombre);
 
   readonly filtros = signal<FiltrosRequerimientos>({ ...FILTROS_REQ_VACIOS });
   readonly borrador = linkedSignal<FiltrosRequerimientos>(() => this.filtros());
@@ -157,7 +136,7 @@ export class CotizacionesComponent {
       const nivel = this.nivelDe(r);
       return {
         req: r, nivel, prioridad: NIVELES_PRIORIDAD.find((n) => n.id === nivel)!.nombre,
-        servicio: this.servicios.find((x) => x.id === r.ubicacionId)?.nombre ?? '',
+        servicio: this.serviciosCatalogo.find((x) => x.id === r.ubicacionId)?.nombre ?? '',
         asignada: r.fechaAsignacion ? fechaConHora(r.fechaAsignacion) : '—',
         vence: venc ? fechaConHora(venc) : '—',
         vencida: !!venc && Date.parse(venc) < this.ctx.reloj(),
@@ -186,7 +165,6 @@ export class CotizacionesComponent {
     this.ctx.reloj.set(Date.now());
   }
 
-  valor(e: Event): string { return (e.target as HTMLInputElement | HTMLSelectElement).value; }
   editar(parcial: Partial<FiltrosRequerimientos>): void { this.borrador.update((f) => ({ ...f, ...parcial })); }
   buscar(): void { this.ctx.cotizacionAbiertaId.set(null); this.filtros.update((f) => ({ ...this.borrador(), requierenAccion: f.requierenAccion })); }
   aplicar(parcial: Partial<FiltrosRequerimientos>): void { this.ctx.cotizacionAbiertaId.set(null); this.filtros.update((f) => ({ ...f, ...parcial })); }

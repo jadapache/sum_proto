@@ -27,6 +27,10 @@ import { DatosProductoSolicitud, SOPORTES_VACIOS, SoportesSolicitud, UNIDADES_ME
 import { CatalogacionService } from '../../services/catalogacion.service';
 import { SolicitudCodigoService } from '../../services/solicitud-codigo.service';
 import { FiltroAccionComponent } from '../../shared/grilla/filtro-accion.component';
+import { fechaConHora } from '../../../../shared/utils/formato';
+import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
+import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
+import { aOpciones } from '../../../../shared/ui/campos/opcion-campo';
 
 interface FilaReq {
   req: Requerimiento;
@@ -59,47 +63,20 @@ const DESTINO: Partial<Record<AccionId, string>> = {
   RECIBIR: 'mnu_sum_proc_inve_tran'
 };
 
-const dos = (n: number) => String(n).padStart(2, '0');
-/** `2026-11-27 09:12` en hora local. */
-export function fechaConHora(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
-}
-
 /** Requerimientos › Consultar (WI-032): una fila por requerimiento, con la acción que le corresponde al rol. */
 @Component({
   selector: 'app-consultar-requerimientos',
   standalone: true,
-  imports: [AlertaComponent, BarraFiltrosComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent, AsignarModalComponent, SolicitarCodigoModalComponent],
+  imports: [AlertaComponent, BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent, AsignarModalComponent, SolicitarCodigoModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
-      <label class="bf-campo bf-campo--ancho">Buscar
-        <input type="text" placeholder="ID o insumo" maxlength="80" data-testid="f-q" [value]="borrador().q" (input)="editar({ q: valor($event) })" />
-      </label>
-      <label class="bf-campo">Estado
-        <select data-testid="f-estado" (change)="editar({ estado: $any(valor($event)) })">
-          <option value="" [selected]="!borrador().estado">Todos</option>
-          @for (e of estados; track e.valor) { <option [value]="e.valor" [selected]="e.valor === borrador().estado">{{ e.etiqueta }}</option> }
-        </select>
-      </label>
-      <label class="bf-campo">Tipo de producto
-        <select data-testid="f-tipo" (change)="editar({ tipo: valor($event) })">
-          <option value="" [selected]="!borrador().tipo">Todos</option>
-          @for (t of tipos; track t.id) { <option [value]="t.id" [selected]="t.id === borrador().tipo">{{ t.nombre }}</option> }
-        </select>
-      </label>
-      <label class="bf-campo">Servicio
-        <select data-testid="f-servicio" (change)="editar({ servicioId: valor($event) ? +valor($event) : null })">
-          <option value="" [selected]="borrador().servicioId === null">Todos</option>
-          @for (u of servicios; track u.id) { <option [value]="u.id" [selected]="u.id === borrador().servicioId">{{ u.nombre }}</option> }
-        </select>
-      </label>
-      <label class="bf-campo">Período
-        <select data-testid="f-periodo" (change)="editar({ periodo: $any(valor($event)) })">
-          @for (p of periodos; track p.valor) { <option [value]="p.valor" [selected]="p.valor === borrador().periodo">{{ p.etiqueta }}</option> }
-        </select>
-      </label>
+      <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="ID o insumo" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
+      <app-filtro-select etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="estados" [valor]="borrador().estado" (valorChange)="editar({ estado: $any($event) })" />
+      <app-filtro-select etiqueta="Tipo de producto" todos="Todos" testid="f-tipo" [opciones]="tipos" [valor]="borrador().tipo" (valorChange)="editar({ tipo: $event })" />
+      <app-filtro-select etiqueta="Servicio" todos="Todos" testid="f-servicio" [opciones]="servicios" [valor]="borrador().servicioId"
+        (valorChange)="editar({ servicioId: $event ? +$event : null })" />
+      <app-filtro-select etiqueta="Período" testid="f-periodo" [opciones]="periodos" [valor]="borrador().periodo" (valorChange)="editar({ periodo: $any($event) })" />
       <app-filtro-accion bf-extra [etiqueta]="etiquetaAccion()" [contador]="contadorAccion()" [activo]="filtros().requierenAccion"
         (activoChange)="aplicar({ requierenAccion: $event })" />
     </app-barra-filtros>
@@ -225,9 +202,10 @@ export class ConsultarRequerimientosComponent {
 
   /** Los nueve estados del tablero (D-03); las canceladas no son un estado del filtro. */
   readonly estados = OPCIONES_ESTADO.filter((e) => e.valor !== 'CANCELADA');
-  readonly tipos = TIPOS_PRODUCTO;
+  readonly tipos = aOpciones(TIPOS_PRODUCTO, (t) => t.id, (t) => t.nombre);
   readonly periodos = OPCIONES_PERIODO;
-  readonly servicios = this.catalogo.ubicaciones();
+  private readonly serviciosCatalogo = this.catalogo.ubicaciones();
+  readonly servicios = aOpciones(this.serviciosCatalogo, (u) => u.id, (u) => u.nombre);
 
   readonly filtros = this.ctx.filtrosRequerimientos;
   /** Filtros en edición: se aplican al pulsar Buscar (o Enter). */
@@ -268,7 +246,7 @@ export class ConsultarRequerimientosComponent {
       const nivel = this.catalogo.prioridades().find((x) => x.id === r.prioridadId)?.nivel ?? 'BAJO';
       return {
         req: r, nivel, prioridad: NIVELES_PRIORIDAD.find((n) => n.id === nivel)!.nombre,
-        servicio: this.servicios.find((x) => x.id === r.ubicacionId)?.nombre ?? '', fecha: fechaConHora(r.fechaRegistro)
+        servicio: this.serviciosCatalogo.find((x) => x.id === r.ubicacionId)?.nombre ?? '', fecha: fechaConHora(r.fechaRegistro)
       };
     });
   });
@@ -282,9 +260,6 @@ export class ConsultarRequerimientosComponent {
     return resumenItems(r, (id) => this.catalogo.producto(id)?.nombre);
   }
 
-  valor(e: Event): string {
-    return (e.target as HTMLInputElement | HTMLSelectElement).value;
-  }
 
   editar(parcial: Partial<FiltrosRequerimientos>): void {
     this.borrador.update((f) => ({ ...f, ...parcial }));
