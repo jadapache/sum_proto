@@ -58,7 +58,7 @@ describe('Orden de compra: pestañas Crear Orden y Consultar Orden', () => {
     (q('[data-testid="gr-accion"]') as HTMLElement).click();
     await render();
     expect(ctx.ocConsultaId()).toBe(TestBed.inject(OrdenCompraService).ordenes()[0].id);
-    expect(q('[data-testid="oc-numero"]')!.textContent!.trim()).toBe('OC 12');
+    expect(q('[data-testid="oc-numero"]')!.textContent!.trim()).toBe('Orden de Compra 12');
     (q('[data-testid="btn-volver-listado"]') as HTMLElement).click();
     await render();
     expect(ctx.ocConsultaId()).toBeNull();

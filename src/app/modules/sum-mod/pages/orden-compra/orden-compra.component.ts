@@ -52,14 +52,34 @@ function formularioVacio(): DatosOcIndependiente {
           @if (soloLectura()) {
             <app-alerta tipo="aviso" data-testid="oc-rol-sin-permiso">No cuentas con los permisos suficientes.</app-alerta>
           }
+          @if (vista(); as c) {
+            @if (c.consulta) {
+              <!-- Cabecera de la consulta, como «Factura *id» en la app real: título con id, estado a la izquierda y acciones a la derecha. -->
+              <section class="oc-card" data-testid="oc-cabecera">
+                <div class="oc-titulo"><h3 data-testid="oc-numero">Orden de Compra {{ c.oc.numero }}</h3></div>
+                <div class="oc-cab-fila">
+                  <span class="oc-chip oc-chip--grande" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span>
+                  <span class="oc-cab-acciones">
+                    @if (envioTexto() === 'Error de envío' && puedeActuar()) {
+                      <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(c.oc)">Reenviar</button>
+                    }
+                    <button type="button" class="btn-sec oc-btn-ico" data-testid="btn-cerrar" (click)="volver()">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+                      Cerrar
+                    </button>
+                    <button type="button" class="pri oc-btn-ico" data-testid="btn-ver-pdf" (click)="verPdf()">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
+                      Ver PDF
+                    </button>
+                  </span>
+                </div>
+              </section>
+            }
+          }
           <section class="oc-card" data-testid="oc-asistida">
             <div class="oc-titulo">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
-              <h3>Orden de Compra</h3>
-              @if (vista()?.consulta) {
-                <span class="oc-chip" data-testid="oc-numero">OC {{ vista()!.oc.numero }}</span>
-              }
-              @if (vista()) { <button type="button" class="pri oc-ver-pdf" data-testid="btn-ver-pdf" (click)="verPdf()">Ver PDF</button> }
+              <h3>{{ vista()?.consulta ? 'Datos de la orden' : 'Orden de Compra' }}</h3>
             </div>
             @if (vista(); as v) {
               @if (v.consulta) {
@@ -69,13 +89,6 @@ function formularioVacio(): DatosOcIndependiente {
                   <div class="oc-campo"><span>Código</span><span class="oc-caja oc-caja--lectura" data-testid="oc-codigo">{{ v.codigo }}</span><span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span></div>
                   <div class="oc-campo"><span>Proveedor</span><span class="oc-caja oc-caja--lectura" data-testid="oc-proveedor">{{ v.proveedor }}</span>@if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }</div>
                   <div class="oc-campo"><span>Valor total</span><span class="oc-caja oc-caja--lectura" data-testid="oc-total">{{ v.total }}</span><span class="oc-et">IVA incluido</span></div>
-                  <div class="oc-campo">
-                    <span>Estado</span>
-                    <span class="oc-caja oc-caja--lectura"><span class="oc-chip oc-chip--grande" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span></span>
-                    @if (envioTexto() === 'Error de envío' && puedeActuar()) {
-                      <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(v.oc)">Reenviar</button>
-                    }
-                  </div>
                 </div>
               } @else {
                 <div class="oc-datos">

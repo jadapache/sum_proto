@@ -1,7 +1,7 @@
 /* Orden de compra asistida (WI-040, tablero OrdenCompra). */
 .oc-volver { display: inline-flex; align-items: center; gap: 6px; }
 .oc-card { background: #fff; border: 1px solid #dee1e4; border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
-.oc-titulo { display: flex; align-items: center; gap: 8px; }
+.oc-titulo { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid #eef0f2; }
 .oc-titulo h3 { margin: 0; font-size: 15px; font-weight: 700; color: #14304f; }
 .oc-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 24px; padding: 2px 0; }
 .oc-datos > div { display: flex; flex-direction: column; gap: 2px; }
@@ -38,6 +38,8 @@
 .oc-visor { display: flex; flex-direction: column; width: min(900px, 100%); height: 100%; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(13, 21, 32, .3); }
 .oc-visor-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #dee1e4; }
 .oc-visor iframe { flex: 1; border: 0; }
-.oc-ver-pdf { margin-left: auto; }
-.oc-param--4 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.oc-param--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .oc-chip--grande { align-self: flex-start; padding: 5px 14px; border-radius: 12px; font-size: 13.5px; }
+.oc-cab-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.oc-cab-acciones { display: inline-flex; align-items: center; gap: 8px; }
+.oc-btn-ico { display: inline-flex; align-items: center; gap: 8px; }

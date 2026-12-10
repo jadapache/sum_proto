@@ -102,7 +102,7 @@ describe('Orden de compra asistida (WI-040)', () => {
     (modal.querySelector('[data-testid="dup-ver"]') as HTMLElement).click();
     await render();
     expect(q('[data-testid="modal-duplicada"]')).toBeNull();
-    expect(txt('[data-testid="oc-numero"]')).toBe('OC 12');
+    expect(txt('[data-testid="oc-numero"]')).toBe('Orden de Compra 12');
     expect(txt('[data-testid="oc-solicitud"]')).toBe('4');
     expect(txt('[data-testid="oc-proveedor"]')).toBe('MedEquip del Pacífico S.A.');
     expect(q('[data-testid="btn-emitir"]')).toBeNull();
