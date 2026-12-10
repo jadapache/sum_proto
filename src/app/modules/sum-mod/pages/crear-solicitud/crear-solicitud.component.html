@@ -8,12 +8,12 @@
 
   <div class="body">
     @if (!puedeActuar()) {
-      <div class="msg aviso" data-testid="aviso-rol">
+      <app-alerta tipo="aviso" data-testid="aviso-rol">
         Solo el Servicio solicitante puede crear requerimientos. Cambia el rol demo en la barra superior.
-      </div>
+      </app-alerta>
     }
     @if (mensaje(); as m) {
-      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
+      <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="mensaje">{{ m.texto }}</app-alerta>
     }
 
     <div class="grid sin-lado">

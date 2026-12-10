@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -31,7 +32,7 @@ import { ValidacionPlaneacionComponent } from './validacion-planeacion.component
 @Component({
   selector: 'app-expediente-drawer',
   standalone: true,
-  imports: [DatePipe, EstadoFlujoPipe, ValidacionPlaneacionComponent],
+  imports: [AlertaComponent, DatePipe, EstadoFlujoPipe, ValidacionPlaneacionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expediente-drawer.component.html',
   styleUrl: './expediente-drawer.component.css'

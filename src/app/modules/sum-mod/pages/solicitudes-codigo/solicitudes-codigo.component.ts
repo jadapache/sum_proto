@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { DatosCodigo } from '../../models/catalogacion.model';
@@ -22,7 +23,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
 @Component({
   selector: 'app-solicitudes-codigo',
   standalone: true,
-  imports: [GrillaComponent, RevisarSolicitudCodigoComponent],
+  imports: [AlertaComponent, GrillaComponent, RevisarSolicitudCodigoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-container">
@@ -37,7 +38,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
         </button>
       </div>
       <div class="content-body">
-        @if (resultado()) { <p class="msg ok" data-testid="sc-resultado">{{ resultado() }}</p> }
+        @if (resultado()) { <app-alerta tipo="ok" data-testid="sc-resultado">{{ resultado() }}</app-alerta> }
         @if (abierta(); as s) {
           <div #card>
             <app-revisar-solicitud-codigo [solicitud]="s" [soloConsulta]="s.estado !== 'PENDIENTE' || !esTablas()" [codigoSugerido]="catalogacion.codigoSugerido()" [error]="error()"

@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, NIVELES_PRIORIDAD, NivelPrioridad, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
 import { mencionaCirugia } from '../../domain/cirugia';
@@ -27,7 +28,7 @@ const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [AlertaComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'

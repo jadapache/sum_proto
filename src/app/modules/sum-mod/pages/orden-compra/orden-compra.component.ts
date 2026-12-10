@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, input, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
@@ -31,7 +32,7 @@ function formularioVacio(): DatosOcIndependiente {
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent],
+  imports: [AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css'],
   template: `
@@ -45,10 +46,10 @@ function formularioVacio(): DatosOcIndependiente {
         </div>
       }
       <div [class.content-body]="!incrustado()" [class.oc-cuerpo-incr]="incrustado()">
-        @if (mensaje()) { <p class="msg ok" data-testid="mensaje-oc">{{ mensaje() }}</p> }
+        @if (mensaje()) { <app-alerta tipo="ok" data-testid="mensaje-oc">{{ mensaje() }}</app-alerta> }
         @if (vista() || independiente()) {
           @if (soloLectura()) {
-            <p class="msg error" role="alert" data-testid="oc-rol-sin-permiso">Tu rol no tiene habilitada la creación de órdenes de compra.</p>
+            <app-alerta tipo="error" role="alert" data-testid="oc-rol-sin-permiso">Tu rol no tiene habilitada la creación de órdenes de compra.</app-alerta>
           }
           <section class="oc-card" [class.oc-lectura]="soloLectura()" [attr.inert]="soloLectura() ? '' : null" data-testid="oc-asistida">
             <div class="oc-titulo">
@@ -161,7 +162,7 @@ function formularioVacio(): DatosOcIndependiente {
                 <span class="oc-caja oc-caja--lectura" data-testid="horario">{{ horario(editable() ? sedeActual() : vista()?.oc?.sedeEntregaId ?? null) }}</span>
               </label>
             </div>
-            @if (errorPago()) { <p class="oc-error" data-testid="error-pago">{{ errorPago() }}</p> }
+            @if (errorPago()) { <app-alerta tipo="error" data-testid="error-pago">{{ errorPago() }}</app-alerta> }
             <div class="oc-envio oc-envio--pie" data-testid="oc-envio">
               <span class="oc-chip" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span>
               <span class="oc-et">PDF con firma y horarios de la sede · reintento automático ante fallas</span>
@@ -171,7 +172,7 @@ function formularioVacio(): DatosOcIndependiente {
             </div>
           </section>
 
-          @if (error()) { <p class="oc-error" data-testid="error-oc">{{ error() }}</p> }
+          @if (error()) { <app-alerta tipo="error" data-testid="error-oc">{{ error() }}</app-alerta> }
           @if (editable()) {
             <div class="oc-pie">
               <button type="button" class="btn-sec" data-testid="btn-cancelar" (click)="volver()">Cancelar</button>
@@ -182,7 +183,7 @@ function formularioVacio(): DatosOcIndependiente {
             </div>
           }
         } @else {
-          @if (error()) { <p class="oc-error" data-testid="error-oc">{{ error() }}</p> }
+          @if (error()) { <app-alerta tipo="error" data-testid="error-oc">{{ error() }}</app-alerta> }
           <div class="content-card"><p class="vacio vacio-card" data-testid="sin-oc">{{ puedeActuar() ? 'No hay requerimientos pendientes de orden de compra.' : 'Solo el Auxiliar de Compras crea órdenes de compra.' }}</p></div>
         }
       </div>

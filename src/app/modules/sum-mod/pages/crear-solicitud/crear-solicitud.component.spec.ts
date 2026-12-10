@@ -91,7 +91,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     const mail = q('[data-testid="contacto-sol-correo"]') as HTMLInputElement;
     mail.value = 'no-es-un-correo'; mail.dispatchEvent(new Event('input')); f.detectChanges();
     await c.enviar(); f.detectChanges();
-    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(q('[data-testid="mensaje"] .al--error')).not.toBeNull();
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
   });
 
@@ -100,7 +100,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     c.set({ justificacion: '' });
     await c.enviar();
     f.detectChanges();
-    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(q('[data-testid="mensaje"] .al--error')).not.toBeNull();
     expect(q('[data-testid="justificacion"]')!.classList.contains('invalido')).toBe(true);
     expect(q('[data-testid="resultado-envio"]')).toBeNull();
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
@@ -216,7 +216,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     c.set({ justificacion: 'x' }); // sin cantidad ni modalidad
     await c.enviar();
     f.detectChanges();
-    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(q('[data-testid="mensaje"] .al--error')).not.toBeNull();
     expect(q('[data-testid="cantidad"]')!.classList.contains('invalido')).toBe(true);
     c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
     await c.enviar();

@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FILTROS_OC_VACIOS, FiltrosOrdenes, filtrarOrdenes, hayFiltrosOrdenes } from '../../domain/filtros-ordenes';
 import { OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
@@ -41,12 +42,12 @@ const CHIP_ENVIO: Record<EstadoEnvio, { fondo: string; texto: string }> = {
 @Component({
   selector: 'app-consultar-ordenes',
   standalone: true,
-  imports: [BarraFiltrosComponent, GrillaComponent],
+  imports: [AlertaComponent, BarraFiltrosComponent, GrillaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css'],
   styles: `:host { display: flex; flex-direction: column; gap: 16px; }`,
   template: `
-    @if (ctx.mensajeOrdenes(); as m) { <p class="msg ok" data-testid="mensaje-ordenes">{{ m }}</p> }
+    @if (ctx.mensajeOrdenes(); as m) { <app-alerta tipo="ok" data-testid="mensaje-ordenes">{{ m }}</app-alerta> }
     <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
       <label class="bf-campo">N.º de OC
         <input type="text" placeholder="Ej. 14" maxlength="12" data-testid="f-numero" [value]="borrador().numero" (input)="editar({ numero: valor($event) })" />

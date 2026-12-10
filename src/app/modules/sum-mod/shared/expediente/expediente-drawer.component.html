@@ -116,7 +116,7 @@
             </div>
           </details>
         }
-        @if (error(); as e) { <div class="error" data-testid="exp-error">{{ e }}</div> }
+        @if (error(); as e) { <app-alerta tipo="error" data-testid="exp-error">{{ e }}</app-alerta> }
       }
     </div>
 

@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CampoFechaComponent } from '../../../../../shared/components/filtros/campo-fecha.component';
 import { OrdenCompraService } from '../../../services/orden-compra.service';
@@ -16,14 +17,14 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
 @Component({
   selector: 'app-recepcion-tab',
   standalone: true,
-  imports: [CampoFechaComponent, EstadoFlujoPipe],
+  imports: [AlertaComponent, CampoFechaComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../../shared/estilos/pantalla.css', '../../cotizaciones/cotizaciones.css'],
   template: `
     @if (mensaje(); as m) {
-      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje-recepcion">{{ m.texto }}</div>
+      <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="mensaje-recepcion">{{ m.texto }}</app-alerta>
     }
-    @if (!puedeActuar()) { <div class="msg aviso" data-testid="aviso-rol">Vista de solo lectura: solo Bodega/Almacén registra recepciones.</div> }
+    @if (!puedeActuar()) { <app-alerta tipo="aviso" data-testid="aviso-rol">Vista de solo lectura: solo Bodega/Almacén registra recepciones.</app-alerta> }
 
     @for (f of filas(); track f.req.id) {
       <div class="content-card tarjeta-req" data-testid="fila-recepcion">

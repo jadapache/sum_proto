@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ACTORES_COMPRAS } from '../../models/enums';
@@ -20,14 +21,14 @@ const fecha = (iso: string) => iso.slice(0, 10);
 @Component({
   selector: 'app-cotizacion-requerimiento',
   standalone: true,
-  imports: [AgregarProveedoresModalComponent, RegistrarOfertaModalComponent, CuadroComparativoComponent],
+  imports: [AlertaComponent, AgregarProveedoresModalComponent, RegistrarOfertaModalComponent, CuadroComparativoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cr-cab">
       <button type="button" class="cr-volver" data-testid="volver-cotizaciones" (click)="volver()">← Volver a cotizaciones</button>
       <span class="cr-miga" data-testid="cr-miga">Suministros / Insumos / Cotizaciones / Requerimiento {{ req()?.numero }}</span>
     </div>
-    @if (mensaje(); as m) { <div class="cr-msg" [class.cr-msg--error]="m.tipo === 'error'" data-testid="cr-mensaje">{{ m.texto }}</div> }
+    @if (mensaje(); as m) { <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="cr-mensaje">{{ m.texto }}</app-alerta> }
 
     <section class="cr-card" data-testid="seguimiento-rfq">
       <div class="cr-titulo">
