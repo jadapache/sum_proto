@@ -360,11 +360,15 @@ describe('Requerimientos › Consultar (WI-032)', () => {
       expect(q(f, '[data-testid="asignar-modal"]')).toBeTruthy();
       expect(q(f, '[data-testid="asignar-filas"]')!.textContent).toContain(reqs.obtener(verificado).numero);
       expect(q(f, '[data-testid="asignar-total"]')!.textContent).toContain('1 requerimiento');
-      expect(q(f, '[data-testid="asignar-auxiliar"]')!.closest('label')!.textContent).toContain('en gestión');
-      const opciones = [...f.nativeElement.querySelectorAll('[data-testid="asignar-auxiliar"]')] as HTMLElement[];
-      expect(opciones.map((o) => o.closest('label')!.textContent)).toEqual([
+      const inp = q(f, '[data-testid="asignar-auxiliar"] [data-testid="sf-input"]') as HTMLInputElement;
+      inp.dispatchEvent(new Event('focus')); f.detectChanges();
+      const opciones = qa(f, '[data-testid="sf-opcion"]');
+      expect(opciones.map((o) => o.textContent)).toEqual([
         expect.stringContaining('Usuario Aux. Compras 1'), expect.stringContaining('Usuario Aux. Compras 2'), expect.stringContaining('Usuario Aux. Compras 3')
       ]);
+      expect(opciones[0].textContent).toContain('en gestión');
+      inp.value = 'compras 2'; inp.dispatchEvent(new Event('input')); f.detectChanges();
+      expect(qa(f, '[data-testid="sf-opcion"]')).toHaveLength(1);
       expect((q(f, '[data-testid="asignar-fecha"]') as HTMLInputElement).value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
 
@@ -379,7 +383,9 @@ describe('Requerimientos › Consultar (WI-032)', () => {
     it('Asignar guarda responsable y fecha, sube «en gestión» y aparece en «Mis asignadas» del auxiliar', async () => {
       const f = montar();
       click(f, '[data-testid="gr-accion"]', fila(f));
-      click(f, '[data-testid="asignar-auxiliar"]');
+      const inp = q(f, '[data-testid="asignar-auxiliar"] [data-testid="sf-input"]') as HTMLInputElement;
+      inp.dispatchEvent(new Event('focus')); f.detectChanges();
+      (q(f, '[data-testid="sf-opcion"]') as HTMLElement).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); f.detectChanges();
       const fecha = q(f, '[data-testid="asignar-fecha"]') as HTMLInputElement;
       fecha.value = '2026-12-02'; fecha.dispatchEvent(new Event('input')); f.detectChanges();
       click(f, '[data-testid="asignar-confirmar"]');

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { OpcionFiltrable, SelectorFiltrableComponent } from '../selector-filtrable/selector-filtrable.component';
 
 export interface FilaAsignacion { id: string; numero: string; prioridad: string; servicio: string; fecha: string; estado: string; insumos: number }
 export interface AuxiliarOpcion { usuario: string; nombre: string; enGestion: number }
@@ -13,6 +14,7 @@ function hoyIso(): string {
 @Component({
   selector: 'app-asignar-modal',
   standalone: true,
+  imports: [SelectorFiltrableComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="am-fondo" data-testid="asignar-modal" role="dialog" aria-modal="true" aria-label="Asignar requerimientos">
@@ -36,18 +38,13 @@ function hoyIso(): string {
             </table>
           </div>
           <div class="am-fila">
-            <fieldset class="am-aux">
-              <legend>Auxiliar de Compras</legend>
-              <div class="am-lista" [class.am-mal]="intento() && !elegido()">
-                @for (a of auxiliares(); track a.usuario) {
-                  <label class="am-opcion" [class.am-on]="elegido() === a.usuario">
-                    <input type="radio" name="auxiliar" data-testid="asignar-auxiliar" [value]="a.usuario" [checked]="elegido() === a.usuario" (change)="elegido.set(a.usuario)" />
-                    <span>{{ a.nombre }}</span><span class="am-gestion">{{ a.enGestion }} en gestión</span>
-                  </label>
-                } @empty { <p class="am-error">No hay auxiliares de compras disponibles.</p> }
-              </div>
+            <div class="am-aux">
+              <span class="am-etq">Auxiliar de Compras</span>
+              <app-selector-filtrable data-testid="asignar-auxiliar" placeholder="Escribe para buscar un auxiliar…" [opciones]="opciones()" [valor]="indiceElegido()"
+                [invalido]="intento() && !elegido()" (seleccionar)="elegir($event)" />
+              @if (!auxiliares().length) { <p class="am-error">No hay auxiliares de compras disponibles.</p> }
               @if (intento() && !elegido()) { <p class="am-error" data-testid="asignar-error">Elige un Auxiliar de Compras.</p> }
-            </fieldset>
+            </div>
             <label class="am-campo">Fecha de asignación
               <input type="text" inputmode="numeric" placeholder="AAAA-MM-DD" maxlength="10" data-testid="asignar-fecha" [class.am-mal]="intento() && !hayFecha()"
                 [value]="fecha()" (input)="fecha.set($any($event.target).value)" />
@@ -80,12 +77,8 @@ function hoyIso(): string {
     .am-chip { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #e6e0f8; color: #4c3a99; white-space: nowrap; }
     .am-fila { display: flex; gap: 14px; align-items: flex-start; }
     .am-aux { flex: 1; border: 0; margin: 0; padding: 0; min-width: 0; }
-    .am-aux legend { font-size: 12px; font-weight: 500; padding: 0; margin-bottom: 4px; }
-    .am-lista { border: 1px solid #dee1e4; border-radius: 14px; overflow: hidden; }
+    .am-etq { display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; }
     .am-mal { border-color: #dc2626 !important; }
-    .am-opcion { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: 12.5px; cursor: pointer; } .am-on { background: #f6faff; }
-    .am-opcion input { margin: 0; }
-    .am-gestion { margin-left: auto; color: #5e5e5e; }
     .am-campo { display: flex; flex-direction: column; gap: 4px; width: 220px; font-size: 12px; font-weight: 500; }
     .am-campo input { min-height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font: inherit; font-size: 13px; font-weight: 400; color: #24354e; }
     .am-error { color: #b91c1c; font-size: 12px; font-weight: 400; margin: 4px 0 0; }
@@ -104,6 +97,10 @@ export class AsignarModalComponent {
   readonly cancelar = output<void>();
 
   readonly elegido = signal('');
+  /** Opciones del filtro: el id es la posición del auxiliar en la lista recibida. */
+  readonly opciones = computed<OpcionFiltrable[]>(() => this.auxiliares().map((a, i) => ({ id: i, etiqueta: `${a.nombre} · ${a.enGestion} en gestión` })));
+  readonly indiceElegido = computed(() => { const i = this.auxiliares().findIndex((a) => a.usuario === this.elegido()); return i < 0 ? null : i; });
+  elegir(i: number | null): void { this.elegido.set(i === null ? '' : (this.auxiliares()[i]?.usuario ?? '')); }
   readonly intento = signal(false);
   /** Fecha local en formato AAAA-MM-DD, como el tablero (no el formato del navegador). */
   readonly fecha = signal(hoyIso());
