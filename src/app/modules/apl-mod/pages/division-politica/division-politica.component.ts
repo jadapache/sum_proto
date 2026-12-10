@@ -1,23 +1,25 @@
 import { Component, signal, computed, inject, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import {
-  ReactiveFormsModule,
-  FormBuilder,
-  FormGroup,
-  Validators,
-  AbstractControl,
-  ValidationErrors,
-  ValidatorFn
-} from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DivisionPoliticaService } from '../../services/division-politica.service';
 import { DivisionPoliticaItem, NivelDivision } from '../../models/division-politica.model';
+import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { valorDe } from '../../../../shared/utils/dom';
+import { ArbolDivisionComponent } from './arbol-division/arbol-division.component';
+import {
+  aplicarValidadoresNivel, camposAdicionales, ejemploCodigo, etiquetaAgregarHijo, etiquetaCrear, etiquetaEliminar, etiquetaNivel,
+  filtrarArbol, nivelHijo, puedeAgregarHijo, reglaLongitud, validadorCodigo
+} from './division-niveles';
 
 type ViewMode = 'empty' | 'view' | 'edit' | 'create';
+
+const FORM_VACIO = { codigo: '', nombre: '', iso: '', isoRips: '', ripsNum: '', indicativo: '', tipoImpuesto: '', codigoDestino: '' };
 
 @Component({
   selector: 'app-division-politica',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ModalComponent, AlertaComponent, PageHeaderComponent, ArbolDivisionComponent],
   templateUrl: './division-politica.component.html',
   styleUrls: ['./division-politica.component.css']
 })
@@ -38,36 +40,34 @@ export class DivisionPoliticaComponent implements OnDestroy {
   readonly form: FormGroup = this.fb.group({
     codigo: ['', [Validators.required]],
     nombre: ['', [Validators.required, Validators.maxLength(40)]],
-    iso: [''],
-    isoRips: [''],
-    ripsNum: [''],
-    indicativo: [''],
-    tipoImpuesto: [''],
-    codigoDestino: ['']
+    iso: [''], isoRips: [''], ripsNum: [''], indicativo: [''], tipoImpuesto: [''], codigoDestino: ['']
   });
+
+  readonly filteredNodes = computed(() => {
+    const q = this.searchTerm().trim().toLowerCase();
+    const all = this.geoService.items();
+    return q ? filtrarArbol(all, q) : all;
+  });
+  readonly camposExtra = computed(() => camposAdicionales(this.currentFormLevel()));
+
+  // Plantilla: textos derivados del nivel (lógica en division-niveles.ts).
+  protected readonly etiqueta = etiquetaNivel;
+  protected readonly etiquetaAgregar = etiquetaAgregarHijo;
+  protected readonly puedeAgregar = puedeAgregarHijo;
+  protected readonly reglaLongitud = reglaLongitud;
+  protected readonly ejemploCodigo = ejemploCodigo;
+  protected readonly valorDe = valorDe;
+  protected readonly etiquetaCrear = () => etiquetaCrear(this.selectedNode());
+  protected readonly etiquetaEliminar = () => etiquetaEliminar(this.selectedNode());
+
+  getCurrentCodeLength(): number {
+    return (this.form.get('codigo')?.value?.toString() ?? '').trim().length;
+  }
 
   refreshView(): void {
     this.searchTerm.set('');
     this.viewMode.set('empty');
     this.selectedNode.set(null);
-  }
-
-  getCreateCommandLabel(): string {
-    const node = this.selectedNode();
-    if (!node) return 'Nuevo País';
-    if (node.nivel === 'PAIS') return 'Nuevo Departamento';
-    if (node.nivel === 'DEPARTAMENTO') return 'Nueva Ciudad';
-    if (node.nivel === 'CIUDAD') return 'Nuevo Barrio';
-    return 'Nuevo';
-  }
-
-  getDeleteCommandLabel(): string {
-    const node = this.selectedNode();
-    if (!node) return 'Eliminar registro';
-    if (node.nivel === 'PAIS') return 'Eliminar País';
-    if (node.nivel === 'DEPARTAMENTO') return 'Eliminar Departamento';
-    if (node.nivel === 'CIUDAD') return 'Eliminar Ciudad';
-    return 'Eliminar Barrio';
   }
 
   canDeleteSelected(): boolean {
@@ -76,56 +76,16 @@ export class DivisionPoliticaComponent implements OnDestroy {
 
   onDynamicCreate(): void {
     const node = this.selectedNode();
-    if (!node || node.nivel === 'BARRIO') {
-      this.onCreateNewRoot();
-    } else {
-      this.onAddChild();
-    }
+    if (!node || node.nivel === 'BARRIO') this.onCreateNewRoot();
+    else this.onAddChild();
   }
 
   onDynamicDelete(): void {
-    if (this.canDeleteSelected()) {
-      this.openDeleteConfirm();
-    }
+    if (this.canDeleteSelected()) this.openDeleteConfirm();
   }
 
   onDynamicSave(): void {
-    if (this.viewMode() === 'create' || this.viewMode() === 'edit') {
-      this.onSubmitForm();
-    }
-  }
-
-  readonly filteredNodes = computed(() => {
-    const q = this.searchTerm().trim().toLowerCase();
-    const all = this.geoService.items();
-    if (!q) return all;
-    return this.filterTreeNodes(all, q);
-  });
-
-  private filterTreeNodes(nodes: DivisionPoliticaItem[], query: string): DivisionPoliticaItem[] {
-    const result: DivisionPoliticaItem[] = [];
-    for (const node of nodes) {
-      const matchSelf = node.nombre.toLowerCase().includes(query) || node.codigo.includes(query);
-      const matchedChildren = node.hijos ? this.filterTreeNodes(node.hijos, query) : [];
-      if (matchSelf || matchedChildren.length > 0) {
-        result.push({
-          ...node,
-          expanded: true,
-          hijos: matchedChildren
-        });
-      }
-    }
-    return result;
-  }
-
-  onSearchInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.searchTerm.set(target.value);
-  }
-
-  toggleExpand(node: DivisionPoliticaItem, event: MouseEvent): void {
-    event.stopPropagation();
-    node.expanded = !node.expanded;
+    if (this.viewMode() === 'create' || this.viewMode() === 'edit') this.onSubmitForm();
   }
 
   selectNode(node: DivisionPoliticaItem): void {
@@ -142,11 +102,8 @@ export class DivisionPoliticaComponent implements OnDestroy {
 
   onAddChild(): void {
     const parent = this.selectedNode();
-    if (!parent) return;
-
-    const nextLevel = this.getNextChildLevel(parent.nivel);
-    if (!nextLevel) return;
-
+    const nextLevel = parent && nivelHijo(parent.nivel);
+    if (!parent || !nextLevel) return;
     this.parentNodeForCreation.set(parent);
     this.currentFormLevel.set(nextLevel);
     this.viewMode.set('create');
@@ -156,172 +113,33 @@ export class DivisionPoliticaComponent implements OnDestroy {
   onEditCurrentNode(): void {
     const node = this.selectedNode();
     if (!node) return;
-
     this.currentFormLevel.set(node.nivel);
     this.viewMode.set('edit');
     this.setupFormForEdit(node);
   }
 
-  private getNextChildLevel(level: NivelDivision): NivelDivision | null {
-    if (level === 'PAIS') return 'DEPARTAMENTO';
-    if (level === 'DEPARTAMENTO') return 'CIUDAD';
-    if (level === 'CIUDAD') return 'BARRIO';
-    return null;
-  }
-
-  canAddChild(level?: NivelDivision): boolean {
-    return level === 'PAIS' || level === 'DEPARTAMENTO' || level === 'CIUDAD';
-  }
-
-  getAddChildButtonLabel(level?: NivelDivision): string {
-    if (level === 'PAIS') return 'Añadir departamento';
-    if (level === 'DEPARTAMENTO') return 'Agregar ciudad';
-    if (level === 'CIUDAD') return 'Agregar barrio';
-    return 'Agregar';
-  }
-
-  getLevelBadgeLabel(level?: NivelDivision): string {
-    if (level === 'PAIS') return 'País';
-    if (level === 'DEPARTAMENTO') return 'Departamento';
-    if (level === 'CIUDAD') return 'Ciudad';
-    if (level === 'BARRIO') return 'Barrio';
-    return '';
-  }
-
-  getCodeLengthRule(level: NivelDivision): string {
-    if (level === 'PAIS') return 'exactamente 3 dígitos';
-    if (level === 'DEPARTAMENTO') return 'exactamente 6 dígitos';
-    if (level === 'CIUDAD') return 'exactamente 9 dígitos';
-    return 'entre 10 y 15 dígitos';
-  }
-
-  getCurrentCodeLength(): number {
-    const val = this.form.get('codigo')?.value?.toString() ?? '';
-    return val.trim().length;
-  }
-
-  getCodePlaceholder(level: NivelDivision): string {
-    if (level === 'PAIS') return 'Numérico, exactamente 3 dígitos. Ejemplo: 170.';
-    if (level === 'DEPARTAMENTO') return '001001';
-    if (level === 'CIUDAD') return '001001001';
-    return 'Código numérico (10 a 15 dígitos)';
-  }
-
-  private buildCodeValidator(level: NivelDivision, parentCode?: string): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null => {
-      const val = control.value?.toString().trim();
-      if (!val) return { required: true };
-
-      if (!/^\d+$/.test(val)) {
-        return { numeric: true };
-      }
-
-      if (level === 'PAIS' && val.length !== 3) {
-        return { invalidLength: { required: 3, actual: val.length } };
-      }
-      if (level === 'DEPARTAMENTO' && val.length !== 6) {
-        return { invalidLength: { required: 6, actual: val.length } };
-      }
-      if (level === 'CIUDAD' && val.length !== 9) {
-        return { invalidLength: { required: 9, actual: val.length } };
-      }
-      if (level === 'BARRIO' && (val.length < 10 || val.length > 15)) {
-        return { invalidLength: { min: 10, max: 15, actual: val.length } };
-      }
-
-      if (parentCode && !val.startsWith(parentCode)) {
-        return { prefixMismatch: { requiredPrefix: parentCode } };
-      }
-
-      if (val === parentCode) {
-        return { sameAsParent: true };
-      }
-
-      const existing = this.geoService.findNodeByCode(this.geoService.items(), val);
-      if (existing) {
-        return { duplicateCode: true };
-      }
-
-      return null;
-    };
-  }
-
   private setupFormForCreate(level: NivelDivision, baseCode: string): void {
     this.showValidationErrors.set(false);
-    const parentCode = this.parentNodeForCreation()?.codigo;
-    const codeCtrl = this.form.get('codigo');
-    codeCtrl?.setValidators([this.buildCodeValidator(level, parentCode)]);
-
-    this.form.reset({
-      codigo: baseCode,
-      nombre: '',
-      iso: '',
-      isoRips: '',
-      ripsNum: '',
-      indicativo: '',
-      tipoImpuesto: '',
-      codigoDestino: ''
-    });
-
-    this.applyLevelFieldValidators(level);
+    const existe = (codigo: string) => !!this.geoService.findNodeByCode(this.geoService.items(), codigo);
+    this.form.get('codigo')?.setValidators([validadorCodigo(level, this.parentNodeForCreation()?.codigo, existe)]);
+    this.form.reset({ ...FORM_VACIO, codigo: baseCode });
+    aplicarValidadoresNivel(this.form, level);
   }
 
   private setupFormForEdit(node: DivisionPoliticaItem): void {
     this.showValidationErrors.set(false);
     const codeCtrl = this.form.get('codigo');
-    codeCtrl?.clearValidators();
     codeCtrl?.setValidators([Validators.required]);
     codeCtrl?.updateValueAndValidity();
-
     this.form.patchValue({
-      codigo: node.codigo,
-      nombre: node.nombre,
-      iso: node.iso ?? '',
-      isoRips: node.isoRips ?? '',
-      ripsNum: node.ripsNum ?? '',
-      indicativo: node.indicativo ?? '',
-      tipoImpuesto: node.tipoImpuesto ?? '',
-      codigoDestino: node.codigoDestino ?? ''
+      codigo: node.codigo, nombre: node.nombre, iso: node.iso ?? '', isoRips: node.isoRips ?? '', ripsNum: node.ripsNum ?? '',
+      indicativo: node.indicativo ?? '', tipoImpuesto: node.tipoImpuesto ?? '', codigoDestino: node.codigoDestino ?? ''
     });
-
-    this.applyLevelFieldValidators(node.nivel);
-  }
-
-  private applyLevelFieldValidators(level: NivelDivision): void {
-    const isoCtrl = this.form.get('iso');
-    const isoRipsCtrl = this.form.get('isoRips');
-    const ripsNumCtrl = this.form.get('ripsNum');
-    const indicativoCtrl = this.form.get('indicativo');
-    const tipoImpuestoCtrl = this.form.get('tipoImpuesto');
-    const codigoDestinoCtrl = this.form.get('codigoDestino');
-
-    if (level === 'PAIS') {
-      isoCtrl?.setValidators([Validators.required, Validators.maxLength(3)]);
-      isoRipsCtrl?.setValidators([Validators.maxLength(3)]);
-      ripsNumCtrl?.setValidators([Validators.maxLength(3), Validators.pattern(/^\d*$/)]);
-      indicativoCtrl?.clearValidators();
-      tipoImpuestoCtrl?.clearValidators();
-      codigoDestinoCtrl?.clearValidators();
-    } else {
-      isoCtrl?.clearValidators();
-      isoRipsCtrl?.clearValidators();
-      ripsNumCtrl?.clearValidators();
-      indicativoCtrl?.setValidators([Validators.maxLength(4), Validators.pattern(/^\d*$/)]);
-      tipoImpuestoCtrl?.setValidators([Validators.maxLength(3)]);
-      codigoDestinoCtrl?.setValidators([Validators.maxLength(3)]);
-    }
-
-    [isoCtrl, isoRipsCtrl, ripsNumCtrl, indicativoCtrl, tipoImpuestoCtrl, codigoDestinoCtrl].forEach(ctrl =>
-      ctrl?.updateValueAndValidity()
-    );
+    aplicarValidadoresNivel(this.form, node.nivel);
   }
 
   onCancelForm(): void {
-    if (this.selectedNode()) {
-      this.viewMode.set('view');
-    } else {
-      this.viewMode.set('empty');
-    }
+    this.viewMode.set(this.selectedNode() ? 'view' : 'empty');
   }
 
   onSubmitForm(): void {
@@ -330,28 +148,13 @@ export class DivisionPoliticaComponent implements OnDestroy {
       this.form.markAllAsTouched();
       return;
     }
-
     const formVal = this.form.getRawValue();
-    const level = this.currentFormLevel();
     const isEdit = this.viewMode() === 'edit';
-    const parentCode = this.parentNodeForCreation()?.codigo;
-
-    const saved = this.geoService.saveItem(
-      {
-        ...formVal,
-        nivel: level
-      },
-      isEdit,
-      parentCode
-    );
-
+    const saved = this.geoService.saveItem({ ...formVal, nivel: this.currentFormLevel() }, isEdit, this.parentNodeForCreation()?.codigo);
     if (saved) {
-      const updated = this.geoService.findNodeByCode(this.geoService.items(), formVal.codigo.trim());
-      this.selectedNode.set(updated ?? null);
+      this.selectedNode.set(this.geoService.findNodeByCode(this.geoService.items(), formVal.codigo.trim()) ?? null);
       this.viewMode.set('view');
-      this.triggerSuccess(
-        isEdit ? 'Registro actualizado correctamente.' : 'Registro creado correctamente.'
-      );
+      this.triggerSuccess(isEdit ? 'Registro actualizado correctamente.' : 'Registro creado correctamente.');
     }
   }
 
@@ -375,9 +178,7 @@ export class DivisionPoliticaComponent implements OnDestroy {
   }
 
   private triggerSuccess(msg: string): void {
-    if (this.alertTimeoutId) {
-      clearTimeout(this.alertTimeoutId);
-    }
+    this.clearAlertTimer();
     this.successMessage.set(msg);
     this.alertTimeoutId = setTimeout(() => {
       this.successMessage.set(null);
@@ -386,17 +187,16 @@ export class DivisionPoliticaComponent implements OnDestroy {
   }
 
   dismissAlert(): void {
-    if (this.alertTimeoutId) {
-      clearTimeout(this.alertTimeoutId);
-      this.alertTimeoutId = null;
-    }
+    this.clearAlertTimer();
     this.successMessage.set(null);
   }
 
+  private clearAlertTimer(): void {
+    if (this.alertTimeoutId) clearTimeout(this.alertTimeoutId);
+    this.alertTimeoutId = null;
+  }
+
   ngOnDestroy(): void {
-    if (this.alertTimeoutId) {
-      clearTimeout(this.alertTimeoutId);
-      this.alertTimeoutId = null;
-    }
+    this.clearAlertTimer();
   }
 }

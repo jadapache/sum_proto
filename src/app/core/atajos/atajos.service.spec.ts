@@ -5,8 +5,8 @@ import { MENU_MODULES } from '../shell/menu-data';
 import { MenuItem } from '../shell/models/menu.model';
 import { FILTROS_REQ_VACIOS } from '../../modules/sum-mod/domain/filtros-requerimientos';
 import { RequerimientoContextService } from '../../modules/sum-mod/services/requerimiento-context.service';
-import { ADM_MOD_ATAJOS } from '../../modules/adm-mod/adm-mod.registry';
-import { SUM_MOD_ATAJOS } from '../../modules/sum-mod/sum-mod.registry';
+import { ADM_MOD_ATAJOS } from '../../modules/adm-mod/adm-mod.atajos';
+import { SUM_MOD_ATAJOS } from '../../modules/sum-mod/sum-mod.atajos';
 import { AtajosService } from './atajos.service';
 import { ATAJOS_PANTALLA } from './atajos.token';
 

@@ -1,0 +1,7 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.rq-masiva { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+.rq-masiva > span { font-weight: 500; color: #094e95; }
+.rq-masiva__botones { display: flex; gap: 8px; }
+.rq-btn { height: 34px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.rq-btn--pri { background: #226cb6; border-color: #226cb6; color: #fff; }
+.rq-btn--peligro { color: #b91c1c; border-color: #fecaca; }

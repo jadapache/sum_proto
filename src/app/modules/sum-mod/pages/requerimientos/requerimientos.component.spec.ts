@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
-import { fechaConHora } from './consultar-requerimientos.component';
+import { fechaConHora } from '../../../../shared/utils/formato';
 import { RequerimientosComponent } from './requerimientos.component';
 import { FILTROS_REQ_VACIOS } from '../../domain/filtros-requerimientos';
 import { DemoService } from '../../services/demo.service';
@@ -272,6 +272,18 @@ describe('Requerimientos › Consultar (WI-032)', () => {
       click(f, '[data-testid="firma-confirmar"]');
       expect(q(f, '[data-testid="firma-error-contrasena"]')).toBeTruthy();
       expect(reqs.obtener(ids.pendiente).nivelAprobacionActual).toBe(1);
+    });
+
+    it('el campo contraseña se puede mostrar u ocultar', () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      click(f, '[data-testid="gr-accion"]', filaDe(f, 'Pendiente'));
+      const campo = () => q(f, '[data-testid="firma-contrasena"]') as HTMLInputElement;
+      expect(campo().type).toBe('password');
+      click(f, '[data-testid="firma-ver-contrasena"]');
+      expect(campo().type).toBe('text');
+      click(f, '[data-testid="firma-ver-contrasena"]');
+      expect(campo().type).toBe('password');
     });
 
     it('Firmar y aprobar pasa el requerimiento al siguiente nivel', async () => {

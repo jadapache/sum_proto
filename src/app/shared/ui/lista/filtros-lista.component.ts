@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
-import { MultiselectDropdownComponent } from '../../../../shared/components/filtros/multiselect-dropdown.component';
-import { PanelFiltrosComponent } from '../../../../shared/components/filtros/panel-filtros.component';
+import { CampoFechaComponent } from '../filtros/campo-fecha.component';
+import { MultiselectDropdownComponent } from '../filtros/multiselect-dropdown.component';
+import { PanelFiltrosComponent } from '../filtros/panel-filtros.component';
 import { FilaFiltrable, VistaLista } from './vista-lista';
 
 /** Filtros comunes de las listas de trabajo de Suministros: REQ-ID o insumo y rango de fechas de registro. */

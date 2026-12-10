@@ -6,6 +6,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { RequerimientoService } from '../../services/requerimiento.service';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { ConsultarRequerimientosComponent } from './consultar-requerimientos.component';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /**
  * Pantalla «Requerimientos» (WI-032): pestañas «Requerimiento» (crear/editar) y «Consultar» (por defecto).
@@ -14,21 +15,17 @@ import { ConsultarRequerimientosComponent } from './consultar-requerimientos.com
 @Component({
   selector: 'app-requerimientos',
   standalone: true,
-  imports: [ConsultarRequerimientosComponent, CrearSolicitudComponent, ExpedienteDrawerComponent],
+  imports: [PageHeaderComponent, ConsultarRequerimientosComponent, CrearSolicitudComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './requerimientos.component.css',
   template: `
     <div class="page-container">
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title">Requerimientos</h2>
-          <div class="breadcrumbs">Suministros / Insumos / <span class="active-crumb">Requerimientos</span></div>
-        </div>
+      <app-page-header titulo="Requerimientos" [migas]="['Suministros', 'Insumos']">
         <button type="button" class="btn-sec btn-actualizar" data-testid="btn-actualizar" (click)="actualizar()">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
           Actualizar
         </button>
-      </div>
+      </app-page-header>
 
       <div class="rq-tabs" role="tablist">
           <button type="button" role="tab" class="rq-tab" data-testid="tab-requerimiento" [class.rq-tab--on]="pestana() === 'REQUERIMIENTO'"

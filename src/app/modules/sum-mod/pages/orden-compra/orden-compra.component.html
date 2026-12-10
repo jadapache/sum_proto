@@ -1,0 +1,158 @@
+<div [class.page-container]="!incrustado()">
+  @if (!incrustado()) {
+    <app-page-header titulo="Orden de compra" [migas]="['Suministros', 'Procesos', 'Compras']" />
+  }
+  <div [class.content-body]="!incrustado()" [class.oc-cuerpo-incr]="incrustado()">
+    @if (mensaje()) { <app-alerta tipo="ok" data-testid="mensaje-oc">{{ mensaje() }}</app-alerta> }
+    @if (vista() || independiente()) {
+      @if (soloLectura()) {
+        <app-alerta tipo="aviso" data-testid="oc-rol-sin-permiso">No cuentas con los permisos suficientes.</app-alerta>
+      }
+      @if (vista(); as c) {
+        @if (c.consulta) {
+          <!-- Cabecera de la consulta, como «Factura *id» en la app real: título con id, estado a la izquierda y acciones a la derecha. -->
+          <section class="oc-card" data-testid="oc-cabecera">
+            <div class="oc-titulo"><h3 data-testid="oc-numero">Orden de Compra {{ c.oc.numero }}</h3></div>
+            <div class="oc-cab-fila">
+              <span class="oc-chip oc-chip--grande" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span>
+              <span class="oc-cab-acciones">
+                @if (envioTexto() === 'Error de envío' && puedeActuar()) {
+                  <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(c.oc)">Reenviar</button>
+                }
+                <button type="button" class="btn-sec oc-btn-ico" data-testid="btn-cerrar" (click)="volver()">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+                  Cerrar
+                </button>
+                <button type="button" class="pri oc-btn-ico" data-testid="btn-ver-pdf" (click)="verPdf()">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
+                  Ver PDF
+                </button>
+              </span>
+            </div>
+          </section>
+        }
+      }
+      <section class="oc-card" data-testid="oc-asistida">
+        <div class="oc-titulo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
+          <h3>{{ vista()?.consulta ? 'Datos de la orden' : 'Orden de Compra' }}</h3>
+        </div>
+        @if (vista(); as v) {
+          @if (v.consulta) {
+            <!-- Consulta: solo lectura, como en la app real (etiqueta sobre caja gris, sin asteriscos). -->
+            <div class="oc-param oc-param--4">
+              <div class="oc-campo"><span>Solicitud</span><span class="oc-caja oc-caja--lectura" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero ?? 'Sin solicitud' }}</span></div>
+              <div class="oc-campo"><span>Código</span><span class="oc-caja oc-caja--lectura" data-testid="oc-codigo">{{ v.codigo }}</span><span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span></div>
+              <div class="oc-campo"><span>Proveedor</span><span class="oc-caja oc-caja--lectura" data-testid="oc-proveedor">{{ v.proveedor }}</span>@if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }</div>
+              <div class="oc-campo"><span>Valor total</span><span class="oc-caja oc-caja--lectura" data-testid="oc-total">{{ v.total }}</span><span class="oc-et">IVA incluido</span></div>
+            </div>
+          } @else {
+            <div class="oc-datos">
+              <div>
+                @if (eligeSolicitud()) {
+                  <app-dropdown etiqueta="Solicitud" todos="Sin solicitud" testid="sel-solicitud" [opciones]="opcSolicitudes()" [valor]="requerimientoId()" (valorChange)="elegirSolicitud($event)" />
+                } @else {
+                  <span class="oc-et">Solicitud</span>
+                  <span class="oc-val" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero ?? 'Sin solicitud' }}</span>
+                }
+              </div>
+              <div>
+                <span class="oc-et">Código</span><span class="oc-val" data-testid="oc-codigo">{{ v.codigo }}</span>
+                <span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span>
+              </div>
+              <div>
+                <span class="oc-et">Proveedor <span class="req" aria-hidden="true">*</span></span><span class="oc-val" data-testid="oc-proveedor">{{ v.proveedor }}</span>
+                @if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }
+              </div>
+              <div>
+                <span class="oc-et">Valor total</span><span class="oc-val" data-testid="oc-total">{{ v.total }}</span>
+                <span class="oc-et">IVA incluido</span>
+              </div>
+            </div>
+          }
+          <div class="oc-tabla">
+            <table>
+              <thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th></tr></thead>
+              <tbody>
+                @for (l of v.lineas; track $index) {
+                  <tr data-testid="oc-linea"><td>{{ l.codigo }}</td><td>{{ l.insumo }}</td><td class="n">{{ l.cantidad }}</td><td class="n">{{ l.unitario }}</td><td class="n">{{ l.total }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <!-- WI-043: OC desde el menú sin requerimiento: se eligen producto, proveedor, cantidad y valor unitario. -->
+          <div class="oc-datos oc-datos--3" data-testid="oc-independiente">
+            <div>
+              <app-dropdown etiqueta="Solicitud" todos="Sin solicitud" testid="sel-solicitud" [opciones]="opcSolicitudes()" [valor]="solicitud()" (valorChange)="elegirSolicitud($event)" />
+            </div>
+            <div>
+              <app-dropdown etiqueta="Proveedor" [requerido]="true" todos="—" testid="sel-proveedor" [invalido]="mal('proveedorId')" [opciones]="opcProveedores" [valor]="ind().proveedorId" (valorChange)="editar({ proveedorId: $event === '' ? null : +$event })" />
+            </div>
+            <div>
+              <span class="oc-et">Valor total</span><span class="oc-val" data-testid="oc-total">{{ pesos(totalIndependiente()) }}</span>
+              <span class="oc-et">IVA incluido</span>
+            </div>
+          </div>
+          <div class="oc-tabla">
+            <table>
+              <thead><tr><th>Producto <span class="req" aria-hidden="true">*</span></th><th class="n">Cantidad <span class="req" aria-hidden="true">*</span></th><th class="n">Valor unitario <span class="req" aria-hidden="true">*</span></th><th class="n">Total</th><th></th></tr></thead>
+              <tbody>
+                @for (l of ind().lineas; track $index; let i = $index) {
+                  <tr data-testid="oc-linea">
+                    <td class="oc-cod">
+                      <app-selector-filtrable data-testid="sel-producto" [class.oc-mal]="mal('lineas.' + i + '.productoId')" [invalido]="mal('lineas.' + i + '.productoId')"
+                        [opciones]="opcionesProducto()" [valor]="l.productoId" placeholder="Busca por código o nombre…" (seleccionar)="editarLinea(i, { productoId: $event })" />
+                      @if (l.productoId) { <span class="oc-et" data-testid="oc-sedes">{{ sedesTexto(l.productoId) }}</span> }
+                    </td>
+                    <td class="n"><input type="number" min="1" class="oc-num" data-testid="in-cantidad" [class.oc-mal]="mal('lineas.' + i + '.cantidad')" [value]="l.cantidad ?? ''" (input)="editarLinea(i, { cantidad: numero($event) })" /></td>
+                    <td class="n"><input type="number" min="0" class="oc-num" data-testid="in-unitario" [class.oc-mal]="mal('lineas.' + i + '.valorUnitario')" [value]="l.valorUnitario ?? ''" (input)="editarLinea(i, { valorUnitario: numero($event) })" /></td>
+                    <td class="n">{{ pesos(totalLinea(l)) }}</td>
+                    <td class="oc-quitar">@if (ind().lineas.length > 1 && l.productoId) { <button type="button" class="oc-x" data-testid="quitar-linea" aria-label="Quitar insumo" (click)="quitarLinea(i)">×</button> }</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="oc-card">
+        <div class="oc-titulo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
+          <h3>Parametrización</h3>
+        </div>
+        <div class="oc-param">
+          @if (editable() || soloLectura()) {
+            <app-dropdown etiqueta="Sede de entrega" [requerido]="true" testid="sel-sede" [opciones]="opcSedes" [valor]="sedeActual()" (valorChange)="elegirSede($event)" />
+            <app-dropdown etiqueta="Modalidad de pago" [requerido]="true" testid="sel-pago" [opciones]="opcPagos" [valor]="pagoActual()" (valorChange)="pago.set($event)" />
+          } @else {
+            <label class="oc-campo"><span>Sede de entrega</span><span class="oc-caja oc-caja--lectura" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span></label>
+            <label class="oc-campo"><span>Modalidad de pago</span><span class="oc-caja oc-caja--lectura" data-testid="oc-pago">{{ vista()?.oc?.modalidadPago }}</span></label>
+          }
+          <label class="oc-campo">Horario de recepción de la sede
+            <span class="oc-caja oc-caja--lectura" data-testid="horario">{{ horario(editable() ? sedeActual() : vista()?.oc?.sedeEntregaId ?? null) }}</span>
+          </label>
+        </div>
+        @if (errorPago()) { <app-alerta tipo="error" data-testid="error-pago">{{ errorPago() }}</app-alerta> }
+      </section>
+
+      @if (error()) { <app-alerta tipo="error" data-testid="error-oc">{{ error() }}</app-alerta> }
+      @if (editable() || soloLectura()) {
+        <div class="oc-pie">
+          <button type="button" class="btn-sec" data-testid="btn-cancelar" (click)="volver()">Cancelar</button>
+          <button type="button" class="pri oc-emitir" data-testid="btn-emitir" [disabled]="emitiendo() || soloLectura()" (click)="emitir()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>
+            Emitir orden de compra
+          </button>
+        </div>
+      }
+    } @else {
+      @if (error()) { <app-alerta tipo="error" data-testid="error-oc">{{ error() }}</app-alerta> }
+      <div class="content-card"><p class="vacio vacio-card" data-testid="sin-oc">{{ puedeActuar() ? 'No hay requerimientos pendientes de orden de compra.' : 'Solo el Auxiliar de Compras crea órdenes de compra.' }}</p></div>
+    }
+  </div>
+</div>
+@if (visor(); as v) { <app-visor-pdf titulo="Orden de Compra" [resumen]="v.resumen" [bytes]="v.bytes" (cerrar)="cerrarVisor()" /> }
+@if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoDuplicado()" (ver)="verExistente($event)" (continuar)="continuarConDuplicada()" /> }
+@if (!incrustado()) { <app-expediente-drawer /> }

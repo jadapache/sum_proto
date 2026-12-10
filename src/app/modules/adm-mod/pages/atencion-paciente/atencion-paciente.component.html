@@ -1,395 +1,141 @@
-<div class="page-container">
-      <!-- Encabezado de página -->
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title">Atención del Paciente</h2>
-          <div class="breadcrumbs">
-            <span>Admisiones</span> / <span>Atención del paciente</span> / <span class="active-crumb">Datos Básicos</span>
-          </div>
-        </div>
-        <div class="header-actions">
-          <button type="button" class="btn-action-primary" (click)="nuevaAtencion()" title="Nueva atención — Alt+N">+ Nueva atención (Alt+N)</button>
-          @if (atencionEnEdicion()) {
-            <button type="button" class="btn-action-save" disabled title="Guardar Atención">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                <polyline points="17 21 17 13 7 13 7 21"/>
-                <polyline points="7 3 7 8 15 8"/>
-              </svg>
-              <span>Guardar Atención</span>
-            </button>
-          }
-        </div>
-      </div>
-
-
-      <div class="content-body">
-        <!-- Barra de Pestañas / Tabs -->
-        <div class="nav-tabs">
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activeTab() === 'basicos'"
-          (click)="setTab('basicos')"
-        >
-          Datos Básicos
+<div class="ui-pagina">
+  <app-page-header titulo="Atención del Paciente" [migas]="['Admisiones', 'Atención del paciente']" actual="Datos Básicos">
+    <div class="ui-acciones">
+      <button type="button" class="ui-btn ui-btn--pri" (click)="nuevaAtencion()" title="Nueva atención — Alt+N">+ Nueva atención (Alt+N)</button>
+      @if (atencionEnEdicion()) {
+        <button type="button" class="ui-btn" disabled title="Guardar Atención">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span>Guardar Atención</span>
         </button>
-        <button
-          type="button"
-          class="tab-btn tab-btn-disabled"
-          disabled
-        >
-          <svg class="tab-lock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+      }
+    </div>
+  </app-page-header>
+
+  <div class="ui-cuerpo">
+    <div class="pestanas">
+      <button type="button" class="pestana" [class.activa]="activeTab() === 'basicos'" (click)="setTab('basicos')">Datos Básicos</button>
+      @for (p of pestanasBloqueadas; track p) {
+        <button type="button" class="pestana" disabled>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="5" y="11" width="14" height="10" rx="2" />
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
-          <span>Ingreso</span>
+          <span>{{ p }}</span>
         </button>
-        <button
-          type="button"
-          class="tab-btn tab-btn-disabled"
-          disabled
-        >
-          <svg class="tab-lock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-          <span>Vinculaciones</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn tab-btn-disabled"
-          disabled
-        >
-          <svg class="tab-lock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-          <span>Datos de accidente</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn tab-btn-disabled"
-          disabled
-        >
-          <svg class="tab-lock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-          <span>Egreso</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn tab-btn-disabled"
-          disabled
-        >
-          <svg class="tab-lock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-          <span>Requisitos</span>
-        </button>
-      </div>
+      }
+    </div>
 
-      <!-- Tarjeta: Sucursal y Origen -->
-      <div class="content-card">
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="field-label required">Sucursal</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>INSTITUTO NEUROLOGICO</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="field-label">Préstamo donde se realiza la atención</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>-- Seleccione --</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tarjeta: Información de la atención -->
-      <div class="content-card">
-        <div class="section-top-bar">
-          <div class="section-title-wrap">
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" class="info-icon">
-              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-            </svg>
-            <span class="section-title">Información de la atención</span>
-          </div>
-        </div>
-
-        <div class="attention-grid-row">
-          <div class="form-group col-id">
-            <label class="field-label">Id Atención</label>
-            <input type="text" class="field-input readonly" value="0000..." readonly />
-          </div>
-
-          <div class="form-group col-tipo">
-            <label class="field-label required">Tipo de atención</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>-- Seleccione --</option>
-                <option>Consulta Externa</option>
-                <option>Urgencias</option>
-                <option>Hospitalización</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="button" class="btn-change-tipo">Cambiar tipo de atención</button>
-
-          <div class="form-group col-muestra">
-            <label class="field-label">Lugar de toma de muestra</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>No Aplica</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="status-flags">
-            <label class="check-inline">
-              <input type="checkbox" checked disabled />
-              <span>Habilitado</span>
-            </label>
-            <label class="check-inline">
-              <input type="checkbox" checked disabled />
-              <span>Atención activa</span>
-            </label>
-            <label class="check-inline">
-              <input type="checkbox" disabled />
-              <span>No Atendida</span>
-            </label>
-          </div>
-
-          <div class="movement-flags">
-            <label class="check-inline">
-              <input type="checkbox" checked disabled />
-              <span>Movimientos Activos</span>
-            </label>
-            <label class="check-inline">
-              <input type="checkbox" disabled />
-              <span>Preadmisión</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Fila Paciente -->
-        <div class="patient-search-row">
-          <div class="form-group col-id-paciente">
-            <label class="field-label">Id Paciente</label>
-            <input type="text" class="field-input readonly" value="0000..." readonly />
-          </div>
-
-          <div class="form-group col-name-paciente">
-            <label class="field-label">Apellidos y Nombres</label>
-            <input type="text" class="field-input readonly" value="Apellidos y nombres del paciente..." readonly />
-          </div>
-
-          <button type="button" class="btn-search-paciente">
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            <span>Buscar paciente</span>
-          </button>
-
-          <button type="button" class="btn-datos-paciente">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-            <span>Datos del paciente</span>
-          </button>
-        </div>
-
-        <!-- Fila Médico y Puerta de Entrada -->
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="field-label">Médico</label>
-            <div class="input-with-action">
-              <input type="text" class="field-input code-input" placeholder="" />
-              <input type="text" class="field-input name-input" placeholder="Apellidos y nombres del médico..." readonly />
-              <button type="button" class="btn-search-icon" title="Buscar médico">
-                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-              </button>
-            </div>
-            <span class="field-hint">Solo se listan médicos activos habilitados para su rol y sede.</span>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label required">Puerta de Entrada al Servicio de Salud</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>-- Seleccione --</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fila Remisión y Zona -->
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="field-label">Ciudad de remisión</label>
-            <div class="input-with-action">
-              <input type="text" class="field-input" placeholder="Sin seleccionar" readonly />
-              <button type="button" class="btn-search-icon" title="Buscar ciudad">
-                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label">Zona</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>-- Seleccione --</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fila Modalidad, Grupo Sanguíneo, Factor RH -->
-        <div class="form-row-3-unequal">
-          <div class="form-group col-modalidad">
-            <label class="field-label required">Modalidad de Realización de la Tecnología en Salud</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>-- Seleccione --</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group col-grupo">
-            <label class="field-label">Grupo Sanguíneo</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>-- Seleccione --</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group col-rh">
-            <label class="field-label">Factor RH</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>-- Seleccione --</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="action-buttons-strip">
-          <button type="button" class="btn-strip-blue">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-            <span>Recibe Paciente</span>
-          </button>
-          <button type="button" class="btn-strip-blue">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-            </svg>
-            <span>Remisión</span>
-          </button>
-          <button type="button" class="btn-strip-red-outline">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-            </svg>
-            <span>Vincular a Programas de Fidelización FCV</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Tarjeta: Responsable y Acompañante -->
-      <div class="content-card">
-        <div class="section-top-bar">
-          <div class="section-title-wrap">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
-            <span class="section-title">Responsable y Acompañante</span>
-          </div>
-        </div>
-
-        <div class="form-row-three-contact">
-          <div class="form-group col-responsable">
-            <label class="field-label">Nombre del Responsable</label>
-            <div class="input-count-wrap">
-              <input type="text" class="field-input" />
-              <span class="count-tag">0/50</span>
-            </div>
-          </div>
-
-          <div class="form-group col-telefono">
-            <label class="field-label">Teléfono</label>
-            <div class="input-count-wrap">
-              <input type="text" class="field-input" />
-              <span class="count-tag">0/20</span>
-            </div>
-          </div>
-
-          <div class="form-group col-parentesco">
-            <label class="field-label">Parentesco</label>
-            <div class="select-wrap">
-              <select class="field-select">
-                <option>--</option>
-                <option>Padre/Madre</option>
-                <option>Hijo(a)</option>
-                <option>Cónyuge</option>
-                <option>Hermano(a)</option>
-                <option>Otro</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-row-three-contact">
-          <div class="form-group col-responsable">
-            <label class="field-label">Nombre del Acompañante</label>
-            <div class="input-count-wrap">
-              <input type="text" class="field-input" />
-              <span class="count-tag">0/50</span>
-            </div>
-          </div>
-
-          <div class="form-group col-telefono">
-            <label class="field-label">Teléfono</label>
-            <div class="input-count-wrap">
-              <input type="text" class="field-input" />
-              <span class="count-tag">0/20</span>
-            </div>
-          </div>
-
-          <div class="form-group col-parentesco"></div>
-        </div>
-
-        <div class="radio-section">
-          <span class="radio-label">Tratamiento de Datos a Paciente</span>
-          <div class="radio-options">
-            <label class="radio-item">
-              <input type="radio" name="tratamiento" value="si" />
-              <span>Sí</span>
-            </label>
-            <label class="radio-item">
-              <input type="radio" name="tratamiento" value="no" checked />
-              <span>No</span>
-            </label>
-          </div>
-        </div>
+    <div class="ui-tarjeta">
+      <div class="ui-rejilla">
+        <app-dropdown etiqueta="Sucursal" [requerido]="true" [opciones]="sucursales" />
+        <app-dropdown etiqueta="Préstamo donde se realiza la atención" todos="-- Seleccione --" [opciones]="sinOpciones" />
       </div>
     </div>
+
+    <div class="ui-tarjeta">
+      <div class="ui-tarjeta-titulo">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" class="icono-info">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+        </svg>
+        Información de la atención
+      </div>
+
+      <div class="fila-atencion">
+        <label class="ui-campo ancho-id"><span>Id Atención</span><input type="text" value="0000..." readonly /></label>
+        <app-dropdown class="ancho-tipo" etiqueta="Tipo de atención" [requerido]="true" todos="-- Seleccione --" [opciones]="tiposAtencion" />
+        <button type="button" class="ui-btn">Cambiar tipo de atención</button>
+        <app-dropdown class="ancho-muestra" etiqueta="Lugar de toma de muestra" [opciones]="muestras" />
+        <div class="banderas">
+          <label><input type="checkbox" checked disabled /> Habilitado</label>
+          <label><input type="checkbox" checked disabled /> Atención activa</label>
+          <label><input type="checkbox" disabled /> No Atendida</label>
+        </div>
+        <div class="banderas">
+          <label><input type="checkbox" checked disabled /> Movimientos Activos</label>
+          <label><input type="checkbox" disabled /> Preadmisión</label>
+        </div>
+      </div>
+
+      <div class="fila-atencion">
+        <label class="ui-campo ancho-id"><span>Id Paciente</span><input type="text" value="0000..." readonly /></label>
+        <label class="ui-campo crece"><span>Apellidos y Nombres</span><input type="text" value="Apellidos y nombres del paciente..." readonly /></label>
+        <button type="button" class="ui-btn ui-btn--pri">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <span>Buscar paciente</span>
+        </button>
+        <button type="button" class="ui-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Datos del paciente</span>
+        </button>
+      </div>
+
+      <div class="ui-rejilla">
+        <div class="ui-campo">
+          <span>Médico</span>
+          <div class="con-accion">
+            <input type="text" class="codigo" />
+            <input type="text" class="crece" placeholder="Apellidos y nombres del médico..." readonly />
+            <button type="button" class="ui-btn btn-icono" title="Buscar médico" aria-label="Buscar médico">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </button>
+          </div>
+          <span class="ui-pista">Solo se listan médicos activos habilitados para su rol y sede.</span>
+        </div>
+        <app-dropdown etiqueta="Puerta de Entrada al Servicio de Salud" [requerido]="true" todos="-- Seleccione --" [opciones]="sinOpciones" />
+      </div>
+
+      <div class="ui-rejilla">
+        <div class="ui-campo">
+          <span>Ciudad de remisión</span>
+          <div class="con-accion">
+            <input type="text" class="crece" placeholder="Sin seleccionar" readonly />
+            <button type="button" class="ui-btn btn-icono" title="Buscar ciudad" aria-label="Buscar ciudad">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </button>
+          </div>
+        </div>
+        <app-dropdown etiqueta="Zona" todos="-- Seleccione --" [opciones]="sinOpciones" />
+      </div>
+
+      <div class="ui-rejilla" style="--columnas: 2fr 1fr 1fr">
+        <app-dropdown etiqueta="Modalidad de Realización de la Tecnología en Salud" [requerido]="true" todos="-- Seleccione --" [opciones]="sinOpciones" />
+        <app-dropdown etiqueta="Grupo Sanguíneo" todos="-- Seleccione --" [opciones]="sinOpciones" />
+        <app-dropdown etiqueta="Factor RH" todos="-- Seleccione --" [opciones]="sinOpciones" />
+      </div>
+
+      <div class="ui-acciones">
+        <button type="button" class="ui-btn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Recibe Paciente</span>
+        </button>
+        <button type="button" class="ui-btn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Remisión</span>
+        </button>
+        <button type="button" class="ui-btn ui-btn--peligro-suave">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span>Vincular a Programas de Fidelización FCV</span>
+        </button>
+      </div>
+    </div>
+
+    <app-responsable-acompanante />
+  </div>
+</div>

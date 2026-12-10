@@ -14,7 +14,7 @@ export interface DatoResumen {
   selector: 'app-visor-pdf',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../estilos/pantalla.css'],
+  styleUrls: ['../../../modules/sum-mod/shared/estilos/pantalla.css'],
   template: `
     <div class="vp-fondo" data-testid="visor-pdf" (click)="cerrar.emit()">
       <div class="vp-modal" role="dialog" [attr.aria-label]="titulo()" (click)="$event.stopPropagation()">

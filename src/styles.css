@@ -1,6 +1,8 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@import './app/shared/ui/styles/tokens.css';
+@import './app/shared/ui/styles/ui.css';
 
 /* Tokens de diseño de la app real (appqas) — WI-014 */
 :root {

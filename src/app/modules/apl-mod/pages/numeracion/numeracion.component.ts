@@ -1,5 +1,9 @@
 import { Component, signal, computed } from '@angular/core';
 import { NumeracionModalComponent } from './numeracion-modal/numeracion-modal.component';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
+import { OpcionDropdown } from '../../../../shared/ui/dropdown/opcion-dropdown';
+import { valorDe } from '../../../../shared/utils/dom';
 
 export interface NumeracionRecord {
   id: string;
@@ -15,11 +19,13 @@ export interface NumeracionRecord {
 @Component({
   selector: 'app-numeracion',
   standalone: true,
-  imports: [NumeracionModalComponent],
+  imports: [NumeracionModalComponent, PageHeaderComponent, DropdownComponent],
   templateUrl: './numeracion.component.html',
   styleUrls: ['./numeracion.component.css']
 })
 export class NumeracionComponent {
+  protected readonly valorDe = valorDe;
+  protected readonly modulos: OpcionDropdown[] = ['Cuentas por Pagar', 'Facturación', 'Tesorería'].map(m => ({ valor: m, etiqueta: m }));
   readonly searchTerm = signal('');
   readonly selectedModule = signal('');
   readonly modalVisible = signal(false);
@@ -75,15 +81,5 @@ export class NumeracionComponent {
   refreshView(): void {
     this.searchTerm.set('');
     this.selectedModule.set('');
-  }
-
-  onSearchInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.searchTerm.set(target.value);
-  }
-
-  onModuleFilterChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.selectedModule.set(target.value);
   }
 }

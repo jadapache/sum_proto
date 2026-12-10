@@ -1,0 +1,47 @@
+<app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
+  <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="ID o insumo" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
+  <app-dropdown [filtro]="true" etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="estados" [valor]="borrador().estado" (valorChange)="editar({ estado: $any($event) })" />
+  <app-dropdown [filtro]="true" etiqueta="Tipo de producto" todos="Todos" testid="f-tipo" [opciones]="tipos" [valor]="borrador().tipo" (valorChange)="editar({ tipo: $event })" />
+  <app-dropdown [filtro]="true" etiqueta="Servicio" todos="Todos" testid="f-servicio" [opciones]="servicios" [valor]="borrador().servicioId"
+    (valorChange)="editar({ servicioId: $event ? +$event : null })" />
+  <app-dropdown [filtro]="true" etiqueta="Período" testid="f-periodo" [opciones]="periodos" [valor]="borrador().periodo" (valorChange)="editar({ periodo: $any($event) })" />
+  <app-filtro-accion bf-extra [etiqueta]="etiquetaAccion()" [contador]="contadorAccion()" [activo]="filtros().requierenAccion"
+    (activoChange)="aplicar({ requierenAccion: $event })" />
+</app-barra-filtros>
+
+@if (resultadoFirma(); as m) {
+  <app-alerta [tipo]="m.fallos.length ? 'error' : 'ok'" [class.rq-resultado--mal]="m.fallos.length" data-testid="resultado-firma">{{ m.texto }}@for (f of m.fallos; track f) { <br>{{ f }} }</app-alerta>
+}
+
+<app-grilla titulo="Requerimientos" [columnas]="columnas" [filas]="filas()" [idDe]="idDe" [seleccionable]="true" [seleccionableDe]="seleccionableDe"
+  [accionDe]="accionDe" [ordenPorDefecto]="porDefecto" columnaPorDefecto="prioridad"
+  [vacio]="hayFiltros() ? 'No hay requerimientos para los filtros indicados.' : 'No hay requerimientos registrados.'"
+  (abrir)="abrirExpediente($event)" (accion)="ejecutar($event)" (seleccionCambia)="seleccionados.set($event)">
+  <div grilla-barra class="rq-masiva" data-testid="barra-masiva">
+    @if (aprobables().length) {
+      <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ marcables() }} seleccionadas · se aprobarán como {{ nombreNivel() }}{{ esFinal() ? ' (aprobación final)' : '' }}</span>
+      <div class="rq-masiva__botones">
+        <button type="button" class="rq-btn rq-btn--peligro" data-testid="rechazar-seleccionadas" (click)="abrirFirma(aprobables(), true)">Rechazar seleccionadas</button>
+        <button type="button" class="rq-btn rq-btn--pri" data-testid="aprobar-seleccionadas" (click)="abrirFirma(aprobables(), false)">Aprobar seleccionadas</button>
+      </div>
+    } @else if (asignables().length) {
+      <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ marcables() }} seleccionadas · se asignarán al auxiliar de compras que elijas</span>
+      <div class="rq-masiva__botones">
+        <button type="button" class="rq-btn rq-btn--pri" data-testid="asignar-seleccionadas" (click)="abrirAsignar(asignables())">Asignar auxiliar</button>
+      </div>
+    } @else {
+      <span data-testid="barra-masiva-texto">{{ seleccionados().length }} de {{ marcables() }} seleccionadas · ninguna espera tu acción</span>
+    }
+  </div>
+</app-grilla>
+@if (asignacion(); as ids) {
+  <app-asignar-modal [filas]="filasAsignacion()" [auxiliares]="auxiliares()" (confirmar)="asignar($event)" (cancelar)="asignacion.set(null)" />
+}
+@if (firma(); as fm) {
+  <app-firma-modal [filas]="filasFirma()" [firmante]="firmante()" [rechazo]="fm.rechazo" [error]="errorFirma()"
+    (confirmar)="firmar($event)" (cancelar)="firma.set(null)" />
+}
+@if (solicitandoCodigo(); as id) {
+  <app-solicitar-codigo-modal [iniciales]="soportesDe(id)" [producto]="productoDe(id)" [observacion]="observacionDe(id)" [insumo]="insumoDe(id)" [error]="errorCodigo()"
+    (confirmar)="solicitarCodigo($event)" (cancelar)="solicitandoCodigo.set(null)" />
+}

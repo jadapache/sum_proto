@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, input, output, signal } from '@angular/core';
-import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
-import { EstadoFlujo, ESTADO_FLUJO_ETIQUETA } from '../../domain/flujo-compras';
-import { ESTADO_CHIP } from './estado-chip';
+import { TarjetaResultadosComponent } from '../filtros/tarjeta-resultados.component';
 import { OrdenGrilla, flechaOrden, ordenarFilas, siguienteOrden } from './orden-grilla';
 import { SeleccionGrilla } from './seleccion-grilla';
 
 /** Columna de la grilla (WI-031): la configura cada pantalla (Requerimientos, Aprobación, Asignación, Cotizaciones). */
+const COLOR_CHIP_NEUTRO = { fondo: '#e3e8ee', texto: '#334155' };
+
 export interface ColumnaGrilla<T> {
   clave: string;
   /** Un salto de línea («Id\nReq.») se muestra en dos renglones. */
   titulo: string;
   tipo?: 'texto' | 'enlace' | 'estado' | 'chip';
-  /** Colores del chip en `tipo: 'chip'` (p. ej. Soportes «3 de 4»). */
+  /** Colores del chip en `tipo: 'estado'` o `'chip'` (p. ej. Soportes «3 de 4»); sin función, un gris neutro. */
   chip?: (fila: T) => { fondo: string; texto: string };
-  /** Texto de la celda; en `estado` es el `EstadoFlujo`. */
+  /** Texto de la celda; en `estado` y `chip` es la etiqueta que se muestra dentro del chip. */
   valor: (fila: T) => string;
   /** Valor para ordenar si difiere del texto mostrado (p. ej. nivel de prioridad). */
   orden?: (fila: T) => string | number;
@@ -77,7 +77,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
                 <td [class.gr-vencida]="c.vencida?.(f)">
                   @switch (c.tipo ?? 'texto') {
                     @case ('enlace') { <button type="button" class="gr-enlace" data-testid="gr-abrir" (click)="abrir.emit(f)">{{ c.valor(f) }}</button> }
-                    @case ('estado') { <span class="gr-chip" data-testid="gr-estado" [style.background]="chip(c.valor(f)).fondo" [style.color]="chip(c.valor(f)).texto">{{ etiquetaEstado(c.valor(f)) }}</span> }
+                    @case ('estado') { <span class="gr-chip" data-testid="gr-estado" [style.background]="chipDe(c, f).fondo" [style.color]="chipDe(c, f).texto">{{ c.valor(f) }}</span> }
                     @case ('chip') { <span class="gr-chip" data-testid="gr-chip" [style.background]="c.chip?.(f)?.fondo" [style.color]="c.chip?.(f)?.texto">{{ c.valor(f) }}</span> }
                     @default { {{ c.valor(f) }} }
                   }
@@ -187,8 +187,7 @@ export class GrillaComponent<T> {
   alternarTodos(): void { this.seleccion.alternarTodos(this.todosLosIds()); this.emitirSeleccion(); }
   emitirSeleccion(): void { this.seleccionCambia.emit([...this.seleccion.ids()]); }
 
-  chip(estado: string): { fondo: string; texto: string } { return ESTADO_CHIP[estado as EstadoFlujo] ?? { fondo: '#e3e8ee', texto: '#334155' }; }
-  etiquetaEstado(estado: string): string { return ESTADO_FLUJO_ETIQUETA[estado as EstadoFlujo] ?? estado; }
+  chipDe(columna: ColumnaGrilla<T>, fila: T): { fondo: string; texto: string } { return columna.chip?.(fila) ?? COLOR_CHIP_NEUTRO; }
   primeraLinea(t: string): string { return t.split('\n')[0]; }
   segundaLinea(t: string): string { return t.split('\n')[1] ?? ''; }
 }

@@ -3,6 +3,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { ConsultarOrdenesComponent } from './consultar-ordenes.component';
 import { OrdenCompraComponent } from './orden-compra.component';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /**
  * Pantalla «Orden de compra»: pestañas «Crear Orden» y «Consultar Orden» (por defecto), como Requerimientos. Crear Orden aloja
@@ -12,23 +13,19 @@ import { OrdenCompraComponent } from './orden-compra.component';
 @Component({
   selector: 'app-ordenes-compra',
   standalone: true,
-  imports: [ConsultarOrdenesComponent, OrdenCompraComponent, ExpedienteDrawerComponent],
+  imports: [PageHeaderComponent, ConsultarOrdenesComponent, OrdenCompraComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css'],
   template: `
     <div class="page-container">
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title">Orden de compra</h2>
-          <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Orden de compra</span></div>
-        </div>
+      <app-page-header titulo="Orden de compra" [migas]="['Suministros', 'Procesos', 'Compras']">
         @if (ctx.ocConsultaId()) {
           <button type="button" class="btn-sec" data-testid="btn-volver-listado" (click)="volverAlListado()">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             Volver al listado
           </button>
         }
-      </div>
+      </app-page-header>
 
       <div class="oc-tabs" role="tablist">
         <button type="button" role="tab" class="oc-tab" data-testid="tab-crear-orden" [class.oc-tab--on]="pestana() === 'CREAR'"

@@ -31,7 +31,7 @@ export interface FormSolicitud {
   prioridadId: number;
   solicitudPor: SolicitudPor;
   tipoProducto: TipoProductoSolicitud;
-  /** Número de la atención del paciente (solo si la justificación menciona una cirugía). */
+  /** Número de la atención del paciente (opcional). */
   numeroAtencion: string;
   justificacion: string;
   /** Contacto del Jefe del Servicio y del solicitante (precargado de prueba hasta integrar Usuarios). */

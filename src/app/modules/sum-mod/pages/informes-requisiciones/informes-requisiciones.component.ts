@@ -7,11 +7,14 @@ import {
   FILTROS_INFORME_VACIOS, FiltrosInforme, InformesRequisicionesService, TipoInforme, TITULOS_INFORME
 } from '../../services/informes-requisiciones.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
-import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
-import { PanelFiltrosComponent } from '../../../../shared/components/filtros/panel-filtros.component';
-import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
+import { CampoFechaComponent } from '../../../../shared/ui/filtros/campo-fecha.component';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
+import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
+import { PanelFiltrosComponent } from '../../../../shared/ui/filtros/panel-filtros.component';
+import { TarjetaResultadosComponent } from '../../../../shared/ui/filtros/tarjeta-resultados.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /**
  * FEATURE-030 Informes de Requisiciones (mnu_req_info_*): consolidado por producto y por ubicación,
@@ -20,21 +23,17 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
 @Component({
   selector: 'app-informes-requisiciones',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent],
+  imports: [PageHeaderComponent, ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', '../cotizaciones/cotizaciones.css'],
   template: `
     <div class="page-container">
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title" data-testid="titulo-informe">{{ titulo() }}</h2>
-          <div class="breadcrumbs">Suministros / Informes / <span class="active-crumb">{{ titulo() }}</span></div>
-        </div>
+      <app-page-header [titulo]="titulo()" [migas]="['Suministros', 'Informes']" testidTitulo="titulo-informe">
         <div class="fila-acc">
           <button type="button" class="btn-sec" data-testid="btn-actualizar" (click)="actualizar()">Actualizar</button>
           <button type="button" class="pri" data-testid="btn-csv" [disabled]="!informe().filas.length" (click)="exportar()">Exportar CSV</button>
         </div>
-      </div>
+      </app-page-header>
       <div class="content-body">
         <app-panel-filtros textoBuscar="Generar informe" [activos]="activos()" (buscar)="buscar()" (limpiar)="limpiar()" data-testid="filtros">
           <div class="pf-campo">
@@ -43,27 +42,15 @@ import { injectAccionActualizar } from '../../../../core/atajos/inject-actualiza
             <div class="pf-campo__pie"><span>Número de requerimiento o insumo</span><span>{{ borrador().q.length }}/80</span></div>
           </div>
           <div class="pf-campo">
-            <label for="f-estado">Estado</label>
-            <select id="f-estado" data-testid="f-estado" (change)="set('estado', $event)">
-              <option value="">Todos</option>
-              @for (e of estados; track e.valor) { <option [value]="e.valor" [selected]="e.valor === borrador().estado">{{ e.etiqueta }}</option> }
-            </select>
+            <app-dropdown etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="opcEstados" [valor]="borrador().estado" (valorChange)="setValor('estado', $event)" />
             <div class="pf-campo__pie"></div>
           </div>
           <div class="pf-campo">
-            <label for="f-sede">Sede</label>
-            <select id="f-sede" data-testid="f-sede" (change)="set('sedeId', $event)">
-              <option value="">Todas</option>
-              @for (s of sedes; track s) { <option [value]="s" [selected]="s === borrador().sedeId">{{ s }}</option> }
-            </select>
+            <app-dropdown etiqueta="Sede" todos="Todas" testid="f-sede" [opciones]="opcSedes" [valor]="borrador().sedeId" (valorChange)="setValor('sedeId', $event)" />
             <div class="pf-campo__pie"></div>
           </div>
           <div class="pf-campo">
-            <label for="f-ubicacion">Ubicación</label>
-            <select id="f-ubicacion" data-testid="f-ubicacion" (change)="set('ubicacionId', $event)">
-              <option value="">Todas</option>
-              @for (u of ubicaciones; track u.id) { <option [value]="u.id" [selected]="u.id === borrador().ubicacionId">{{ u.nombre }}</option> }
-            </select>
+            <app-dropdown etiqueta="Ubicación" todos="Todas" testid="f-ubicacion" [opciones]="opcUbicaciones" [valor]="borrador().ubicacionId" (valorChange)="setValor('ubicacionId', $event)" />
             <div class="pf-campo__pie"></div>
           </div>
           <app-campo-fecha etiqueta="Fecha inicial" testid="f-desde" [value]="borrador().desde" (valueChange)="editar({ desde: $event })" />
@@ -103,6 +90,9 @@ export class InformesRequisicionesComponent {
   readonly estados = OPCIONES_ESTADO;
   readonly sedes: SedeId[] = ['HIC', 'ICV', 'IMAP', 'COM'];
   readonly ubicaciones = this.catalogo.ubicaciones();
+  readonly opcEstados = aOpciones(this.estados, (e) => e.valor, (e) => e.etiqueta);
+  readonly opcSedes = aOpciones(this.sedes, (x) => x, (x) => x);
+  readonly opcUbicaciones = aOpciones(this.ubicaciones, (u) => u.id, (u) => u.nombre);
   /** Filtros aplicados al informe; lo escrito queda en el borrador hasta pulsar «Generar informe» (o Enter). */
   readonly filtros = signal<FiltrosInforme>({ ...FILTROS_INFORME_VACIOS });
   readonly borrador = signal<FiltrosInforme>({ ...FILTROS_INFORME_VACIOS });
@@ -125,7 +115,10 @@ export class InformesRequisicionesComponent {
   });
 
   set(campo: keyof FiltrosInforme, e: Event): void {
-    const v = (e.target as HTMLInputElement | HTMLSelectElement).value;
+    this.setValor(campo, (e.target as HTMLInputElement).value);
+  }
+
+  setValor(campo: keyof FiltrosInforme, v: string): void {
     this.editar({ [campo]: campo === 'ubicacionId' ? (v === '' ? null : Number(v)) : campo === 'estado' ? (v as FiltroEstado) : v });
   }
 

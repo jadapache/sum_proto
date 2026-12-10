@@ -1,8 +1,4 @@
 .page-container { display: flex; flex-direction: column; min-height: 100%; background: #f4f5f7; box-sizing: border-box; }
-.page-header { background: #fff; padding: 16px 24px; border-bottom: 1px solid #dee1e4; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.page-title { font-size: 20px; font-weight: 600; color: #24354e; margin: 0; }
-.breadcrumbs { font-size: 12px; color: #5e5e5e; }
-.active-crumb { color: #226cb6; font-weight: 600; }
 .content-body { padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
 .lista-ancha { min-width: 0; }
 /* Panel lateral del detalle: mismo patrón del Expediente; por debajo del modal de confirmación. */

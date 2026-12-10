@@ -1,0 +1,26 @@
+/* Escala tipográfica y medidas de controles: una sola referencia para todas las pantallas (tomada del diseño de la app real). */
+:root {
+  --fs-page-title: 20px;
+  --fs-card-title: 16px;
+  --fs-label: 14px;
+  --fs-control: 14px;
+  --fs-button: 13px;
+  --fs-table-head: 13px;
+  --fs-table-cell: 13px;
+  --fs-caption: 12px;
+  --fs-micro: 11px;
+
+  --fw-label: 500;
+  --fw-control: 400;
+  --fw-strong: 600;
+
+  --control-height: 42px;
+  --control-radius: 14px;
+  --control-bg: #fafafa;
+  --control-border: #dee1e4;
+  --card-radius: 20px;
+  --space-stack: 16px;
+}
+
+/* Pila vertical con la separación estándar entre tarjetas y bloques (úsala con `host: { class: 'ui-pila' }`). */
+.ui-pila { display: flex; flex-direction: column; gap: var(--space-stack); }

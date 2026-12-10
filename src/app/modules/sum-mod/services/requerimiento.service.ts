@@ -8,7 +8,6 @@ import {
 import { cantidadTotal } from '../domain/items-requerimiento';
 import { estadoDeEtapa, EstadoAnterior, migrarEstado } from '../domain/migracion-estados';
 import { ImpactoClinico, ModalidadConsumo, OrigenRequerimiento, SedeId, ACTORES_COMPRAS, Etapa, TipoProductoSolicitud, codigoTipoProducto, SolicitudPor, FormaFacturacion } from '../models/enums';
-import { mencionaCirugia } from '../domain/cirugia';
 import { USUARIOS } from '../data/seed.mock';
 import { ContactoServicio, Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { AprobacionService } from './aprobacion.service';
@@ -32,7 +31,7 @@ export interface DatosRequerimiento {
   tipoProducto?: TipoProductoSolicitud;
   /** «Solicitud por:» Nuevo o Baja (por defecto Nuevo). */
   solicitudPor?: SolicitudPor;
-  /** Obligatorio cuando la justificación menciona una cirugía: debe existir la atención. */
+  /** Atención del paciente (opcional). */
   numeroAtencion?: string | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
@@ -362,12 +361,9 @@ export class RequerimientoService {
         throw new ServicioError('PRODUCTO_FUERA_ALCANCE', 'El producto no corresponde al tipo de producto de la solicitud.', ['insumo']);
       }
     }
-    if (mencionaCirugia(d.justificacion) && !this.catalogo.atencion(d.numeroAtencion ?? '')) {
-      throw new ServicioError('VALIDACION', 'La justificación menciona una cirugía: ingresa un número de atención existente.', ['numeroAtencion']);
-    }
   }
 
-  /** Datos del paciente de la atención, solo cuando la justificación menciona una cirugía. */
+  /** Datos del paciente de la atención (opcional). */
   private atencionDe(d: DatosRequerimiento) {
     return this.catalogo.atencion(d.numeroAtencion ?? '');
   }

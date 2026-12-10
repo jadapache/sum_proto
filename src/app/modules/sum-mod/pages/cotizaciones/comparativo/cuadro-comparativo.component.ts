@@ -6,8 +6,8 @@ import { RequerimientoContextService } from '../../../services/requerimiento-con
 import { RequerimientoService } from '../../../services/requerimiento.service';
 import { ServicioError } from '../../../services/servicio-error';
 import { UsuarioService } from '../../../services/usuario.service';
+import { pesos } from '../../../../../shared/utils/formato';
 
-const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
 
 /**
  * Cuadro comparativo y adjudicación (WI-038, tablero Cotizacion): solo los proveedores que respondieron; chip «Menor valor»;

@@ -1,0 +1,47 @@
+/* Piezas de interfaz compartidas por todos los módulos (botones, campos de formulario, tablas de diálogo). */
+
+.ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 37px; padding: 0 16px; border-radius: 12px; border: 1px solid #dee1e4;
+  background: #fff; color: #24354e; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.ui-btn:hover:not(:disabled) { background: #f4f5f7; }
+.ui-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ui-btn--pri { background: #226cb6; border-color: #226cb6; color: #fff; }
+.ui-btn--pri:hover:not(:disabled) { background: #1d5fa2; }
+.ui-btn--peligro { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.ui-btn--peligro:hover:not(:disabled) { background: #991b1b; }
+
+.ui-campo { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-label); font-weight: var(--fw-label); color: #24354e; }
+.ui-campo input, .ui-campo select, .ui-campo textarea { box-sizing: border-box; min-height: var(--control-height); padding: 0 16px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--control-bg); font: inherit; font-size: var(--fs-control); font-weight: var(--fw-control); color: #24354e; }
+.ui-campo textarea { padding: 10px 16px; }
+.ui-campo input:focus, .ui-campo select:focus, .ui-campo textarea:focus { background: #fff; outline: 2px solid #226cb6; outline-offset: -1px; }
+.ui-campo input[readonly] { background: #f5f5f5; color: #6b7480; }
+.ui-mal { border-color: #dc2626 !important; background: #fef2f2 !important; }
+.ui-error { margin: 0; font-size: 12px; color: #b91c1c; }
+
+.ui-tabla-caja { border: 1px solid #dee1e4; border-radius: 12px; overflow: auto; }
+.ui-tabla { width: 100%; border-collapse: collapse; font-size: var(--fs-table-cell); }
+.ui-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; font-weight: 700; font-size: var(--fs-table-head); white-space: nowrap; }
+.ui-tabla td { padding: 6px 8px; border-bottom: 1px solid #eceef0; }
+.ui-tabla .ui-der { text-align: right; }
+.ui-tabla .ui-vacio { text-align: center; color: #6b7480; padding: 14px; }
+
+/* Maquetación de pantallas de formulario (adm-mod y similares) */
+.ui-pagina { display: flex; flex-direction: column; min-height: 100%; background: #f4f5f7; }
+.ui-cuerpo { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.ui-tarjeta { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.ui-tarjeta-titulo { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; font-size: 14px; font-weight: 700; color: #0f172a; }
+.ui-rejilla { display: grid; gap: 16px; grid-template-columns: var(--columnas, 1fr 1fr); }
+.ui-acciones { display: flex; align-items: center; gap: 10px; }
+.ui-contador-wrap { position: relative; display: block; }
+.ui-contador-wrap input { width: 100%; padding-right: 44px; }
+.ui-contador { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #94a3b8; }
+.ui-pista { font-size: 11px; color: #94a3b8; font-weight: 400; }
+.ui-req::after { content: " *"; color: #ef4444; }
+
+/* Paneles de maestro-detalle (árbol a la izquierda, detalle a la derecha) y botón cuadrado de icono. */
+.ui-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); display: flex; flex-direction: column; }
+.ui-detalle-vacio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 30px; }
+.ui-detalle-vacio p { margin: 0; font-size: 14px; color: #64748b; max-width: 340px; line-height: 1.5; }
+.ui-btn-icono { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #475569; }
+.ui-btn-icono:hover { background: #f8fafc; border-color: #cbd5e1; }
+.ui-btn-icono--peligro { color: #dc2626; }
+.ui-btn-icono--peligro:hover { background: #fef2f2; border-color: #fca5a5; }

@@ -19,82 +19,50 @@
         <fieldset [disabled]="bloqueado()">
           <section class="card">
           <div class="row">
-            <label><span>Servicio / ubicación <span class="req" aria-hidden="true">*</span></span>
-              <select [class.invalido]="tieneError('ubicacionId')" [disabled]="usuarios.actual().ubicacionId !== null" data-testid="ubicacion" (change)="onNumero('ubicacionId', $event)">
-                @for (u of ubicaciones; track u.id) {
-                  <option [value]="u.id" [selected]="u.id === form().ubicacionId">{{ u.nombre }} ({{ u.sedeId }})</option>
-                }
-              </select>
-            </label>
-            <label><span>Prioridad <span class="req" aria-hidden="true">*</span></span>
-              <select data-testid="prioridad" [class.invalido]="tieneError('prioridadId')" (change)="onNivel($event)">
-                @for (n of niveles; track n.id) {
-                  <option [value]="n.id" [selected]="n.id === nivel()">{{ n.nombre }}</option>
-                }
-              </select>
-            </label>
-            <label>Tipo de producto
-              <select data-testid="tipo-producto" (change)="onTipoProducto($event)">
-                @for (tp of tiposProducto; track tp.id) {
-                  <option [value]="tp.id" [selected]="form().tipoProducto === tp.id">{{ tp.nombre }}</option>
-                }
-              </select>
-            </label>
-            <label>Solicitud por
-              <select data-testid="solicitud-por" (change)="onSelect('solicitudPor', $event)">
-                @for (sp of solicitudesPor; track sp.id) {
-                  <option [value]="sp.id" [selected]="form().solicitudPor === sp.id">{{ sp.nombre }}</option>
-                }
-              </select>
-            </label>
+            <app-dropdown etiqueta="Servicio / ubicación" [requerido]="true" testid="ubicacion" [opciones]="opcUbicaciones" [valor]="form().ubicacionId"
+              [invalido]="tieneError('ubicacionId')" [deshabilitado]="usuarios.actual().ubicacionId !== null" (valorChange)="onNumero('ubicacionId', $event)" />
+            <app-dropdown etiqueta="Prioridad" [requerido]="true" testid="prioridad" [opciones]="opcNiveles" [valor]="nivel()"
+              [invalido]="tieneError('prioridadId')" (valorChange)="onNivel($event)" />
+            <app-dropdown etiqueta="Tipo de producto" testid="tipo-producto" [opciones]="opcTipos" [valor]="form().tipoProducto" (valorChange)="onTipoProducto($event)" />
+            <app-dropdown etiqueta="Solicitud por" testid="solicitud-por" [opciones]="opcSolicitudPor" [valor]="form().solicitudPor" (valorChange)="onSelect('solicitudPor', $event)" />
             <label class="campo-paciente">Paciente
               <span class="paciente-caja">
                 <input type="text" data-testid="numero-atencion" placeholder="Id de atención, nombre o documento" [class.invalido]="tieneError('numeroAtencion')"
-                  [value]="consultaAtencion()" (input)="consultaAtencion.set($any($event.target).value)" (keydown.enter)="buscarAtencion()" />
-                <button type="button" class="paciente-lupa" data-testid="atencion-buscar" title="Buscar paciente" aria-label="Buscar paciente" (click)="abrirBuscador()">
+                  [value]="paciente.consulta()" (input)="paciente.consulta.set(valor($event))" (keydown.enter)="paciente.buscar()" />
+                <button type="button" class="paciente-lupa" data-testid="atencion-buscar" title="Buscar paciente" aria-label="Buscar paciente" (click)="paciente.abrir()">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
                 </button>
               </span>
             </label>
           </div>
 
-            @if (atencionNoEncontrada()) {
-            <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención «{{ consultaAtencion() }}».</p>
+            @if (paciente.noEncontrada()) {
+            <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención «{{ paciente.consulta() }}».</p>
           }
-          @if (listadoAbierto()) {
-            <div class="modal-fondo" data-testid="modal-atenciones" role="dialog" aria-modal="true" aria-label="Listado de atenciones">
-              <div class="modal">
-                <div class="modal-cab">
-                  <h3>Listado de atenciones</h3>
-                  <button type="button" class="modal-cerrar" aria-label="Cerrar" (click)="listadoAbierto.set(false)">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#24354e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                  </button>
-                </div>
-                <div class="modal-cuerpo">
-                  <input type="text" class="modal-buscar" data-testid="modal-buscar" placeholder="Id de atención, inicio del documento o parte del nombre…"
-                    [value]="consultaModal()" (input)="filtrarModal($any($event.target).value)" />
-                  <table class="tabla-atenciones">
-                    <thead><tr><th>Cliente</th><th>Tipo de atención</th><th>Fecha de ingreso</th><th>Médico</th><th>Estado</th></tr></thead>
-                    <tbody>
-                      @for (a of listado(); track a.numero) {
-                        <tr data-testid="atencion-fila" [class.activa]="elegida() === a.numero" [attr.aria-selected]="elegida() === a.numero" (click)="elegida.set(a.numero)">
-                          <td class="cliente">{{ a.nombre }}<br>{{ a.cedula }}</td><td>{{ a.tipoAtencion }}</td><td>{{ fechaIngreso(a.fechaIngreso) }}</td><td>{{ a.medico }}</td>
-                          <td>@for (e of a.estado.split('/'); track $index) { <span class="chip-estado" [class.chip-cerrado]="e === 'Cerrado'">{{ e }}</span> }</td>
-                        </tr>
-                      }
-                      @empty { <tr><td colspan="5" class="vacio" data-testid="atenciones-vacio">No se encontraron atenciones.</td></tr> }
-                    </tbody>
-                  </table>
-                </div>
-                <div class="modal-pie">
-                  <span data-testid="atenciones-total">Total registros encontrados: {{ listado().length }}</span>
-                  <div class="modal-botones">
-                    <button type="button" class="sec" data-testid="modal-cancelar" (click)="listadoAbierto.set(false)">Cancelar</button>
-                    <button type="button" class="pri" data-testid="modal-seleccionar" [disabled]="!elegida()" (click)="seleccionarAtencion()">Seleccionar</button>
-                  </div>
-                </div>
+          @if (paciente.listadoAbierto()) {
+            <app-modal data-testid="modal-atenciones" titulo="Listado de atenciones" [ancho]="880" (cerrar)="paciente.listadoAbierto.set(false)">
+              <input type="text" class="ui-campo modal-buscar" data-testid="modal-buscar" placeholder="Id de atención, inicio del documento o parte del nombre…"
+                [value]="paciente.consultaModal()" (input)="paciente.filtrar(valor($event))" />
+              <div class="ui-tabla-caja tabla-caja">
+                <table class="ui-tabla tabla-atenciones">
+                  <thead><tr><th>Cliente</th><th>Tipo de atención</th><th>Fecha de ingreso</th><th>Médico</th><th>Estado</th></tr></thead>
+                  <tbody>
+                    @for (a of paciente.listado(); track a.numero) {
+                      <tr data-testid="atencion-fila" [class.activa]="paciente.elegida() === a.numero" [attr.aria-selected]="paciente.elegida() === a.numero" (click)="paciente.elegida.set(a.numero)">
+                        <td>{{ a.nombre }}<br>{{ a.cedula }}</td><td>{{ a.tipoAtencion }}</td><td>{{ fechaIngreso(a.fechaIngreso) }}</td><td>{{ a.medico }}</td>
+                        <td>@for (e of a.estado.split('/'); track $index) { <span class="chip-estado" [class.chip-cerrado]="e === 'Cerrado'">{{ e }}</span> }</td>
+                      </tr>
+                    }
+                    @empty { <tr><td colspan="5" class="ui-vacio" data-testid="atenciones-vacio">No se encontraron atenciones.</td></tr> }
+                  </tbody>
+                </table>
               </div>
-            </div>
+              <ng-container modal-pie>
+                <span class="total-atenciones" data-testid="atenciones-total">Total registros encontrados: {{ paciente.listado().length }}</span>
+                <button type="button" class="ui-btn" data-testid="modal-cancelar" (click)="paciente.listadoAbierto.set(false)">Cancelar</button>
+                <button type="button" class="ui-btn ui-btn--pri" data-testid="modal-seleccionar" [disabled]="!paciente.elegida()" (click)="paciente.seleccionar()">Seleccionar</button>
+              </ng-container>
+            </app-modal>
           }
 
           <section class="panel-solicitante" [class.panel-falta]="faltaContacto()" data-testid="panel-solicitante">
@@ -143,120 +111,21 @@
           <section class="card card-insumos" data-testid="card-insumos">
             <div class="cab-insumos">
               <h3>Insumos solicitados</h3>
-              <button type="button" class="sec" data-testid="agregar-insumo" (click)="agregarInsumo(buscador)">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Agregar insumo
-              </button>
             </div>
             <div class="buscador-insumos">
-              <label>Buscar por código o nombre
-                <input #buscador type="text" autocomplete="off" data-testid="busqueda-insumo" [class.invalido]="tieneError('insumo') && !form().lineas[lineaDestino()]?.productoId"
-                  [value]="form().lineas[lineaDestino()]?.busqueda ?? ''" (focus)="activar(lineaDestino())" (input)="onBusquedaCard($event)" />
+              <label class="campo-paciente">Buscar por código o nombre
+                <span class="paciente-caja">
+                  <input type="text" autocomplete="off" placeholder="Código o nombre del insumo" data-testid="busqueda-insumo" [class.invalido]="tieneError('insumo') && !insumosAgregados().length"
+                    [value]="consultaInsumos()" (input)="consultaInsumos.set(valor($event))" (keydown.enter)="buscadorInsumos.set(true)" />
+                  <button type="button" class="paciente-lupa" data-testid="abrir-buscador-insumos" title="Buscar insumos" aria-label="Buscar insumos" (click)="buscadorInsumos.set(true)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                  </button>
+                </span>
               </label>
-              @if (resultadosBusqueda().length) {
-                <div class="resultados" data-testid="resultados">
-                  <div class="res-titulo">Resultados</div>
-                  @for (r of resultadosBusqueda(); track r.producto.id) {
-                    <button type="button" class="res-fila" data-testid="resultado" (click)="elegirProducto(r.producto.id, activa())">
-                      <span>{{ r.producto.nombre }}</span><span class="res-codigo">{{ r.producto.codigo }}</span>
-                    </button>
-                  }
-                </div>
-              } @else if (form().lineas[activa()]?.busqueda?.trim() && !form().lineas[activa()]?.productoId && !form().lineas[activa()]?.esNuevo) {
-                <p class="vacio" data-testid="sin-resultados">Sin resultados.</p>
-              }
             </div>
 
-          <div data-testid="grid-lineas">
-            <table class="grid-items editable">
-              <colgroup>
-                <col style="width:20%" /><col style="width:16%" /><col style="width:12%" />
-                <col style="width:12%" /><col style="width:6%" /><col style="width:8%" /><col style="width:5%" /><col style="width:5%" /><col style="width:12%" /><col style="width:4%" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th rowspan="2">Nombre del producto requerido</th><th rowspan="2">Marca y especificaciones del equipo solicitado</th>
-                  <th rowspan="2" class="n col-cant">Cantidad <span class="req" aria-hidden="true">*</span></th><th rowspan="2">Presentación <span class="req" aria-hidden="true">*</span></th>
-                  <th colspan="2" class="grupo">Forma de facturación</th><th colspan="3" class="grupo">Producto para consumo constante</th>
-                  <th rowspan="2"></th>
-                </tr>
-                <tr>
-                  <th class="c" title="Venta a paciente">V. Pac.</th><th class="c">Consumo</th><th class="c">SÍ</th><th class="c">NO</th><th class="n">Cant. mensual</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (l of form().lineas; track $index; let i = $index) {
-                  <tr data-testid="linea" [class.activa]="activa() === i">
-                    <td class="celda-producto">
-                      @if (l.esNuevo) {
-                        <textarea rows="1" maxlength="500" data-testid="descripcion-nuevo" placeholder="Descripción del insumo nuevo" [class.invalido]="marca(l, 'insumo')"
-                          [value]="l.descripcionNuevo" (focus)="activar(i)" (input)="onDescripcion(i, $event)"></textarea>
-                      } @else {
-                        <button type="button" class="nombre-insumo" data-testid="nombre-insumo" [class.invalido]="marca(l, 'insumo')" (click)="activar(i)">
-                          @if (productoDe(l.productoId); as p) { <b>{{ p.nombre }}</b> <span class="res-codigo">{{ p.codigo }}</span> } @else { <span class="na">—</span> }
-                        </button>
-                      }
-                      <label class="check mini">
-                        <input type="checkbox" data-testid="chk-nuevo" [checked]="l.esNuevo" (change)="onNuevo(i, $event)" /> No codificado
-                      </label>
-                    </td>
-                    <td>
-                      <textarea rows="1" data-testid="especificaciones" maxlength="200" placeholder="Marca, referencia…"
-                        [value]="l.especificaciones" (focus)="activar(i)" (input)="onEspecificaciones(i, $event)"></textarea>
-                    </td>
-                    <td class="n">
-                      <input type="number" min="1" data-testid="cantidad" [class.invalido]="marca(l, 'cantidad')"
-                        [value]="l.cantidad ?? ''" (focus)="activar(i)" (input)="onCantidad(i, $event)" />
-                    </td>
-                    <td class="celda-pres">
-                      <textarea rows="1" autocomplete="off" data-testid="presentacion" [placeholder]="nombrePresentacion(l.presentacionId)"
-                        [value]="presAbierta() === i ? presQuery() : nombrePresentacion(l.presentacionId)" (keydown.enter)="$event.preventDefault()"
-                        (focus)="activar(i); abrirPresentacion(i)" (input)="onPresQuery($event)" (blur)="cerrarPresentacion()"></textarea>
-                      @if (presAbierta() === i) {
-                        <div class="resultados res-pres" data-testid="resultados-presentacion" (mousedown)="$event.preventDefault()">
-                          <div class="res-fila res-cab"><span>Presentación</span></div>
-                          @for (pr of presentacionesFiltradas(); track pr.id) {
-                            <button type="button" class="res-fila" (click)="elegirPresentacion(i, pr.id)"><span>{{ pr.nombre }}</span></button>
-                          } @empty {
-                            <p class="vacio">Sin resultados.</p>
-                          }
-                        </div>
-                      }
-                    </td>
-                    @for (ff of formasFacturacion; track ff.id) {
-                      <td class="c" [class.celda-invalida]="marca(l, 'formaFacturacion')">
-                        <input type="radio" [name]="'facturacion-' + i" [attr.data-testid]="'facturacion-' + ff.id" [attr.aria-label]="ff.nombre"
-                          [checked]="l.formaFacturacion === ff.id" (focus)="activar(i)" (change)="onFacturacion(i, ff.id)" />
-                      </td>
-                    }
-                    <td class="c" [class.celda-invalida]="marca(l, 'modalidadConsumo')">
-                      <input type="radio" [name]="'constante-' + i" data-testid="constante-si" aria-label="Consumo constante: sí"
-                        [checked]="l.modalidadConsumo === 'CONSTANTE'" (focus)="activar(i)" (change)="onConstante(i, true)" />
-                    </td>
-                    <td class="c" [class.celda-invalida]="marca(l, 'modalidadConsumo')">
-                      <input type="radio" [name]="'constante-' + i" data-testid="constante-no" aria-label="Consumo constante: no"
-                        [checked]="l.modalidadConsumo === 'PUNTUAL'" (focus)="activar(i)" (change)="onConstante(i, false)" />
-                    </td>
-                    <td class="n">
-                      @if (l.modalidadConsumo === 'CONSTANTE') {
-                        <input type="number" min="1" data-testid="cantidad-mensual" placeholder="Mensual" [class.invalido]="marca(l, 'cantidadMensual')"
-                          [value]="l.cantidadMensual ?? ''" (focus)="activar(i)" (input)="onCantidadMensual(i, $event)" />
-                      } @else {
-                        <span class="na">—</span>
-                      }
-                    </td>
-                    <td>
-                      @if (form().lineas.length > 1) {
-                        <button type="button" class="icono-quitar" data-testid="quitar-linea" title="Quitar insumo" aria-label="Quitar insumo" (click)="quitarLinea(i)">
-                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                        </button>
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <app-tabla-insumos [lineas]="form().lineas" [activa]="activa()" [errores]="errores()"
+            (activar)="activar($event)" (editar)="editarLinea($event)" (cambioNuevo)="onNuevo($event.indice, $event.esNuevo)" (quitar)="quitarLinea($event)" />
 
           </section>
 
@@ -279,4 +148,7 @@
     </div>
   </div>
 </div>
+@if (buscadorInsumos()) {
+  <app-buscar-insumos-modal [consulta]="consultaInsumos()" [insumos]="insumosCatalogo()" [yaAgregados]="insumosAgregados()" (confirmar)="agregarDesdeBuscador($event)" (cancelar)="buscadorInsumos.set(false)" />
+}
 <app-expediente-drawer />

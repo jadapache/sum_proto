@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { ESTADOS_FLUJO } from '../../domain/flujo-compras';
-import { ESTADO_CHIP } from './estado-chip';
 import { flechaOrden, ordenarFilas, siguienteOrden } from './orden-grilla';
 import { tiempoEnEtapa } from './tiempo-en-etapa';
 
@@ -47,12 +45,5 @@ describe('orden de la grilla (WI-031)', () => {
     expect(ordenarFilas(f, { clave: 'n', dir: 'asc' }, (r) => r.n, porDef).map((r) => r.id)).toEqual(['y', 'x', 'z']);
     expect(ordenarFilas(f, { clave: 'n', dir: 'desc' }, (r) => r.n, porDef).map((r) => r.id)).toEqual(['x', 'z', 'y']);
     expect(ordenarFilas(f, null, (r) => r.n, (a, b) => b.id.localeCompare(a.id)).map((r) => r.id)).toEqual(['z', 'y', 'x']);
-  });
-});
-
-describe('chip de estado', () => {
-  it('tiene color para cada uno de los nueve estados', () => {
-    for (const e of ESTADOS_FLUJO) expect(ESTADO_CHIP[e], e).toBeTruthy();
-    expect(Object.keys(ESTADO_CHIP)).toHaveLength(9);
   });
 });

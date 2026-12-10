@@ -174,7 +174,7 @@
       <main class="mdi-workspace">
         @if (activeForm(); as form) {
           <div class="active-form-container">
-            <ng-container [ngComponentOutlet]="form.component" />
+            <app-form-host [form]="form" />
           </div>
         } @else {
           <div class="workspace-backdrop-canvas">

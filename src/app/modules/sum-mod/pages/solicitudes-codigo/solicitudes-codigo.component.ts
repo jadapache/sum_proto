@@ -1,4 +1,4 @@
-import { AlertaComponent } from '../../shared/alerta/alerta.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { DatosCodigo } from '../../models/catalogacion.model';
@@ -8,8 +8,9 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { SolicitudCodigoService } from '../../services/solicitud-codigo.service';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
-import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../shared/grilla/grilla.component';
+import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
 import { RevisarSolicitudCodigoComponent } from './revisar-solicitud-codigo.component';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 const ICONO_REVISAR = 'M9 4h6l1 2h3v14H5V6h3z M9 14l2 2 4-4';
 const ICONO_VER = 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0';
@@ -23,20 +24,16 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
 @Component({
   selector: 'app-solicitudes-codigo',
   standalone: true,
-  imports: [AlertaComponent, GrillaComponent, RevisarSolicitudCodigoComponent],
+  imports: [PageHeaderComponent, AlertaComponent, GrillaComponent, RevisarSolicitudCodigoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-container">
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title">Solicitudes de código</h2>
-          <div class="breadcrumbs">Suministros / Insumos / <span class="active-crumb">Solicitudes de código</span></div>
-        </div>
+      <app-page-header titulo="Solicitudes de código" [migas]="['Suministros', 'Insumos']">
         <button type="button" class="btn-sec sc-actualizar" data-testid="btn-actualizar" (click)="actualizar()">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
           Actualizar
         </button>
-      </div>
+      </app-page-header>
       <div class="content-body">
         @if (resultado()) { <app-alerta tipo="ok" data-testid="sc-resultado">{{ resultado() }}</app-alerta> }
         @if (abierta(); as s) {

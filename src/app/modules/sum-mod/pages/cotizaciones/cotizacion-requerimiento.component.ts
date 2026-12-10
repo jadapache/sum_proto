@@ -1,4 +1,4 @@
-import { AlertaComponent } from '../../shared/alerta/alerta.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ACTORES_COMPRAS } from '../../models/enums';
 import { CotizacionService } from '../../services/cotizacion.service';
@@ -7,7 +7,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { AgregarProveedoresModalComponent, OpcionProveedor } from '../../shared/cotizaciones/agregar-proveedores-modal.component';
-import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
+import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
 import { CuadroComparativoComponent } from './comparativo/cuadro-comparativo.component';
 import { RegistrarOfertaModalComponent } from './ofertas/registrar-oferta-modal.component';
 
