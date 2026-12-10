@@ -28,10 +28,10 @@ const CLAVE_OFERTAS = 'sum.ofertas.v1';
  */
 /** Las RFQ guardadas o sembradas sin consecutivo lo reciben en orden de envío, a continuación del mayor existente. */
 function conNumeros(l: Rfq[]): Rfq[] {
-  let n = Math.max(0, ...l.map((x) => x.numero ?? 0));
-  const sin = l.filter((x) => !x.numero).sort((a, b) => a.fechaEnvio.localeCompare(b.fechaEnvio));
-  const asignado = new Map(sin.map((x) => [x.id, ++n]));
-  return l.map((x) => (x.numero ? x : { ...x, numero: asignado.get(x.id)! }));
+  let n = Math.max(0, ...l.flatMap((x) => Object.values(x.numeros ?? {})));
+  const pendientes = [...l].sort((a, b) => a.fechaEnvio.localeCompare(b.fechaEnvio));
+  const nuevos = new Map(pendientes.map((x) => [x.id, Object.fromEntries(x.proveedorIds.map((p) => [p, x.numeros?.[p] ?? ++n]))]));
+  return l.map((x) => ({ ...x, numeros: nuevos.get(x.id)! }));
 }
 
 @Injectable({ providedIn: 'root' })
@@ -115,7 +115,7 @@ export class CotizacionService {
     const usuario = this.usuarios.actual().usuario;
     this.reqs.aplicar(requerimientoId, 'enviarRFQ', { rfqValida: true }, usuario, { proveedorIds: ids });
     const rfq: Rfq = {
-      id: crypto.randomUUID(), numero: Math.max(0, ...this._rfqs().map((x) => x.numero)) + 1, requerimientoId, proveedorIds: ids,
+      id: crypto.randomUUID(), numeros: this.numerar(ids), requerimientoId, proveedorIds: ids,
       fechaEnvio: new Date().toISOString(), usuario, fechaCierre: null
     };
     this._rfqs.update((l) => [...l, rfq]);
@@ -133,8 +133,8 @@ export class CotizacionService {
       const p = this.proveedor(id)!;
       await this.expediente.agregarDocumento(
         requerimientoId,
-        { tipo: 'RFQ', titulo: `Cotización de insumos N° ${rfq.numero} - ${p.nombre}`, origen: 'SISTEMA', entidadOrigen: `${rfq.id}:${id}` },
-        { nombre: `cotizacion-${rfq.numero}-${id}.pdf`, mime: 'application/pdf', bytes: this.generarPdfRfq(r, p, rfq, usuario) },
+        { tipo: 'RFQ', titulo: `Cotización de insumos N° ${rfq.numeros[id]} - ${p.nombre}`, origen: 'SISTEMA', entidadOrigen: `${rfq.id}:${id}` },
+        { nombre: `cotizacion-${rfq.numeros[id]}-${id}.pdf`, mime: 'application/pdf', bytes: this.generarPdfRfq(r, p, rfq, usuario) },
         `Enviado a ${p.correo}`
       );
     }
@@ -232,10 +232,15 @@ export class CotizacionService {
     const guardado = vigente ? await this.expediente.leerBinario(vigente) : null;
     return guardado ?? this.generarPdfRfq(this.reqs.obtener(requerimientoId), p, rfq, rfq.usuario);
   }
+  /** Siguiente consecutivo libre para cada proveedor invitado: dos PDF nunca comparten número. */
+  private numerar(proveedorIds: number[]): Record<number, number> {
+    let n = Math.max(0, ...this._rfqs().flatMap((x) => Object.values(x.numeros)));
+    return Object.fromEntries(proveedorIds.map((p) => [p, ++n]));
+  }
   private generarPdfRfq(r: Requerimiento, p: Proveedor, rfq: Rfq, usuario: string): Uint8Array {
     const comprador = this.usuarios.usuarios.find((u) => u.usuario === usuario)?.nombre ?? usuario;
     return generarPdfRfq({
-      numero: String(rfq.numero), fecha: rfq.fechaEnvio,
+      numero: String(rfq.numeros[p.id]), fecha: rfq.fechaEnvio,
       proveedor: { nombre: p.nombre, nit: p.nit, direccion: p.direccion ?? p.ciudad, telefono: p.telefono ?? '', correo: p.correo },
       comprador: { nombre: comprador, telefono: '097 - 6796470 Ext. 3*053-3*054-3*055', fax: '(7) 6498606' },
       items: r.items.map((i) => {
