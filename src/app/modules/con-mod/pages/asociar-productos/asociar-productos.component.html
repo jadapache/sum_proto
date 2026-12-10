@@ -1,43 +1,25 @@
 <div class="page-container">
-      <div class="page-header">
-        <div class="header-left">
-          <h2 class="page-title">Asociar Productos a Contratos</h2>
-          <div class="breadcrumbs">
-            <span>Contratos</span> / <span>Configuración</span> / <span class="active-crumb">Asociar Productos</span>
-          </div>
-        </div>
-        <div class="status-indicator">
-          @if (saveStatus()) {
-            <span class="save-status-badge">{{ saveStatus() }}</span>
-          }
-        </div>
+  <app-page-header titulo="Asociar Productos a Contratos" [migas]="['Contratos', 'Configuración']" actual="Asociar Productos">
+    @if (saveStatus()) {
+      <span class="save-status-badge">{{ saveStatus() }}</span>
+    }
+  </app-page-header>
+
+  <div class="content-body">
+    <div class="content-box">
+      <div class="form-row">
+        <app-dropdown class="form-select" etiqueta="Contrato" todos="Seleccione un contrato..." [opciones]="contratos" [valor]="contrato()" (valorChange)="contrato.set($event)" />
+        <button type="button" class="ui-btn ui-btn--pri">Cargar productos</button>
       </div>
 
-      <div class="content-body">
-        <div class="content-box">
-          <label class="form-label">Contrato</label>
-          <div class="form-row">
-            <select class="form-select">
-              <option>Seleccione un contrato...</option>
-              <option>C-9000 - TERCERO CONTRATO PRUEBA (HU-CON-009)</option>
-              <option>C-9001 - TERCERO CONTRATO PRUEBA (HU-CON-009)</option>
-              <option>C-9002 - TERCERO CONTRATO PRUEBA (HU-CON-009)</option>
-            </select>
-            <button class="btn btn-primary">Cargar productos</button>
-          </div>
+      <div class="field-readonly">Productos configurados</div>
 
-          <div class="field-readonly">
-            <span>Productos configurados</span>
-          </div>
-
-          <div class="actions-row">
-            <div class="action-links">
-              <button class="btn-link">Habilitar todos</button>
-              <button class="btn-link">Inhabilitar todos</button>
-            </div>
-            <button class="btn btn-primary">Agregar productos</button>
-            <button class="btn btn-primary btn-save" (click)="save()">Guardar (Ctrl+G)</button>
-          </div>
-        </div>
+      <div class="actions-row">
+        <button type="button" class="btn-link">Habilitar todos</button>
+        <button type="button" class="btn-link">Inhabilitar todos</button>
+        <button type="button" class="ui-btn ui-btn--pri">Agregar productos</button>
+        <button type="button" class="ui-btn ui-btn--pri btn-guardar" (click)="save()">Guardar (Ctrl+G)</button>
       </div>
     </div>
+  </div>
+</div>

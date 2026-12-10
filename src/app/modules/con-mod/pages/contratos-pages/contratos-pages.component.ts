@@ -5,8 +5,7 @@ import { GenericModuleViewComponent } from '../../../../shared/ui/generic-module
   selector: 'app-contratante-view',
   standalone: true,
   imports: [GenericModuleViewComponent],
-  templateUrl: './contratos-pages.component.html',
-  styleUrls: ['./contratos-pages.component.css']
+  templateUrl: './contratos-pages.component.html'
 })
 export class ContratanteComponent {
   readonly title = 'Contratante';
@@ -16,8 +15,7 @@ export class ContratanteComponent {
   selector: 'app-entidades-view',
   standalone: true,
   imports: [GenericModuleViewComponent],
-  templateUrl: './contratos-pages.component.html',
-  styleUrls: ['./contratos-pages.component.css']
+  templateUrl: './contratos-pages.component.html'
 })
 export class EntidadesComponent {
   readonly title = 'Entidades';
@@ -27,8 +25,7 @@ export class EntidadesComponent {
   selector: 'app-tablas-basicas-view',
   standalone: true,
   imports: [GenericModuleViewComponent],
-  templateUrl: './contratos-pages.component.html',
-  styleUrls: ['./contratos-pages.component.css']
+  templateUrl: './contratos-pages.component.html'
 })
 export class TablasBasicasComponent {
   readonly title = 'Tablas Básicas';
@@ -38,8 +35,7 @@ export class TablasBasicasComponent {
   selector: 'app-tarifas-view',
   standalone: true,
   imports: [GenericModuleViewComponent],
-  templateUrl: './contratos-pages.component.html',
-  styleUrls: ['./contratos-pages.component.css']
+  templateUrl: './contratos-pages.component.html'
 })
 export class TarifasComponent {
   readonly title = 'Tarifas';
@@ -49,8 +45,7 @@ export class TarifasComponent {
   selector: 'app-destinos-paquetes-view',
   standalone: true,
   imports: [GenericModuleViewComponent],
-  templateUrl: './contratos-pages.component.html',
-  styleUrls: ['./contratos-pages.component.css']
+  templateUrl: './contratos-pages.component.html'
 })
 export class DestinosPaquetesComponent {
   readonly title = 'Configuración Destinos y Paquetes';
@@ -60,8 +55,7 @@ export class DestinosPaquetesComponent {
   selector: 'app-proximo-vencer-view',
   standalone: true,
   imports: [GenericModuleViewComponent],
-  templateUrl: './contratos-pages.component.html',
-  styleUrls: ['./contratos-pages.component.css']
+  templateUrl: './contratos-pages.component.html'
 })
 export class ProximoVencerComponent {
   readonly title = 'Contratos Próximos a Vencer';

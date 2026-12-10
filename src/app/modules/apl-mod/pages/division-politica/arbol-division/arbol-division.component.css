@@ -1,0 +1,12 @@
+:host { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.tree-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 4px; }
+.tree-node { display: flex; flex-direction: column; }
+.node-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #334155; user-select: none; }
+.node-row:hover { background: #f1f5f9; }
+.node-row.selected { background: #e0f2fe; color: #0369a1; font-weight: 600; }
+.expand-btn { background: transparent; border: none; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #64748b; width: 16px; height: 16px; }
+.expand-btn svg.rotated { transform: rotate(90deg); }
+.expand-placeholder { width: 16px; height: 16px; display: inline-block; }
+.node-icon { color: #64748b; flex-shrink: 0; }
+.node-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-subgroup { padding-left: 20px; display: flex; flex-direction: column; gap: 2px; }
