@@ -6,18 +6,39 @@ export type EstadoOrdenCompra = 'BORRADOR' | 'EMITIDA';
  * A19 OrdenCompra (hereda REQ-ID, insumo, cantidad, proveedor y valor adjudicado, RULE-017). WI-043: una OC creada desde el
  * menú sin requerimiento («Sin solicitud») no tiene REQ-ID y su origen es `INDEPENDIENTE`.
  */
+export interface LineaOC {
+  productoId: number;
+  insumo: string;
+  cantidad: number;
+  cantidadRecibida: number;
+  valorUnitario: number;
+}
+
+/**
+ * Líneas de la OC (WI-024): `lineas` cuando trae varios insumos; en una OC de un solo insumo (o anterior al WI-024) se arma
+ * desde los campos de resumen de la propia OC.
+ */
+export function lineasDeOc(oc: Pick<OrdenCompra, 'lineas' | 'productoId' | 'insumo' | 'cantidad' | 'cantidadRecibida' | 'valorUnitario'>): LineaOC[] {
+  return oc.lineas?.length
+    ? oc.lineas
+    : [{ productoId: oc.productoId, insumo: oc.insumo, cantidad: oc.cantidad, cantidadRecibida: oc.cantidadRecibida, valorUnitario: oc.valorUnitario }];
+}
+
 export interface OrdenCompra {
   id: string;
   /** Entero autoincremental (como texto); se asigna al emitir. */
   numero: string | null;
   requerimientoId: string | null;
   requerimientoNumero: string | null;
+  /** Resumen: producto e insumo de la primera línea, cantidad y recibido sumados de todas las líneas. */
   productoId: number;
   insumo: string;
   cantidad: number;
   cantidadRecibida: number;
   proveedorId: number;
   valorUnitario: number;
+  /** Detalle por línea; solo cuando la OC trae varios insumos (WI-024). Usa `lineasDeOc` para leerlo. */
+  lineas?: LineaOC[];
   ivaPct: number;
   /** Valor total adjudicado: unitario × cantidad con IVA y descuento. */
   valorTotal: number;
@@ -38,13 +59,18 @@ export interface DatosHomologoOC {
   ivaPct: number;
 }
 
-/** OC sin requerimiento (WI-043): Compras elige producto con código activo, proveedor, cantidad y valor unitario. */
-export interface DatosOcIndependiente {
+/** Línea de la OC sin requerimiento: producto con código activo, cantidad y valor unitario. */
+export interface LineaOcIndependiente {
   productoId: number | null;
-  proveedorId: number | null;
   cantidad: number | null;
   valorUnitario: number | null;
+}
+
+/** OC sin requerimiento (WI-043; varias líneas en WI-024): Compras elige proveedor y los insumos de la orden. */
+export interface DatosOcIndependiente {
+  proveedorId: number | null;
   ivaPct: number;
+  lineas: LineaOcIndependiente[];
 }
 
 /** Datos de entrega y pago obligatorios para emitir (RULE-020). */
@@ -52,6 +78,8 @@ export interface ParametrosOC {
   sedeEntregaId: SedeId;
   direccionEntrega: string;
   modalidadPago: string;
+  /** El usuario entendió la alerta de «OC existente» y decide emitir igual; queda registrado en la bitácora. */
+  reconocerDuplicidad?: boolean;
 }
 
 /** OC abierta del mismo producto que bloquea la emisión (RULE-019, `OC_DUPLICADA`): fila del modal del tablero. */

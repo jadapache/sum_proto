@@ -38,7 +38,7 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
       <div class="page-header">
         <div class="header-left">
           <h2 class="page-title">Cotizaciones</h2>
-          <div class="breadcrumbs">Suministros / Insumos / <span class="active-crumb">Cotizaciones</span></div>
+          <div class="breadcrumbs">Suministros / Procesos / Compras / <span class="active-crumb">Cotizaciones</span></div>
         </div>
         @if (!ctx.cotizacionAbiertaId()) {
           <button type="button" class="btn-sec btn-actualizar" data-testid="btn-actualizar" (click)="actualizar()">
@@ -48,49 +48,50 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
         }
       </div>
       <div class="content-body">
+        <!-- Como en Consultar Orden: los filtros siguen visibles y el espacio del requerimiento se abre debajo. -->
+        <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
+          <label class="bf-campo bf-campo--ancho">Buscar
+            <input type="text" placeholder="ID o insumo" maxlength="80" data-testid="f-q" [value]="borrador().q" (input)="editar({ q: valor($event) })" />
+          </label>
+          <label class="bf-campo">Estado
+            <select data-testid="f-estado" (change)="editar({ estado: $any(valor($event)) })">
+              <option value="" [selected]="!borrador().estado">Todos</option>
+              @for (e of estados; track e.valor) { <option [value]="e.valor" [selected]="e.valor === borrador().estado">{{ e.etiqueta }}</option> }
+            </select>
+          </label>
+          <label class="bf-campo">Prioridad
+            <select data-testid="f-prioridad" (change)="prioridad.set(valor($event))">
+              <option value="" [selected]="!prioridad()">Todas</option>
+              @for (p of niveles; track p.id) { <option [value]="p.id" [selected]="p.id === prioridad()">{{ p.nombre }}</option> }
+            </select>
+          </label>
+          <label class="bf-campo">Tipo de producto
+            <select data-testid="f-tipo" (change)="editar({ tipo: valor($event) })">
+              <option value="" [selected]="!borrador().tipo">Todos</option>
+              @for (t of tipos; track t.id) { <option [value]="t.id" [selected]="t.id === borrador().tipo">{{ t.nombre }}</option> }
+            </select>
+          </label>
+          <label class="bf-campo">Servicio
+            <select data-testid="f-servicio" (change)="editar({ servicioId: valor($event) ? +valor($event) : null })">
+              <option value="" [selected]="borrador().servicioId === null">Todos</option>
+              @for (u of servicios; track u.id) { <option [value]="u.id" [selected]="u.id === borrador().servicioId">{{ u.nombre }}</option> }
+            </select>
+          </label>
+          <label class="bf-campo">Período
+            <select data-testid="f-periodo" (change)="editar({ periodo: $any(valor($event)) })">
+              @for (p of periodos; track p.valor) { <option [value]="p.valor" [selected]="p.valor === borrador().periodo">{{ p.etiqueta }}</option> }
+            </select>
+          </label>
+          <app-filtro-accion bf-extra etiqueta="Mis asignadas" [contador]="contadorMias()" [activo]="filtros().requierenAccion"
+            (activoChange)="aplicar({ requierenAccion: $event })" />
+        </app-barra-filtros>
+
         @if (ctx.cotizacionAbiertaId()) {
           <app-cotizacion-requerimiento />
         } @else {
-          <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
-            <label class="bf-campo bf-campo--ancho">Buscar
-              <input type="text" placeholder="ID o insumo" maxlength="80" data-testid="f-q" [value]="borrador().q" (input)="editar({ q: valor($event) })" />
-            </label>
-            <label class="bf-campo">Estado
-              <select data-testid="f-estado" (change)="editar({ estado: $any(valor($event)) })">
-                <option value="" [selected]="!borrador().estado">Todos</option>
-                @for (e of estados; track e.valor) { <option [value]="e.valor" [selected]="e.valor === borrador().estado">{{ e.etiqueta }}</option> }
-              </select>
-            </label>
-            <label class="bf-campo">Prioridad
-              <select data-testid="f-prioridad" (change)="prioridad.set(valor($event))">
-                <option value="" [selected]="!prioridad()">Todas</option>
-                @for (p of niveles; track p.id) { <option [value]="p.id" [selected]="p.id === prioridad()">{{ p.nombre }}</option> }
-              </select>
-            </label>
-            <label class="bf-campo">Tipo de producto
-              <select data-testid="f-tipo" (change)="editar({ tipo: valor($event) })">
-                <option value="" [selected]="!borrador().tipo">Todos</option>
-                @for (t of tipos; track t.id) { <option [value]="t.id" [selected]="t.id === borrador().tipo">{{ t.nombre }}</option> }
-              </select>
-            </label>
-            <label class="bf-campo">Servicio
-              <select data-testid="f-servicio" (change)="editar({ servicioId: valor($event) ? +valor($event) : null })">
-                <option value="" [selected]="borrador().servicioId === null">Todos</option>
-                @for (u of servicios; track u.id) { <option [value]="u.id" [selected]="u.id === borrador().servicioId">{{ u.nombre }}</option> }
-              </select>
-            </label>
-            <label class="bf-campo">Período
-              <select data-testid="f-periodo" (change)="editar({ periodo: $any(valor($event)) })">
-                @for (p of periodos; track p.valor) { <option [value]="p.valor" [selected]="p.valor === borrador().periodo">{{ p.etiqueta }}</option> }
-              </select>
-            </label>
-            <app-filtro-accion bf-extra etiqueta="Mis asignadas" [contador]="contadorMias()" [activo]="filtros().requierenAccion"
-              (activoChange)="aplicar({ requierenAccion: $event })" />
-          </app-barra-filtros>
-
-          <app-grilla titulo="Requerimientos por cotizar" [columnas]="columnas" [filas]="filas()" [idDe]="idDe"
-            [accionDe]="accionDe" [ordenPorDefecto]="porDefecto" columnaPorDefecto="prioridad" vacio="No hay requerimientos por cotizar para los filtros indicados."
-            (abrir)="abrirExpediente($event)" (accion)="gestionar($event.fila)" />
+        <app-grilla titulo="Requerimientos por cotizar" [columnas]="columnas" [filas]="filas()" [idDe]="idDe"
+          [accionDe]="accionDe" [ordenPorDefecto]="porDefecto" columnaPorDefecto="prioridad" vacio="No hay requerimientos por cotizar para los filtros indicados."
+          (abrir)="abrirExpediente($event)" (accion)="gestionar($event.fila)" />
         }
       </div>
     </div>
@@ -187,9 +188,9 @@ export class CotizacionesComponent {
 
   valor(e: Event): string { return (e.target as HTMLInputElement | HTMLSelectElement).value; }
   editar(parcial: Partial<FiltrosRequerimientos>): void { this.borrador.update((f) => ({ ...f, ...parcial })); }
-  buscar(): void { this.filtros.update((f) => ({ ...this.borrador(), requierenAccion: f.requierenAccion })); }
-  aplicar(parcial: Partial<FiltrosRequerimientos>): void { this.filtros.update((f) => ({ ...f, ...parcial })); }
-  limpiar(): void { this.filtros.set({ ...FILTROS_REQ_VACIOS }); this.prioridad.set(''); }
+  buscar(): void { this.ctx.cotizacionAbiertaId.set(null); this.filtros.update((f) => ({ ...this.borrador(), requierenAccion: f.requierenAccion })); }
+  aplicar(parcial: Partial<FiltrosRequerimientos>): void { this.ctx.cotizacionAbiertaId.set(null); this.filtros.update((f) => ({ ...f, ...parcial })); }
+  limpiar(): void { this.ctx.cotizacionAbiertaId.set(null); this.filtros.set({ ...FILTROS_REQ_VACIOS }); this.prioridad.set(''); }
   abrirExpediente(f: FilaCot): void { this.ctx.abrirExpediente(f.req.id); }
   gestionar(f: FilaCot): void {
     if (this.puedeGestionar(f.req)) this.ctx.cotizacionAbiertaId.set(f.req.id);

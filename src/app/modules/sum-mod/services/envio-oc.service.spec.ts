@@ -69,8 +69,10 @@ describe('EnvioOcService (TEST-028, TEST-029)', () => {
     const bytes = new Uint8Array((await exp.leerBinario(v))!);
     expect(() => validarPdf({ nombre: v.nombreArchivo, mime: 'application/pdf', bytes })).not.toThrow();
     const texto = new TextDecoder().decode(bytes);
-    expect(texto).toContain('Horario de recepcion');
-    expect(texto).toContain('Firmado por');
+    expect(texto).toContain('ORDEN COMPRA DISPOSITIVOS MEDICOS');
+    expect(texto).toContain('Despachar a:');
+    const oc = TestBed.inject(OrdenCompraService).ordenDe(id)!;
+    expect(new Uint8Array((await envio.pdfDe(oc.id)) as ArrayBuffer)).toEqual(bytes);
   });
 
   it('fallo persistente: 3 intentos y ERROR_ENVIO sin correo (TEST-028)', async () => {

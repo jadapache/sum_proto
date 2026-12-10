@@ -11,7 +11,7 @@ import { RequerimientosComponent } from './pages/requerimientos/requerimientos.c
 import { AprobacionesSolicitudComponent } from './pages/aprobaciones/aprobaciones.variantes';
 import { DespachoRecepcionComponent } from './pages/despacho-recepcion/despacho-recepcion.component';
 import { SolicitudesCodigoComponent } from './pages/solicitudes-codigo/solicitudes-codigo.component';
-import { OrdenCompraComponent } from './pages/orden-compra/orden-compra.component';
+import { OrdenesCompraComponent } from './pages/orden-compra/ordenes-compra.component';
 import { CotizacionesComponent } from './pages/cotizaciones/cotizaciones.component';
 
 /**
@@ -44,7 +44,7 @@ export const SUM_MOD_FORMS: Record<string, FormDefinition> = {
   mnu_sum_proc_comp_orde: {
     id: 'mnu_sum_proc_comp_orde',
     title: 'Orden de compra',
-    component: OrdenCompraComponent,
+    component: OrdenesCompraComponent,
     width: 1100,
     height: 640
   },

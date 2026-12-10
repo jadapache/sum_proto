@@ -28,13 +28,13 @@ export interface ConfirmacionFirma { contrasena: string; observacion: string }
           <input type="text" readonly data-testid="firma-firmante" [value]="firmante()" />
         </label>
         @if (rechazo()) {
-          <label class="fm-campo">Observación
+          <label class="fm-campo"><span>Observación <span class="req" aria-hidden="true">*</span></span>
             <textarea rows="3" maxlength="500" data-testid="firma-observacion" [class.fm-mal]="intento() && !observacion().trim()"
               (input)="observacion.set($any($event.target).value)"></textarea>
             @if (intento() && !observacion().trim()) { <span class="fm-error" data-testid="firma-error-observacion">La observación es obligatoria para rechazar.</span> }
           </label>
         }
-        <label class="fm-campo">Contraseña
+        <label class="fm-campo"><span>Contraseña <span class="req" aria-hidden="true">*</span></span>
           <input type="password" autocomplete="off" data-testid="firma-contrasena" [class.fm-mal]="intento() && !contrasena()"
             (input)="contrasena.set($any($event.target).value)" (keydown.enter)="firmar()" />
           @if (intento() && !contrasena()) { <span class="fm-error" data-testid="firma-error-contrasena">Ingresa la contraseña para firmar.</span> }

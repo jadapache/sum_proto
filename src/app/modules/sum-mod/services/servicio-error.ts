@@ -29,7 +29,8 @@ export class ServicioError extends Error {
     readonly campos?: string[],
     readonly detalle?: unknown
   ) {
-    super(message);
+    // Los mensajes llegan al usuario: sin referencias internas a reglas, p. ej. «(RULE-006)».
+    super(message.replace(/\s*\(RULE-\d+(?:,\s*RULE-\d+)*\)/g, ''));
     this.name = 'ServicioError';
   }
 }

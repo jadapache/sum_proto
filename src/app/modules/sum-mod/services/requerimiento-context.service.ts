@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { BorradorFormulario } from '../models/form-solicitud';
+import { FILTROS_OC_VACIOS, FiltrosOrdenes } from '../domain/filtros-ordenes';
 import { FILTROS_REQ_VACIOS, FiltrosRequerimientos } from '../domain/filtros-requerimientos';
 
 /**
@@ -28,6 +29,12 @@ export class RequerimientoContextService {
   readonly pestanaRequerimientos = signal<'REQUERIMIENTO' | 'CONSULTAR'>('CONSULTAR');
   /** Requerimiento con el que se abre «Orden de compra» desde «Generar OC» (WI-040). */
   readonly ocRequerimientoId = signal<string | null>(null);
+  /** Pestaña activa de Orden de compra: Crear Orden o Consultar Orden (por defecto, como Requerimientos, la consulta). */
+  readonly pestanaOrdenes = signal<'CREAR' | 'CONSULTAR'>('CONSULTAR');
+  /** Filtros de Consultar Orden; al emitir, Crear Orden los fija al número de la OC creada. */
+  readonly filtrosOrdenes = signal<FiltrosOrdenes>({ ...FILTROS_OC_VACIOS });
+  /** Aviso de la última OC emitida, que se muestra en Consultar Orden. */
+  readonly mensajeOrdenes = signal('');
   /** OC emitida abierta en modo consulta («Ver orden existente», WI-040). */
   readonly ocConsultaId = signal<string | null>(null);
   /** Requerimiento con el que se abre «Recepción de Compra» desde «Recibir mercancía» (WI-041). */

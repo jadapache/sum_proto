@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, NIVELES_PRIORIDAD, NivelPrioridad, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
 import { mencionaCirugia } from '../../domain/cirugia';
@@ -27,7 +28,7 @@ const CAMPOS_LINEA: (keyof LineaForm)[] = ['busqueda', 'productoId', 'esNuevo', 
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [ExpedienteDrawerComponent],
+  imports: [AlertaComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'
@@ -77,7 +78,7 @@ export class CrearSolicitudComponent {
   /** El panel de la atención aparece cuando la justificación menciona una cirugía. */
   readonly esCirugia = computed(() => mencionaCirugia(this.form().justificacion));
   /** Datos del paciente de la atención ingresada. */
-  readonly atencion = computed(() => (this.esCirugia() ? this.catalogo.atencion(this.form().numeroAtencion) : null));
+  readonly atencion = computed(() => this.catalogo.atencion(this.form().numeroAtencion));
   /** Nivel de la prioridad elegida. */
   readonly nivel = computed<NivelPrioridad>(() => this.catalogo.prioridades().find((p) => p.id === this.form().prioridadId)?.nivel ?? 'MEDIO');
   /** Fila que llena el buscador de la card «Insumos solicitados»: la activa si aún no tiene insumo; si no, la primera vacía. */
@@ -201,23 +202,19 @@ export class CrearSolicitudComponent {
     return !c || ![c.jefeNombre, c.jefeCelular, c.jefeCorreo, c.solicitanteNombre, c.solicitanteCelular, c.solicitanteCorreo].every((x) => x?.trim());
   });
 
-  readonly buscarPor = signal<'ID' | 'CLIENTE'>('ID');
   readonly consultaAtencion = signal('');
   readonly atencionNoEncontrada = signal(false);
   readonly listadoAbierto = signal(false);
   readonly listado = signal<AtencionPaciente[]>([]);
   readonly elegida = signal('');
 
-  /** «Buscar»: por Id trae la atención; por cliente abre el listado de atenciones para elegir una. */
+  /** Lupa del campo «Paciente»: un Id de atención exacto la trae directo; si no, abre el listado por cliente (nombre o documento). */
   buscarAtencion(): void {
     const q = this.consultaAtencion().trim();
     this.atencionNoEncontrada.set(false);
-    if (this.buscarPor() === 'ID') {
-      const a = this.catalogo.atencion(q);
-      this.set({ numeroAtencion: a ? a.numero : '' });
-      this.atencionNoEncontrada.set(!a);
-      return;
-    }
+    if (!q) { this.set({ numeroAtencion: '' }); return; }
+    const a = this.catalogo.atencion(q);
+    if (a) { this.set({ numeroAtencion: a.numero }); this.consultaAtencion.set(a.nombre); return; }
     const lista = this.catalogo.buscarAtenciones(q);
     this.atencionNoEncontrada.set(lista.length === 0);
     this.listado.set(lista);
@@ -225,8 +222,23 @@ export class CrearSolicitudComponent {
     this.listadoAbierto.set(lista.length > 0);
   }
 
+  readonly consultaModal = signal('');
+  /** Lupa: abre siempre el buscador de pacientes, con lo escrito en el campo como filtro inicial. */
+  abrirBuscador(): void {
+    this.atencionNoEncontrada.set(false);
+    this.consultaModal.set(this.consultaAtencion().trim());
+    this.listado.set(this.catalogo.buscarAtenciones(this.consultaModal()));
+    this.elegida.set('');
+    this.listadoAbierto.set(true);
+  }
+  filtrarModal(q: string): void {
+    this.consultaModal.set(q);
+    this.listado.set(this.catalogo.buscarAtenciones(q.trim()));
+  }
+
   seleccionarAtencion(): void {
     this.set({ numeroAtencion: this.elegida() });
+    this.consultaAtencion.set(this.atencion()?.nombre ?? '');
     this.listadoAbierto.set(false);
   }
 
@@ -250,10 +262,6 @@ export class CrearSolicitudComponent {
 
   onSelect(campo: 'solicitudPor', e: Event): void {
     this.set({ [campo]: (e.target as HTMLSelectElement).value } as Partial<FormState>);
-  }
-
-  onNombrePaciente(i: number, e: Event): void {
-    this.actualizarLinea(i, { nombrePaciente: (e.target as HTMLInputElement).value });
   }
 
   onFacturacion(i: number, forma: FormaFacturacion): void {
@@ -398,6 +406,7 @@ export class CrearSolicitudComponent {
         this.mensaje.set({ tipo: 'ok', texto: `${r.numero} cancelado.` });
       }
       this.reiniciar(false);
+      this.contexto.pestanaRequerimientos.set('CONSULTAR');
     });
   }
 
@@ -437,7 +446,7 @@ export class CrearSolicitudComponent {
       origen: 'NECESIDAD',
       solicitudPor: f.solicitudPor,
       tipoProducto: f.tipoProducto,
-      numeroAtencion: this.esCirugia() ? f.numeroAtencion : null,
+      numeroAtencion: f.numeroAtencion || null,
       justificacion: f.justificacion,
       contactos: f.contactos,
       impactoClinico: this.catalogo.prioridades().find((p) => p.id === f.prioridadId)?.impacto ?? 'MEDIO',
@@ -503,6 +512,8 @@ export class CrearSolicitudComponent {
     this.contexto.edicionId.set(null);
     this.contexto.borradorFormulario.set(null);
     this.activa.set(0);
+    this.consultaAtencion.set('');
+    this.atencionNoEncontrada.set(false);
     if (limpiarMensaje) this.mensaje.set(null);
     const u = this.usuarios.actual();
     if (u.ubicacionId) this.set({ ubicacionId: u.ubicacionId, contactos: { ...CONTACTO_DEMO, ...jefeDe(u.ubicacionId) } }, false);

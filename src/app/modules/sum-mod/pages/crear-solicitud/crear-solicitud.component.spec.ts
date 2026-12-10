@@ -36,6 +36,12 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     inp.value = texto; inp.dispatchEvent(new Event('input'));
     (q('[data-testid="atencion-buscar"]') as HTMLElement).click(); f.detectChanges();
   };
+  /** Busca por la lupa y, con un solo resultado, lo elige en el modal. */
+  const elegirPaciente = (texto: string) => {
+    buscarAtencion(texto);
+    (q('[data-testid="atencion-fila"]') as HTMLElement).click(); f.detectChanges();
+    (q('[data-testid="modal-seleccionar"]') as HTMLButtonElement).click(); f.detectChanges();
+  };
 
   it('TEST-001: crear y enviar con stock suficiente → Pendiente, a la espera de firmas (WI-030) con REQ-ID y resultado de stock', async () => {
     llenar(1001, 10);
@@ -91,7 +97,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     const mail = q('[data-testid="contacto-sol-correo"]') as HTMLInputElement;
     mail.value = 'no-es-un-correo'; mail.dispatchEvent(new Event('input')); f.detectChanges();
     await c.enviar(); f.detectChanges();
-    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(q('[data-testid="mensaje"] .al--error')).not.toBeNull();
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
   });
 
@@ -100,7 +106,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     c.set({ justificacion: '' });
     await c.enviar();
     f.detectChanges();
-    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(q('[data-testid="mensaje"] .al--error')).not.toBeNull();
     expect(q('[data-testid="justificacion"]')!.classList.contains('invalido')).toBe(true);
     expect(q('[data-testid="resultado-envio"]')).toBeNull();
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
@@ -216,7 +222,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     c.set({ justificacion: 'x' }); // sin cantidad ni modalidad
     await c.enviar();
     f.detectChanges();
-    expect(q('[data-testid="mensaje"]')!.classList.contains('error')).toBe(true);
+    expect(q('[data-testid="mensaje"] .al--error')).not.toBeNull();
     expect(q('[data-testid="cantidad"]')!.classList.contains('invalido')).toBe(true);
     c.set({ cantidad: 2, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
     await c.enviar();
@@ -291,9 +297,9 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(q('[data-testid="cantidad-mensual"]')).toBeNull();
   });
 
-  it('la grilla trae Nombre del paciente y Forma de facturación', () => {
+  it('la grilla ya no trae Nombre del paciente (va en el campo Paciente) y sí Forma de facturación', () => {
     const cab = q('[data-testid="grid-lineas"] thead')!.textContent!;
-    expect(cab).toContain('Nombre del paciente');
+    expect(cab).not.toContain('Nombre del paciente');
     expect(cab).toContain('Forma de facturación');
     expect(cab).not.toContain('Precio estimado');
     expect(cab).toContain('Producto para consumo constante');
@@ -330,19 +336,18 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultado()!.requerimiento.items[0].formaFacturacion).toBe('VENTA_PACIENTE');
   });
 
-  it('justificación con la palabra cirugía: despliega el panel de atención, trae el paciente y lo copia a la grilla', async () => {
-    expect(q('[data-testid="panel-atencion"]')).toBeNull();
+  it('el campo Paciente siempre está visible; con «cirugía» en la justificación es obligatorio; trae el paciente y lo copia a la grilla', async () => {
+    expect(q('[data-testid="numero-atencion"]')).toBeTruthy();
     llenar(1001, 2);
     c.set({ justificacion: 'Material para CIRUGÍA programada' });
     f.detectChanges();
-    expect(q('[data-testid="panel-atencion"]')).toBeTruthy();
     await c.enviar();
     f.detectChanges();
     expect(q('[data-testid="numero-atencion"]')!.classList.contains('invalido')).toBe(true);
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
-    buscarAtencion('100234');
-    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
-    expect((q('[data-testid="nombre-paciente"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
+    elegirPaciente('100234');
+    expect((q('[data-testid="numero-atencion"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
+    expect(q('[data-testid="datos-paciente"]')).toBeNull();
     await c.enviar();
     const r = c.resultado()!.requerimiento;
     expect(r.atencion?.nombre).toBe('María Fernanda Rojas Pardo');
@@ -350,25 +355,32 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
   });
 
   it('atención por cliente: abre el listado, muestra el total y Seleccionar trae la atención', () => {
-    c.set({ justificacion: 'Material para cirugía' });
-    f.detectChanges();
-    const por = q('[data-testid="atencion-buscar-por"]') as HTMLSelectElement;
-    por.value = 'CLIENTE'; por.dispatchEvent(new Event('change')); f.detectChanges();
     buscarAtencion('rojas');
     expect(q('[data-testid="modal-atenciones"]')).toBeTruthy();
     expect(q('[data-testid="atenciones-total"]')!.textContent).toContain('2');
     (q('[data-testid="atencion-fila"]') as HTMLElement).click(); f.detectChanges();
     (q('[data-testid="modal-seleccionar"]') as HTMLButtonElement).click(); f.detectChanges();
     expect(q('[data-testid="modal-atenciones"]')).toBeNull();
-    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
+    expect((q('[data-testid="numero-atencion"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
+    expect(q('[data-testid="datos-paciente"]')).toBeNull();
   });
 
-  it('atención inexistente: avisa y no abre el listado', () => {
-    c.set({ justificacion: 'Material para cirugía' });
-    f.detectChanges();
+  it('atención inexistente: el modal avisa que no hay resultados y se puede filtrar de nuevo', () => {
     buscarAtencion('999999');
-    expect(q('[data-testid="atencion-no-encontrada"]')).toBeTruthy();
+    expect(q('[data-testid="modal-atenciones"]')).toBeTruthy();
+    expect(q('[data-testid="atenciones-vacio"]')).toBeTruthy();
     expect(q('[data-testid="datos-paciente"]')).toBeNull();
+    const inp = q('[data-testid="modal-buscar"]') as HTMLInputElement;
+    inp.value = 'rojas'; inp.dispatchEvent(new Event('input')); f.detectChanges();
+    expect(f.nativeElement.querySelectorAll('[data-testid="atencion-fila"]').length).toBeGreaterThan(0);
+  });
+
+  it('Paciente sin «cirugía» en la justificación: es opcional y también se puede buscar', async () => {
+    llenar(1001, 1);
+    elegirPaciente('100234');
+    expect((q('[data-testid="numero-atencion"]') as HTMLInputElement).value).toContain('María');
+    await c.enviar();
+    expect(c.resultado()!.requerimiento.atencion?.numero).toBe('100234');
   });
 
   it('Guardar crea el requerimiento y vuelve a la pestaña Consultar', async () => {

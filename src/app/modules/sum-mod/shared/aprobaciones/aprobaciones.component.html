@@ -9,17 +9,14 @@
 
   <div class="content-body">
     @if (mensaje(); as m) {
-      <div class="msg" [class.error]="m.tipo === 'error'" [class.ok]="m.tipo === 'ok'" data-testid="mensaje">{{ m.texto }}</div>
+      <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="mensaje">{{ m.texto }}</app-alerta>
     }
 
     @if (!activo()) {
       <div class="content-card vacio" data-testid="nivel-inactivo">Nivel no activo para insumos médicos.</div>
     } @else {
       @if (!puedeActuar()) {
-        <div class="msg aviso" data-testid="aviso-rol">
-          Vista de solo lectura: las firmas van en este orden: <strong>{{ rolRequerido() }}</strong>.
-          Cambia el rol demo en la barra superior para decidir.
-        </div>
+        <app-alerta tipo="aviso" data-testid="aviso-rol">No cuentas con los permisos suficientes.</app-alerta>
       }
 
       <app-filtros-lista [vista]="vista" />
@@ -95,7 +92,7 @@
       <label>Observación{{ observacionObligatoria ? ' (obligatoria)' : ' (opcional)' }}
         <textarea rows="3" data-testid="modal-observacion" [value]="observacion()" (input)="onObservacion($event)"></textarea>
       </label>
-      @if (mensaje()?.tipo === 'error') { <div class="msg error" data-testid="modal-error">{{ mensaje()?.texto }}</div> }
+      @if (mensaje()?.tipo === 'error') { <app-alerta tipo="error" data-testid="modal-error">{{ mensaje()?.texto }}</app-alerta> }
       <div class="acciones">
         <button type="button" class="sec" data-testid="modal-cancelar" (click)="cerrarModal()">Cancelar</button>
         <button type="button" class="pri" data-testid="modal-confirmar" [disabled]="procesando()" (click)="confirmar()">Confirmar</button>

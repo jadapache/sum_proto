@@ -113,6 +113,7 @@ export class CuadroComparativoComponent {
     this.justificacion.set('');
     this.intento.set(false);
     this.mensaje.set(null);
+    this.ctx.cotizacionAbiertaId.set(null); // igual que «Cerrar»
   }
 
   async adjudicar(): Promise<void> {
@@ -129,7 +130,7 @@ export class CuadroComparativoComponent {
       this.mensaje.set({ tipo: 'ok', texto: 'Proveedor adjudicado. El requerimiento queda Cotizado.' });
     } catch (e) {
       if (!(e instanceof ServicioError)) throw e;
-      this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
+      this.mensaje.set({ tipo: 'error', texto: e.message });
     }
   }
 }

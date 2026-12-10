@@ -37,8 +37,7 @@ export class CatalogoService {
   /** Atenciones de un cliente por nombre o documento (parcial, sin distinguir mayúsculas); más recientes primero. */
   buscarAtenciones(texto: string): AtencionPaciente[] {
     const t = texto.trim().toLowerCase();
-    if (!t) return [];
-    return ATENCIONES.filter((a) => a.nombre.toLowerCase().includes(t) || a.cedula.includes(t))
+    return ATENCIONES.filter((a) => !t || a.nombre.toLowerCase().includes(t) || a.cedula.includes(t) || a.numero.startsWith(t))
       .sort((a, b) => b.fechaIngreso.localeCompare(a.fechaIngreso));
   }
 

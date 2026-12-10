@@ -1,7 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { PRESENTACIONES, PRODUCTOS } from '../data/seed.mock';
+import { LogoFcv, cargarLogo } from '../domain/logo-fcv';
 import { generarPdfOc } from '../domain/pdf-oc';
-import { SEDES_ENTREGA } from '../models/orden-compra.model';
+import { OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../models/orden-compra.model';
 import { Requerimiento } from '../models/requerimiento.model';
 import { CorreoOutboxService } from './correo-outbox.service';
 import { CotizacionService } from './cotizacion.service';
@@ -145,22 +147,40 @@ export class EnvioOcService {
   private async asegurarPdf(requerimientoId: string, ocNumero: string): Promise<void> {
     if (this.expediente.documentosDe(requerimientoId).some((d) => d.tipo === 'ORDEN_COMPRA')) return;
     const oc = this.ordenes.ordenDe(requerimientoId)!;
-    const prov = this.cot.proveedor(oc.proveedorId)!;
-    const sede = SEDES_ENTREGA[oc.sedeEntregaId!];
-    const usuario = this.usuarios.actual();
-    const bytes = generarPdfOc({
-      ocNumero, fecha: oc.fecha, requerimientoNumero: oc.requerimientoNumero ?? '',
-      proveedor: { nombre: prov.nombre, nit: prov.nit, correo: prov.correo },
-      insumo: oc.insumo, cantidad: oc.cantidad, valorUnitario: oc.valorUnitario, ivaPct: oc.ivaPct, valorTotal: oc.valorTotal,
-      modalidadPago: oc.modalidadPago ?? '', entrega: { sede: oc.sedeEntregaId!, direccion: oc.direccionEntrega ?? sede.direccion, horario: sede.horario },
-      firma: { usuario: oc.usuario, rol: 'Compras', fecha: oc.fecha }
-    });
     await this.expediente.agregarDocumento(
       requerimientoId,
       { tipo: 'ORDEN_COMPRA', titulo: `Orden de compra ${ocNumero}`, origen: 'SISTEMA', entidadOrigen: oc.id },
-      { nombre: `${ocNumero}.pdf`, mime: 'application/pdf', bytes },
-      `Generado por ${usuario.usuario}`
+      { nombre: `${ocNumero}.pdf`, mime: 'application/pdf', bytes: this.construirPdf(oc, await cargarLogo('proveedor')) },
+      `Generado por ${this.usuarios.actual().usuario}`
     );
+  }
+
+  /** PDF de una OC emitida: el guardado en el expediente (si lo hay) o, si no, se genera con los datos de la orden. */
+  async pdfDe(ocId: string): Promise<Uint8Array | ArrayBuffer> {
+    const oc = this.ordenes.porId(ocId);
+    if (!oc || oc.estado !== 'EMITIDA' || !oc.numero) throw new ServicioError('NO_ENCONTRADO', 'La orden de compra no está emitida.');
+    const doc = oc.requerimientoId ? this.expediente.documentosDe(oc.requerimientoId).find((d) => d.tipo === 'ORDEN_COMPRA') : undefined;
+    const vigente = doc ? this.expediente.vigente(doc.id) : undefined;
+    return (vigente ? await this.expediente.leerBinario(vigente) : null) ?? this.construirPdf(oc, await cargarLogo('proveedor'));
+  }
+
+  private construirPdf(oc: OrdenCompra, logo: LogoFcv | null): Uint8Array {
+    const prov = this.cot.proveedor(oc.proveedorId)!;
+    const sede = SEDES_ENTREGA[oc.sedeEntregaId!];
+    const comprador = this.usuarios.usuarios.find((u) => u.usuario === oc.usuario)?.nombre ?? oc.usuario;
+    return generarPdfOc({
+      ocNumero: oc.numero ?? '', fecha: oc.fecha,
+      proveedor: { nombre: prov.nombre, nit: prov.nit, direccion: prov.direccion ?? prov.ciudad, telefono: prov.telefono ?? '', correo: prov.correo },
+      comprador: { nombre: comprador, telefono: '097 - 6796470 Ext. 3*053-3*054-3*055', fax: '(7) 6498606' },
+      despacharA: `FCV- ${sede?.nombre ?? oc.sedeEntregaId ?? ''}`, terminosPago: oc.modalidadPago ?? '', ivaPct: oc.ivaPct,
+      lineas: lineasDeOc(oc).map((l) => {
+        const prod = PRODUCTOS.find((p) => p.id === l.productoId);
+        return {
+          codigo: prod?.codigo ?? '—', descripcion: l.insumo, cantidad: l.cantidad, valorUnitario: l.valorUnitario,
+          presentacion: PRESENTACIONES.find((p) => p.id === prod?.presentacionId)?.nombre ?? ''
+        };
+      })
+    }, logo);
   }
 
   private consumirFallo(): boolean {

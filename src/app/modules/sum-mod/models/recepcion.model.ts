@@ -4,6 +4,8 @@ export interface Recepcion {
   requerimientoId: string;
   ocNumero: string;
   productoId: number;
+  /** Línea de la OC recibida (WI-024); sin valor equivale a la primera. */
+  lineaIndex?: number;
   bodegaId: string;
   cantidad: number;
   lote: string;
@@ -17,6 +19,8 @@ export interface Recepcion {
 }
 
 export interface DatosRecepcion {
+  /** Línea de la OC que se recibe; obligatoria cuando la OC trae varios insumos. */
+  lineaIndex?: number;
   cantidad: number;
   lote: string;
   vencimiento: string;

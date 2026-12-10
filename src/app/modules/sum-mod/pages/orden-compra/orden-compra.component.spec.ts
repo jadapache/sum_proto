@@ -11,6 +11,7 @@ import { EnvioOcService } from '../../services/envio-oc.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
+import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { firmarTodas } from '../../testing/firmas';
 import { revisarOferta } from '../../testing/revision-oferta';
@@ -80,13 +81,12 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect((q('[data-testid="sel-sede"]') as HTMLSelectElement).value).toBe('HIC');
     expect((q('[data-testid="sel-pago"]') as HTMLSelectElement).value).toBe('Crédito 30 días');
     expect(txt('[data-testid="horario"]')).toBe('Lun–Vie 7:00 a.m. – 4:00 p.m.');
-    expect(txt('[data-testid="oc-envio"]')).toContain('Se enviará al emitir');
-    expect(txt('[data-testid="oc-envio"]')).toContain('PDF con firma y horarios de la sede · reintento automático ante fallas');
+    expect(q('[data-testid="oc-envio"]')).toBeNull();
     expect(txt('[data-testid="btn-cancelar"]')).toBe('Cancelar');
     expect(txt('[data-testid="btn-emitir"]')).toBe('Emitir orden de compra');
   });
 
-  it('duplicidad bloqueante: modal con un único botón «Ver orden existente» que abre la OC 12', async () => {
+  it('duplicidad: el modal ofrece «Ver orden existente» (abre la OC 12) o continuar entendiendo la alerta', async () => {
     await montar();
     await f.componentInstance.emitir();
     await render();
@@ -96,13 +96,13 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect([...modal.querySelectorAll('th')].map((t) => t.textContent!.trim())).toEqual(['OC previa', 'Proveedor', 'Fecha', 'Pedida', 'Saldo']);
     expect([...modal.querySelectorAll('td')].map((t) => t.textContent!.trim())).toEqual(['12', 'MedEquip del Pacífico S.A.', '2026-11-28', '20', '10']);
     const botones = [...modal.querySelectorAll('button')].map((b) => b.textContent!.trim());
-    expect(botones).toEqual(['Ver orden existente']);
+    expect(botones).toEqual(['Entiendo la alerta, continuar', 'Ver orden existente']);
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
 
     (modal.querySelector('[data-testid="dup-ver"]') as HTMLElement).click();
     await render();
     expect(q('[data-testid="modal-duplicada"]')).toBeNull();
-    expect(txt('[data-testid="oc-numero"]')).toBe('OC 12');
+    expect(txt('[data-testid="oc-numero"]')).toBe('Orden de Compra 12');
     expect(txt('[data-testid="oc-solicitud"]')).toBe('4');
     expect(txt('[data-testid="oc-proveedor"]')).toBe('MedEquip del Pacífico S.A.');
     expect(q('[data-testid="btn-emitir"]')).toBeNull();
@@ -117,9 +117,25 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect(q('[data-testid="modal-duplicada"]')).toBeNull();
     expect(reqs.obtener(id).etapa).toBe('OC_ENVIADA');
     expect(estadoDeEtapa(reqs.obtener(id).etapa)).toBe('ORDEN_COMPRA');
-    expect(txt('[data-testid="oc-numero"]')).toBe('OC 13');
-    expect(txt('[data-testid="oc-envio-estado"]')).toBe('Enviada');
-    expect(txt('[data-testid="mensaje-oc"]')).toBe('Orden de compra 13 emitida y enviada al proveedor.');
+    // al emitir pasa a «Consultar Orden» con la OC creada filtrada y el aviso del envío
+    const ctx = TestBed.inject(RequerimientoContextService);
+    expect(ctx.pestanaOrdenes()).toBe('CONSULTAR');
+    expect(ctx.filtrosOrdenes().numero).toBe('13');
+    expect(ctx.ocConsultaId()).toBeNull();
+    expect(envio.envioDe(id)?.estado).toBe('ENVIADO');
+    expect(ctx.mensajeOrdenes()).toBe('Orden de compra 13 emitida y enviada al proveedor.');
+  });
+
+  it('«Entiendo la alerta, continuar» emite la OC y deja el evento en la bitácora', async () => {
+    await montar();
+    await f.componentInstance.emitir();
+    await render();
+    (q('[data-testid="dup-continuar"]') as HTMLElement).click();
+    await new Promise((r) => setTimeout(r, 50)); await render();
+    expect(q('[data-testid="modal-duplicada"]')).toBeNull();
+    expect(['OC_EMITIDA', 'OC_ENVIADA']).toContain(reqs.obtener(id).etapa);
+    expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((x) => x.evento === 'reconocerOcExistente')).toBe(true);
+    expect(TestBed.inject(RequerimientoContextService).pestanaOrdenes()).toBe('CONSULTAR');
   });
 
   it('reintento automático: dos fallos y al tercer intento se envía', async () => {
@@ -143,6 +159,18 @@ describe('Orden de compra asistida (WI-040)', () => {
   describe('WI-043: desde el menú, OC con o sin requerimiento', () => {
     let svc: OrdenCompraService;
     const elegir = (s: string, v: string) => { const e = q(s) as HTMLSelectElement; e.value = v; e.dispatchEvent(new Event('change')); f.detectChanges(); };
+    /** Combo con filtro: se escribe y se pulsa la opción que coincide. */
+    const elegirProducto = (id: string) => {
+      const p = svc.productosActivos().find((x) => String(x.id) === id)!;
+      const texto = p.nombre.slice(0, 6);
+      const i = q('[data-testid="sel-producto"] input') as HTMLInputElement;
+      i.dispatchEvent(new Event('focus')); i.value = texto; i.dispatchEvent(new Event('input')); f.detectChanges();
+      const ops = qa('[data-testid="sf-opcion"]');
+      expect(ops.length).toBeGreaterThan(0);
+      expect(ops.length).toBeLessThan(svc.productosActivos().length); // el filtro redujo la lista
+      const op = ops.find((o) => o.textContent!.includes(p.codigo))!;
+      op.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); f.detectChanges();
+    };
     const escribir = (s: string, v: string) => { const e = q(s) as HTMLInputElement; e.value = v; e.dispatchEvent(new Event('input')); f.detectChanges(); };
     async function abrirDesdeMenu(): Promise<void> {
       svc = TestBed.inject(OrdenCompraService);
@@ -153,20 +181,19 @@ describe('Orden de compra asistida (WI-040)', () => {
 
     it('abre «Sin solicitud» con la card del tablero y ofrece los requerimientos pendientes de OC', async () => {
       await abrirDesdeMenu();
-      expect(q('[data-testid="oc-asistida"] h3')!.textContent).toBe('Orden de compra asistida');
+      expect(q('[data-testid="oc-asistida"] h3')!.textContent).toBe('Orden de Compra');
       const sel = q('[data-testid="sel-solicitud"]') as HTMLSelectElement;
       expect(sel.value).toBe('');
       const opciones = [...sel.querySelectorAll('option')].map((o) => o.textContent!.trim());
       expect(opciones[0]).toBe('Sin solicitud');
       expect(opciones).toContain(reqs.obtener(id).numero);
       expect(q('[data-testid="sel-sede"]')).not.toBeNull();
-      expect(txt('[data-testid="oc-envio"]')).toContain('Se enviará al emitir');
     });
 
     it('crea una OC sin requerimiento: no cambia el estado de ningún requerimiento', async () => {
       await abrirDesdeMenu();
       const antes = reqs.lista().map((r) => [r.id, r.etapa]);
-      elegir('[data-testid="sel-producto"]', '1001');
+      elegirProducto('1001');
       elegir('[data-testid="sel-proveedor"]', '1');
       escribir('[data-testid="in-cantidad"]', '5');
       escribir('[data-testid="in-unitario"]', '1000');
@@ -176,10 +203,12 @@ describe('Orden de compra asistida (WI-040)', () => {
       const oc = svc.ordenes().at(-1)!;
       expect(oc).toMatchObject({ requerimientoId: null, origen: 'INDEPENDIENTE', productoId: 1001, proveedorId: 1, cantidad: 5, valorTotal: 5950, estado: 'EMITIDA' });
       expect(reqs.lista().map((r) => [r.id, r.etapa])).toEqual(antes);
-      expect(txt('[data-testid="oc-solicitud"]')).toBe('Sin solicitud');
-      expect(txt('[data-testid="oc-numero"]')).toBe(`OC ${oc.numero}`);
-      expect(txt('[data-testid="oc-envio-estado"]')).toBe('Enviada');
-      expect(txt('[data-testid="mensaje-oc"]')).toBe(`Orden de compra ${oc.numero} emitida y enviada al proveedor.`);
+      // el formulario queda limpio para la siguiente OC
+      expect(f.componentInstance.ind()).toEqual({ proveedorId: null, ivaPct: 19, lineas: [{ productoId: null, cantidad: null, valorUnitario: null }] });
+      const ctx = TestBed.inject(RequerimientoContextService);
+      expect(ctx.pestanaOrdenes()).toBe('CONSULTAR');
+      expect(ctx.filtrosOrdenes().numero).toBe(oc.numero);
+      expect(ctx.mensajeOrdenes()).toBe(`Orden de compra ${oc.numero} emitida y enviada al proveedor.`);
     });
 
     it('sin datos no emite y marca en rojo; la duplicidad también bloquea la OC independiente', async () => {
@@ -189,7 +218,7 @@ describe('Orden de compra asistida (WI-040)', () => {
       await render();
       expect(q('[data-testid="error-oc"]')).not.toBeNull();
       expect(q('[data-testid="sel-producto"]')!.classList.contains('oc-mal')).toBe(true);
-      elegir('[data-testid="sel-producto"]', '1003');
+      elegirProducto('1003');
       elegir('[data-testid="sel-proveedor"]', '1');
       escribir('[data-testid="in-cantidad"]', '10');
       escribir('[data-testid="in-unitario"]', '216000');

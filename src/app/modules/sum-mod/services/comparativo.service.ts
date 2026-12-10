@@ -3,13 +3,13 @@ import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { BaseMenorValor, FilaComparativo, SeleccionComparativo } from '../models/comparativo.model';
 import { Oferta } from '../models/cotizacion.model';
-import { Requerimiento } from '../models/requerimiento.model';
+import { Requerimiento, RequerimientoItem } from '../models/requerimiento.model';
 import { CotizacionService } from './cotizacion.service';
 import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
 import { UsuarioService } from './usuario.service';
-import { cantidadTotal } from '../domain/items-requerimiento';
+import { preciosPorLinea } from '../domain/items-requerimiento';
 
 const CLAVE_SEL = 'sum.comparativo.selecciones.v1';
 const CLAVE_BASE = 'sum.comparativo.base.v1';
@@ -46,11 +46,14 @@ export class ComparativoService {
   }
 
   /** Valor comparable de una oferta según la base (RULE-010). */
-  valorComparable(o: Oferta, cantidad: number, base: BaseMenorValor = this._base()): number {
-    const total = o.valorUnitario * cantidad * (1 + o.ivaPct / 100);
-    if (base === 'UNITARIO') return redondear(o.valorUnitario);
-    if (base === 'TOTAL_IVA') return redondear(total);
-    return redondear(o.valorUnitario * cantidad * (1 - o.descuentoPct / 100) * (1 + o.ivaPct / 100));
+  valorComparable(o: Oferta, cantidad: number | RequerimientoItem[], base: BaseMenorValor = this._base()): number {
+    const lineas = typeof cantidad === 'number' ? [{ cantidad }] : cantidad;
+    const precios = preciosPorLinea(o, lineas.length);
+    const suma = (f: (precio: number, cant: number) => number) => lineas.reduce((a, l, i) => a + f(precios[i], l.cantidad), 0);
+    // Con varias líneas (WI-024) se suma cada línea con su precio; UNITARIO suma los valores unitarios.
+    if (base === 'UNITARIO') return redondear(precios.reduce((a, p) => a + p, 0));
+    if (base === 'TOTAL_IVA') return redondear(suma((p, c) => p * c * (1 + o.ivaPct / 100)));
+    return redondear(suma((p, c) => p * c * (1 - o.descuentoPct / 100) * (1 + o.ivaPct / 100)));
   }
 
   /** Comparativo ordenado de menor a mayor; la primera fila es la sugerida (RULE-010). */
@@ -61,7 +64,7 @@ export class ComparativoService {
       ofertaId: o.id, proveedorId: o.proveedorId, proveedor: this.cot.proveedor(o.proveedorId)?.nombre ?? String(o.proveedorId),
       valorUnitario: o.valorUnitario, ivaPct: o.ivaPct, descuentoPct: o.descuentoPct, formaPago: o.formaPago,
       tiempoEntregaDias: o.tiempoEntregaDias, garantia: o.garantia, validezDias: o.validezDias,
-      valorComparable: this.valorComparable(o, cantidadTotal(r), base), esMenor: false
+      valorComparable: this.valorComparable(o, r.items, base), esMenor: false
     }));
     filas.sort((a, b) => a.valorComparable - b.valorComparable);
     const menor = filas[0]?.valorComparable;

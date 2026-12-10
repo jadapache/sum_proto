@@ -63,14 +63,13 @@ import { ExistenciasModalComponent } from './existencias-modal.component';
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#5e5e5e" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
                         <input type="text" data-testid="vp-homologo" placeholder="Buscar homólogo" autocomplete="off" [value]="consulta()" (input)="consulta.set($any($event.target).value)" />
                       </div>
-                      <div class="vp-cab">Homólogos de {{ f.nombre }} · {{ homologosFiltrados().length }} de {{ f.homologos.length }}</div>
+                      <button type="button" class="vp-op vp-sin" data-testid="vp-sin-homologo" (click)="elegirHomologo(f.linea, null)">Sin homólogo</button>
                       @for (h of homologosFiltrados(); track h.id) {
                         <button type="button" class="vp-op" data-testid="vp-homologo-opcion" [attr.data-nombre]="h.nombre" [class.sel]="h.nombre === f.homologoNombre" (click)="elegirHomologo(f.linea, h.id)">
                           <span class="vp-op-txt"><span class="vp-op-nom">{{ h.nombre }}</span><span class="vp-cod">{{ h.codigo }}</span></span>
                           <span class="vp-disp" [class.sin]="h.disponible <= 0">{{ h.disponible > 0 ? h.disponible + ' disp.' : 'Sin existencia' }}</span>
                         </button>
-                      } @empty { <p class="vp-vacio">{{ f.homologos.length ? 'Sin coincidencias.' : 'No hay homólogos registrados.' }}</p> }
-                      <button type="button" class="vp-op vp-sin" data-testid="vp-sin-homologo" (click)="elegirHomologo(f.linea, null)">Sin homólogo</button>
+                      } @empty { <p class="vp-vacio">{{ f.homologos.length ? 'Sin coincidencias.' : 'No hay productos para elegir.' }}</p> }
                     </div>
                   }
                 } @else { <span data-testid="vp-homologo-valor">{{ f.homologoNombre || 'Sin homólogo' }}</span> }
@@ -176,7 +175,7 @@ export class ValidacionPlaneacionComponent {
       const v = val[linea] ?? { homologoId: null, cubre: null };
       return {
         linea, productoId: it.productoId, nuevo: it.productoId === null, nombre: p?.nombre ?? it.descripcionNuevo ?? '', codigo: p?.codigo ?? '',
-        especificaciones: it.especificaciones ?? '', paciente: it.nombrePaciente ?? '', cantidad: it.cantidad,
+        especificaciones: it.especificaciones ?? '', paciente: it.formaFacturacion === 'VENTA_PACIENTE' ? (it.nombrePaciente ?? '') : '', cantidad: it.cantidad,
         presentacion: this.catalogo.presentaciones().find((x) => x.id === it.presentacionId)?.nombre ?? '',
         facturacion: FORMAS_FACTURACION.find((x) => x.id === it.formaFacturacion)?.nombre ?? '—',
         constante: it.modalidadConsumo === 'CONSTANTE', mensual: it.cantidadMensual ?? null,
@@ -191,10 +190,11 @@ export class ValidacionPlaneacionComponent {
     return (f?.homologos ?? []).filter((h) => !t || h.nombre.toLowerCase().includes(t) || h.codigo.toLowerCase().includes(t));
   });
 
-  /** Homólogos: solo los registrados para el producto (`HOMOLOGOS`); sin registro, la lista queda vacía y se ofrece «Sin homólogo». */
+  /** Todos los productos del tipo (menos el propio); los homólogos registrados (`HOMOLOGOS`) van primero y «Sin homólogo» se ofrece arriba. */
   private homologosDe(productoId: number, tipo: Parameters<typeof codigoTipoProducto>[0]) {
     const registrados = HOMOLOGOS[productoId] ?? [];
-    return this.catalogo.productos(codigoTipoProducto(tipo)).filter((p) => p.id !== productoId && registrados.includes(p.id))
+    return this.catalogo.productos(codigoTipoProducto(tipo)).filter((p) => p.id !== productoId)
+      .sort((a, b) => Number(registrados.includes(b.id)) - Number(registrados.includes(a.id)) || a.nombre.localeCompare(b.nombre))
       .map((p) => ({ id: p.id, nombre: p.nombre, codigo: p.codigo, disponible: this.inventario.existenciaTotal(p.id) }));
   }
 

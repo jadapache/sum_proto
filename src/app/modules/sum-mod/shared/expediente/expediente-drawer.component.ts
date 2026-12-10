@@ -1,8 +1,10 @@
+import { AlertaComponent } from '../alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ETAPAS_EXPEDIENTE, etapaExpediente, guiaExpediente } from '../../domain/guia-etapa';
 import { EtapasRequerimiento } from '../../domain/etapas-requerimiento';
+import { cargarLogo } from '../../domain/logo-fcv';
 import { FirmaSolicitud, generarPdfRdcs10101 } from '../../domain/pdf-solicitud';
 import { NIVELES_PRIORIDAD, TIPOS_PRODUCTO } from '../../models/enums';
 import { Requerimiento } from '../../models/requerimiento.model';
@@ -31,7 +33,7 @@ import { ValidacionPlaneacionComponent } from './validacion-planeacion.component
 @Component({
   selector: 'app-expediente-drawer',
   standalone: true,
-  imports: [DatePipe, EstadoFlujoPipe, ValidacionPlaneacionComponent],
+  imports: [AlertaComponent, DatePipe, EstadoFlujoPipe, ValidacionPlaneacionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expediente-drawer.component.html',
   styleUrl: './expediente-drawer.component.css'
@@ -144,7 +146,7 @@ export class ExpedienteDrawerComponent {
       this.motivoCancelacion.set('');
     } catch (e) {
       if (!(e instanceof ServicioError)) throw e;
-      this.error.set(`${e.code}: ${e.message}`);
+      this.error.set(e.message);
     }
   }
 
@@ -166,7 +168,7 @@ export class ExpedienteDrawerComponent {
     const doc = this.exp.documentosDe(r.id).filter((d) => d.tipo === 'FORMULARIO_REQUERIMIENTO').at(-1);
     const vigente = doc ? this.exp.vigente(doc.id) : undefined;
     let bytes: ArrayBuffer | Uint8Array | null = vigente ? await this.exp.leerBinario(vigente) : null;
-    if (!bytes) bytes = this.generarFormato(r);
+    if (!bytes) bytes = await this.generarFormato(r);
     this.cerrarVisor();
     const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
     this.visor.set({ titulo: `Solicitud Nro. ${r.numero}`, url: this.sanitizer.bypassSecurityTrustResourceUrl(url), crudo: url });
@@ -178,7 +180,7 @@ export class ExpedienteDrawerComponent {
     this.visor.set(null);
   }
 
-  private generarFormato(r: Requerimiento): Uint8Array {
+  private async generarFormato(r: Requerimiento): Promise<Uint8Array> {
     const firmas: FirmaSolicitud[] = this.firmas()
       .filter((f) => f.decision === 'APROBADO' && f.fecha)
       .map((f) => ({ nivel: f.nivel, cargo: FIRMANTE_NIVEL[f.nivel], usuario: f.usuario, fecha: f.fecha! }));
@@ -190,6 +192,6 @@ export class ExpedienteDrawerComponent {
       presentacion: (id) => this.catalogo.presentaciones().find((p) => p.id === id)?.nombre ?? '',
       firmas,
       cargosFirma: this.aprobacion.niveles().filter((c) => c.activo).map((c) => ({ nivel: c.nivel, cargo: c.nombre.replace(/^Aprobación (del |de )?/, '') }))
-    });
+    }, await cargarLogo('requerimiento'));
   }
 }

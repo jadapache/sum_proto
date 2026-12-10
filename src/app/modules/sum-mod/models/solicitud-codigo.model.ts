@@ -31,6 +31,8 @@ export interface SolicitudCodigo {
   numero: string;
   /** Requerimiento de origen; `null` en los datos demo sin requerimiento. */
   requerimientoId: string | null;
+  /** Línea (insumo) del requerimiento a codificar (WI-024): cada insumo sin código tiene su solicitud; sin valor equivale a la primera. */
+  lineaIndex?: number | null;
   producto: string;
   /** Tipo de producto tal como se muestra («Insumo médico», «Bien devolutivo»…). */
   tipo: string;
@@ -51,6 +53,17 @@ export interface SolicitudCodigo {
   productoId: number | null;
   sedes: SedeId[];
 }
+
+/** Datos del producto que el auxiliar diligencia al solicitar el código y Tablas Básicas puede corregir al revisarla. */
+export interface DatosProductoSolicitud {
+  nombre: string;
+  tipo: string;
+  nivelRiesgo: NivelRiesgo | null;
+  presentacionId: number | null;
+  unidadMedida: string;
+}
+/** Tipos de producto que se pueden elegir en la solicitud. */
+export const TIPOS_SOLICITUD: readonly string[] = ['Insumo médico', 'Medicamento', 'Bien devolutivo', 'Reactivo'];
 
 /** Unidades de medida del código (lista del prototipo). */
 export const UNIDADES_MEDIDA: readonly string[] = ['Unidad', 'Caja', 'Paquete', 'Frasco', 'Kit'];

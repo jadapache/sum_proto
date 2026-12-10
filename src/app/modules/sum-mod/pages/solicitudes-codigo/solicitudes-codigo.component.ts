@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { DatosCodigo } from '../../models/catalogacion.model';
@@ -22,7 +23,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
 @Component({
   selector: 'app-solicitudes-codigo',
   standalone: true,
-  imports: [GrillaComponent, RevisarSolicitudCodigoComponent],
+  imports: [AlertaComponent, GrillaComponent, RevisarSolicitudCodigoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-container">
@@ -37,10 +38,10 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
         </button>
       </div>
       <div class="content-body">
-        @if (resultado()) { <p class="msg ok" data-testid="sc-resultado">{{ resultado() }}</p> }
+        @if (resultado()) { <app-alerta tipo="ok" data-testid="sc-resultado">{{ resultado() }}</app-alerta> }
         @if (abierta(); as s) {
           <div #card>
-            <app-revisar-solicitud-codigo [solicitud]="s" [soloConsulta]="s.estado !== 'PENDIENTE' || !esTablas()" [error]="error()"
+            <app-revisar-solicitud-codigo [solicitud]="s" [soloConsulta]="s.estado !== 'PENDIENTE' || !esTablas()" [codigoSugerido]="catalogacion.codigoSugerido()" [error]="error()"
               (cancelar)="cerrar()" (devolver)="abrirDevolver()" (crear)="crear($event)" />
           </div>
         }
@@ -53,7 +54,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
       <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Devolver al auxiliar" data-testid="devolver-modal">
         <div class="modal">
           <h3>Devolver al auxiliar</h3>
-          <label>Observación
+          <label><span>Observación <span class="req" aria-hidden="true">*</span></span>
             <textarea rows="3" maxlength="500" data-testid="devolver-observacion" [class.sc-mal]="intento() && !observacion().trim()"
               (input)="observacion.set($any($event.target).value)"></textarea>
             @if (intento() && !observacion().trim()) { <span class="sc-error" data-testid="devolver-error">La observación es obligatoria para devolver al auxiliar.</span> }
@@ -76,7 +77,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
 })
 export class SolicitudesCodigoComponent {
   private readonly solicitudes = inject(SolicitudCodigoService);
-  private readonly catalogacion = inject(CatalogacionService);
+  readonly catalogacion = inject(CatalogacionService);
   private readonly reqs = inject(RequerimientoService);
   private readonly traza = inject(TrazabilidadService);
   private readonly usuarios = inject(UsuarioService);

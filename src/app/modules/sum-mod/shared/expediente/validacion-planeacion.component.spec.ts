@@ -93,7 +93,7 @@ describe('Validación de Planeación (WI-035)', () => {
     const inp = q('[data-testid="vp-homologo"]') as HTMLInputElement;
     const todos = qa('[data-testid="vp-homologo-opcion"]').length;
     expect(todos).toBeGreaterThan(0);
-    expect(q('[data-testid="vp-homologos"]')!.textContent).toMatch(/Homólogos de .+ · \d+ de \d+/);
+    expect(q('[data-testid="vp-homologos"]')!.textContent).not.toMatch(/Homólogos de/);
     expect(q('[data-testid="vp-sin-homologo"]')!.textContent).toContain('Sin homólogo');
     const nombre = qa('[data-testid="vp-homologo-opcion"]')[0].getAttribute('data-nombre')!;
     inp.value = nombre.slice(0, 4); inp.dispatchEvent(new Event('input')); f.detectChanges();

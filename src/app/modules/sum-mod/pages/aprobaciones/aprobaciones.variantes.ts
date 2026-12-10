@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AprobacionesBase } from '../../shared/aprobaciones/aprobaciones-base';
 import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
@@ -13,7 +14,7 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 @Component({
   selector: 'app-aprobaciones-solicitud',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent, ItemsSolicitudComponent],
+  imports: [AlertaComponent, ExpedienteDrawerComponent, FiltrosListaComponent, TarjetaResultadosComponent, ItemsSolicitudComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: '../../shared/aprobaciones/aprobaciones.component.html',
   styleUrl: '../../shared/aprobaciones/aprobaciones.component.css'

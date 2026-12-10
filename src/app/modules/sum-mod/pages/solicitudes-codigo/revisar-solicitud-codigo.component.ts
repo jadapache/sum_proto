@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { generarPdfSimple } from '../../domain/pdf';
+import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
 import { PRESENTACIONES } from '../../data/seed.mock';
 import { DatosCodigo, SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';
 import { SedeId } from '../../models/enums';
-import { ETIQUETA_RIESGO, SOPORTES_CODIGO, SolicitudCodigo, UNIDADES_MEDIDA, soportesCompletos } from '../../models/solicitud-codigo.model';
+import { ETIQUETA_RIESGO, SOPORTES_CODIGO, SolicitudCodigo, TIPOS_SOLICITUD, UNIDADES_MEDIDA, soportesCompletos } from '../../models/solicitud-codigo.model';
 
 const NOMBRE_SEDE: Record<string, string> = { HIC: 'HIC', ICV: 'ICV', IMAP: 'IMAP', COM: 'Comercializadora' };
 const INFO = 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8h.01 M11 12h1v5h1';
@@ -11,12 +13,13 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
 
 /**
  * Card «Revisar solicitud de código» (WI-039, tablero Codigo): se abre encima de la grilla. Nombre, tipo y proveedor
- * vienen bloqueados; Clasificación de riesgo, Presentación y Unidad de medida son editables. «Crear y activar código»
+ * del auxiliar son editables (como Clasificación de riesgo, Presentación y Unidad de medida); el proveedor viene bloqueado. «Crear y activar código»
  * se habilita solo con los 4 soportes.
  */
 @Component({
   selector: 'app-revisar-solicitud-codigo',
   standalone: true,
+  imports: [VisorPdfComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="rc-card" data-testid="revisar-codigo">
@@ -29,29 +32,34 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
       <div class="rc-sec">
         <div class="rc-sec-t"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="info" /></svg><h4>Datos del código</h4></div>
         <div class="rc-grid">
-          <label class="rc-campo">Nombre del producto
-            <span class="rc-bloq" data-testid="rc-nombre">{{ solicitud().producto }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg></span>
+          <label class="rc-campo"><span>Código del producto <span class="req" aria-hidden="true">*</span></span>
+            <input type="text" maxlength="30" data-testid="rc-codigo" [value]="codigo()" [disabled]="soloConsulta()" (input)="codigo.set(valor($event))" />
           </label>
-          <label class="rc-campo">Tipo de producto
-            <span class="rc-bloq" data-testid="rc-tipo">{{ solicitud().tipo }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg></span>
+          <label class="rc-campo"><span>Nombre del producto <span class="req" aria-hidden="true">*</span></span>
+            <input type="text" maxlength="120" data-testid="rc-nombre" [value]="nombre()" [disabled]="soloConsulta()" (input)="nombre.set(valor($event))" />
+          </label>
+          <label class="rc-campo"><span>Tipo de producto <span class="req" aria-hidden="true">*</span></span>
+            <select data-testid="rc-tipo" [disabled]="soloConsulta()" (change)="tipo.set(valor($event))">
+              @for (t of tiposDisponibles(); track t) { <option [value]="t" [selected]="t === tipo()">{{ t }}</option> }
+            </select>
           </label>
           <label class="rc-campo">Proveedor asociado
             <span class="rc-bloq" data-testid="rc-proveedor">{{ solicitud().proveedor }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg></span>
           </label>
         </div>
-        <p class="rc-nota"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg>No editable: heredado de la solicitud</p>
+        <p class="rc-nota"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg>El proveedor se hereda de la adjudicación y no es editable</p>
         <div class="rc-grid">
-          <label class="rc-campo">Clasificación de riesgo
+          <label class="rc-campo"><span>Clasificación de riesgo <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="rc-riesgo" [disabled]="soloConsulta()" (change)="riesgo.set($any(valor($event)) || null)">
               @for (n of niveles; track n) { <option [value]="n" [selected]="n === riesgo()">{{ etiquetaRiesgo[n] }}</option> }
             </select>
           </label>
-          <label class="rc-campo">Presentación
+          <label class="rc-campo"><span>Presentación <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="rc-presentacion" [disabled]="soloConsulta()" (change)="presentacion.set(+valor($event))">
               @for (p of presentaciones; track p.id) { <option [value]="p.id" [selected]="p.id === presentacion()">{{ p.nombre }}</option> }
             </select>
           </label>
-          <label class="rc-campo">Unidad de medida
+          <label class="rc-campo"><span>Unidad de medida <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="rc-unidad" [disabled]="soloConsulta()" (change)="unidad.set(valor($event))">
               @for (u of unidades; track u) { <option [value]="u" [selected]="u === unidad()">{{ u }}</option> }
             </select>
@@ -67,7 +75,7 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
               <span class="rc-ico rc-ico--ok"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#166534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg></span>
               <b>{{ sp.nombre }}</b>
               <span class="rc-archivo">{{ archivo }}</span>
-              <button type="button" class="rc-btn" data-testid="rc-ver">Ver</button>
+              <button type="button" class="rc-btn" data-testid="rc-ver" (click)="verSoporte(sp.nombre, archivo)">Ver</button>
             } @else {
               <span class="rc-ico rc-ico--mal"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg></span>
               <b>{{ sp.nombre }}</b>
@@ -96,13 +104,14 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
           <button type="button" class="rc-b" data-testid="rc-cancelar" (click)="cancelar.emit()">Cancelar</button>
           @if (!soloConsulta()) {
             <button type="button" class="rc-b" data-testid="rc-devolver" (click)="devolver.emit()">Devolver al auxiliar</button>
-            <button type="button" class="rc-b rc-b--pri" data-testid="rc-crear" [disabled]="!completos() || !sedes().length" (click)="confirmar()">
+            <button type="button" class="rc-b rc-b--pri" data-testid="rc-crear" [disabled]="!completos() || !sedes().length || !nombre().trim() || !codigo().trim()" (click)="confirmar()">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
               Crear y activar código
             </button>
           }
         </div>
       </div>
+      @if (visor(); as v) { <app-visor-pdf [titulo]="v.titulo" [resumen]="v.resumen" [bytes]="v.bytes" (cerrar)="visor.set(null)" /> }
     </section>
   `,
   styles: `
@@ -115,6 +124,8 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
     .rc-sec-t h4 { margin: 0; font-size: 15px; font-weight: 700; color: #14304f; }
     .rc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .rc-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; }
+    .rc-campo input { height: 37px; border: 1px solid #dee1e4; border-radius: 12px; padding: 0 12px; font: inherit; font-size: 13px; color: #24354e; background: #fff; }
+    .rc-campo input:disabled { background: #f5f5f5; color: #6b7480; }
     .rc-campo select { height: 37px; border: 1px solid #dee1e4; border-radius: 12px; padding: 0 12px; font: inherit; font-size: 13px; color: #24354e; background: #fff; }
     .rc-bloq { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 37px; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #f5f5f5; color: #6b7480; font-size: 13px; font-weight: 400; }
     .rc-nota { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: #5e5e5e; }
@@ -154,9 +165,20 @@ export class RevisarSolicitudCodigoComponent {
   readonly presentaciones = PRESENTACIONES;
   readonly unidades = UNIDADES_MEDIDA;
   readonly soportes = SOPORTES_CODIGO;
+  /** Visor del soporte: en el prototipo el archivo es un PDF en blanco. */
+  readonly visor = signal<{ titulo: string; resumen: DatoResumen[]; bytes: Uint8Array } | null>(null);
+  verSoporte(nombre: string, archivo: string): void {
+    this.visor.set({ titulo: nombre, resumen: [{ etiqueta: 'Archivo', valor: archivo }], bytes: generarPdfSimple('', []) });
+  }
   readonly sedesDisponibles = SEDES_ACTIVACION;
   readonly nombreSede = NOMBRE_SEDE;
 
+  readonly tiposDisponibles = () => (TIPOS_SOLICITUD.includes(this.tipo()) ? TIPOS_SOLICITUD : [this.tipo(), ...TIPOS_SOLICITUD]);
+  /** Código propuesto (siguiente consecutivo); Tablas Básicas lo puede cambiar. */
+  readonly codigoSugerido = input('');
+  readonly codigo = linkedSignal<string>(() => this.codigoSugerido());
+  readonly nombre = linkedSignal<string>(() => this.solicitud().producto);
+  readonly tipo = linkedSignal<string>(() => this.solicitud().tipo);
   readonly riesgo = linkedSignal<NivelRiesgo | null>(() => this.solicitud().nivelRiesgo ?? 'I');
   readonly presentacion = linkedSignal<number>(() => this.solicitud().presentacionId ?? PRESENTACIONES[0].id);
   readonly unidad = linkedSignal<string>(() => this.solicitud().unidadMedida || UNIDADES_MEDIDA[0]);
@@ -171,6 +193,6 @@ export class RevisarSolicitudCodigoComponent {
 
   confirmar(): void {
     if (!this.completos() || !this.sedes().length) return;
-    this.crear.emit({ nivelRiesgo: this.riesgo(), presentacionId: this.presentacion(), unidadMedida: this.unidad(), sedes: this.sedes() });
+    this.crear.emit({ codigo: this.codigo().trim() || undefined, nombre: this.nombre(), tipo: this.tipo(), nivelRiesgo: this.riesgo(), presentacionId: this.presentacion(), unidadMedida: this.unidad(), sedes: this.sedes() });
   }
 }

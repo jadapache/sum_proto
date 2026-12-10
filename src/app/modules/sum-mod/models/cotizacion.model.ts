@@ -8,11 +8,16 @@ export interface Proveedor {
   correo: string;
   categoria: string;
   ciudad: string;
+  /** Para el PDF de la solicitud de cotización; si falta se muestra la ciudad. */
+  direccion?: string;
+  telefono?: string;
 }
 
 /** API-009: RFQ enviada a uno o más proveedores para un requerimiento. */
 export interface Rfq {
   id: string;
+  /** Consecutivo propio de cada solicitud de cotización enviada (1, 2, 3…), por proveedor invitado: es el «N°.» de su PDF. */
+  numeros: Record<number, number>;
   requerimientoId: string;
   proveedorIds: number[];
   fechaEnvio: string;
@@ -26,7 +31,10 @@ export interface Oferta {
   id: string;
   requerimientoId: string;
   proveedorId: number;
+  /** Valor unitario de la primera línea (única línea en solicitudes de un insumo). */
   valorUnitario: number;
+  /** Valor unitario por línea, en el orden de `items` del requerimiento (WI-024); ausente en ofertas de un solo insumo. */
+  preciosLinea?: number[];
   /** IVA en porcentaje (0–100). */
   ivaPct: number;
   /** Descuento en porcentaje (0–100). */
@@ -41,4 +49,4 @@ export interface Oferta {
   usuario: string;
 }
 
-export type DatosOferta = Omit<Oferta, 'id' | 'requerimientoId' | 'fecha' | 'usuario' | 'soporte'> & { soporte?: string | null };
+export type DatosOferta = Omit<Oferta, 'id' | 'requerimientoId' | 'fecha' | 'usuario' | 'soporte' | 'valorUnitario'> & { valorUnitario?: number } & { soporte?: string | null };

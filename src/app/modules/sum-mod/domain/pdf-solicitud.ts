@@ -1,5 +1,5 @@
 import { Requerimiento } from '../models/requerimiento.model';
-import { LOGO_FCV, LogoFcv, bytesDeLogo } from './logo-fcv';
+import { LogoFcv, bytesDeLogo } from './logo-fcv';
 import { LienzoPdf, ajustarLineas, anchoTexto } from './pdf-lienzo';
 
 export interface FirmaSolicitud {
@@ -89,14 +89,14 @@ interface Renglon {
  * servicio, grilla de productos, justificación, firmas y bloque «Uso exclusivo de compras». Una sola página A4: si hay más
  * de 12 productos la grilla crece y todo se reduce para que quepa.
  */
-export function generarPdfRdcs10101(d: DatosPdfSolicitud, logo: LogoFcv | null = LOGO_FCV): Uint8Array {
+export function generarPdfRdcs10101(d: DatosPdfSolicitud, logo: LogoFcv | null = null): Uint8Array {
   const r = d.req;
   const lienzo = new LienzoPdf();
 
   const renglones: Renglon[] = r.items.map((i) => ({
     producto: i.productoId ? d.producto(i.productoId) : `${i.descripcionNuevo ?? ''} (no codificado)`,
     especificaciones: i.especificaciones ?? '',
-    paciente: i.nombrePaciente ?? '',
+    paciente: i.formaFacturacion === 'VENTA_PACIENTE' ? (i.nombrePaciente ?? '') : '',
     cantidad: `${i.cantidad} ${d.presentacion(i.presentacionId)}`.trim(),
     ventaPaciente: i.formaFacturacion === 'VENTA_PACIENTE',
     consumo: i.formaFacturacion !== 'VENTA_PACIENTE',

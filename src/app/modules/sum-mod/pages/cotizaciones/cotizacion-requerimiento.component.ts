@@ -1,3 +1,4 @@
+import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ACTORES_COMPRAS } from '../../models/enums';
 import { CotizacionService } from '../../services/cotizacion.service';
@@ -6,6 +7,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { AgregarProveedoresModalComponent, OpcionProveedor } from '../../shared/cotizaciones/agregar-proveedores-modal.component';
+import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
 import { CuadroComparativoComponent } from './comparativo/cuadro-comparativo.component';
 import { RegistrarOfertaModalComponent } from './ofertas/registrar-oferta-modal.component';
 
@@ -19,43 +21,56 @@ const fecha = (iso: string) => iso.slice(0, 10);
 @Component({
   selector: 'app-cotizacion-requerimiento',
   standalone: true,
-  imports: [AgregarProveedoresModalComponent, RegistrarOfertaModalComponent, CuadroComparativoComponent],
+  imports: [AlertaComponent, VisorPdfComponent, AgregarProveedoresModalComponent, RegistrarOfertaModalComponent, CuadroComparativoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="cr-cab">
-      <button type="button" class="cr-volver" data-testid="volver-cotizaciones" (click)="volver()">← Volver a cotizaciones</button>
-      <span class="cr-miga" data-testid="cr-miga">Suministros / Insumos / Cotizaciones / Requerimiento {{ req()?.numero }}</span>
-    </div>
-    @if (mensaje(); as m) { <div class="cr-msg" [class.cr-msg--error]="m.tipo === 'error'" data-testid="cr-mensaje">{{ m.texto }}</div> }
+    <section class="cr-card" data-testid="cr-cabecera">
+      <div class="cr-titulo cr-titulo--cab"><h3>Requerimiento {{ req()?.numero }}</h3></div>
+      <div class="cr-cab-fila">
+        <span class="cr-chip" data-testid="cr-estado-req">{{ estadoReq() }}</span>
+        <button type="button" class="btn-sec cr-btn-ico" data-testid="volver-cotizaciones" (click)="volver()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+          Cerrar
+        </button>
+      </div>
+    </section>
+    @if (mensaje(); as m) { <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="cr-mensaje">{{ m.texto }}</app-alerta> }
 
     <section class="cr-card" data-testid="seguimiento-rfq">
       <div class="cr-titulo">
         <h3>Seguimiento de solicitudes de cotización</h3>
         @if (puedeActuar()) {
           <div class="cr-botones">
-            <button type="button" class="cr-btn" data-testid="agregar-proveedor" [disabled]="!editable()" (click)="modal.set(true)">Agregar proveedor</button>
-            <button type="button" class="cr-btn cr-pri" data-testid="enviar-rfq" [disabled]="!editable()" (click)="enviar()">Enviar RFQ</button>
+            <button type="button" class="cr-btn" data-testid="agregar-proveedor" (click)="modal.set(true)">Agregar proveedor</button>
           </div>
         }
       </div>
       <table class="cr-tabla">
-        <thead><tr><th>Proveedor</th><th>RFQ enviada</th><th>Vence</th><th>Estado</th><th>Acción</th></tr></thead>
+        <thead><tr><th>Proveedor</th><th>RFQ enviada</th><th>Vence</th><th>Estado</th><th class="cr-col-acc">Acciones</th></tr></thead>
         <tbody>
           @for (f of filas(); track f.proveedor.id) {
             <tr data-testid="cr-proveedor">
               <td>{{ f.proveedor.nombre }}</td><td>{{ f.enviada }}</td><td>{{ f.vence }}</td>
               <td data-testid="cr-estado" [class]="'cr-est cr-est--' + f.estado">{{ f.texto }}</td>
-              <td>
+              <td class="cr-col-acc"><div class="cr-acciones">
+                @if (f.estado !== 'POR_ENVIAR') { <button type="button" class="cr-btn cr-btn--fila" data-testid="ver-pdf-rfq" (click)="verPdf(f.proveedor)">Ver PDF</button> }
                 @if (puedeActuar()) {
-                  @if (f.estado === 'POR_ENVIAR') { <button type="button" class="cr-link" data-testid="quitar-proveedor" (click)="quitar(f.proveedor.id)">Quitar</button> }
+                  @if (f.estado === 'POR_ENVIAR') {
+                    <ng-container>
+                      <button type="button" class="cr-btn cr-pri cr-btn--fila" data-testid="enviar-rfq" (click)="enviar(f.proveedor.id)">Enviar RFQ</button>
+                      <button type="button" class="cr-icono-quitar" data-testid="quitar-proveedor" title="Quitar proveedor" aria-label="Quitar proveedor" (click)="quitar(f.proveedor.id)">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                      </button>
+                    </ng-container>
+                  }
                   @else if (f.estado !== 'RESPONDIO') {
-                    <span class="cr-acciones">
-                      <button type="button" class="cr-link" data-testid="recordatorio" (click)="recordar(f.proveedor.id)">Enviar recordatorio</button>
-                      @if (recibeOfertas()) { <button type="button" class="cr-link" data-testid="registrar-oferta" (click)="ofertaDe.set(f.proveedor)">Registrar oferta</button> }
-                    </span>
+                    <ng-container>
+                      <button type="button" class="cr-btn cr-btn--fila" data-testid="recordatorio" (click)="recordar(f.proveedor.id)">Enviar recordatorio</button>
+                      @if (recibeOfertas()) { <button type="button" class="cr-btn cr-btn--fila" data-testid="registrar-oferta" (click)="ofertaDe.set(f.proveedor)">Registrar oferta</button> }
+                    </ng-container>
                   }
                 }
-              </td>
+              </div></td>
             </tr>
           } @empty { <tr><td colspan="5" class="cr-vacio" data-testid="cr-sin-proveedores">Aún no hay proveedores. Usa «Agregar proveedor».</td></tr> }
         </tbody>
@@ -63,6 +78,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
     </section>
 
     <app-cuadro-comparativo />
+    @if (visor(); as v) { <app-visor-pdf titulo="Cotización de insumos" [resumen]="v.resumen" [bytes]="v.bytes" (cerrar)="cerrarVisor()" /> }
     @if (ofertaDe(); as p) {
       <app-registrar-oferta-modal [requerimientoId]="req()!.id" [proveedorId]="p.id" [proveedor]="p.nombre"
         (registrada)="ofertaRegistrada(p.nombre)" (cancelar)="ofertaDe.set(null)" />
@@ -75,22 +91,31 @@ const fecha = (iso: string) => iso.slice(0, 10);
   styleUrls: ['../../shared/estilos/pantalla.css', './cotizaciones.css'],
   styles: `
     :host { display: block; }
-    .cr-cab { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; font-size: 13px; }
-    .cr-volver { border: 0; background: none; color: #226cb6; font: inherit; font-weight: 500; cursor: pointer; padding: 0; } .cr-miga { color: #6b7480; }
     .cr-msg { padding: 10px 14px; border-radius: 12px; background: #ecfdf5; color: #065f46; font-size: 13px; margin-bottom: 12px; } .cr-msg--error { background: #fef2f2; color: #991b1b; }
     .cr-card { background: #fff; border: 1px solid #dee1e4; border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
     .cr-titulo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .cr-titulo h3 { margin: 0; font-size: 15px; }
     .cr-botones { display: flex; gap: 8px; }
+    .cr-titulo--cab { padding-bottom: 12px; border-bottom: 1px solid #eef0f2; }
+    .cr-cab-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .cr-chip { display: inline-block; padding: 5px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; background: #d7e5f2; color: #094e95; white-space: nowrap; }
+    .cr-btn-ico { display: inline-flex; align-items: center; gap: 8px; }
     .cr-btn { height: 34px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
     .cr-pri { background: #226cb6; border-color: #226cb6; color: #fff; } .cr-btn:disabled { opacity: .5; cursor: default; }
     .cr-tabla { width: 100%; border-collapse: collapse; font-size: 12px; } .cr-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; }
     .cr-tabla td { padding: 8px; border-bottom: 1px solid #eceef0; } .cr-vacio { color: #6b7480; text-align: center; }
+    .cr-btn--fila { height: 28px; padding: 0 12px; font-size: 12px; white-space: nowrap; }
+    .cr-icono-quitar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid #dee1e4; border-radius: 8px; background: #fff; color: #991b1b; cursor: pointer; }
+    .cr-icono-quitar:hover { background: #fef2f2; border-color: #fecaca; }
     .cr-link { border: 0; background: none; color: #226cb6; font: inherit; cursor: pointer; padding: 0; }
-    .cr-acciones { display: inline-flex; gap: 14px; }
+    .cr-acciones { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+    .cr-col-acc { width: 1%; white-space: nowrap; }
+    .cr-acciones .cr-link { white-space: nowrap; }
     .cr-est--RESPONDIO { color: #166534; font-weight: 600; } .cr-est--VENCIDA { color: #b91c1c; font-weight: 600; } .cr-est--SIN_RESPUESTA { color: #92400e; } .cr-est--POR_ENVIAR { color: #6b7480; }
   `
 })
 export class CotizacionRequerimientoComponent {
+  /** PDF de la «Cotización de insumos» enviada a un proveedor, abierto en un visor. */
+  readonly visor = signal<{ resumen: DatoResumen[]; bytes: Uint8Array | ArrayBuffer } | null>(null);
   private readonly cot = inject(CotizacionService);
   private readonly reqs = inject(RequerimientoService);
   private readonly usuarios = inject(UsuarioService);
@@ -105,13 +130,37 @@ export class CotizacionRequerimientoComponent {
     const id = this.ctx.cotizacionAbiertaId();
     return id ? this.reqs.lista().find((r) => r.id === id) ?? null : null;
   });
+  async verPdf(p: { id: number; nombre: string }): Promise<void> {
+    const r = this.req();
+    if (!r) return;
+    try {
+      const bytes = await this.cot.pdfRfq(r.id, p.id);
+      const rfq = this.cot.rfqDe(r.id);
+      this.visor.set({
+        bytes,
+        resumen: [
+          { etiqueta: 'Número', valor: String(rfq?.numeros[p.id] ?? '') }, { etiqueta: 'Fecha', valor: rfq ? fecha(rfq.fechaEnvio) : '' },
+          { etiqueta: 'Proveedor', valor: p.nombre }, { etiqueta: 'Solicitud', valor: r.numero }
+        ]
+      });
+    } catch (e) {
+      this.mensaje.set({ tipo: 'error', texto: e instanceof ServicioError ? e.message : 'No se pudo abrir el PDF.' });
+    }
+  }
+  cerrarVisor(): void { this.visor.set(null); }
+  /** Estado de las solicitudes de cotización del requerimiento (el mismo texto de la lista). */
+  readonly estadoReq = computed(() => {
+    const r = this.req();
+    const rfq = r ? this.cot.rfqDe(r.id) : undefined;
+    return r && rfq ? `${this.cot.ofertasDe(r.id).length} de ${rfq.proveedorIds.length} recibidas` : 'RFQ sin enviar';
+  });
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   /** Se agregan proveedores y se envía la RFQ solo mientras está Verificado (sin RFQ enviada). */
   readonly editable = computed(() => this.req()?.etapa === 'VERIFICADO' && !this.req()?.cancelacion);
 
   readonly yaAgregados = computed(() => {
     const r = this.req();
-    return r ? [...new Set([...this.cot.borradorDe(r.id), ...(this.cot.rfqs().find((x) => x.requerimientoId === r.id)?.proveedorIds ?? [])])] : [];
+    return r ? [...new Set([...(this.cot.rfqs().find((x) => x.requerimientoId === r.id)?.proveedorIds ?? []), ...this.cot.borradorDe(r.id)])] : [];
   });
   readonly opciones = computed<OpcionProveedor[]>(() => {
     this.cot.ofertas();
@@ -150,8 +199,9 @@ export class CotizacionRequerimientoComponent {
   quitar(id: number): void { this.ejecutar(() => this.cot.quitarProveedor(this.req()!.id, id)); }
   recordar(id: number): void { this.ejecutar(() => this.cot.recordar(this.req()!.id, id), 'Recordatorio enviado (correo simulado).'); }
 
-  async enviar(): Promise<void> {
-    await this.ejecutar(() => this.cot.enviarRfq(this.req()!.id, this.cot.borradorDe(this.req()!.id)), 'RFQ enviada (correo simulado). El requerimiento pasa a En cotización.');
+  /** Envía la RFQ solo a ese proveedor; la primera vez el requerimiento pasa a En cotización. */
+  async enviar(proveedorId: number): Promise<void> {
+    await this.ejecutar(() => this.cot.enviarRfq(this.req()!.id, [proveedorId]), 'RFQ enviada (correo simulado).');
   }
 
   private async ejecutar(fn: () => unknown, ok = ''): Promise<void> {
@@ -161,7 +211,7 @@ export class CotizacionRequerimientoComponent {
       if (ok) this.mensaje.set({ tipo: 'ok', texto: ok });
     } catch (e) {
       if (!(e instanceof ServicioError)) throw e;
-      this.mensaje.set({ tipo: 'error', texto: `${e.code}: ${e.message}` });
+      this.mensaje.set({ tipo: 'error', texto: e.message });
     }
   }
 }

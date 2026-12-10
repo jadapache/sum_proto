@@ -160,7 +160,9 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     f.detectChanges();
     (q('[data-testid="exp-btn-cancelar"]') as HTMLButtonElement).click();
     f.detectChanges();
-    expect(q('[data-testid="exp-error"]')!.textContent).toContain('OBSERVACION_REQUERIDA');
+    const aviso = q('[data-testid="exp-error"]')!.textContent ?? '';
+    expect(aviso.trim()).not.toBe('');
+    expect(aviso).not.toContain('OBSERVACION_REQUERIDA'); // solo el mensaje, sin el código
     const input = q('[data-testid="exp-motivo-cancelar"]') as HTMLInputElement;
     input.value = 'Ya no se requiere';
     input.dispatchEvent(new Event('input'));

@@ -9,6 +9,7 @@ import { DemoService } from './demo.service';
 import { OrdenCompraService } from './orden-compra.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
+import { fraseBitacora } from '../shared/expediente/bitacora';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { EnvioOcService } from './envio-oc.service';
@@ -68,6 +69,48 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     });
     expect(b.valorTotal).toBe(476); // 100 × 4 × 1,19
     expect(b.insumo).toBe('Catéter venoso central 7 Fr');
+  });
+
+  it('una OC con varias líneas hereda un precio, cantidad y producto por insumo (WI-024)', async () => {
+    const cot = TestBed.inject(CotizacionService), comp = TestBed.inject(ComparativoService);
+    u.cambiar('solicitante');
+    const d = req(1005);
+    d.items.push({ productoId: 1004, presentacionId: 1, cantidad: 3, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    const id = reqs.crear(d).id; reqs.enviar(id);
+    await firmarTodas(id);
+    u.cambiar('compras');
+    verificar(id);
+    await cot.enviarRfq(id, [2]);
+    const o = await cot.registrarOferta(id, { ...oferta, valorUnitario: undefined, preciosLinea: [100, 50] });
+    cot.cerrarOfertas(id);
+    revisarOferta(id, o.id);
+    await comp.seleccionar(id, o.id);
+    TestBed.inject(CatalogacionService).continuar(id);
+
+    const b = oc.generarBorrador(id);
+    expect(b.cantidad).toBe(7);
+    expect(b.lineas?.map((l) => [l.productoId, l.cantidad, l.valorUnitario])).toEqual([[1005, 4, 100], [1004, 3, 50]]);
+    expect(b.valorTotal).toBe(Math.round((100 * 4 + 50 * 3) * 1.19 * 100) / 100); // 654,5
+    expect(b.insumo).toContain('+1 más');
+    const e = await oc.emitir(id, params());
+    expect(e.estado).toBe('EMITIDA');
+    expect(reqs.obtener(id).etapa).toBe('OC_EMITIDA');
+    // una línea del mismo producto en otra OC abierta bloquea (duplicidad por línea)
+    expect(oc.buscarDuplicada(1004)?.ocNumero).toBe(e.numero);
+  });
+
+  it('una OC sin solicitud admite varios insumos y rechaza filas incompletas o repetidas (WI-024)', () => {
+    u.cambiar('compras');
+    const l = (productoId: number | null, cantidad: number | null, valorUnitario: number | null) => ({ productoId, cantidad, valorUnitario });
+    const emitir = (lineas: ReturnType<typeof l>[]) => oc.emitirIndependiente({ proveedorId: 1, ivaPct: 19, lineas }, params());
+    // la fila en blanco del final no cuenta, pero una fila a medias sí
+    expect(() => emitir([l(1001, 5, 1000), l(1005, null, null)])).toThrowError(/Completa los datos/);
+    try { emitir([l(1001, 5, 1000), l(1005, null, 200)]); } catch (e) { expect((e as ServicioError).campos).toEqual(['lineas.1.cantidad']); }
+    try { emitir([l(1001, 5, 1000), l(1001, 1, 10)]); } catch (e) { expect((e as ServicioError).campos).toEqual(['lineas.1.productoId']); }
+    const o = emitir([l(1001, 5, 1000), l(1005, 2, 500), l(null, null, null)]);
+    expect(o.lineas?.map((x) => [x.productoId, x.cantidad, x.valorUnitario])).toEqual([[1001, 5, 1000], [1005, 2, 500]]);
+    expect(o).toMatchObject({ cantidad: 7, requerimientoId: null, origen: 'INDEPENDIENTE', valorTotal: 7140, estado: 'EMITIDA' }); // (5.000 + 1.000) × 1,19
+    expect(o.insumo).toContain('+1 más');
   });
 
   it('código inactivo en la sede de entrega → CODIGO_INACTIVO (TEST-024)', async () => {
@@ -138,8 +181,18 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     expect(oc.ordenes().filter((o) => o.estado === 'EMITIDA').map((o) => o.numero)).toEqual(['12']);
     expect(oc.ordenDe(id)?.estado).toBe('BORRADOR');
-    // Sin camino de "omitir advertencia": nada se registra en la bitácora.
+    // Sin reconocer la alerta no se emite ni se registra nada en la bitácora.
     expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((x) => /emitirOC|advertencia|omit/i.test(x.evento))).toBe(false);
+  });
+
+  it('«Entiendo la alerta, continuar»: emite con la OC previa abierta y lo registra en la bitácora', async () => {
+    const id = await enOrdenCompra(1003); // OC 12 abierta del mismo producto
+    oc.generarBorrador(id);
+    const emitida = await oc.emitir(id, { ...params(), reconocerDuplicidad: true });
+    expect(emitida.estado).toBe('EMITIDA');
+    const ev = TestBed.inject(TrazabilidadService).porRequerimiento(id).find((x) => x.evento === 'reconocerOcExistente')!;
+    expect(ev.detalle).toMatchObject({ ocPrevia: '12', ocNueva: emitida.numero, saldo: 10 });
+    expect(fraseBitacora(ev)).toContain('OC 12');
   });
 
   it('una OC emitida bloquea otra del mismo producto', async () => {

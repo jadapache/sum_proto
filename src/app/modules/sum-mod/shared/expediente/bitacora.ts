@@ -54,6 +54,7 @@ export function fraseBitacora(e: EventoTrazabilidad): string {
     case 'continuar': return `Se continuó con la compra${pasa}`;
     case 'completarCatalogacion': return `Tablas Básicas creó el código del insumo${pasa}`;
     case 'devolverSolicitudCodigo': return conMotivo('Tablas Básicas devolvió la solicitud de código');
+    case 'reconocerOcExistente': return `Compras entendió la alerta de la OC ${txt(d['ocPrevia'])} abierta (saldo ${num(d['saldo']) ?? 0}) y emitió la OC ${txt(d['ocNueva'])} de todos modos`;
     case 'emitirOC': return `Se emitió la orden de compra${pasa}`;
     case 'envioExitoso':
     case 'enviarOC': return `Se envió la orden de compra al proveedor${pasa}`;

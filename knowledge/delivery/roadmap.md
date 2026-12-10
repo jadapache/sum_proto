@@ -108,7 +108,7 @@ Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orde
 | WI-021 | Modelo: siete estados, cadena de cuatro firmas (Especialista, Jefe del Servicio, Gerencia, Analista Junior de Calidad), etapa Verificado y migración |
 | WI-022 | Solicitud multi-ítem: grid de insumos solicitados (formato R-DCS 101-01) |
 | WI-023 | Quitar la pestaña y la etapa «Validación técnica» del flujo de cotización (los soportes sanitarios se conservan al crear el código) |
-| WI-024 | Multi-ítem aguas abajo: RFQ, ofertas, OC, recepción y catalogación por línea (absorbido por WI-038 y WI-040, RM-014) |
+| WI-024 | Multi-ítem aguas abajo: RFQ, ofertas, OC con varias líneas, catalogación por insumo y recepción por línea (hecho en la rama feat/wi-024-multi-item-aguas-abajo) |
 | WI-025 | Selector de proveedores con búsqueda en RFQ y autofiltro en Ofertas |
 | WI-026 | Bandejas: ajuste de opciones del menú, columna de prioridad, orden por encabezado y filtro por tipo de producto |
 | WI-027 | Confirmación en el sistema: se elimina la confirmación por WhatsApp, aviso manual por correo al solicitante y contactos del Jefe del Servicio y del solicitante en Crear solicitud |
@@ -135,7 +135,7 @@ Nueve estados, tres firmas y nuevas pantallas según los tableros de `knowledge/
 | WI-041 | Recepción en bodega y cierre | Hecho (fusionado en main) |
 | WI-042 | Cierre: datos demo, guion, verificación visual y documentación | En curso (rama feat/wi-042-cierre-rediseno; verificación visual pendiente) |
 
-WI-024 (multi-ítem aguas abajo) queda absorbido por WI-038/WI-040 y WI-028 (expediente con etapas visibles) por WI-035; WI-029 queda absorbido por el rediseño (D-015).
+WI-024 (multi-ítem aguas abajo) se entrega aparte, después de WI-043, porque WI-038/WI-040 quedaron de una sola línea; WI-028 (expediente con etapas visibles) por WI-035; WI-029 queda absorbido por el rediseño (D-015).
 
 ## Dependencias entre candidatos
 014A → 014B → 014C → 015 → 016A → 016B → 017 → 018 → 020; 019 depende de las pantallas 007–018; 021 independiente.

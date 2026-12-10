@@ -1,3 +1,4 @@
+import { cargarLogo } from '../domain/logo-fcv';
 import { FirmaSolicitud, generarPdfRdcs10101 } from '../domain/pdf-solicitud';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { escribirJson, leerJson } from '../../../core/storage/safe-storage';
@@ -290,7 +291,7 @@ export class RequerimientoService {
       presentacion: (id) => this.catalogo.presentaciones().find((p) => p.id === id)?.nombre ?? '',
       firmas,
       cargosFirma: this.aprobacion.niveles().filter((c) => c.activo).map((c) => ({ nivel: c.nivel, cargo: c.nombre.replace(/^Aprobación (del |de )?/, '') }))
-    });
+    }, await cargarLogo('requerimiento'));
     await this.expediente.registrarVersionSistema(
       r.id,
       { tipo: 'FORMULARIO_REQUERIMIENTO', titulo: `Formato R-DCS 101-01 ${r.numero}`, entidadOrigen: r.id },
@@ -368,7 +369,7 @@ export class RequerimientoService {
 
   /** Datos del paciente de la atención, solo cuando la justificación menciona una cirugía. */
   private atencionDe(d: DatosRequerimiento) {
-    return mencionaCirugia(d.justificacion) ? this.catalogo.atencion(d.numeroAtencion ?? '') : null;
+    return this.catalogo.atencion(d.numeroAtencion ?? '');
   }
 
   private armarItem(d: DatosItem): RequerimientoItem {

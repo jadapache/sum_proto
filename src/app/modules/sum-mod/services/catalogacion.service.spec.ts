@@ -65,6 +65,22 @@ describe('CatalogacionService (TEST-020..023)', () => {
     reqs = TestBed.inject(RequerimientoService); cat = TestBed.inject(CatalogacionService); u = TestBed.inject(UsuarioService);
   });
 
+  it('el auxiliar diligencia nombre, tipo, riesgo, presentación y unidad al solicitar el código', async () => {
+    const id = await adjudicado(null);
+    u.cambiar('compras');
+    const sc = cat.solicitarCodigo(id, completos as never, undefined, { nombre: ' Sonda Foley 16 Fr ', tipo: 'Bien devolutivo', nivelRiesgo: 'IIA', presentacionId: 2, unidadMedida: 'Caja' });
+    expect(sc).toMatchObject({ producto: 'Sonda Foley 16 Fr', tipo: 'Bien devolutivo', nivelRiesgo: 'IIA', presentacionId: 2, unidadMedida: 'Caja' });
+    u.cambiar('tablas');
+    const p = await cat.crearCodigo(sc.id, datos({ codigo: 'INS-9100', codigoBarras: null, nombre: 'Sonda Foley 16 Fr látex' }));
+    expect(p.nombre).toBe('Sonda Foley 16 Fr látex');
+  });
+
+  it('el nombre vacío no se acepta al solicitar el código', async () => {
+    const id = await adjudicado(null);
+    u.cambiar('compras');
+    expect(await code(() => cat.solicitarCodigo(id, completos as never, undefined, { nombre: '  ', tipo: 'Insumo médico', nivelRiesgo: 'I', presentacionId: 1, unidadMedida: 'Unidad' }))).toBe('VALIDACION');
+  });
+
   it('insumo nuevo adjudicado → continuar lo pasa a EN_CATALOGACION (TR-18)', async () => {
     const id = await adjudicado(null);
     expect(reqs.obtener(id).etapa).toBe('ADJUDICADO');
@@ -104,6 +120,40 @@ describe('CatalogacionService (TEST-020..023)', () => {
     const a = await cat.crearCodigo(sa, datos({ codigo: undefined, codigoBarras: null }));
     const b = await cat.crearCodigo(sb, datos({ codigo: undefined, codigoBarras: null }));
     expect([a.codigo, b.codigo]).toEqual(['1', '2']);
+  });
+
+  it('dos insumos sin código: una solicitud y un código por insumo; avanza a la OC con el último (WI-024)', async () => {
+    const cot = TestBed.inject(CotizacionService), comp = TestBed.inject(ComparativoService);
+    u.cambiar('solicitante');
+    const d = req(null);
+    d.items.push({ productoId: null, descripcionNuevo: 'Segundo insumo', presentacionId: 1, cantidad: 3, modalidadConsumo: 'PUNTUAL', formaFacturacion: 'CONSUMO' });
+    const id = reqs.crear(d).id; reqs.enviar(id);
+    await firmarTodas(id);
+    verificar(id);
+    u.cambiar('jefecompras'); reqs.asignar(id, 'compras');
+    u.cambiar('compras');
+    await cot.enviarRfq(id, [2]);
+    const o = await cot.registrarOferta(id, { ...oferta, valorUnitario: undefined, preciosLinea: [10, 20] });
+    cot.cerrarOfertas(id);
+    revisarOferta(id, o.id);
+    await comp.seleccionar(id, o.id);
+
+    const s0 = cat.solicitarCodigo(id, completos as never);
+    expect(s0.lineaIndex).toBe(0);
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION');
+    expect(cat.lineaPorSolicitar(reqs.obtener(id))).toBe(1);
+    const s1 = cat.solicitarCodigo(id, completos as never);
+    expect([s1.lineaIndex, s1.producto]).toEqual([1, 'Segundo insumo']);
+    expect(await code(() => cat.solicitarCodigo(id, completos as never))).toBe('ESTADO_INVALIDO');
+
+    u.cambiar('tablas');
+    await cat.crearCodigo(s0.id, datos({ codigo: 'A-1', codigoBarras: null }));
+    expect(reqs.obtener(id).etapa).toBe('EN_CATALOGACION'); // falta el código del segundo insumo
+    await cat.crearCodigo(s1.id, datos({ codigo: 'A-2', codigoBarras: null }));
+    expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
+    const r = reqs.obtener(id);
+    expect([cat.codigoDe(id, 0)?.codigo, cat.codigoDe(id, 1)?.codigo]).toEqual(['A-1', 'A-2']);
+    expect(cat.productoIdDeLinea(r, 1)).toBe(cat.codigoDe(id, 1)!.id);
   });
 
   it('sin los 4 soportes no se crea ni activa el código (punto de control 4)', async () => {
