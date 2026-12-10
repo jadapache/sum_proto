@@ -336,15 +336,12 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultado()!.requerimiento.items[0].formaFacturacion).toBe('VENTA_PACIENTE');
   });
 
-  it('el campo Paciente siempre está visible; con «cirugía» en la justificación es obligatorio; trae el paciente y lo copia a la grilla', async () => {
+  it('el campo Paciente siempre está visible y es opcional, aunque la justificación mencione «cirugía»; trae el paciente y lo copia a la grilla', async () => {
     expect(q('[data-testid="numero-atencion"]')).toBeTruthy();
     llenar(1001, 2);
     c.set({ justificacion: 'Material para CIRUGÍA programada' });
     f.detectChanges();
-    await c.enviar();
-    f.detectChanges();
-    expect(q('[data-testid="numero-atencion"]')!.classList.contains('invalido')).toBe(true);
-    expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
+    expect(q('[data-testid="numero-atencion"]')!.classList.contains('invalido')).toBe(false);
     elegirPaciente('100234');
     expect((q('[data-testid="numero-atencion"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
     expect(q('[data-testid="datos-paciente"]')).toBeNull();

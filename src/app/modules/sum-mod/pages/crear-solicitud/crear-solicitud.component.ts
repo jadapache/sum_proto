@@ -1,7 +1,6 @@
 import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, NIVELES_PRIORIDAD, NivelPrioridad, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
-import { mencionaCirugia } from '../../domain/cirugia';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
 import { ContactoServicio, Requerimiento } from '../../models/requerimiento.model';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
@@ -75,8 +74,6 @@ export class CrearSolicitudComponent {
       ultimaCompra: [...this.inventario.antecedentes(producto.id)].sort((a, b) => b.fecha.localeCompare(a.fecha))[0] ?? null
     }));
   });
-  /** El panel de la atención aparece cuando la justificación menciona una cirugía. */
-  readonly esCirugia = computed(() => mencionaCirugia(this.form().justificacion));
   /** Datos del paciente de la atención ingresada. */
   readonly atencion = computed(() => this.catalogo.atencion(this.form().numeroAtencion));
   /** Nivel de la prioridad elegida. */

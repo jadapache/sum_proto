@@ -46,7 +46,7 @@ export interface Requerimiento {
   solicitudPor?: SolicitudPor;
   /** Tipo de producto de la solicitud; sin valor equivale a Insumo (datos anteriores). */
   tipoProducto?: TipoProductoSolicitud;
-  /** Atención del paciente vinculada cuando la justificación menciona una cirugía (datos del paciente al momento de solicitar). */
+  /** Atención del paciente vinculada, si se indicó (datos del paciente al momento de solicitar). */
   atencion?: AtencionPaciente | null;
   justificacion: string;
   impactoClinico: ImpactoClinico;
