@@ -13,7 +13,7 @@ import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.compo
 import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { valorDe } from '../../../../shared/utils/dom';
 import { BuscadorAtencion } from './buscador-atencion';
-import { SelectorPresentacion } from './selector-presentacion';
+import { EdicionLinea, TablaInsumosComponent } from './tabla-insumos.component';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
 import { RequerimientoService, ResultadoEnvio } from '../../services/requerimiento.service';
@@ -31,7 +31,7 @@ import { etiquetaEstado } from '../../domain/migracion-estados';
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [AlertaComponent, ModalComponent, BuscarInsumosModalComponent, DropdownComponent, ExpedienteDrawerComponent],
+  imports: [AlertaComponent, ModalComponent, BuscarInsumosModalComponent, DropdownComponent, TablaInsumosComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'
@@ -67,7 +67,6 @@ export class CrearSolicitudComponent {
   readonly resultado = signal<ResultadoEnvio | null>(null);
 
   readonly paciente = new BuscadorAtencion(this.catalogo, (numero) => this.set({ numeroAtencion: numero }));
-  readonly presentacion = new SelectorPresentacion(this.presentaciones);
 
   readonly puedeActuar = computed(() => this.usuarios.actor() === 'ACT-01');
   readonly sedeId = computed<SedeId>(
@@ -180,10 +179,6 @@ export class CrearSolicitudComponent {
     this.onBusqueda(i, e);
   }
 
-  productoDe(id: number | null) {
-    return id ? this.catalogo.producto(id) ?? null : null;
-  }
-
   /** Modal «Buscar insumos» (lupa de la card «Insumos solicitados»). */
   readonly buscadorInsumos = signal(false);
   /** Texto escrito en el cuadro de la card: llega al modal como filtro inicial. */
@@ -232,49 +227,15 @@ export class CrearSolicitudComponent {
     this.set({ [campo]: valor } as Partial<FormState>);
   }
 
-  onFacturacion(i: number, forma: FormaFacturacion): void {
-    this.actualizarLinea(i, { formaFacturacion: forma });
-  }
-
-  /** «Producto para consumo constante»: Sí = modalidad Constante (pide cantidad mensual); No = Puntual. */
-  onConstante(i: number, si: boolean): void {
-    this.actualizarLinea(i, si ? { modalidadConsumo: 'CONSTANTE' } : { modalidadConsumo: 'PUNTUAL', cantidadMensual: null });
-  }
-
-  onCantidadMensual(i: number, e: Event): void {
-    const v = valorDe(e);
-    this.actualizarLinea(i, { cantidadMensual: v === '' ? null : Number(v) });
-  }
-
   onBusqueda(i: number, e: Event): void {
     this.activa.set(i);
     this.actualizarLinea(i, { busqueda: valorDe(e), productoId: null });
   }
 
-  onDescripcion(i: number, e: Event): void {
-    this.activa.set(i);
-    this.actualizarLinea(i, { descripcionNuevo: valorDe(e) });
-  }
-
-  onEspecificaciones(i: number, e: Event): void {
-    this.actualizarLinea(i, { especificaciones: valorDe(e) });
-  }
-
-  onCantidad(i: number, e: Event): void {
-    const v = valorDe(e);
-    this.actualizarLinea(i, { cantidad: v === '' ? null : Number(v) });
-  }
-
-  elegirPresentacion(i: number, id: number): void {
-    this.actualizarLinea(i, { presentacionId: id });
-    this.presentacion.cerrar();
-  }
-
-  onNuevo(i: number, e: Event): void {
+  onNuevo(i: number, nuevo: boolean): void {
     this.activa.set(i);
     // Conserva el nombre al cambiar de modo: el del producto (o lo escrito) pasa a la descripción libre y viceversa.
     const l = this.form().lineas[i];
-    const nuevo = (e.target as HTMLInputElement).checked;
     const nombre = (l.productoId ? this.catalogo.producto(l.productoId)?.nombre : '') || l.busqueda.trim() || l.descripcionNuevo.trim();
     if (nuevo) {
       this.actualizarLinea(i, { esNuevo: true, productoId: null, busqueda: '', descripcionNuevo: nombre });
@@ -298,6 +259,10 @@ export class CrearSolicitudComponent {
     this.actualizarLinea(i, { productoId: p.id, busqueda: `${p.codigo} — ${p.nombre}`, presentacionId: p.presentacionId });
   }
 
+  editarLinea(e: EdicionLinea): void {
+    this.actualizarLinea(e.indice, e.cambios);
+  }
+
   quitarLinea(indice: number): void {
     this.form.update((f) => {
       const lineas = f.lineas.filter((_, i) => i !== indice);
@@ -305,11 +270,6 @@ export class CrearSolicitudComponent {
     });
     this.activa.set(0);
     this.autoguardar();
-  }
-
-  /** Marca en rojo un campo de la fila solo si hay error de ese campo y el campo está vacío. */
-  marca(l: LineaForm, campo: CampoLineaMarcable): boolean {
-    return campoLineaMarcado(l, campo, this.errores(), this.form().lineas);
   }
 
   tieneError(campo: string): boolean {
