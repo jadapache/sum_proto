@@ -369,7 +369,7 @@ export class RequerimientoService {
 
   /** Datos del paciente de la atención, solo cuando la justificación menciona una cirugía. */
   private atencionDe(d: DatosRequerimiento) {
-    return mencionaCirugia(d.justificacion) ? this.catalogo.atencion(d.numeroAtencion ?? '') : null;
+    return this.catalogo.atencion(d.numeroAtencion ?? '');
   }
 
   private armarItem(d: DatosItem): RequerimientoItem {

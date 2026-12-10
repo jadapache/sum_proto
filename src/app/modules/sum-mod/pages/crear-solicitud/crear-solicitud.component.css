@@ -140,3 +140,10 @@ form > fieldset { gap: 16px; }
 .modal-pie > span { font-size: 13.5px; color: #5e5e5e; }
 .modal-botones { display: flex; gap: 10px; }
 .modal-botones button { height: 42px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+
+.campo-paciente { min-width: 220px; }
+.paciente-caja { display: flex; align-items: center; gap: 6px; }
+.paciente-caja input { flex: 1; min-width: 0; }
+.paciente-lupa { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid #dee1e4; border-radius: 10px; background: #fff; color: #226cb6; cursor: pointer; }
+.paciente-lupa:hover { background: #f1f5f9; }
+.modal-buscar { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
