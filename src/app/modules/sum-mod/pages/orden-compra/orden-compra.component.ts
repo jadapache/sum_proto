@@ -14,8 +14,8 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
 import { SelectorFiltrableComponent } from '../../shared/selector-filtrable/selector-filtrable.component';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
+import { pesos } from '../../../../shared/utils/formato';
 
-const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
 
 /**
  * Orden de compra asistida (WI-040, tablero OrdenCompra; mnu_sum_proc_comp_orde). El Auxiliar llega con «Generar OC»

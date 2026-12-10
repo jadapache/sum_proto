@@ -6,6 +6,7 @@ import { DatosCodigo, SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';
 import { SedeId } from '../../models/enums';
 import { ETIQUETA_RIESGO, SOPORTES_CODIGO, SolicitudCodigo, TIPOS_SOLICITUD, UNIDADES_MEDIDA, soportesCompletos } from '../../models/solicitud-codigo.model';
+import { valorDe } from '../../../../shared/utils/dom';
 
 const NOMBRE_SEDE: Record<string, string> = { HIC: 'HIC', ICV: 'ICV', IMAP: 'IMAP', COM: 'Comercializadora' };
 const INFO = 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8h.01 M11 12h1v5h1';
@@ -185,7 +186,7 @@ export class RevisarSolicitudCodigoComponent {
   readonly sedes = linkedSignal<SedeId[]>(() => (this.solicitud().id ? [...SEDES_ACTIVACION] : []));
   readonly completos = computed(() => soportesCompletos(this.solicitud()));
 
-  valor(e: Event): string { return (e.target as HTMLSelectElement).value; }
+  readonly valor = valorDe;
 
   alternarSede(s: SedeId): void {
     this.sedes.update((l) => (l.includes(s) ? l.filter((x) => x !== s) : [...l, s]));

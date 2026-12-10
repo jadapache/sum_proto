@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
+import { valorDe } from '../../../../../shared/utils/dom';
 import { descripcionLinea } from '../../../domain/items-requerimiento';
 import { DatosOferta } from '../../../models/cotizacion.model';
 import { MODALIDADES_PAGO } from '../../../models/orden-compra.model';
@@ -15,90 +17,64 @@ import { ServicioError } from '../../../services/servicio-error';
 @Component({
   selector: 'app-registrar-oferta-modal',
   standalone: true,
+  imports: [ModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ro-fondo" data-testid="registrar-oferta-modal" role="dialog" aria-modal="true" aria-label="Registrar oferta">
-      <div class="ro-modal">
-        <div class="ro-cab">
-          <h3>Registrar oferta</h3>
-          <button type="button" class="ro-cerrar" aria-label="Cerrar" (click)="cancelar.emit()">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#24354e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-          </button>
-        </div>
-        <div class="ro-cuerpo">
-          <label class="ro-campo">Proveedor
+    <app-modal data-testid="registrar-oferta-modal" titulo="Registrar oferta" [ancho]="720" (cerrar)="cancelar.emit()">
+          <label class="ui-campo">Proveedor
             <input type="text" readonly data-testid="ro-proveedor" [value]="proveedor()" />
           </label>
           @if (lineas().length > 1) {
             @for (l of lineas(); track $index) {
-              <label class="ro-campo"><span>Valor unitario <span class="req" aria-hidden="true">*</span></span> · {{ l.texto }} (× {{ l.cantidad }})
-                <input type="number" min="0" [attr.data-testid]="'ro-valor-' + $index" [class.ro-mal]="mal('preciosLinea.' + $index)" (input)="setPrecio($index, $event)" />
+              <label class="ui-campo"><span>Valor unitario <span class="req" aria-hidden="true">*</span></span> · {{ l.texto }} (× {{ l.cantidad }})
+                <input type="number" min="0" [attr.data-testid]="'ro-valor-' + $index" [class.ui-mal]="mal('preciosLinea.' + $index)" (input)="setPrecio($index, $event)" />
               </label>
             }
           }
           <div class="ro-fila">
             @if (lineas().length <= 1) {
-              <label class="ro-campo"><span>Valor unitario <span class="req" aria-hidden="true">*</span></span>
-                <input type="number" min="0" data-testid="ro-valor" [class.ro-mal]="mal('valorUnitario')" (input)="set('valorUnitario', $event)" />
+              <label class="ui-campo"><span>Valor unitario <span class="req" aria-hidden="true">*</span></span>
+                <input type="number" min="0" data-testid="ro-valor" [class.ui-mal]="mal('valorUnitario')" (input)="set('valorUnitario', $event)" />
               </label>
             }
-            <label class="ro-campo"><span>IVA (%) <span class="req" aria-hidden="true">*</span></span>
-              <input type="number" min="0" max="100" data-testid="ro-iva" [value]="datos['ivaPct']" [class.ro-mal]="mal('ivaPct')" (input)="set('ivaPct', $event)" />
+            <label class="ui-campo"><span>IVA (%) <span class="req" aria-hidden="true">*</span></span>
+              <input type="number" min="0" max="100" data-testid="ro-iva" [value]="datos['ivaPct']" [class.ui-mal]="mal('ivaPct')" (input)="set('ivaPct', $event)" />
             </label>
-            <label class="ro-campo"><span>Descuento (%) <span class="req" aria-hidden="true">*</span></span>
-              <input type="number" min="0" max="100" data-testid="ro-descuento" [value]="datos['descuentoPct']" [class.ro-mal]="mal('descuentoPct')" (input)="set('descuentoPct', $event)" />
+            <label class="ui-campo"><span>Descuento (%) <span class="req" aria-hidden="true">*</span></span>
+              <input type="number" min="0" max="100" data-testid="ro-descuento" [value]="datos['descuentoPct']" [class.ui-mal]="mal('descuentoPct')" (input)="set('descuentoPct', $event)" />
             </label>
           </div>
           <div class="ro-fila">
-            <label class="ro-campo"><span>Forma de pago <span class="req" aria-hidden="true">*</span></span>
-              <select data-testid="ro-pago" [class.ro-mal]="mal('formaPago')" (change)="setTexto('formaPago', $event)">
+            <label class="ui-campo"><span>Forma de pago <span class="req" aria-hidden="true">*</span></span>
+              <select data-testid="ro-pago" [class.ui-mal]="mal('formaPago')" (change)="setTexto('formaPago', $event)">
                 <option value="" [selected]="!datos['formaPago']">Selecciona…</option>
                 @for (m of modalidades; track m) { <option [value]="m" [selected]="datos['formaPago'] === m">{{ m }}</option> }
               </select>
             </label>
-            <label class="ro-campo"><span>Entrega (días) <span class="req" aria-hidden="true">*</span></span>
-              <input type="number" min="1" data-testid="ro-entrega" [class.ro-mal]="mal('tiempoEntregaDias')" (input)="set('tiempoEntregaDias', $event)" />
+            <label class="ui-campo"><span>Entrega (días) <span class="req" aria-hidden="true">*</span></span>
+              <input type="number" min="1" data-testid="ro-entrega" [class.ui-mal]="mal('tiempoEntregaDias')" (input)="set('tiempoEntregaDias', $event)" />
             </label>
-            <label class="ro-campo"><span>Validez (días) <span class="req" aria-hidden="true">*</span></span>
-              <input type="number" min="1" data-testid="ro-validez" [class.ro-mal]="mal('validezDias')" (input)="set('validezDias', $event)" />
+            <label class="ui-campo"><span>Validez (días) <span class="req" aria-hidden="true">*</span></span>
+              <input type="number" min="1" data-testid="ro-validez" [class.ui-mal]="mal('validezDias')" (input)="set('validezDias', $event)" />
             </label>
           </div>
           <div class="ro-fila">
-            <label class="ro-campo">Garantía
-              <input type="text" maxlength="80" data-testid="ro-garantia" [class.ro-mal]="mal('garantia')" (input)="setTexto('garantia', $event)" />
+            <label class="ui-campo">Garantía
+              <input type="text" maxlength="80" data-testid="ro-garantia" [class.ui-mal]="mal('garantia')" (input)="setTexto('garantia', $event)" />
             </label>
-            <label class="ro-campo">Soporte
+            <label class="ui-campo">Soporte
               <input type="text" maxlength="120" data-testid="ro-soporte" (input)="setTexto('soporte', $event)" />
             </label>
           </div>
-          @if (error(); as e) { <p class="ro-error" data-testid="ro-error">{{ e }}</p> }
-        </div>
-        <div class="ro-pie">
-          <button type="button" class="ro-btn" data-testid="ro-cancelar" (click)="cancelar.emit()">Cancelar</button>
-          <button type="button" class="ro-btn ro-pri" data-testid="ro-registrar" (click)="registrar()">Registrar oferta</button>
-        </div>
-      </div>
-    </div>
+          @if (error(); as e) { <p class="ui-error" data-testid="ro-error">{{ e }}</p> }
+        <ng-container modal-pie>
+          <button type="button" class="ui-btn" data-testid="ro-cancelar" (click)="cancelar.emit()">Cancelar</button>
+          <button type="button" class="ui-btn ui-btn--pri" data-testid="ro-registrar" (click)="registrar()">Registrar oferta</button>
+        </ng-container>
+    </app-modal>
   `,
   styles: `
-    .ro-fondo { position: fixed; inset: 0; background: rgba(13, 21, 32, .45); display: flex; align-items: center; justify-content: center; z-index: 1500; }
-    .ro-modal { background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(13, 21, 32, .35); width: min(720px, 94vw); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; color: #24354e; font-size: 13px; }
-    .ro-cab { display: flex; justify-content: space-between; align-items: center; padding: 20px 26px; background: #f6faff; border-bottom: 1px solid #dee1e4; border-radius: 20px 20px 0 0; }
-    .ro-cab h3 { margin: 0; font-size: 20px; font-weight: 700; color: #14304f; }
-    .ro-cerrar { all: unset; cursor: pointer; display: inline-flex; }
-    .ro-cuerpo { padding: 20px 26px; display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-    .ro-fila { display: flex; gap: 14px; } .ro-fila > .ro-campo { flex: 1; }
-    .ro-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; }
-    .ro-campo input { min-height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font: inherit; font-size: 13px; font-weight: 400; color: #24354e; }
-    .ro-campo select { min-height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font: inherit; font-size: 13px; font-weight: 400; color: #24354e; }
-    .ro-campo select.ro-mal { border-color: #dc2626; }
-    .ro-campo input[readonly] { background: #f4f5f7; color: #5e5e5e; }
-    .ro-mal { border-color: #dc2626 !important; }
-    .ro-error { margin: 0; color: #b91c1c; font-size: 12px; }
-    .ro-cab, .ro-pie { flex: 0 0 auto; }
-    .ro-pie { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 26px; border-top: 1px solid #dee1e4; }
-    .ro-btn { display: inline-flex; align-items: center; height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; color: #24354e; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-    .ro-pri { background: #226cb6; border-color: #226cb6; color: #fff; }
+    .ro-fila { display: flex; gap: 14px; } .ro-fila > .ui-campo { flex: 1; }
   `
 })
 export class RegistrarOfertaModalComponent {
@@ -124,14 +100,14 @@ export class RegistrarOfertaModalComponent {
   readonly campos = signal<string[]>([]);
 
   set(campo: string, e: Event): void {
-    const v = (e.target as HTMLInputElement).value;
+    const v = valorDe(e);
     this.datos[campo] = v === '' ? null : Number(v);
   }
   setPrecio(i: number, e: Event): void {
-    const v = (e.target as HTMLInputElement).value;
+    const v = valorDe(e);
     this.precios[i] = v === '' ? null : Number(v);
   }
-  setTexto(campo: string, e: Event): void { this.datos[campo] = (e.target as HTMLInputElement | HTMLSelectElement).value; }
+  setTexto(campo: string, e: Event): void { this.datos[campo] = valorDe(e); }
   mal(campo: string): boolean { return this.campos().includes(campo); }
 
   async registrar(): Promise<void> {
