@@ -113,6 +113,7 @@ export class CuadroComparativoComponent {
     this.justificacion.set('');
     this.intento.set(false);
     this.mensaje.set(null);
+    this.ctx.cotizacionAbiertaId.set(null); // igual que «Cerrar»
   }
 
   async adjudicar(): Promise<void> {
