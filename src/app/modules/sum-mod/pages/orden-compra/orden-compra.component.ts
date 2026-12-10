@@ -49,7 +49,7 @@ function formularioVacio(): DatosOcIndependiente {
         @if (mensaje()) { <app-alerta tipo="ok" data-testid="mensaje-oc">{{ mensaje() }}</app-alerta> }
         @if (vista() || independiente()) {
           @if (soloLectura()) {
-            <app-alerta tipo="aviso" data-testid="oc-rol-sin-permiso">Solo el Auxiliar de Compras puede crear órdenes de compra. Cambia el rol demo en la barra superior.</app-alerta>
+            <app-alerta tipo="aviso" data-testid="oc-rol-sin-permiso">No cuentas con los permisos suficientes.</app-alerta>
           }
           <section class="oc-card" data-testid="oc-asistida">
             <div class="oc-titulo">

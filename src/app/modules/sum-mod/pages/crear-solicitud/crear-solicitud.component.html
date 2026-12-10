@@ -8,9 +8,7 @@
 
   <div class="body">
     @if (!puedeActuar()) {
-      <app-alerta tipo="aviso" data-testid="aviso-rol">
-        Solo el Servicio solicitante puede crear requerimientos. Cambia el rol demo en la barra superior.
-      </app-alerta>
+      <app-alerta tipo="aviso" data-testid="aviso-rol">No cuentas con los permisos suficientes.</app-alerta>
     }
     @if (mensaje(); as m) {
       <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="mensaje">{{ m.texto }}</app-alerta>

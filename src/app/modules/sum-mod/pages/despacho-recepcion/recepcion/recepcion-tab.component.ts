@@ -24,7 +24,7 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
     @if (mensaje(); as m) {
       <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="mensaje-recepcion">{{ m.texto }}</app-alerta>
     }
-    @if (!puedeActuar()) { <app-alerta tipo="aviso" data-testid="aviso-rol">Vista de solo lectura: solo Bodega/Almacén registra recepciones.</app-alerta> }
+    @if (!puedeActuar()) { <app-alerta tipo="aviso" data-testid="aviso-rol">No cuentas con los permisos suficientes.</app-alerta> }
 
     @for (f of filas(); track f.req.id) {
       <div class="content-card tarjeta-req" data-testid="fila-recepcion">

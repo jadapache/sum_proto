@@ -16,10 +16,7 @@
       <div class="content-card vacio" data-testid="nivel-inactivo">Nivel no activo para insumos médicos.</div>
     } @else {
       @if (!puedeActuar()) {
-        <app-alerta tipo="aviso" data-testid="aviso-rol">
-          Vista de solo lectura: las firmas van en este orden: <strong>{{ rolRequerido() }}</strong>.
-          Cambia el rol demo en la barra superior para decidir.
-        </app-alerta>
+        <app-alerta tipo="aviso" data-testid="aviso-rol">No cuentas con los permisos suficientes.</app-alerta>
       }
 
       <app-filtros-lista [vista]="vista" />
