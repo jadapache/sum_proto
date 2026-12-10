@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { datosDeFormulario } from '../../domain/solicitud-form';
 import { DemoService } from '../../services/demo.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
@@ -399,7 +400,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(q('[data-testid="aviso-rol"]')).toBeTruthy();
     expect(q('fieldset')!.hasAttribute('disabled')).toBe(true);
     llenar(1001, 1);
-    expect(() => TestBed.inject(RequerimientoService).crear(c['aDatos']())).toThrowError(/Servicio solicitante/);
+    expect(() => TestBed.inject(RequerimientoService).crear(datosDeFormulario(c.form(), { sedeId: 'HIC', impactoClinico: 'MEDIO', nombreAtencion: null }))).toThrowError(/Servicio solicitante/);
   });
 });
 

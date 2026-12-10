@@ -17,3 +17,10 @@ export function fechaConHora(iso: string): string {
   const d = new Date(iso);
   return `${fechaIso(d)} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
+
+/** `27/11/2026 9:12 a.m.` en hora local, a partir de una fecha ISO. */
+export function fechaHoraAmPm(iso: string): string {
+  const d = new Date(iso);
+  const h = d.getHours() % 12 || 12;
+  return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${h}:${dos(d.getMinutes())} ${d.getHours() < 12 ? 'a.m.' : 'p.m.'}`;
+}
