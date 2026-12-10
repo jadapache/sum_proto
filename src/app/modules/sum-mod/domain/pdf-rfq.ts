@@ -1,4 +1,4 @@
-import { LOGO_FCV, LogoFcv, bytesDeLogo } from './logo-fcv';
+import { LogoFcv, bytesDeLogo } from './logo-fcv';
 import { LienzoPdf, ajustarLineas, anchoTexto } from './pdf-lienzo';
 
 export interface DatosPdfRfq {
@@ -32,7 +32,7 @@ const NOTA = 'DESCRIPCIÓN ADICIONAL QUE ESTE EN EL REQUERIMIENTO DEL SERVICIO';
  * logo y datos de la empresa, número y fecha, cuadros de proveedor y comprador, y la tabla de insumos (código,
  * descripción y cantidad) sin precios. Una página A4; la tabla crece según las descripciones.
  */
-export function generarPdfRfq(d: DatosPdfRfq, logo: LogoFcv | null = LOGO_FCV): Uint8Array {
+export function generarPdfRfq(d: DatosPdfRfq, logo: LogoFcv | null = null): Uint8Array {
   const l = new LienzoPdf();
   const W_COD = 58, W_CANT = 56, W_DESC = ANCHO - W_COD - W_CANT;
   const filas = d.items.map((i) => ({ ...i, lineas: ajustarLineas(i.descripcion, W_DESC - 10, TAM) }));
@@ -43,14 +43,14 @@ export function generarPdfRfq(d: DatosPdfRfq, logo: LogoFcv | null = LOGO_FCV): 
   l.ajustar(ANCHO, yPie + 80);
 
   // Encabezado: logo + datos de la empresa
-  if (logo) l.imagenJpeg({ bytes: bytesDeLogo(logo), ancho: logo.ancho, alto: logo.alto }, 0, 0, 110, 80);
-  EMPRESA.forEach((t, i) => l.texto(122, 14 + i * 12, t, i === 0 ? 9 : 8, i === 0));
+  if (logo) l.imagenJpeg({ bytes: bytesDeLogo(logo), ancho: logo.ancho, alto: logo.alto }, 0, 0, 93, 80);
+  EMPRESA.forEach((t, i) => l.texto(104, 16 + i * 11, t, 8, i === 0));
   // Cuadro de título
   l.marco(330, 0, 230, 70, 1.2);
   l.linea(330, 38, 560, 38, 1.2);
   const centrado = (t: string, y: number, tam: number) => l.texto(330 + (230 - anchoTexto(t, tam, true)) / 2, y, t, tam, true);
-  centrado('COTIZACIÓN DE INSUMOS', 26, 14);
-  centrado(`N°. ${d.numero}`, 58, 13);
+  centrado('COTIZACIÓN DE INSUMOS', 26, 9);
+  centrado(`N°. ${d.numero}`, 58, 9);
   l.texto(330, 106, 'Fecha:', 10, true);
   l.texto(375, 106, fechaRfq(d.fecha), 10);
 

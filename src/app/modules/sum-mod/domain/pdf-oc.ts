@@ -1,4 +1,4 @@
-import { LOGO_FCV, LogoFcv, bytesDeLogo } from './logo-fcv';
+import { LogoFcv, bytesDeLogo } from './logo-fcv';
 import { LienzoPdf, ajustarLineas, anchoTexto } from './pdf-lienzo';
 
 export interface LineaPdfOc {
@@ -48,7 +48,7 @@ const COLS = [50, 168, 48, 62, 52, 66, 56, 58]; // código, descripción, cantid
  * empresa, número y fecha, cuadros de facturación, comprador, proveedor y despacho, tabla de insumos con valores, totales y
  * observaciones. Una página A4; la tabla crece según las descripciones. Documento de prototipo, sin valor legal.
  */
-export function generarPdfOc(d: DatosPdfOc, logo: LogoFcv | null = LOGO_FCV): Uint8Array {
+export function generarPdfOc(d: DatosPdfOc, logo: LogoFcv | null = null): Uint8Array {
   const l = new LienzoPdf();
   const filas = d.lineas.map((x) => {
     const subtotal = x.valorUnitario * x.cantidad;
@@ -65,15 +65,15 @@ export function generarPdfOc(d: DatosPdfOc, logo: LogoFcv | null = LOGO_FCV): Ui
   l.ajustar(ANCHO, yPie + 44 + notaLineas.length * 11);
 
   // Encabezado: logo + datos de la empresa
-  if (logo) l.imagenJpeg({ bytes: bytesDeLogo(logo), ancho: logo.ancho, alto: logo.alto }, 0, 0, 110, 80);
-  EMPRESA.forEach((t, i) => l.texto(122, 14 + i * 12, t, i === 0 ? 9 : 8, i === 0));
-  l.marco(300, 0, 260, 70, 1.2);
-  l.linea(300, 38, 560, 38, 1.2);
-  const centrado = (t: string, y: number, tam: number) => l.texto(300 + (260 - anchoTexto(t, tam, true)) / 2, y, t, tam, true);
-  centrado('ORDEN COMPRA DISPOSITIVOS MEDICOS', 25, 11.5);
-  centrado(`N°. ${d.ocNumero}`, 58, 13);
-  l.texto(300, 106, 'Fecha:', 10, true);
-  l.texto(345, 106, fechaOc(d.fecha), 10);
+  if (logo) l.imagenJpeg({ bytes: bytesDeLogo(logo), ancho: logo.ancho, alto: logo.alto }, 0, 0, 93, 80);
+  EMPRESA.forEach((t, i) => l.texto(104, 16 + i * 11, t, 8, i === 0));
+  l.marco(330, 0, 230, 70, 1.2);
+  l.linea(330, 38, 560, 38, 1.2);
+  const centrado = (t: string, y: number, tam: number) => l.texto(330 + (230 - anchoTexto(t, tam, true)) / 2, y, t, tam, true);
+  centrado('ORDEN COMPRA DISPOSITIVOS MEDICOS', 25, 8.5);
+  centrado(`N°. ${d.ocNumero}`, 58, 9);
+  l.texto(330, 106, 'Fecha:', 10, true);
+  l.texto(375, 106, fechaOc(d.fecha), 10);
 
   const campo = (x: number, y: number, etiqueta: string, valor: string, ancho: number, desfase = 66) => {
     l.texto(x, y, etiqueta, TAM, true);

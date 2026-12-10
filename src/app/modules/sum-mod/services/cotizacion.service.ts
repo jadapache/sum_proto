@@ -1,3 +1,4 @@
+import { LogoFcv, cargarLogo } from '../domain/logo-fcv';
 import { generarPdfRfq } from '../domain/pdf-rfq';
 import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS } from '../models/enums';
@@ -134,7 +135,7 @@ export class CotizacionService {
       await this.expediente.agregarDocumento(
         requerimientoId,
         { tipo: 'RFQ', titulo: `Cotización de insumos N° ${rfq.numeros[id]} - ${p.nombre}`, origen: 'SISTEMA', entidadOrigen: `${rfq.id}:${id}` },
-        { nombre: `cotizacion-${rfq.numeros[id]}-${id}.pdf`, mime: 'application/pdf', bytes: this.generarPdfRfq(r, p, rfq, usuario) },
+        { nombre: `cotizacion-${rfq.numeros[id]}-${id}.pdf`, mime: 'application/pdf', bytes: this.generarPdfRfq(r, p, rfq, usuario, await cargarLogo('proveedor')) },
         `Enviado a ${p.correo}`
       );
     }
@@ -230,14 +231,14 @@ export class CotizacionService {
     const doc = this.expediente.documentosDe(requerimientoId).find((d) => d.tipo === 'RFQ' && d.entidadOrigen === `${rfq.id}:${proveedorId}`);
     const vigente = doc ? this.expediente.vigente(doc.id) : undefined;
     const guardado = vigente ? await this.expediente.leerBinario(vigente) : null;
-    return guardado ?? this.generarPdfRfq(this.reqs.obtener(requerimientoId), p, rfq, rfq.usuario);
+    return guardado ?? this.generarPdfRfq(this.reqs.obtener(requerimientoId), p, rfq, rfq.usuario, await cargarLogo('proveedor'));
   }
   /** Siguiente consecutivo libre para cada proveedor invitado: dos PDF nunca comparten número. */
   private numerar(proveedorIds: number[]): Record<number, number> {
     let n = Math.max(0, ...this._rfqs().flatMap((x) => Object.values(x.numeros)));
     return Object.fromEntries(proveedorIds.map((p) => [p, ++n]));
   }
-  private generarPdfRfq(r: Requerimiento, p: Proveedor, rfq: Rfq, usuario: string): Uint8Array {
+  private generarPdfRfq(r: Requerimiento, p: Proveedor, rfq: Rfq, usuario: string, logo: LogoFcv | null): Uint8Array {
     const comprador = this.usuarios.usuarios.find((u) => u.usuario === usuario)?.nombre ?? usuario;
     return generarPdfRfq({
       numero: String(rfq.numeros[p.id]), fecha: rfq.fechaEnvio,
@@ -248,7 +249,7 @@ export class CotizacionService {
         const base = prod?.nombre ?? i.descripcionNuevo ?? '';
         return { codigo: prod?.codigo ?? '—', descripcion: i.especificaciones ? `${base} - ${i.especificaciones}` : base, cantidad: i.cantidad };
       })
-    });
+    }, logo);
   }
   private descripcion(r: Requerimiento): string {
     return r.items.map((i) => `${i.descripcionNuevo ?? 'producto ' + i.productoId}${i.especificaciones ? ' (' + i.especificaciones + ')' : ''} x ${i.cantidad}`).join('; ');

@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { PRESENTACIONES, PRODUCTOS } from '../data/seed.mock';
+import { LogoFcv, cargarLogo } from '../domain/logo-fcv';
 import { generarPdfOc } from '../domain/pdf-oc';
 import { OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../models/orden-compra.model';
 import { Requerimiento } from '../models/requerimiento.model';
@@ -149,7 +150,7 @@ export class EnvioOcService {
     await this.expediente.agregarDocumento(
       requerimientoId,
       { tipo: 'ORDEN_COMPRA', titulo: `Orden de compra ${ocNumero}`, origen: 'SISTEMA', entidadOrigen: oc.id },
-      { nombre: `${ocNumero}.pdf`, mime: 'application/pdf', bytes: this.construirPdf(oc) },
+      { nombre: `${ocNumero}.pdf`, mime: 'application/pdf', bytes: this.construirPdf(oc, await cargarLogo('proveedor')) },
       `Generado por ${this.usuarios.actual().usuario}`
     );
   }
@@ -160,10 +161,10 @@ export class EnvioOcService {
     if (!oc || oc.estado !== 'EMITIDA' || !oc.numero) throw new ServicioError('NO_ENCONTRADO', 'La orden de compra no está emitida.');
     const doc = oc.requerimientoId ? this.expediente.documentosDe(oc.requerimientoId).find((d) => d.tipo === 'ORDEN_COMPRA') : undefined;
     const vigente = doc ? this.expediente.vigente(doc.id) : undefined;
-    return (vigente ? await this.expediente.leerBinario(vigente) : null) ?? this.construirPdf(oc);
+    return (vigente ? await this.expediente.leerBinario(vigente) : null) ?? this.construirPdf(oc, await cargarLogo('proveedor'));
   }
 
-  private construirPdf(oc: OrdenCompra): Uint8Array {
+  private construirPdf(oc: OrdenCompra, logo: LogoFcv | null): Uint8Array {
     const prov = this.cot.proveedor(oc.proveedorId)!;
     const sede = SEDES_ENTREGA[oc.sedeEntregaId!];
     const comprador = this.usuarios.usuarios.find((u) => u.usuario === oc.usuario)?.nombre ?? oc.usuario;
@@ -179,7 +180,7 @@ export class EnvioOcService {
           presentacion: PRESENTACIONES.find((p) => p.id === prod?.presentacionId)?.nombre ?? ''
         };
       })
-    });
+    }, logo);
   }
 
   private consumirFallo(): boolean {

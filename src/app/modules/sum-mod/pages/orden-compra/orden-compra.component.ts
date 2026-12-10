@@ -57,6 +57,7 @@ function formularioVacio(): DatosOcIndependiente {
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
               <h3>Orden de compra asistida</h3>
               @if (vista()?.consulta) { <span class="oc-chip" data-testid="oc-numero">OC {{ vista()!.oc.numero }}</span> }
+              @if (vista()) { <button type="button" class="btn-sec oc-ver-pdf" data-testid="btn-ver-pdf" (click)="verPdf()">Ver PDF</button> }
             </div>
             @if (vista(); as v) {
               <div class="oc-datos">
@@ -167,7 +168,6 @@ function formularioVacio(): DatosOcIndependiente {
             <div class="oc-envio oc-envio--pie" data-testid="oc-envio">
               <span class="oc-chip" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span>
               <span class="oc-et">PDF con firma y horarios de la sede · reintento automático ante fallas</span>
-              @if (vista()) { <button type="button" class="btn-sec" data-testid="btn-ver-pdf" (click)="verPdf()">Ver PDF</button> }
               @if (envioTexto() === 'Error de envío' && puedeActuar() && vista(); as v) {
                 <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(v.oc)">Reenviar</button>
               }
