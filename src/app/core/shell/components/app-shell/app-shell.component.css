@@ -7,7 +7,6 @@
   color: #24354e;
 }
 
-/* Disposición como la app real: riel (64) + panel del módulo (240) + columna con encabezado y contenido */
 .mdi-shell-layout {
   display: flex;
   flex-direction: row;
@@ -16,7 +15,6 @@
   background: #f4f5f7;
 }
 
-/* RIEL DE MÓDULOS */
 .primary-rail {
   width: 64px;
   min-width: 64px;
@@ -27,16 +25,27 @@
   z-index: 1300;
 }
 
-.rail-logo {
-  height: 56px;
-  min-height: 56px;
-  background: #ffffff;
-  border-bottom: 1px solid #dee1e4;
+.rail-logo,
+.rail-item,
+.collapse-chevron-btn,
+.search-clear-btn,
+.notif-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
+}
+.rail-logo,
+.sidebar-head,
+.top-navbar {
+  height: 56px;
+  min-height: 56px;
   box-sizing: border-box;
+  border-bottom: 1px solid #dee1e4;
+}
+
+.rail-logo {
+  background: #ffffff;
+  padding: 0 4px;
 }
 
 .sahi-brand-img {
@@ -58,9 +67,12 @@
   scrollbar-color: #97a0b0 rgba(0, 0, 0, 0.25);
 }
 
-.rail-scroll-container::-webkit-scrollbar { width: 5px; }
+.rail-scroll-container::-webkit-scrollbar,
+.options-scroll-container::-webkit-scrollbar { width: 5px; }
 .rail-scroll-container::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
-.rail-scroll-container::-webkit-scrollbar-thumb { background: #97a0b0; border-radius: 3px; }
+.options-scroll-container::-webkit-scrollbar-track { background: #f4f5f7; }
+.rail-scroll-container::-webkit-scrollbar-thumb,
+.options-scroll-container::-webkit-scrollbar-thumb { background: #97a0b0; border-radius: 3px; }
 
 .rail-item {
   width: 44px;
@@ -70,18 +82,14 @@
   border: none;
   background: transparent;
   color: #a8c8e4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
   flex-shrink: 0;
 }
 
-.rail-item:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+.rail-item:hover { background: #ffffff1f; color: #ffffff; }
 .rail-item.active { background: #226cb6; color: #ffffff; }
 
-/* PANEL DEL MÓDULO: al colapsar se desliza bajo el riel y el contenido ocupa todo el ancho */
 .secondary-sidebar {
   width: 280px;
   min-width: 280px;
@@ -102,14 +110,10 @@
 }
 
 .sidebar-head {
-  height: 56px;
-  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 0 0 16px;
-  box-sizing: border-box;
-  border-bottom: 1px solid #dee1e4;
 }
 
 .sidebar-title {
@@ -128,9 +132,6 @@
   border-radius: 12px;
   background: #f4f5f7;
   color: #24354e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -148,9 +149,6 @@
   scrollbar-color: #97a0b0 #f4f5f7;
 }
 
-.options-scroll-container::-webkit-scrollbar { width: 5px; }
-.options-scroll-container::-webkit-scrollbar-track { background: #f4f5f7; }
-.options-scroll-container::-webkit-scrollbar-thumb { background: #97a0b0; border-radius: 3px; }
 
 .no-items {
   padding: 20px;
@@ -160,7 +158,6 @@
   font-style: italic;
 }
 
-/* COLUMNA DE CONTENIDO */
 .app-column {
   flex: 1;
   display: flex;
@@ -169,23 +166,17 @@
   min-height: 0;
 }
 
-/* ENCABEZADO */
 .top-navbar {
   position: relative;
-  height: 56px;
-  min-height: 56px;
   background: #ffffff;
-  border-bottom: 1px solid #dee1e4;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 4px #0000000f;
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 0 24px;
   z-index: 1100;
-  box-sizing: border-box;
 }
 
-/* F1 Atajos: justo a la derecha del botón de colapsar/ampliar el menú del módulo */
 .atajos-btn {
   display: inline-flex;
   align-items: center;
@@ -224,6 +215,7 @@
 }
 
 .header-search-wrap {
+  position: relative;
   flex: 1;
   display: flex;
   justify-content: center;
@@ -249,7 +241,7 @@
 .search-input-pill:focus-within {
   background: #ffffff;
   border-color: #226cb6;
-  box-shadow: 0 0 0 2px rgba(34, 108, 182, 0.12);
+  box-shadow: 0 0 0 2px #226cb61f;
 }
 
 .search-glyph { color: #5e5e5e; flex-shrink: 0; }
@@ -272,16 +264,11 @@
   color: #5e5e5e;
   cursor: pointer;
   padding: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .search-clear-btn:hover { background: #dee1e4; color: #24354e; }
-
-.header-search-wrap { position: relative; }
 
 .search-dropdown-menu {
   position: absolute;
@@ -314,9 +301,8 @@
   font-family: inherit;
 }
 
-.search-dropdown-item:hover { background-color: #f4f5f7; }
+.search-dropdown-item:not(.search-dropdown-item--off):hover { background-color: #f4f5f7; }
 .search-dropdown-item--off { opacity: 0.45; cursor: not-allowed; }
-.search-dropdown-item--off:hover { background-color: transparent; }
 .search-item-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .search-item-icon { color: #226cb6; flex-shrink: 0; }
 .search-item-title { font-size: 12px; font-weight: 500; color: #24354e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -339,14 +325,10 @@
   cursor: pointer;
   padding: 6px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .notif-btn:hover { background: #f4f5f7; }
 
-/* ÁREA DE TRABAJO */
 .workspace-wrapper {
   position: relative;
   flex: 1;
