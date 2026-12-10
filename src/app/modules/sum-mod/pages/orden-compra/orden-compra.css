@@ -36,5 +36,3 @@
 /* Dentro de las pestañas el cuerpo no es .content-body: las cards se separan igual. */
 .oc-cuerpo-incr { display: flex; flex-direction: column; gap: 12px; }
 .oc-envio--pie { padding-top: 10px; border-top: 1px solid #eef0f2; }
-/* Rol sin permiso: el formulario se ve pero no responde. */
-.oc-lectura { opacity: .55; pointer-events: none; user-select: none; }

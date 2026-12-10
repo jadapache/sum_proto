@@ -74,13 +74,15 @@ describe('Orden de compra: pestañas Crear Orden y Consultar Orden', () => {
     expect((q('[data-testid="sel-solicitud"]') as HTMLSelectElement).value).toBe('');
   });
 
-  it('un rol sin permiso ve el formulario deshabilitado con la alerta', async () => {
+  it('un rol sin permiso ve el formulario normal con la alerta amarilla de aviso', async () => {
     TestBed.inject(UsuarioService).cambiar('solicitante');
     q('[data-testid="tab-crear-orden"]')!.click(); await render();
-    expect(txt('[data-testid="oc-rol-sin-permiso"]')).toContain('no tiene habilitada la creación de órdenes de compra');
+    expect(txt('[data-testid="oc-rol-sin-permiso"]')).toContain('Solo el Auxiliar de Compras puede crear órdenes de compra');
     expect(q('[data-testid="sel-solicitud"]')).not.toBeNull();
-    expect(qa('section.oc-card').every((c) => c.hasAttribute('inert'))).toBe(true);
-    expect(q('[data-testid="btn-emitir"]')).toBeNull();
+    expect(q('[data-testid="oc-rol-sin-permiso"] .al--aviso')).not.toBeNull();
+    expect(q('[data-testid="oc-rol-sin-permiso"] .al--error')).toBeNull();
+    expect(qa('section.oc-card').some((c) => c.hasAttribute('inert'))).toBe(false);
+    expect(q('[data-testid="btn-emitir"]')).not.toBeNull();
   });
 
   it('«Generar OC» desde un requerimiento abre Crear Orden', async () => {

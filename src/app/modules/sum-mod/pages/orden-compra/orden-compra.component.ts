@@ -49,9 +49,9 @@ function formularioVacio(): DatosOcIndependiente {
         @if (mensaje()) { <app-alerta tipo="ok" data-testid="mensaje-oc">{{ mensaje() }}</app-alerta> }
         @if (vista() || independiente()) {
           @if (soloLectura()) {
-            <app-alerta tipo="error" role="alert" data-testid="oc-rol-sin-permiso">Tu rol no tiene habilitada la creación de órdenes de compra.</app-alerta>
+            <app-alerta tipo="aviso" data-testid="oc-rol-sin-permiso">Solo el Auxiliar de Compras puede crear órdenes de compra. Cambia el rol demo en la barra superior.</app-alerta>
           }
-          <section class="oc-card" [class.oc-lectura]="soloLectura()" [attr.inert]="soloLectura() ? '' : null" data-testid="oc-asistida">
+          <section class="oc-card" data-testid="oc-asistida">
             <div class="oc-titulo">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
               <h3>Orden de compra asistida</h3>
@@ -138,7 +138,7 @@ function formularioVacio(): DatosOcIndependiente {
             }
           </section>
 
-          <section class="oc-card" [class.oc-lectura]="soloLectura()" [attr.inert]="soloLectura() ? '' : null">
+          <section class="oc-card">
             <div class="oc-titulo">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
               <h3>Parametrización</h3>
@@ -173,7 +173,7 @@ function formularioVacio(): DatosOcIndependiente {
           </section>
 
           @if (error()) { <app-alerta tipo="error" data-testid="error-oc">{{ error() }}</app-alerta> }
-          @if (editable()) {
+          @if (editable() || soloLectura()) {
             <div class="oc-pie">
               <button type="button" class="btn-sec" data-testid="btn-cancelar" (click)="volver()">Cancelar</button>
               <button type="button" class="pri oc-emitir" data-testid="btn-emitir" [disabled]="emitiendo()" (click)="emitir()">
