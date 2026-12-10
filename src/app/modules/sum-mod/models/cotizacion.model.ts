@@ -8,6 +8,9 @@ export interface Proveedor {
   correo: string;
   categoria: string;
   ciudad: string;
+  /** Para el PDF de la solicitud de cotización; si falta se muestra la ciudad. */
+  direccion?: string;
+  telefono?: string;
 }
 
 /** API-009: RFQ enviada a uno o más proveedores para un requerimiento. */

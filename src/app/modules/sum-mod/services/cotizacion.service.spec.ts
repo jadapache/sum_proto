@@ -97,6 +97,11 @@ describe('CotizacionService (TEST-009, TEST-010)', () => {
     expect(reqs.obtener(id).etapa).toBe('EN_COTIZACION');
     expect(TestBed.inject(CorreoOutboxService).porRequerimiento(id).filter((c) => !c.asunto.includes('firmada'))).toHaveLength(2);
     expect(TestBed.inject(ExpedienteService).documentosDe(id).some((d) => d.tipo === 'RFQ')).toBe(true);
+    // cada proveedor invitado tiene su PDF «Cotización de insumos» guardado y visible
+    const rfq = cot.rfqDe(id)!;
+    const pdf = await cot.pdfRfq(id, rfq.proveedorIds[0]);
+    expect(String.fromCharCode(...new Uint8Array(pdf).slice(0, 5))).toBe('%PDF-');
+    expect(TestBed.inject(ExpedienteService).documentosDe(id).filter((d) => d.tipo === 'RFQ' && d.titulo.startsWith('Cotización de insumos'))).toHaveLength(rfq.proveedorIds.length);
     expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((e) => e.evento === 'enviarRFQ')).toBe(true);
   });
 

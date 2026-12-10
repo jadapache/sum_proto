@@ -1,3 +1,5 @@
+import { generarPdfRfq } from '../domain/pdf-rfq';
+import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS } from '../models/enums';
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
@@ -118,6 +120,16 @@ export class CotizacionService {
         cuerpo: `Cotice los insumos de la solicitud ${r.numero}: ${this.descripcion(r)}.`
       });
     }
+    // Una «Cotización de insumos» en PDF por proveedor: es lo que recibe cada uno y queda en el expediente.
+    for (const id of ids) {
+      const p = this.proveedor(id)!;
+      await this.expediente.agregarDocumento(
+        requerimientoId,
+        { tipo: 'RFQ', titulo: `Cotización de insumos ${r.numero} - ${p.nombre}`, origen: 'SISTEMA', entidadOrigen: `${rfq.id}:${id}` },
+        { nombre: `cotizacion-${r.numero}-${id}.pdf`, mime: 'application/pdf', bytes: this.generarPdfRfq(r, p, rfq.fechaEnvio, usuario) },
+        `Enviado a ${p.correo}`
+      );
+    }
     await this.expediente.registrarDocumentoSistema(
       requerimientoId,
       { tipo: 'RFQ', titulo: `RFQ ${r.numero}`, entidadOrigen: rfq.id },
@@ -202,6 +214,29 @@ export class CotizacionService {
     escribirJson(CLAVE_OFERTAS, ofertas);
   }
 
+  /** PDF enviado a un proveedor invitado (el guardado en el expediente; si no existe, se regenera con los mismos datos). */
+  async pdfRfq(requerimientoId: string, proveedorId: number): Promise<Uint8Array | ArrayBuffer> {
+    const rfq = this.rfqDe(requerimientoId);
+    const p = this.proveedor(proveedorId);
+    if (!rfq || !p || !rfq.proveedorIds.includes(proveedorId)) throw new ServicioError('PROVEEDOR_NO_INVITADO', 'El proveedor no fue invitado en la RFQ.');
+    const doc = this.expediente.documentosDe(requerimientoId).find((d) => d.tipo === 'RFQ' && d.entidadOrigen === `${rfq.id}:${proveedorId}`);
+    const vigente = doc ? this.expediente.vigente(doc.id) : undefined;
+    const guardado = vigente ? await this.expediente.leerBinario(vigente) : null;
+    return guardado ?? this.generarPdfRfq(this.reqs.obtener(requerimientoId), p, rfq.fechaEnvio, rfq.usuario);
+  }
+  private generarPdfRfq(r: Requerimiento, p: Proveedor, fecha: string, usuario: string): Uint8Array {
+    const comprador = this.usuarios.usuarios.find((u) => u.usuario === usuario)?.nombre ?? usuario;
+    return generarPdfRfq({
+      numero: r.numero, fecha,
+      proveedor: { nombre: p.nombre, nit: p.nit, direccion: p.direccion ?? p.ciudad, telefono: p.telefono ?? '', correo: p.correo },
+      comprador: { nombre: comprador, telefono: '097 - 6796470 Ext. 3*053-3*054-3*055', fax: '(7) 6498606' },
+      items: r.items.map((i) => {
+        const prod = i.productoId ? PRODUCTOS.find((x) => x.id === i.productoId) : undefined;
+        const base = prod?.nombre ?? i.descripcionNuevo ?? '';
+        return { codigo: prod?.codigo ?? '—', descripcion: i.especificaciones ? `${base} - ${i.especificaciones}` : base, cantidad: i.cantidad };
+      })
+    });
+  }
   private descripcion(r: Requerimiento): string {
     return r.items.map((i) => `${i.descripcionNuevo ?? 'producto ' + i.productoId}${i.especificaciones ? ' (' + i.especificaciones + ')' : ''} x ${i.cantidad}`).join('; ');
   }

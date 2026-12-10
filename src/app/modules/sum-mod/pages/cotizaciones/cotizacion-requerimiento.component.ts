@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ACTORES_COMPRAS } from '../../models/enums';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
@@ -46,6 +47,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
               <td>{{ f.proveedor.nombre }}</td><td>{{ f.enviada }}</td><td>{{ f.vence }}</td>
               <td data-testid="cr-estado" [class]="'cr-est cr-est--' + f.estado">{{ f.texto }}</td>
               <td>
+                @if (f.estado !== 'POR_ENVIAR') { <button type="button" class="cr-link" data-testid="ver-pdf-rfq" (click)="verPdf(f.proveedor)">Ver PDF</button> }
                 @if (puedeActuar()) {
                   @if (f.estado === 'POR_ENVIAR') { <button type="button" class="cr-link" data-testid="quitar-proveedor" (click)="quitar(f.proveedor.id)">Quitar</button> }
                   @else if (f.estado !== 'RESPONDIO') {
@@ -63,6 +65,14 @@ const fecha = (iso: string) => iso.slice(0, 10);
     </section>
 
     <app-cuadro-comparativo />
+    @if (visor(); as v) {
+      <div class="cr-fondo" data-testid="rfq-visor" (click)="cerrarVisor()">
+        <div class="cr-visor" (click)="$event.stopPropagation()">
+          <div class="cr-visor-top"><strong>{{ v.titulo }}</strong><button type="button" class="cr-btn" data-testid="rfq-visor-cerrar" (click)="cerrarVisor()">Cerrar</button></div>
+          <iframe [src]="v.url" title="PDF de la cotización"></iframe>
+        </div>
+      </div>
+    }
     @if (ofertaDe(); as p) {
       <app-registrar-oferta-modal [requerimientoId]="req()!.id" [proveedorId]="p.id" [proveedor]="p.nombre"
         (registrada)="ofertaRegistrada(p.nombre)" (cancelar)="ofertaDe.set(null)" />
@@ -86,11 +96,18 @@ const fecha = (iso: string) => iso.slice(0, 10);
     .cr-tabla { width: 100%; border-collapse: collapse; font-size: 12px; } .cr-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; }
     .cr-tabla td { padding: 8px; border-bottom: 1px solid #eceef0; } .cr-vacio { color: #6b7480; text-align: center; }
     .cr-link { border: 0; background: none; color: #226cb6; font: inherit; cursor: pointer; padding: 0; }
-    .cr-acciones { display: inline-flex; gap: 14px; }
+    .cr-acciones { display: inline-flex; gap: 14px; } td .cr-link + .cr-acciones { margin-left: 14px; }
+    .cr-fondo { position: fixed; inset: 0; z-index: 1000; background: rgba(13, 21, 32, .45); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .cr-visor { display: flex; flex-direction: column; width: min(900px, 100%); height: 100%; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(13, 21, 32, .3); }
+    .cr-visor-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #dee1e4; }
+    .cr-visor iframe { flex: 1; border: 0; }
     .cr-est--RESPONDIO { color: #166534; font-weight: 600; } .cr-est--VENCIDA { color: #b91c1c; font-weight: 600; } .cr-est--SIN_RESPUESTA { color: #92400e; } .cr-est--POR_ENVIAR { color: #6b7480; }
   `
 })
-export class CotizacionRequerimientoComponent {
+export class CotizacionRequerimientoComponent implements OnDestroy {
+  private readonly sanitizer = inject(DomSanitizer);
+  /** PDF de la «Cotización de insumos» enviada a un proveedor, abierto en un visor. */
+  readonly visor = signal<{ titulo: string; url: SafeResourceUrl; crudo: string } | null>(null);
   private readonly cot = inject(CotizacionService);
   private readonly reqs = inject(RequerimientoService);
   private readonly usuarios = inject(UsuarioService);
@@ -105,6 +122,24 @@ export class CotizacionRequerimientoComponent {
     const id = this.ctx.cotizacionAbiertaId();
     return id ? this.reqs.lista().find((r) => r.id === id) ?? null : null;
   });
+  async verPdf(p: { id: number; nombre: string }): Promise<void> {
+    const r = this.req();
+    if (!r) return;
+    try {
+      const bytes = await this.cot.pdfRfq(r.id, p.id);
+      this.cerrarVisor();
+      const crudo = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+      this.visor.set({ titulo: `Cotización de insumos ${r.numero} · ${p.nombre}`, url: this.sanitizer.bypassSecurityTrustResourceUrl(crudo), crudo });
+    } catch (e) {
+      this.mensaje.set({ tipo: 'error', texto: e instanceof ServicioError ? e.message : 'No se pudo abrir el PDF.' });
+    }
+  }
+  cerrarVisor(): void {
+    const v = this.visor();
+    if (v) URL.revokeObjectURL(v.crudo);
+    this.visor.set(null);
+  }
+  ngOnDestroy(): void { this.cerrarVisor(); }
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   /** Se agregan proveedores y se envía la RFQ solo mientras está Verificado (sin RFQ enviada). */
   readonly editable = computed(() => this.req()?.etapa === 'VERIFICADO' && !this.req()?.cancelacion);
