@@ -27,6 +27,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
     <section class="cr-card" data-testid="cr-cabecera">
       <div class="cr-titulo cr-titulo--cab"><h3>Requerimiento {{ req()?.numero }}</h3></div>
       <div class="cr-cab-fila">
+        <span class="cr-chip" data-testid="cr-estado-req">{{ estadoReq() }}</span>
         <button type="button" class="btn-sec cr-btn-ico" data-testid="volver-cotizaciones" (click)="volver()">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
           Cerrar
@@ -89,7 +90,8 @@ const fecha = (iso: string) => iso.slice(0, 10);
     .cr-titulo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .cr-titulo h3 { margin: 0; font-size: 15px; }
     .cr-botones { display: flex; gap: 8px; }
     .cr-titulo--cab { padding-bottom: 12px; border-bottom: 1px solid #eef0f2; }
-    .cr-cab-fila { display: flex; justify-content: flex-end; }
+    .cr-cab-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .cr-chip { display: inline-block; padding: 5px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; background: #d7e5f2; color: #094e95; white-space: nowrap; }
     .cr-btn-ico { display: inline-flex; align-items: center; gap: 8px; }
     .cr-btn { height: 34px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
     .cr-pri { background: #226cb6; border-color: #226cb6; color: #fff; } .cr-btn:disabled { opacity: .5; cursor: default; }
@@ -135,6 +137,12 @@ export class CotizacionRequerimientoComponent {
     }
   }
   cerrarVisor(): void { this.visor.set(null); }
+  /** Estado de las solicitudes de cotización del requerimiento (el mismo texto de la lista). */
+  readonly estadoReq = computed(() => {
+    const r = this.req();
+    const rfq = r ? this.cot.rfqDe(r.id) : undefined;
+    return r && rfq ? `${this.cot.ofertasDe(r.id).length} de ${rfq.proveedorIds.length} recibidas` : 'RFQ sin enviar';
+  });
   readonly puedeActuar = computed(() => ACTORES_COMPRAS.includes(this.usuarios.actor()));
   /** Se agregan proveedores y se envía la RFQ solo mientras está Verificado (sin RFQ enviada). */
   readonly editable = computed(() => this.req()?.etapa === 'VERIFICADO' && !this.req()?.cancelacion);
