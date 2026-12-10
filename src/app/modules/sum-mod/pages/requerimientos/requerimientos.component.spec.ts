@@ -295,6 +295,17 @@ describe('Requerimientos › Consultar (WI-032)', () => {
       expect((q(f, '[data-testid="gr-accion"]') as HTMLButtonElement).disabled).toBe(true);
     });
 
+    it('solo se pueden marcar las filas con acción masiva; «Seleccionar todos» no incluye las de «Ver expediente»', () => {
+      usuarios.cambiar('especialista');
+      const f = montar();
+      const cajas = [...f.nativeElement.querySelectorAll('[data-testid="gr-seleccionar"]')] as HTMLInputElement[];
+      const habilitadas = cajas.filter((c) => !c.disabled);
+      expect(habilitadas.length).toBeGreaterThan(0);
+      expect(cajas.length).toBeGreaterThan(habilitadas.length);
+      click(f, '[data-testid="gr-seleccionar-todos"]');
+      expect(q(f, '[data-testid="barra-masiva-texto"]')!.textContent).toContain(`${habilitadas.length} de ${habilitadas.length}`);
+    });
+
     it('Rechazar seleccionadas exige observación y devuelve el requerimiento', async () => {
       usuarios.cambiar('especialista');
       const f = montar();

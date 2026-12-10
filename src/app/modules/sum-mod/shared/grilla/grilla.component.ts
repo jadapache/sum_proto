@@ -71,7 +71,7 @@ export interface EventoAccion<T> { fila: T; accion: AccionFila }
           @for (f of filasPagina(); track idDe()(f)) {
             <tr [class.gr-sel]="seleccion.estaSeleccionado(idDe()(f))" [class.gr-resaltada]="resaltadoId() === idDe()(f)" data-testid="gr-fila">
               @if (seleccionable()) {
-                <td class="gr-c"><input type="checkbox" data-testid="gr-seleccionar" [checked]="seleccion.estaSeleccionado(idDe()(f))" (change)="seleccion.alternar(idDe()(f)); emitirSeleccion()" /></td>
+                <td class="gr-c"><input type="checkbox" data-testid="gr-seleccionar" [checked]="seleccion.estaSeleccionado(idDe()(f))" [disabled]="!seleccionableDe()(f)" [attr.title]="seleccionableDe()(f) ? null : 'Sin acción masiva disponible'" (change)="seleccion.alternar(idDe()(f)); emitirSeleccion()" /></td>
               }
               @for (c of columnas(); track c.clave) {
                 <td [class.gr-vencida]="c.vencida?.(f)">
@@ -131,6 +131,8 @@ export class GrillaComponent<T> {
   readonly filas = input.required<readonly T[]>();
   readonly idDe = input.required<(fila: T) => string>();
   readonly seleccionable = input(false);
+  /** Filas que pueden marcarse en la selección múltiple (por defecto todas); las demás quedan deshabilitadas. */
+  readonly seleccionableDe = input<(fila: T) => boolean>(() => true);
   /** Acción por fila según estado y rol; sin función no hay columna «Acción». */
   readonly accionDe = input<(fila: T) => AccionFila | null>(() => null);
   readonly conAccionColumna = input(true);
@@ -162,10 +164,10 @@ export class GrillaComponent<T> {
     const ini = (this.pagina() - 1) * this.porPagina();
     return this.filasOrdenadas().slice(ini, ini + this.porPagina());
   });
-  readonly todosLosIds = computed(() => this.filasOrdenadas().map((f) => this.idDe()(f)));
+  readonly todosLosIds = computed(() => this.filasOrdenadas().filter((f) => this.seleccionableDe()(f)).map((f) => this.idDe()(f)));
   readonly todos = computed(() => this.seleccion.todosSeleccionados(this.todosLosIds()));
   readonly parcial = computed(() => this.seleccion.cantidad() > 0 && !this.todos());
-  readonly pistaSeleccion = computed(() => (this.seleccionable() ? `${this.seleccion.cantidad()} de ${this.filasOrdenadas().length} seleccionadas` : ''));
+  readonly pistaSeleccion = computed(() => (this.seleccionable() ? `${this.seleccion.cantidad()} de ${this.todosLosIds().length} seleccionadas` : ''));
 
   constructor() {
     // Un cambio de filtro o de datos descarta lo que ya no está en el resultado y vuelve a la primera página.
