@@ -82,7 +82,7 @@ describe('Orden de compra: pestañas Crear Orden y Consultar Orden', () => {
     expect(q('[data-testid="oc-rol-sin-permiso"] .al--aviso')).not.toBeNull();
     expect(q('[data-testid="oc-rol-sin-permiso"] .al--error')).toBeNull();
     expect(qa('section.oc-card').some((c) => c.hasAttribute('inert'))).toBe(false);
-    expect(q('[data-testid="btn-emitir"]')).not.toBeNull();
+    expect((q('[data-testid="btn-emitir"]') as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('«Generar OC» desde un requerimiento abre Crear Orden', async () => {

@@ -176,7 +176,7 @@ function formularioVacio(): DatosOcIndependiente {
           @if (editable() || soloLectura()) {
             <div class="oc-pie">
               <button type="button" class="btn-sec" data-testid="btn-cancelar" (click)="volver()">Cancelar</button>
-              <button type="button" class="pri oc-emitir" data-testid="btn-emitir" [disabled]="emitiendo()" (click)="emitir()">
+              <button type="button" class="pri oc-emitir" data-testid="btn-emitir" [disabled]="emitiendo() || soloLectura()" (click)="emitir()">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>
                 Emitir orden de compra
               </button>

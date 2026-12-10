@@ -291,7 +291,7 @@
 
           <div class="acciones">
             <button type="button" class="sec" data-testid="btn-cancelar" (click)="cancelar()">Cancelar</button>
-            <button type="button" class="pri" data-testid="btn-enviar" (click)="enviar()">Guardar</button>
+            <button type="button" class="pri" data-testid="btn-enviar" [disabled]="!puedeActuar()" (click)="enviar()">Guardar</button>
           </div>
         </fieldset>
       </form>
