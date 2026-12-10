@@ -96,7 +96,7 @@ export function generarPdfRdcs10101(d: DatosPdfSolicitud, logo: LogoFcv | null =
   const renglones: Renglon[] = r.items.map((i) => ({
     producto: i.productoId ? d.producto(i.productoId) : `${i.descripcionNuevo ?? ''} (no codificado)`,
     especificaciones: i.especificaciones ?? '',
-    paciente: i.nombrePaciente ?? '',
+    paciente: i.formaFacturacion === 'VENTA_PACIENTE' ? (i.nombrePaciente ?? '') : '',
     cantidad: `${i.cantidad} ${d.presentacion(i.presentacionId)}`.trim(),
     ventaPaciente: i.formaFacturacion === 'VENTA_PACIENTE',
     consumo: i.formaFacturacion !== 'VENTA_PACIENTE',

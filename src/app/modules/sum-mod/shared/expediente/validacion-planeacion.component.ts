@@ -175,7 +175,7 @@ export class ValidacionPlaneacionComponent {
       const v = val[linea] ?? { homologoId: null, cubre: null };
       return {
         linea, productoId: it.productoId, nuevo: it.productoId === null, nombre: p?.nombre ?? it.descripcionNuevo ?? '', codigo: p?.codigo ?? '',
-        especificaciones: it.especificaciones ?? '', paciente: it.nombrePaciente ?? '', cantidad: it.cantidad,
+        especificaciones: it.especificaciones ?? '', paciente: it.formaFacturacion === 'VENTA_PACIENTE' ? (it.nombrePaciente ?? '') : '', cantidad: it.cantidad,
         presentacion: this.catalogo.presentaciones().find((x) => x.id === it.presentacionId)?.nombre ?? '',
         facturacion: FORMAS_FACTURACION.find((x) => x.id === it.formaFacturacion)?.nombre ?? '—',
         constante: it.modalidadConsumo === 'CONSTANTE', mensual: it.cantidadMensual ?? null,

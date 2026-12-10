@@ -51,7 +51,7 @@ const CASOS: Caso[] = [
     items: [item(null, 4, { descripcionNuevo: 'Malla quirúrgica de polipropileno 30 x 30 cm' })] },
   { numero: 3, nivel: 'CRITICO', servicio: 'Cirugía', fecha: '2026-12-01 08:47', etapa: 'APROBADO', justificacion: 'Requerido para cirugía',
     items: [
-      item(CATETER, 3, { nombrePaciente: 'Marta L. Quintero', modalidadConsumo: 'CONSTANTE', cantidadMensual: 20, formaFacturacion: 'CONSUMO' }),
+      item(CATETER, 3, { nombrePaciente: 'Marta L. Quintero', modalidadConsumo: 'CONSTANTE', cantidadMensual: 20, formaFacturacion: 'VENTA_PACIENTE' }),
       item(SUTURA, 12, { presentacionId: 1 })
     ] },
   // WI-043: el 4 (OC 12 en recepción) pasa a Aux. Compras 3 para que Aux. Compras 1 conserve «6 en gestión» con el 15.
