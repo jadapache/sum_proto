@@ -51,14 +51,14 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
         @if (puedeActuar()) {
           <div class="form-oferta" style="margin-top:0;padding-top:12px">
             @if (f.lineas.length > 1) {
-              <label class="campo">Insumo
+              <label class="campo"><span>Insumo <span class="req" aria-hidden="true">*</span></span>
                 <select data-testid="in-linea" (change)="set(f.req.id, 'linea', $event)">
                   @for (l of f.lineas; track l.indice) { <option [value]="l.indice" [selected]="l.indice === f.linea.indice" [disabled]="l.pendiente === 0">{{ l.insumo }} (pendiente {{ l.pendiente }})</option> }
                 </select>
               </label>
             }
-            <label class="campo">Cantidad recibida<input data-testid="in-cant-rec" type="number" min="1" [value]="f.linea.pendiente" (input)="set(f.req.id, 'cantidad', $event)" /></label>
-            <label class="campo">Lote<input data-testid="in-lote" (input)="set(f.req.id, 'lote', $event)" /></label>
+            <label class="campo"><span>Cantidad recibida <span class="req" aria-hidden="true">*</span></span><input data-testid="in-cant-rec" type="number" min="1" [value]="f.linea.pendiente" (input)="set(f.req.id, 'cantidad', $event)" /></label>
+            <label class="campo"><span>Lote <span class="req" aria-hidden="true">*</span></span><input data-testid="in-lote" (input)="set(f.req.id, 'lote', $event)" /></label>
             <app-campo-fecha class="ancho2" etiqueta="Vencimiento" testid="in-venc" [value]="form()[f.req.id]?.['vencimiento'] ?? ''" (valueChange)="setValor(f.req.id, 'vencimiento', $event)" />
             <div class="acciones-form"><button type="button" class="pri" data-testid="btn-recibir" [disabled]="procesando()" (click)="recibir(f.req.id, f.linea.indice, f.linea.pendiente)">Registrar recepción</button></div>
           </div>

@@ -74,7 +74,7 @@ function formularioVacio(): DatosOcIndependiente {
                   <span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span>
                 </div>
                 <div>
-                  <span class="oc-et">Proveedor</span><span class="oc-val" data-testid="oc-proveedor">{{ v.proveedor }}</span>
+                  <span class="oc-et">Proveedor <span class="req" aria-hidden="true">*</span></span><span class="oc-val" data-testid="oc-proveedor">{{ v.proveedor }}</span>
                   @if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }
                 </div>
                 <div>
@@ -103,7 +103,7 @@ function formularioVacio(): DatosOcIndependiente {
                   </select>
                 </div>
                 <div>
-                  <span class="oc-et">Proveedor</span>
+                  <span class="oc-et">Proveedor <span class="req" aria-hidden="true">*</span></span>
                   <select class="oc-sel" data-testid="sel-proveedor" [class.oc-mal]="mal('proveedorId')" (change)="editar({ proveedorId: numero($event) })">
                     <option value="" [selected]="!ind().proveedorId">—</option>
                     @for (p of proveedores; track p.id) { <option [value]="p.id" [selected]="p.id === ind().proveedorId">{{ p.nombre }}</option> }
@@ -116,7 +116,7 @@ function formularioVacio(): DatosOcIndependiente {
               </div>
               <div class="oc-tabla">
                 <table>
-                  <thead><tr><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th><th></th></tr></thead>
+                  <thead><tr><th>Producto <span class="req" aria-hidden="true">*</span></th><th class="n">Cantidad <span class="req" aria-hidden="true">*</span></th><th class="n">Valor unitario <span class="req" aria-hidden="true">*</span></th><th class="n">Total</th><th></th></tr></thead>
                   <tbody>
                     @for (l of ind().lineas; track $index; let i = $index) {
                       <tr data-testid="oc-linea">
@@ -143,14 +143,14 @@ function formularioVacio(): DatosOcIndependiente {
               <h3>Parametrización</h3>
             </div>
             <div class="oc-param">
-              <label class="oc-campo">Sede de entrega
+              <label class="oc-campo"><span>Sede de entrega <span class="req" aria-hidden="true">*</span></span>
                 @if (editable() || soloLectura()) {
                   <select data-testid="sel-sede" (change)="sede.set($any($event.target).value)">
                     @for (s of sedes; track s) { <option [value]="s" [selected]="s === sedeActual()">{{ s }}</option> }
                   </select>
                 } @else { <span class="oc-caja" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span> }
               </label>
-              <label class="oc-campo">Modalidad de pago
+              <label class="oc-campo"><span>Modalidad de pago <span class="req" aria-hidden="true">*</span></span>
                 @if (editable() || soloLectura()) {
                   <select data-testid="sel-pago" (change)="pago.set($any($event.target).value)">
                     @for (m of svc.modalidades; track m) { <option [value]="m" [selected]="m === pagoActual()">{{ m }}</option> }

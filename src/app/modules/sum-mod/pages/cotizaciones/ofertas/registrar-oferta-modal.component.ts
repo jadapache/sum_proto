@@ -30,14 +30,14 @@ import { ServicioError } from '../../../services/servicio-error';
           </label>
           @if (lineas().length > 1) {
             @for (l of lineas(); track $index) {
-              <label class="ro-campo">Valor unitario · {{ l.texto }} (× {{ l.cantidad }})
+              <label class="ro-campo"><span>Valor unitario <span class="req" aria-hidden="true">*</span></span> · {{ l.texto }} (× {{ l.cantidad }})
                 <input type="number" min="0" [attr.data-testid]="'ro-valor-' + $index" [class.ro-mal]="mal('preciosLinea.' + $index)" (input)="setPrecio($index, $event)" />
               </label>
             }
           }
           <div class="ro-fila">
             @if (lineas().length <= 1) {
-              <label class="ro-campo">Valor unitario
+              <label class="ro-campo"><span>Valor unitario <span class="req" aria-hidden="true">*</span></span>
                 <input type="number" min="0" data-testid="ro-valor" [class.ro-mal]="mal('valorUnitario')" (input)="set('valorUnitario', $event)" />
               </label>
             }

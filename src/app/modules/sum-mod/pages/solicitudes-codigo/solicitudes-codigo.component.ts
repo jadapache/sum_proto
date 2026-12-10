@@ -53,7 +53,7 @@ const ROJO = { fondo: '#f8d7da', texto: '#b91c1c' };
       <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Devolver al auxiliar" data-testid="devolver-modal">
         <div class="modal">
           <h3>Devolver al auxiliar</h3>
-          <label>Observación
+          <label><span>Observación <span class="req" aria-hidden="true">*</span></span>
             <textarea rows="3" maxlength="500" data-testid="devolver-observacion" [class.sc-mal]="intento() && !observacion().trim()"
               (input)="observacion.set($any($event.target).value)"></textarea>
             @if (intento() && !observacion().trim()) { <span class="sc-error" data-testid="devolver-error">La observación es obligatoria para devolver al auxiliar.</span> }

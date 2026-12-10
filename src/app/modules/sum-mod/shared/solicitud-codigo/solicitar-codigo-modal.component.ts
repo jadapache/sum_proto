@@ -19,25 +19,25 @@ export interface EnvioSolicitudCodigo { soportes: SoportesSolicitud; datos: Dato
         <h3>Solicitar código@if (insumo()) { · {{ insumo() }} }</h3>
         @if (observacion()) { <p class="sm-obs" data-testid="sm-observacion"><b>Observación:</b> {{ observacion() }}</p> }
         <div class="sm-grid" data-testid="sm-datos">
-          <label class="sm-campo sm-ancho">Nombre del producto
+          <label class="sm-campo sm-ancho"><span>Nombre del producto <span class="req" aria-hidden="true">*</span></span>
             <input type="text" maxlength="120" data-testid="sm-nombre" [value]="datos().nombre" (input)="editar({ nombre: valor($event) })" />
           </label>
-          <label class="sm-campo">Tipo de producto
+          <label class="sm-campo"><span>Tipo de producto <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="sm-tipo" (change)="editar({ tipo: valor($event) })">
               @for (t of tiposDisponibles(); track t) { <option [value]="t" [selected]="t === datos().tipo">{{ t }}</option> }
             </select>
           </label>
-          <label class="sm-campo">Clasificación de riesgo
+          <label class="sm-campo"><span>Clasificación de riesgo <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="sm-riesgo" (change)="editar({ nivelRiesgo: $any(valor($event)) || null })">
               @for (n of niveles; track n) { <option [value]="n" [selected]="n === datos().nivelRiesgo">{{ etiquetaRiesgo[n] }}</option> }
             </select>
           </label>
-          <label class="sm-campo">Presentación
+          <label class="sm-campo"><span>Presentación <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="sm-presentacion" (change)="editar({ presentacionId: +valor($event) })">
               @for (p of presentaciones; track p.id) { <option [value]="p.id" [selected]="p.id === datos().presentacionId">{{ p.nombre }}</option> }
             </select>
           </label>
-          <label class="sm-campo">Unidad de medida
+          <label class="sm-campo"><span>Unidad de medida <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="sm-unidad" (change)="editar({ unidadMedida: valor($event) })">
               @for (u of unidades; track u) { <option [value]="u" [selected]="u === datos().unidadMedida">{{ u }}</option> }
             </select>
@@ -45,7 +45,7 @@ export interface EnvioSolicitudCodigo { soportes: SoportesSolicitud; datos: Dato
         </div>
         @for (sp of tipos; track sp.id) {
           <label class="sm-fila" data-testid="sm-soporte">
-            <b>{{ sp.nombre }}</b>
+            <b>{{ sp.nombre }} <span class="req" aria-hidden="true">*</span></b>
             <span [class.sm-falta]="!soportes()[sp.id]">{{ soportes()[sp.id] || 'Falta el soporte' }}</span>
             <input type="file" [attr.data-testid]="'sm-archivo-' + sp.id" (change)="adjuntar(sp.id, $event)" />
           </label>

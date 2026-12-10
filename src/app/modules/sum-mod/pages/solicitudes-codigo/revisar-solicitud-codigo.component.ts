@@ -29,13 +29,13 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
       <div class="rc-sec">
         <div class="rc-sec-t"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="info" /></svg><h4>Datos del código</h4></div>
         <div class="rc-grid">
-          <label class="rc-campo">Código del producto
+          <label class="rc-campo"><span>Código del producto <span class="req" aria-hidden="true">*</span></span>
             <input type="text" maxlength="30" data-testid="rc-codigo" [value]="codigo()" [disabled]="soloConsulta()" (input)="codigo.set(valor($event))" />
           </label>
-          <label class="rc-campo">Nombre del producto
+          <label class="rc-campo"><span>Nombre del producto <span class="req" aria-hidden="true">*</span></span>
             <input type="text" maxlength="120" data-testid="rc-nombre" [value]="nombre()" [disabled]="soloConsulta()" (input)="nombre.set(valor($event))" />
           </label>
-          <label class="rc-campo">Tipo de producto
+          <label class="rc-campo"><span>Tipo de producto <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="rc-tipo" [disabled]="soloConsulta()" (change)="tipo.set(valor($event))">
               @for (t of tiposDisponibles(); track t) { <option [value]="t" [selected]="t === tipo()">{{ t }}</option> }
             </select>
@@ -46,17 +46,17 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
         </div>
         <p class="rc-nota"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="candado" /></svg>El proveedor se hereda de la adjudicación y no es editable</p>
         <div class="rc-grid">
-          <label class="rc-campo">Clasificación de riesgo
+          <label class="rc-campo"><span>Clasificación de riesgo <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="rc-riesgo" [disabled]="soloConsulta()" (change)="riesgo.set($any(valor($event)) || null)">
               @for (n of niveles; track n) { <option [value]="n" [selected]="n === riesgo()">{{ etiquetaRiesgo[n] }}</option> }
             </select>
           </label>
-          <label class="rc-campo">Presentación
+          <label class="rc-campo"><span>Presentación <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="rc-presentacion" [disabled]="soloConsulta()" (change)="presentacion.set(+valor($event))">
               @for (p of presentaciones; track p.id) { <option [value]="p.id" [selected]="p.id === presentacion()">{{ p.nombre }}</option> }
             </select>
           </label>
-          <label class="rc-campo">Unidad de medida
+          <label class="rc-campo"><span>Unidad de medida <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="rc-unidad" [disabled]="soloConsulta()" (change)="unidad.set(valor($event))">
               @for (u of unidades; track u) { <option [value]="u" [selected]="u === unidad()">{{ u }}</option> }
             </select>

@@ -21,14 +21,14 @@
         <fieldset [disabled]="bloqueado()">
           <section class="card">
           <div class="row">
-            <label>Servicio / ubicación
+            <label><span>Servicio / ubicación <span class="req" aria-hidden="true">*</span></span>
               <select [class.invalido]="tieneError('ubicacionId')" [disabled]="usuarios.actual().ubicacionId !== null" data-testid="ubicacion" (change)="onNumero('ubicacionId', $event)">
                 @for (u of ubicaciones; track u.id) {
                   <option [value]="u.id" [selected]="u.id === form().ubicacionId">{{ u.nombre }} ({{ u.sedeId }})</option>
                 }
               </select>
             </label>
-            <label>Prioridad
+            <label><span>Prioridad <span class="req" aria-hidden="true">*</span></span>
               <select data-testid="prioridad" [class.invalido]="tieneError('prioridadId')" (change)="onNivel($event)">
                 @for (n of niveles; track n.id) {
                   <option [value]="n.id" [selected]="n.id === nivel()">{{ n.nombre }}</option>
@@ -130,7 +130,7 @@
               <thead>
                 <tr>
                   <th rowspan="2">Nombre del producto requerido</th><th rowspan="2">Marca y especificaciones del equipo solicitado</th>
-                  <th rowspan="2">Nombre del paciente</th><th rowspan="2" class="n col-cant">Cantidad</th><th rowspan="2">Presentación</th>
+                  <th rowspan="2">Nombre del paciente</th><th rowspan="2" class="n col-cant">Cantidad <span class="req" aria-hidden="true">*</span></th><th rowspan="2">Presentación <span class="req" aria-hidden="true">*</span></th>
                   <th colspan="2" class="grupo">Forma de facturación</th><th colspan="3" class="grupo">Producto para consumo constante</th>
                   <th rowspan="2"></th>
                 </tr>
@@ -219,7 +219,7 @@
           </section>
 
           <section class="card">
-          <label>Justificación <span class="contador" data-testid="contador-justificacion">{{ form().justificacion.length }}/500</span>
+          <label><span>Justificación <span class="req" aria-hidden="true">*</span></span> <span class="contador" data-testid="contador-justificacion">{{ form().justificacion.length }}/500</span>
             <textarea rows="3" maxlength="500" data-testid="justificacion" [class.invalido]="tieneError('justificacion')"
               [value]="form().justificacion" (input)="onJustificacion($event)"></textarea>
           </label>
