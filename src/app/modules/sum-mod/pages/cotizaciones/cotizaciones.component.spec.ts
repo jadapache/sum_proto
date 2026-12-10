@@ -69,7 +69,6 @@ describe('Cotizaciones: lista y espacio por requerimiento (WI-038)', () => {
   it('Gestionar cotización abre el espacio del requerimiento con la miga y «Volver»', () => {
     montar();
     click('[data-testid="gr-accion"]');
-    expect(q('[data-testid="cr-miga"]')!.textContent).toContain(`Cotizaciones / Requerimiento ${reqs.obtener(id).numero}`);
     click('[data-testid="volver-cotizaciones"]');
     expect(q('[data-testid="gr-tabla"]')).toBeTruthy();
   });

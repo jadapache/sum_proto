@@ -24,10 +24,15 @@ const fecha = (iso: string) => iso.slice(0, 10);
   imports: [AlertaComponent, VisorPdfComponent, AgregarProveedoresModalComponent, RegistrarOfertaModalComponent, CuadroComparativoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="cr-cab">
-      <button type="button" class="cr-volver" data-testid="volver-cotizaciones" (click)="volver()">← Volver a cotizaciones</button>
-      <span class="cr-miga" data-testid="cr-miga">Suministros / Procesos / Compras / Cotizaciones / Requerimiento {{ req()?.numero }}</span>
-    </div>
+    <section class="cr-card" data-testid="cr-cabecera">
+      <div class="cr-titulo cr-titulo--cab"><h3>Requerimiento {{ req()?.numero }}</h3></div>
+      <div class="cr-cab-fila">
+        <button type="button" class="btn-sec cr-btn-ico" data-testid="volver-cotizaciones" (click)="volver()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+          Cerrar
+        </button>
+      </div>
+    </section>
     @if (mensaje(); as m) { <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="cr-mensaje">{{ m.texto }}</app-alerta> }
 
     <section class="cr-card" data-testid="seguimiento-rfq">
@@ -79,12 +84,13 @@ const fecha = (iso: string) => iso.slice(0, 10);
   styleUrls: ['../../shared/estilos/pantalla.css', './cotizaciones.css'],
   styles: `
     :host { display: block; }
-    .cr-cab { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; font-size: 13px; }
-    .cr-volver { border: 0; background: none; color: #226cb6; font: inherit; font-weight: 500; cursor: pointer; padding: 0; } .cr-miga { color: #6b7480; }
     .cr-msg { padding: 10px 14px; border-radius: 12px; background: #ecfdf5; color: #065f46; font-size: 13px; margin-bottom: 12px; } .cr-msg--error { background: #fef2f2; color: #991b1b; }
     .cr-card { background: #fff; border: 1px solid #dee1e4; border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
     .cr-titulo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .cr-titulo h3 { margin: 0; font-size: 15px; }
     .cr-botones { display: flex; gap: 8px; }
+    .cr-titulo--cab { padding-bottom: 12px; border-bottom: 1px solid #eef0f2; }
+    .cr-cab-fila { display: flex; justify-content: flex-end; }
+    .cr-btn-ico { display: inline-flex; align-items: center; gap: 8px; }
     .cr-btn { height: 34px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
     .cr-pri { background: #226cb6; border-color: #226cb6; color: #fff; } .cr-btn:disabled { opacity: .5; cursor: default; }
     .cr-tabla { width: 100%; border-collapse: collapse; font-size: 12px; } .cr-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; }
