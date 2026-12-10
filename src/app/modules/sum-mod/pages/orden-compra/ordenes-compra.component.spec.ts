@@ -64,6 +64,15 @@ describe('Orden de compra: pestañas Crear Orden y Consultar Orden', () => {
     expect(q('[data-testid="gr-tabla"]')).not.toBeNull();
   });
 
+  it('al volver a «Crear Orden» desde Consultar el formulario arranca sin solicitud fija', async () => {
+    ctx.ocRequerimientoId.set('demo-req-2');
+    await render();
+    q('[data-testid="tab-consultar-orden"]')!.click(); await render();
+    q('[data-testid="tab-crear-orden"]')!.click(); await render();
+    expect(ctx.ocRequerimientoId()).toBeNull();
+    expect((q('[data-testid="sel-solicitud"]') as HTMLSelectElement).value).toBe('');
+  });
+
   it('«Generar OC» desde un requerimiento abre Crear Orden', async () => {
     ctx.ocRequerimientoId.set('demo-req-2');
     await render();

@@ -180,7 +180,7 @@ function formularioVacio(): DatosOcIndependiente {
           }
         } @else {
           @if (error()) { <p class="oc-error" data-testid="error-oc">{{ error() }}</p> }
-          <div class="content-card"><p class="vacio vacio-card" data-testid="sin-oc">No hay requerimientos pendientes de orden de compra.</p></div>
+          <div class="content-card"><p class="vacio vacio-card" data-testid="sin-oc">{{ puedeActuar() ? 'No hay requerimientos pendientes de orden de compra.' : 'Solo el Auxiliar de Compras crea órdenes de compra.' }}</p></div>
         }
       </div>
     </div>

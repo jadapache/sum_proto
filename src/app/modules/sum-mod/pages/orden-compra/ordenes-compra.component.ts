@@ -69,6 +69,8 @@ export class OrdenesCompraComponent {
   volverAlListado(): void { this.ctx.ocConsultaId.set(null); }
 
   elegir(p: 'CREAR' | 'CONSULTAR'): void {
+    // Al entrar a «Crear Orden» desde la otra pestaña el formulario arranca limpio: con «Sin solicitud» disponible.
+    if (p === 'CREAR' && this.pestana() !== 'CREAR') this.ctx.ocRequerimientoId.set(null);
     this.ctx.ocConsultaId.set(null);
     this.ctx.mensajeOrdenes.set('');
     this.pestana.set(p);
