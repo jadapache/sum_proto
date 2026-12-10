@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { generarPdfSimple } from '../../domain/pdf';
+import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
 import { PRESENTACIONES } from '../../data/seed.mock';
 import { DatosCodigo, SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';
@@ -17,6 +19,7 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
 @Component({
   selector: 'app-revisar-solicitud-codigo',
   standalone: true,
+  imports: [VisorPdfComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="rc-card" data-testid="revisar-codigo">
@@ -72,7 +75,7 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
               <span class="rc-ico rc-ico--ok"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#166534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg></span>
               <b>{{ sp.nombre }}</b>
               <span class="rc-archivo">{{ archivo }}</span>
-              <button type="button" class="rc-btn" data-testid="rc-ver">Ver</button>
+              <button type="button" class="rc-btn" data-testid="rc-ver" (click)="verSoporte(sp.nombre, archivo)">Ver</button>
             } @else {
               <span class="rc-ico rc-ico--mal"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg></span>
               <b>{{ sp.nombre }}</b>
@@ -108,6 +111,7 @@ const CANDADO = 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4';
           }
         </div>
       </div>
+      @if (visor(); as v) { <app-visor-pdf [titulo]="v.titulo" [resumen]="v.resumen" [bytes]="v.bytes" (cerrar)="visor.set(null)" /> }
     </section>
   `,
   styles: `
@@ -161,6 +165,11 @@ export class RevisarSolicitudCodigoComponent {
   readonly presentaciones = PRESENTACIONES;
   readonly unidades = UNIDADES_MEDIDA;
   readonly soportes = SOPORTES_CODIGO;
+  /** Visor del soporte: en el prototipo el archivo es un PDF en blanco. */
+  readonly visor = signal<{ titulo: string; resumen: DatoResumen[]; bytes: Uint8Array } | null>(null);
+  verSoporte(nombre: string, archivo: string): void {
+    this.visor.set({ titulo: nombre, resumen: [{ etiqueta: 'Archivo', valor: archivo }], bytes: generarPdfSimple('', []) });
+  }
   readonly sedesDisponibles = SEDES_ACTIVACION;
   readonly nombreSede = NOMBRE_SEDE;
 

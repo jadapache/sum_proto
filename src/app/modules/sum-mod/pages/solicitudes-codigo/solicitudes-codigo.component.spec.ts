@@ -47,6 +47,17 @@ describe('Solicitudes de código (WI-039)', () => {
     expect(q('[data-testid="revisar-codigo"]')).toBeNull();
   });
 
+  it('«Ver» de un soporte abre el visor con un PDF en blanco', async () => {
+    await revisarFila(1);
+    q('[data-testid="rc-ver"]')!.click();
+    await render();
+    expect(q('[data-testid="visor-pdf"]')).toBeTruthy();
+    expect(q('[data-testid="visor-pdf"] iframe')).toBeTruthy();
+    q('[data-testid="visor-pdf-x"]')!.click();
+    await render();
+    expect(q('[data-testid="visor-pdf"]')).toBeNull();
+  });
+
   it('con 4 soportes crea y activa solo las sedes marcadas y la solicitud sale de la lista (Creada)', async () => {
     await revisarFila(1);
     expect(q('[data-testid="rc-faltan"]')).toBeNull();
