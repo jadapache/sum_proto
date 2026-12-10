@@ -346,7 +346,8 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(q('[data-testid="numero-atencion"]')!.classList.contains('invalido')).toBe(true);
     expect(TestBed.inject(RequerimientoService).lista()).toHaveLength(0);
     elegirPaciente('100234');
-    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
+    expect((q('[data-testid="numero-atencion"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
+    expect(q('[data-testid="datos-paciente"]')).toBeNull();
     await c.enviar();
     const r = c.resultado()!.requerimiento;
     expect(r.atencion?.nombre).toBe('María Fernanda Rojas Pardo');
@@ -360,7 +361,8 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     (q('[data-testid="atencion-fila"]') as HTMLElement).click(); f.detectChanges();
     (q('[data-testid="modal-seleccionar"]') as HTMLButtonElement).click(); f.detectChanges();
     expect(q('[data-testid="modal-atenciones"]')).toBeNull();
-    expect(q('[data-testid="datos-paciente"]')!.textContent).toContain('María Fernanda Rojas Pardo');
+    expect((q('[data-testid="numero-atencion"]') as HTMLInputElement).value).toBe('María Fernanda Rojas Pardo');
+    expect(q('[data-testid="datos-paciente"]')).toBeNull();
   });
 
   it('atención inexistente: el modal avisa que no hay resultados y se puede filtrar de nuevo', () => {
@@ -376,7 +378,7 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
   it('Paciente sin «cirugía» en la justificación: es opcional y también se puede buscar', async () => {
     llenar(1001, 1);
     elegirPaciente('100234');
-    expect(q('[data-testid="datos-paciente"]')).toBeTruthy();
+    expect((q('[data-testid="numero-atencion"]') as HTMLInputElement).value).toContain('María');
     await c.enviar();
     expect(c.resultado()!.requerimiento.atencion?.numero).toBe('100234');
   });

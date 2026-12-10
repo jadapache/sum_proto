@@ -406,6 +406,7 @@ export class CrearSolicitudComponent {
         this.mensaje.set({ tipo: 'ok', texto: `${r.numero} cancelado.` });
       }
       this.reiniciar(false);
+      this.contexto.pestanaRequerimientos.set('CONSULTAR');
     });
   }
 
@@ -511,6 +512,8 @@ export class CrearSolicitudComponent {
     this.contexto.edicionId.set(null);
     this.contexto.borradorFormulario.set(null);
     this.activa.set(0);
+    this.consultaAtencion.set('');
+    this.atencionNoEncontrada.set(false);
     if (limpiarMensaje) this.mensaje.set(null);
     const u = this.usuarios.actual();
     if (u.ubicacionId) this.set({ ubicacionId: u.ubicacionId, contactos: { ...CONTACTO_DEMO, ...jefeDe(u.ubicacionId) } }, false);

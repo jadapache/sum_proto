@@ -58,17 +58,7 @@
             </label>
           </div>
 
-            @if (atencion(); as a) {
-            <dl class="paciente" data-testid="datos-paciente">
-              <div><dt>Cliente</dt><dd>{{ a.nombre }}</dd></div>
-              <div><dt>Cédula</dt><dd>{{ a.cedula }}</dd></div>
-              <div><dt>Tipo de atención</dt><dd>{{ a.tipoAtencion }}</dd></div>
-              <div><dt>Atención Nº</dt><dd>{{ a.numero }}</dd></div>
-              <div><dt>Fecha de ingreso</dt><dd>{{ fechaIngreso(a.fechaIngreso) }}</dd></div>
-              <div><dt>Médico</dt><dd>{{ a.medico }}</dd></div>
-              <div><dt>Diagnóstico principal</dt><dd>{{ a.diagnosticoPrincipal }}</dd></div>
-            </dl>
-          } @else if (atencionNoEncontrada()) {
+            @if (atencionNoEncontrada()) {
             <p class="vacio" data-testid="atencion-no-encontrada">No se encontró la atención «{{ consultaAtencion() }}».</p>
           }
           @if (listadoAbierto()) {
