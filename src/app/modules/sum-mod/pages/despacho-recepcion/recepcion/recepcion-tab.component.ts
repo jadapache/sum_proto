@@ -19,6 +19,7 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
   standalone: true,
   imports: [AlertaComponent, CampoFechaComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ui-pila' },
   styleUrls: ['../../../shared/estilos/pantalla.css', '../../cotizaciones/cotizaciones.css'],
   template: `
     @if (mensaje(); as m) {

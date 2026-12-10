@@ -19,34 +19,12 @@
         <fieldset [disabled]="bloqueado()">
           <section class="card">
           <div class="row">
-            <label><span>Servicio / ubicación <span class="req" aria-hidden="true">*</span></span>
-              <select [class.invalido]="tieneError('ubicacionId')" [disabled]="usuarios.actual().ubicacionId !== null" data-testid="ubicacion" (change)="onNumero('ubicacionId', $event)">
-                @for (u of ubicaciones; track u.id) {
-                  <option [value]="u.id" [selected]="u.id === form().ubicacionId">{{ u.nombre }} ({{ u.sedeId }})</option>
-                }
-              </select>
-            </label>
-            <label><span>Prioridad <span class="req" aria-hidden="true">*</span></span>
-              <select data-testid="prioridad" [class.invalido]="tieneError('prioridadId')" (change)="onNivel($event)">
-                @for (n of niveles; track n.id) {
-                  <option [value]="n.id" [selected]="n.id === nivel()">{{ n.nombre }}</option>
-                }
-              </select>
-            </label>
-            <label>Tipo de producto
-              <select data-testid="tipo-producto" (change)="onTipoProducto($event)">
-                @for (tp of tiposProducto; track tp.id) {
-                  <option [value]="tp.id" [selected]="form().tipoProducto === tp.id">{{ tp.nombre }}</option>
-                }
-              </select>
-            </label>
-            <label>Solicitud por
-              <select data-testid="solicitud-por" (change)="onSelect('solicitudPor', $event)">
-                @for (sp of solicitudesPor; track sp.id) {
-                  <option [value]="sp.id" [selected]="form().solicitudPor === sp.id">{{ sp.nombre }}</option>
-                }
-              </select>
-            </label>
+            <app-dropdown etiqueta="Servicio / ubicación" [requerido]="true" testid="ubicacion" [opciones]="opcUbicaciones" [valor]="form().ubicacionId"
+              [invalido]="tieneError('ubicacionId')" [deshabilitado]="usuarios.actual().ubicacionId !== null" (valorChange)="onNumero('ubicacionId', $event)" />
+            <app-dropdown etiqueta="Prioridad" [requerido]="true" testid="prioridad" [opciones]="opcNiveles" [valor]="nivel()"
+              [invalido]="tieneError('prioridadId')" (valorChange)="onNivel($event)" />
+            <app-dropdown etiqueta="Tipo de producto" testid="tipo-producto" [opciones]="opcTipos" [valor]="form().tipoProducto" (valorChange)="onTipoProducto($event)" />
+            <app-dropdown etiqueta="Solicitud por" testid="solicitud-por" [opciones]="opcSolicitudPor" [valor]="form().solicitudPor" (valorChange)="onSelect('solicitudPor', $event)" />
             <label class="campo-paciente">Paciente
               <span class="paciente-caja">
                 <input type="text" data-testid="numero-atencion" placeholder="Id de atención, nombre o documento" [class.invalido]="tieneError('numeroAtencion')"

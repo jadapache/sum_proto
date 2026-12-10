@@ -9,9 +9,9 @@ import { OrdenCompraService } from '../../services/orden-compra.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { BarraFiltrosComponent } from '../../../../shared/ui/barra-filtros/barra-filtros.component';
 import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
-import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
 import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
-import { OpcionCampo, aOpciones } from '../../../../shared/ui/campos/opcion-campo';
+import { OpcionDropdown, aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { EstadoEnvioOc, estadoEnvioOc } from '../../domain/orden-compra-form';
 
 const ICONO_VER = 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
@@ -44,19 +44,19 @@ const CHIP_ENVIO: Record<EstadoEnvioOc, { fondo: string; texto: string }> = {
 @Component({
   selector: 'app-consultar-ordenes',
   standalone: true,
-  imports: [AlertaComponent, BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent],
+  imports: [AlertaComponent, BarraFiltrosComponent, DropdownComponent, FiltroTextoComponent, GrillaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ui-pila' },
   styleUrls: ['../../shared/estilos/pantalla.css'],
-  styles: `:host { display: flex; flex-direction: column; gap: 16px; }`,
   template: `
     @if (ctx.mensajeOrdenes(); as m) { <app-alerta tipo="ok" data-testid="mensaje-ordenes">{{ m }}</app-alerta> }
     <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
       <app-filtro-texto etiqueta="N.º de OC" placeholder="Ej. 14" [maxlength]="12" testid="f-numero" [valor]="borrador().numero" (valorChange)="editar({ numero: $event })" />
       <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="Solicitud, insumo o proveedor" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
-      <app-filtro-select etiqueta="Proveedor" todos="Todos" testid="f-proveedor" [opciones]="proveedores" [valor]="borrador().proveedorId"
+      <app-dropdown [filtro]="true" etiqueta="Proveedor" todos="Todos" testid="f-proveedor" [opciones]="proveedores" [valor]="borrador().proveedorId"
         (valorChange)="editar({ proveedorId: $event ? +$event : null })" />
-      <app-filtro-select etiqueta="Sede" todos="Todas" testid="f-sede" [opciones]="sedes" [valor]="borrador().sede" (valorChange)="editar({ sede: $event })" />
-      <app-filtro-select etiqueta="Origen" todos="Todos" testid="f-origen" [opciones]="origenes" [valor]="borrador().origen" (valorChange)="editar({ origen: $any($event) })" />
+      <app-dropdown [filtro]="true" etiqueta="Sede" todos="Todas" testid="f-sede" [opciones]="sedes" [valor]="borrador().sede" (valorChange)="editar({ sede: $event })" />
+      <app-dropdown [filtro]="true" etiqueta="Origen" todos="Todos" testid="f-origen" [opciones]="origenes" [valor]="borrador().origen" (valorChange)="editar({ origen: $any($event) })" />
     </app-barra-filtros>
 
     @if (!ocultarGrilla()) {
@@ -76,7 +76,7 @@ export class ConsultarOrdenesComponent {
 
   readonly proveedores = aOpciones(this.cot.proveedores(), (p) => p.id, (p) => p.nombre);
   readonly sedes = aOpciones(Object.keys(SEDES_ENTREGA), (s) => s, (s) => s);
-  readonly origenes: readonly OpcionCampo[] = [{ valor: 'SOLICITUD', etiqueta: 'Con solicitud' }, { valor: 'INDEPENDIENTE', etiqueta: 'Sin solicitud' }];
+  readonly origenes: readonly OpcionDropdown[] = [{ valor: 'SOLICITUD', etiqueta: 'Con solicitud' }, { valor: 'INDEPENDIENTE', etiqueta: 'Sin solicitud' }];
   /** Lo escrito en la barra; solo se aplica al pulsar «Buscar» (o Enter). */
   readonly borrador = signal<FiltrosOrdenes>({ ...this.ctx.filtrosOrdenes() });
   readonly filtros = this.ctx.filtrosOrdenes;

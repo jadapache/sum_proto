@@ -1,10 +1,10 @@
 <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
   <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="ID o insumo" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
-  <app-filtro-select etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="estados" [valor]="borrador().estado" (valorChange)="editar({ estado: $any($event) })" />
-  <app-filtro-select etiqueta="Tipo de producto" todos="Todos" testid="f-tipo" [opciones]="tipos" [valor]="borrador().tipo" (valorChange)="editar({ tipo: $event })" />
-  <app-filtro-select etiqueta="Servicio" todos="Todos" testid="f-servicio" [opciones]="servicios" [valor]="borrador().servicioId"
+  <app-dropdown [filtro]="true" etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="estados" [valor]="borrador().estado" (valorChange)="editar({ estado: $any($event) })" />
+  <app-dropdown [filtro]="true" etiqueta="Tipo de producto" todos="Todos" testid="f-tipo" [opciones]="tipos" [valor]="borrador().tipo" (valorChange)="editar({ tipo: $event })" />
+  <app-dropdown [filtro]="true" etiqueta="Servicio" todos="Todos" testid="f-servicio" [opciones]="servicios" [valor]="borrador().servicioId"
     (valorChange)="editar({ servicioId: $event ? +$event : null })" />
-  <app-filtro-select etiqueta="Período" testid="f-periodo" [opciones]="periodos" [valor]="borrador().periodo" (valorChange)="editar({ periodo: $any($event) })" />
+  <app-dropdown [filtro]="true" etiqueta="Período" testid="f-periodo" [opciones]="periodos" [valor]="borrador().periodo" (valorChange)="editar({ periodo: $any($event) })" />
   <app-filtro-accion bf-extra [etiqueta]="etiquetaAccion()" [contador]="contadorAccion()" [activo]="filtros().requierenAccion"
     (activoChange)="aplicar({ requierenAccion: $event })" />
 </app-barra-filtros>

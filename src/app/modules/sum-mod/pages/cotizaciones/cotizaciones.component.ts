@@ -17,9 +17,9 @@ import { FiltroAccionComponent } from '../../../../shared/ui/barra-filtros/filtr
 import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
 import { CotizacionRequerimientoComponent } from './cotizacion-requerimiento.component';
 import { fechaConHora } from '../../../../shared/utils/formato';
-import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
 import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
-import { aOpciones } from '../../../../shared/ui/campos/opcion-campo';
+import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 interface FilaCot { req: Requerimiento; nivel: NivelPrioridad; prioridad: string; servicio: string; asignada: string; vence: string; vencida: boolean; estado: string }
@@ -35,7 +35,7 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
 @Component({
   selector: 'app-cotizaciones',
   standalone: true,
-  imports: [PageHeaderComponent, BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, CotizacionRequerimientoComponent, ExpedienteDrawerComponent],
+  imports: [PageHeaderComponent, BarraFiltrosComponent, DropdownComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, CotizacionRequerimientoComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-container">
@@ -51,12 +51,12 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
         <!-- Como en Consultar Orden: los filtros siguen visibles y el espacio del requerimiento se abre debajo. -->
         <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
           <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="ID o insumo" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
-          <app-filtro-select etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="estados" [valor]="borrador().estado" (valorChange)="editar({ estado: $any($event) })" />
-          <app-filtro-select etiqueta="Prioridad" todos="Todas" testid="f-prioridad" [opciones]="niveles" [valor]="prioridad()" (valorChange)="prioridad.set($event)" />
-          <app-filtro-select etiqueta="Tipo de producto" todos="Todos" testid="f-tipo" [opciones]="tipos" [valor]="borrador().tipo" (valorChange)="editar({ tipo: $event })" />
-          <app-filtro-select etiqueta="Servicio" todos="Todos" testid="f-servicio" [opciones]="servicios" [valor]="borrador().servicioId"
+          <app-dropdown [filtro]="true" etiqueta="Estado" todos="Todos" testid="f-estado" [opciones]="estados" [valor]="borrador().estado" (valorChange)="editar({ estado: $any($event) })" />
+          <app-dropdown [filtro]="true" etiqueta="Prioridad" todos="Todas" testid="f-prioridad" [opciones]="niveles" [valor]="prioridad()" (valorChange)="prioridad.set($event)" />
+          <app-dropdown [filtro]="true" etiqueta="Tipo de producto" todos="Todos" testid="f-tipo" [opciones]="tipos" [valor]="borrador().tipo" (valorChange)="editar({ tipo: $event })" />
+          <app-dropdown [filtro]="true" etiqueta="Servicio" todos="Todos" testid="f-servicio" [opciones]="servicios" [valor]="borrador().servicioId"
             (valorChange)="editar({ servicioId: $event ? +$event : null })" />
-          <app-filtro-select etiqueta="Período" testid="f-periodo" [opciones]="periodos" [valor]="borrador().periodo" (valorChange)="editar({ periodo: $any($event) })" />
+          <app-dropdown [filtro]="true" etiqueta="Período" testid="f-periodo" [opciones]="periodos" [valor]="borrador().periodo" (valorChange)="editar({ periodo: $any($event) })" />
           <app-filtro-accion bf-extra etiqueta="Mis asignadas" [contador]="contadorMias()" [activo]="filtros().requierenAccion"
             (activoChange)="aplicar({ requierenAccion: $event })" />
         </app-barra-filtros>

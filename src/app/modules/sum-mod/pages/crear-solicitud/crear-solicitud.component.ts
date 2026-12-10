@@ -7,6 +7,8 @@ import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-dr
 import { CONTACTO_DEMO, PRIORIDAD_POR_NIVEL } from '../../data/seed.mock';
 import { CAMPOS_LINEA, CampoLineaMarcable, campoLineaMarcado, contactosDe, datosDeFormulario, formDesdeRequerimiento, formInicial, lineaIdentificada } from '../../domain/solicitud-form';
 import { fechaHoraAmPm } from '../../../../shared/utils/formato';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
+import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { valorDe } from '../../../../shared/utils/dom';
 import { BuscadorAtencion } from './buscador-atencion';
 import { SelectorPresentacion } from './selector-presentacion';
@@ -27,7 +29,7 @@ import { etiquetaEstado } from '../../domain/migracion-estados';
 @Component({
   selector: 'app-crear-solicitud',
   standalone: true,
-  imports: [AlertaComponent, ExpedienteDrawerComponent],
+  imports: [AlertaComponent, DropdownComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './crear-solicitud.component.html',
   styleUrl: './crear-solicitud.component.css'
@@ -47,6 +49,10 @@ export class CrearSolicitudComponent {
   protected readonly fechaIngreso = fechaHoraAmPm;
   readonly tiposProducto = TIPOS_PRODUCTO;
   readonly solicitudesPor = SOLICITUD_POR;
+  readonly opcUbicaciones = aOpciones(this.ubicaciones, (u) => u.id, (u) => `${u.nombre} (${u.sedeId})`);
+  readonly opcNiveles = aOpciones(NIVELES_PRIORIDAD, (n) => n.id, (n) => n.nombre);
+  readonly opcTipos = aOpciones(TIPOS_PRODUCTO, (tp) => tp.id, (tp) => tp.nombre);
+  readonly opcSolicitudPor = aOpciones(SOLICITUD_POR, (sp) => sp.id, (sp) => sp.nombre);
   readonly formasFacturacion = FORMAS_FACTURACION;
 
   /** Dentro de la pantalla Requerimientos (WI-032): sin encabezado propio. */
@@ -155,14 +161,14 @@ export class CrearSolicitudComponent {
     this.set({ justificacion: valorDe(e) });
   }
 
-  onNumero(campo: 'ubicacionId' | 'prioridadId', e: Event): void {
-    const id = Number(valorDe(e));
+  onNumero(campo: 'ubicacionId' | 'prioridadId', valor: string): void {
+    const id = Number(valor);
     if (campo === 'ubicacionId') this.set({ ubicacionId: id, contactos: contactosDe(id, this.form().contactos) });
     else this.set({ prioridadId: id });
   }
 
-  onNivel(e: Event): void {
-    this.set({ prioridadId: PRIORIDAD_POR_NIVEL[valorDe(e) as NivelPrioridad] });
+  onNivel(nivel: string): void {
+    this.set({ prioridadId: PRIORIDAD_POR_NIVEL[nivel as NivelPrioridad] });
   }
 
   /** Buscador de la card: escribe en la fila destino (si no hay fila libre, agrega una). */
@@ -196,8 +202,8 @@ export class CrearSolicitudComponent {
   });
 
   /** Cambia el tipo de producto: los productos ya elegidos de otro tipo se descartan. */
-  onTipoProducto(e: Event): void {
-    const tipo = valorDe(e) as TipoProductoSolicitud;
+  onTipoProducto(valor: string): void {
+    const tipo = valor as TipoProductoSolicitud;
     this.form.update((f) => ({
       ...f,
       tipoProducto: tipo,
@@ -206,8 +212,8 @@ export class CrearSolicitudComponent {
     this.autoguardar();
   }
 
-  onSelect(campo: 'solicitudPor', e: Event): void {
-    this.set({ [campo]: valorDe(e) } as Partial<FormState>);
+  onSelect(campo: 'solicitudPor', valor: string): void {
+    this.set({ [campo]: valor } as Partial<FormState>);
   }
 
   onFacturacion(i: number, forma: FormaFacturacion): void {

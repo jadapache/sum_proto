@@ -9,16 +9,17 @@
 .ui-btn--peligro { background: #b91c1c; border-color: #b91c1c; color: #fff; }
 .ui-btn--peligro:hover:not(:disabled) { background: #991b1b; }
 
-.ui-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: #24354e; }
-.ui-campo input, .ui-campo select, .ui-campo textarea { padding: 8px 12px; border: 1px solid #dee1e4; border-radius: 12px; background: #fff; font: inherit; font-size: 13px; font-weight: 400; color: #24354e; }
-.ui-campo input:focus, .ui-campo select:focus, .ui-campo textarea:focus { outline: 2px solid #226cb6; outline-offset: -1px; }
+.ui-campo { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-label); font-weight: var(--fw-label); color: #24354e; }
+.ui-campo input, .ui-campo select, .ui-campo textarea { box-sizing: border-box; min-height: var(--control-height); padding: 0 16px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--control-bg); font: inherit; font-size: var(--fs-control); font-weight: var(--fw-control); color: #24354e; }
+.ui-campo textarea { padding: 10px 16px; }
+.ui-campo input:focus, .ui-campo select:focus, .ui-campo textarea:focus { background: #fff; outline: 2px solid #226cb6; outline-offset: -1px; }
 .ui-campo input[readonly] { background: #f5f5f5; color: #6b7480; }
 .ui-mal { border-color: #dc2626 !important; background: #fef2f2 !important; }
 .ui-error { margin: 0; font-size: 12px; color: #b91c1c; }
 
 .ui-tabla-caja { border: 1px solid #dee1e4; border-radius: 12px; overflow: auto; }
-.ui-tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
-.ui-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; font-weight: 600; white-space: nowrap; }
+.ui-tabla { width: 100%; border-collapse: collapse; font-size: var(--fs-table-cell); }
+.ui-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; font-weight: 700; font-size: var(--fs-table-head); white-space: nowrap; }
 .ui-tabla td { padding: 6px 8px; border-bottom: 1px solid #eceef0; }
 .ui-tabla .ui-der { text-align: right; }
 .ui-tabla .ui-vacio { text-align: center; color: #6b7480; padding: 14px; }

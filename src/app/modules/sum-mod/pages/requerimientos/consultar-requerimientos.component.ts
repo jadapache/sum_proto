@@ -28,9 +28,9 @@ import { CatalogacionService } from '../../services/catalogacion.service';
 import { SolicitudCodigoService } from '../../services/solicitud-codigo.service';
 import { FiltroAccionComponent } from '../../../../shared/ui/barra-filtros/filtro-accion.component';
 import { fechaConHora } from '../../../../shared/utils/formato';
-import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
+import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
 import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
-import { aOpciones } from '../../../../shared/ui/campos/opcion-campo';
+import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { ESTADO_CHIP } from '../../domain/estado-chip';
 import { ESTADO_FLUJO_ETIQUETA } from '../../domain/flujo-compras';
 
@@ -69,7 +69,7 @@ const DESTINO: Partial<Record<AccionId, string>> = {
 @Component({
   selector: 'app-consultar-requerimientos',
   standalone: true,
-  imports: [AlertaComponent, BarraFiltrosComponent, FiltroSelectComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent, AsignarModalComponent, SolicitarCodigoModalComponent],
+  imports: [AlertaComponent, BarraFiltrosComponent, DropdownComponent, FiltroTextoComponent, GrillaComponent, FiltroAccionComponent, FirmaModalComponent, AsignarModalComponent, SolicitarCodigoModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './consultar-requerimientos.component.html',
   styleUrl: './consultar-requerimientos.component.css'
