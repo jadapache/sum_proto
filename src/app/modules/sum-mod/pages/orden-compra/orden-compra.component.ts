@@ -217,9 +217,27 @@ function formularioVacio(): DatosOcIndependiente {
     </div>
     @if (visor(); as v) {
       <div class="oc-visor-fondo" data-testid="oc-visor" (click)="cerrarVisor()">
-        <div class="oc-visor" (click)="$event.stopPropagation()">
-          <div class="oc-visor-top"><strong>{{ v.titulo }}</strong><button type="button" class="btn-sec" data-testid="oc-visor-cerrar" (click)="cerrarVisor()">Cerrar</button></div>
-          <iframe [src]="v.url" title="PDF de la orden de compra"></iframe>
+        <div class="oc-visor" role="dialog" aria-label="Orden de compra" (click)="$event.stopPropagation()">
+          <div class="oc-visor-top">
+            <h3>Orden de Compra</h3>
+            <button type="button" class="oc-visor-x" data-testid="oc-visor-x" aria-label="Cerrar" (click)="cerrarVisor()">×</button>
+          </div>
+          <div class="oc-visor-cuerpo">
+            <dl class="oc-visor-resumen">
+              <div><dt>Número</dt><dd>{{ v.numero }}</dd></div>
+              <div><dt>Fecha</dt><dd>{{ v.fecha }}</dd></div>
+              <div class="oc-visor-ancho"><dt>Proveedor</dt><dd>{{ v.proveedor }}</dd></div>
+              <div class="oc-visor-ancho"><dt>Total</dt><dd>{{ v.total }}</dd></div>
+            </dl>
+            <iframe #marco [src]="v.url" title="PDF de la orden de compra"></iframe>
+          </div>
+          <div class="oc-visor-pie">
+            <button type="button" class="btn-sec" data-testid="oc-visor-cerrar" (click)="cerrarVisor()">Cerrar</button>
+            <button type="button" class="pri oc-btn-ico" data-testid="oc-visor-imprimir" (click)="imprimir(marco)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"></path></svg>
+              Imprimir
+            </button>
+          </div>
         </div>
       </div>
     }
@@ -461,7 +479,7 @@ export class OrdenCompraComponent implements OnDestroy {
   }
 
   /** PDF de la orden de compra abierto en un visor (el mismo que recibe el proveedor). */
-  readonly visor = signal<{ titulo: string; url: SafeResourceUrl; crudo: string } | null>(null);
+  readonly visor = signal<{ numero: string; fecha: string; proveedor: string; total: string; url: SafeResourceUrl; crudo: string } | null>(null);
   async verPdf(): Promise<void> {
     const oc = this.vista()?.oc;
     if (!oc) return;
@@ -469,9 +487,11 @@ export class OrdenCompraComponent implements OnDestroy {
       const bytes = await this.envios.pdfDe(oc.id);
       this.cerrarVisor();
       const crudo = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-      this.visor.set({ titulo: `Orden de compra ${oc.numero}`, url: this.sanitizer.bypassSecurityTrustResourceUrl(crudo), crudo });
+      const v = this.vista()!;
+      this.visor.set({ numero: oc.numero ?? '', fecha: oc.fecha.slice(0, 10), proveedor: v.proveedor, total: v.total, url: this.sanitizer.bypassSecurityTrustResourceUrl(crudo), crudo });
     } catch (e) { this.mostrarError(e); }
   }
+  imprimir(marco: HTMLIFrameElement): void { marco.contentWindow?.print(); }
   cerrarVisor(): void {
     const v = this.visor();
     if (v) URL.revokeObjectURL(v.crudo);
