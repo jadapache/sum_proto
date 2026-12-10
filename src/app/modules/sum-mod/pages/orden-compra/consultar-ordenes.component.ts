@@ -1,5 +1,5 @@
 import { AlertaComponent } from '../../shared/alerta/alerta.component';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FILTROS_OC_VACIOS, FiltrosOrdenes, filtrarOrdenes, hayFiltrosOrdenes } from '../../domain/filtros-ordenes';
 import { OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
 import { CotizacionService } from '../../services/cotizacion.service';
@@ -76,12 +76,16 @@ const CHIP_ENVIO: Record<EstadoEnvio, { fondo: string; texto: string }> = {
       </label>
     </app-barra-filtros>
 
+    @if (!ocultarGrilla()) {
     <app-grilla titulo="Órdenes de compra" [columnas]="columnas" [filas]="filas()" [idDe]="idDe" [accionDe]="accionDe"
       [ordenPorDefecto]="porDefecto" [vacio]="hayFiltros() ? 'No hay órdenes de compra para los filtros indicados.' : 'No hay órdenes de compra emitidas.'"
       (abrir)="ver($event)" (accion)="ver($event.fila)" />
+    }
   `
 })
 export class ConsultarOrdenesComponent {
+  /** Con el detalle de una OC abierto debajo, la lista se oculta y quedan solo los filtros. */
+  readonly ocultarGrilla = input(false);
   readonly ctx = inject(RequerimientoContextService);
   private readonly svc = inject(OrdenCompraService);
   private readonly cot = inject(CotizacionService);
@@ -127,8 +131,8 @@ export class ConsultarOrdenesComponent {
 
   valor(e: Event): string { return (e.target as HTMLInputElement | HTMLSelectElement).value; }
   editar(parcial: Partial<FiltrosOrdenes>): void { this.borrador.update((b) => ({ ...b, ...parcial })); }
-  buscar(): void { this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...this.borrador() }); }
-  limpiar(): void { this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...FILTROS_OC_VACIOS }); }
+  buscar(): void { this.ctx.ocConsultaId.set(null); this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...this.borrador() }); }
+  limpiar(): void { this.ctx.ocConsultaId.set(null); this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...FILTROS_OC_VACIOS }); }
   ver(f: FilaOc | EventoAccion<FilaOc>['fila']): void { this.ctx.ocConsultaId.set(f.oc.id); }
 
   /** Misma lectura que el detalle: sin registro de envío una OC de demo cuenta como enviada. */

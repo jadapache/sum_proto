@@ -38,8 +38,10 @@ import { OrdenCompraComponent } from './orden-compra.component';
       </div>
 
       <div class="content-body">
-        @if (pestana() === 'CONSULTAR' && !ctx.ocConsultaId()) {
-          <app-consultar-ordenes />
+        @if (pestana() === 'CONSULTAR') {
+          <!-- Como en la app real: el card de filtros sigue visible y el detalle de la OC se abre debajo. -->
+          <app-consultar-ordenes [ocultarGrilla]="!!ctx.ocConsultaId()" />
+          @if (ctx.ocConsultaId()) { <app-orden-compra [incrustado]="true" /> }
         } @else {
           <app-orden-compra [incrustado]="true" />
         }

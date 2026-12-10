@@ -81,8 +81,7 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect((q('[data-testid="sel-sede"]') as HTMLSelectElement).value).toBe('HIC');
     expect((q('[data-testid="sel-pago"]') as HTMLSelectElement).value).toBe('Crédito 30 días');
     expect(txt('[data-testid="horario"]')).toBe('Lun–Vie 7:00 a.m. – 4:00 p.m.');
-    expect(txt('[data-testid="oc-envio"]')).toContain('Se enviará al emitir');
-    expect(txt('[data-testid="oc-envio"]')).toContain('PDF con firma y horarios de la sede · reintento automático ante fallas');
+    expect(q('[data-testid="oc-envio"]')).toBeNull();
     expect(txt('[data-testid="btn-cancelar"]')).toBe('Cancelar');
     expect(txt('[data-testid="btn-emitir"]')).toBe('Emitir orden de compra');
   });
@@ -182,14 +181,13 @@ describe('Orden de compra asistida (WI-040)', () => {
 
     it('abre «Sin solicitud» con la card del tablero y ofrece los requerimientos pendientes de OC', async () => {
       await abrirDesdeMenu();
-      expect(q('[data-testid="oc-asistida"] h3')!.textContent).toBe('Orden de compra asistida');
+      expect(q('[data-testid="oc-asistida"] h3')!.textContent).toBe('Orden de Compra');
       const sel = q('[data-testid="sel-solicitud"]') as HTMLSelectElement;
       expect(sel.value).toBe('');
       const opciones = [...sel.querySelectorAll('option')].map((o) => o.textContent!.trim());
       expect(opciones[0]).toBe('Sin solicitud');
       expect(opciones).toContain(reqs.obtener(id).numero);
       expect(q('[data-testid="sel-sede"]')).not.toBeNull();
-      expect(txt('[data-testid="oc-envio"]')).toContain('Se enviará al emitir');
     });
 
     it('crea una OC sin requerimiento: no cambia el estado de ningún requerimiento', async () => {

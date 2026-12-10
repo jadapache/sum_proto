@@ -55,36 +55,55 @@ function formularioVacio(): DatosOcIndependiente {
           <section class="oc-card" data-testid="oc-asistida">
             <div class="oc-titulo">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>
-              <h3>Orden de compra asistida</h3>
-              @if (vista()?.consulta) { <span class="oc-chip" data-testid="oc-numero">OC {{ vista()!.oc.numero }}</span> }
+              <h3>Orden de Compra</h3>
+              @if (vista()?.consulta) {
+                <span class="oc-chip" data-testid="oc-numero">OC {{ vista()!.oc.numero }}</span>
+              }
               @if (vista()) { <button type="button" class="pri oc-ver-pdf" data-testid="btn-ver-pdf" (click)="verPdf()">Ver PDF</button> }
             </div>
             @if (vista(); as v) {
-              <div class="oc-datos">
-                <div>
-                  <span class="oc-et">Solicitud</span>
-                  @if (eligeSolicitud() && !v.consulta) {
-                    <select class="oc-sel" data-testid="sel-solicitud" (change)="elegirSolicitud($event)">
-                      <option value="">Sin solicitud</option>
-                      @for (r of pendientesOc(); track r.id) { <option [value]="r.id" [selected]="r.id === requerimientoId()">{{ r.numero }}</option> }
-                    </select>
-                  } @else {
-                    <span class="oc-val" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero ?? 'Sin solicitud' }}</span>
-                  }
+              @if (v.consulta) {
+                <!-- Consulta: solo lectura, como en la app real (etiqueta sobre caja gris, sin asteriscos). -->
+                <div class="oc-param oc-param--4">
+                  <div class="oc-campo"><span>Solicitud</span><span class="oc-caja oc-caja--lectura" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero ?? 'Sin solicitud' }}</span></div>
+                  <div class="oc-campo"><span>Código</span><span class="oc-caja oc-caja--lectura" data-testid="oc-codigo">{{ v.codigo }}</span><span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span></div>
+                  <div class="oc-campo"><span>Proveedor</span><span class="oc-caja oc-caja--lectura" data-testid="oc-proveedor">{{ v.proveedor }}</span>@if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }</div>
+                  <div class="oc-campo"><span>Valor total</span><span class="oc-caja oc-caja--lectura" data-testid="oc-total">{{ v.total }}</span><span class="oc-et">IVA incluido</span></div>
+                  <div class="oc-campo">
+                    <span>Estado</span>
+                    <span class="oc-caja oc-caja--lectura"><span class="oc-chip oc-chip--grande" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span></span>
+                    @if (envioTexto() === 'Error de envío' && puedeActuar()) {
+                      <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(v.oc)">Reenviar</button>
+                    }
+                  </div>
                 </div>
-                <div>
-                  <span class="oc-et">Código</span><span class="oc-val" data-testid="oc-codigo">{{ v.codigo }}</span>
-                  <span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span>
+              } @else {
+                <div class="oc-datos">
+                  <div>
+                    <span class="oc-et">Solicitud</span>
+                    @if (eligeSolicitud()) {
+                      <select class="oc-sel" data-testid="sel-solicitud" (change)="elegirSolicitud($event)">
+                        <option value="">Sin solicitud</option>
+                        @for (r of pendientesOc(); track r.id) { <option [value]="r.id" [selected]="r.id === requerimientoId()">{{ r.numero }}</option> }
+                      </select>
+                    } @else {
+                      <span class="oc-val" data-testid="oc-solicitud">{{ v.oc.requerimientoNumero ?? 'Sin solicitud' }}</span>
+                    }
+                  </div>
+                  <div>
+                    <span class="oc-et">Código</span><span class="oc-val" data-testid="oc-codigo">{{ v.codigo }}</span>
+                    <span class="oc-et" data-testid="oc-sedes">{{ v.sedesTexto }}</span>
+                  </div>
+                  <div>
+                    <span class="oc-et">Proveedor <span class="req" aria-hidden="true">*</span></span><span class="oc-val" data-testid="oc-proveedor">{{ v.proveedor }}</span>
+                    @if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }
+                  </div>
+                  <div>
+                    <span class="oc-et">Valor total</span><span class="oc-val" data-testid="oc-total">{{ v.total }}</span>
+                    <span class="oc-et">IVA incluido</span>
+                  </div>
                 </div>
-                <div>
-                  <span class="oc-et">Proveedor <span class="req" aria-hidden="true">*</span></span><span class="oc-val" data-testid="oc-proveedor">{{ v.proveedor }}</span>
-                  @if (v.oc.requerimientoId) { <span class="oc-et">Selección aprobada</span> }
-                </div>
-                <div>
-                  <span class="oc-et">Valor total</span><span class="oc-val" data-testid="oc-total">{{ v.total }}</span>
-                  <span class="oc-et">IVA incluido</span>
-                </div>
-              </div>
+              }
               <div class="oc-tabla">
                 <table>
                   <thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th></tr></thead>
@@ -146,32 +165,25 @@ function formularioVacio(): DatosOcIndependiente {
               <h3>Parametrización</h3>
             </div>
             <div class="oc-param">
-              <label class="oc-campo"><span>Sede de entrega <span class="req" aria-hidden="true">*</span></span>
+              <label class="oc-campo"><span>Sede de entrega @if (editable() || soloLectura()) { <span class="req" aria-hidden="true">*</span> }</span>
                 @if (editable() || soloLectura()) {
                   <select data-testid="sel-sede" (change)="sede.set($any($event.target).value)">
                     @for (s of sedes; track s) { <option [value]="s" [selected]="s === sedeActual()">{{ s }}</option> }
                   </select>
-                } @else { <span class="oc-caja" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span> }
+                } @else { <span class="oc-caja oc-caja--lectura" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span> }
               </label>
-              <label class="oc-campo"><span>Modalidad de pago <span class="req" aria-hidden="true">*</span></span>
+              <label class="oc-campo"><span>Modalidad de pago @if (editable() || soloLectura()) { <span class="req" aria-hidden="true">*</span> }</span>
                 @if (editable() || soloLectura()) {
                   <select data-testid="sel-pago" (change)="pago.set($any($event.target).value)">
                     @for (m of svc.modalidades; track m) { <option [value]="m" [selected]="m === pagoActual()">{{ m }}</option> }
                   </select>
-                } @else { <span class="oc-caja" data-testid="oc-pago">{{ vista()?.oc?.modalidadPago }}</span> }
+                } @else { <span class="oc-caja oc-caja--lectura" data-testid="oc-pago">{{ vista()?.oc?.modalidadPago }}</span> }
               </label>
               <label class="oc-campo">Horario de recepción de la sede
                 <span class="oc-caja oc-caja--lectura" data-testid="horario">{{ horario(editable() ? sedeActual() : vista()?.oc?.sedeEntregaId ?? null) }}</span>
               </label>
             </div>
             @if (errorPago()) { <app-alerta tipo="error" data-testid="error-pago">{{ errorPago() }}</app-alerta> }
-            <div class="oc-envio oc-envio--pie" data-testid="oc-envio">
-              <span class="oc-chip" [class.oc-chip--error]="envioTexto() === 'Error de envío'" data-testid="oc-envio-estado">{{ envioTexto() }}</span>
-              <span class="oc-et">PDF con firma y horarios de la sede · reintento automático ante fallas</span>
-              @if (envioTexto() === 'Error de envío' && puedeActuar() && vista(); as v) {
-                <button type="button" class="btn-sec" data-testid="btn-reenviar" (click)="reenviar(v.oc)">Reenviar</button>
-              }
-            </div>
           </section>
 
           @if (error()) { <app-alerta tipo="error" data-testid="error-oc">{{ error() }}</app-alerta> }
