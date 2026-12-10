@@ -46,31 +46,31 @@ const fecha = (iso: string) => iso.slice(0, 10);
         }
       </div>
       <table class="cr-tabla">
-        <thead><tr><th>Proveedor</th><th>RFQ enviada</th><th>Vence</th><th>Estado</th><th>Acción</th></tr></thead>
+        <thead><tr><th>Proveedor</th><th>RFQ enviada</th><th>Vence</th><th>Estado</th><th class="cr-col-acc">Acciones</th></tr></thead>
         <tbody>
           @for (f of filas(); track f.proveedor.id) {
             <tr data-testid="cr-proveedor">
               <td>{{ f.proveedor.nombre }}</td><td>{{ f.enviada }}</td><td>{{ f.vence }}</td>
               <td data-testid="cr-estado" [class]="'cr-est cr-est--' + f.estado">{{ f.texto }}</td>
-              <td>
-                @if (f.estado !== 'POR_ENVIAR') { <button type="button" class="cr-link" data-testid="ver-pdf-rfq" (click)="verPdf(f.proveedor)">Ver PDF</button> }
+              <td class="cr-col-acc"><div class="cr-acciones">
+                @if (f.estado !== 'POR_ENVIAR') { <button type="button" class="cr-btn cr-btn--fila" data-testid="ver-pdf-rfq" (click)="verPdf(f.proveedor)">Ver PDF</button> }
                 @if (puedeActuar()) {
                   @if (f.estado === 'POR_ENVIAR') {
-                    <span class="cr-acciones">
+                    <ng-container>
                       <button type="button" class="cr-btn cr-pri cr-btn--fila" data-testid="enviar-rfq" (click)="enviar(f.proveedor.id)">Enviar RFQ</button>
                       <button type="button" class="cr-icono-quitar" data-testid="quitar-proveedor" title="Quitar proveedor" aria-label="Quitar proveedor" (click)="quitar(f.proveedor.id)">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                       </button>
-                    </span>
+                    </ng-container>
                   }
                   @else if (f.estado !== 'RESPONDIO') {
-                    <span class="cr-acciones">
-                      <button type="button" class="cr-link" data-testid="recordatorio" (click)="recordar(f.proveedor.id)">Enviar recordatorio</button>
-                      @if (recibeOfertas()) { <button type="button" class="cr-link" data-testid="registrar-oferta" (click)="ofertaDe.set(f.proveedor)">Registrar oferta</button> }
-                    </span>
+                    <ng-container>
+                      <button type="button" class="cr-btn cr-btn--fila" data-testid="recordatorio" (click)="recordar(f.proveedor.id)">Enviar recordatorio</button>
+                      @if (recibeOfertas()) { <button type="button" class="cr-btn cr-btn--fila" data-testid="registrar-oferta" (click)="ofertaDe.set(f.proveedor)">Registrar oferta</button> }
+                    </ng-container>
                   }
                 }
-              </td>
+              </div></td>
             </tr>
           } @empty { <tr><td colspan="5" class="cr-vacio" data-testid="cr-sin-proveedores">Aún no hay proveedores. Usa «Agregar proveedor».</td></tr> }
         </tbody>
@@ -103,12 +103,13 @@ const fecha = (iso: string) => iso.slice(0, 10);
     .cr-pri { background: #226cb6; border-color: #226cb6; color: #fff; } .cr-btn:disabled { opacity: .5; cursor: default; }
     .cr-tabla { width: 100%; border-collapse: collapse; font-size: 12px; } .cr-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; }
     .cr-tabla td { padding: 8px; border-bottom: 1px solid #eceef0; } .cr-vacio { color: #6b7480; text-align: center; }
-    .cr-btn--fila { height: 28px; padding: 0 12px; }
-    .cr-acciones { align-items: center; }
+    .cr-btn--fila { height: 28px; padding: 0 12px; font-size: 12px; white-space: nowrap; }
     .cr-icono-quitar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid #dee1e4; border-radius: 8px; background: #fff; color: #991b1b; cursor: pointer; }
     .cr-icono-quitar:hover { background: #fef2f2; border-color: #fecaca; }
     .cr-link { border: 0; background: none; color: #226cb6; font: inherit; cursor: pointer; padding: 0; }
-    .cr-acciones { display: inline-flex; gap: 14px; } td .cr-link + .cr-acciones { margin-left: 14px; }
+    .cr-acciones { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+    .cr-col-acc { width: 1%; white-space: nowrap; }
+    .cr-acciones .cr-link { white-space: nowrap; }
     .cr-est--RESPONDIO { color: #166534; font-weight: 600; } .cr-est--VENCIDA { color: #b91c1c; font-weight: 600; } .cr-est--SIN_RESPUESTA { color: #92400e; } .cr-est--POR_ENVIAR { color: #6b7480; }
   `
 })
