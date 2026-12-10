@@ -19,18 +19,20 @@ import { ExpedienteService } from '../../services/expediente.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
-import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../shared/grilla/grilla.component';
-import { AlertaComponent } from '../../shared/alerta/alerta.component';
-import { BarraFiltrosComponent } from '../../shared/grilla/barra-filtros.component';
+import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
+import { BarraFiltrosComponent } from '../../../../shared/ui/barra-filtros/barra-filtros.component';
 import { EnvioSolicitudCodigo, SolicitarCodigoModalComponent } from '../../shared/solicitud-codigo/solicitar-codigo-modal.component';
 import { DatosProductoSolicitud, SOPORTES_VACIOS, SoportesSolicitud, UNIDADES_MEDIDA } from '../../models/solicitud-codigo.model';
 import { CatalogacionService } from '../../services/catalogacion.service';
 import { SolicitudCodigoService } from '../../services/solicitud-codigo.service';
-import { FiltroAccionComponent } from '../../shared/grilla/filtro-accion.component';
+import { FiltroAccionComponent } from '../../../../shared/ui/barra-filtros/filtro-accion.component';
 import { fechaConHora } from '../../../../shared/utils/formato';
 import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
 import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
 import { aOpciones } from '../../../../shared/ui/campos/opcion-campo';
+import { ESTADO_CHIP } from '../../domain/estado-chip';
+import { ESTADO_FLUJO_ETIQUETA } from '../../domain/flujo-compras';
 
 interface FilaReq {
   req: Requerimiento;
@@ -218,7 +220,7 @@ export class ConsultarRequerimientosComponent {
     { clave: 'prioridad', titulo: 'Prioridad', valor: (f) => f.prioridad, orden: (f) => ordenNivelPrioridad(f.nivel) },
     { clave: 'servicio', titulo: 'Servicio', valor: (f) => f.servicio },
     { clave: 'fecha', titulo: 'Fecha\nSolicitud', valor: (f) => f.fecha },
-    { clave: 'estado', titulo: 'Estado', tipo: 'estado', valor: (f) => f.req.estado }
+    { clave: 'estado', titulo: 'Estado', tipo: 'estado', valor: (f) => ESTADO_FLUJO_ETIQUETA[f.req.estado], orden: (f) => f.req.estado, chip: (f) => ESTADO_CHIP[f.req.estado] }
   ];
   /** Sin orden elegido: prioridad (crítico primero) y, a igual prioridad, la más antigua primero. */
   readonly porDefecto = (a: FilaReq, b: FilaReq) =>

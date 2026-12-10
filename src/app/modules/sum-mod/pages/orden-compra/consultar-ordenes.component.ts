@@ -1,5 +1,5 @@
 import { pesos } from '../../../../shared/utils/formato';
-import { AlertaComponent } from '../../shared/alerta/alerta.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FILTROS_OC_VACIOS, FiltrosOrdenes, filtrarOrdenes, hayFiltrosOrdenes } from '../../domain/filtros-ordenes';
 import { OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
@@ -7,8 +7,8 @@ import { CotizacionService } from '../../services/cotizacion.service';
 import { EnvioOcService } from '../../services/envio-oc.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
-import { BarraFiltrosComponent } from '../../shared/grilla/barra-filtros.component';
-import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../shared/grilla/grilla.component';
+import { BarraFiltrosComponent } from '../../../../shared/ui/barra-filtros/barra-filtros.component';
+import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
 import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
 import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
 import { OpcionCampo, aOpciones } from '../../../../shared/ui/campos/opcion-campo';

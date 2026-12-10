@@ -10,7 +10,8 @@ const DATOS: Fila[] = Array.from({ length: 23 }, (_, i) => ({
 const COLUMNAS: ColumnaGrilla<Fila>[] = [
   { clave: 'id', titulo: 'Id\nReq.', tipo: 'enlace', valor: (f) => f.id, orden: (f) => Number(f.id) },
   { clave: 'servicio', titulo: 'Servicio', valor: (f) => f.servicio },
-  { clave: 'estado', titulo: 'Estado', tipo: 'estado', valor: (f) => f.estado }
+  { clave: 'estado', titulo: 'Estado', tipo: 'estado', valor: (f) => (f.estado === 'APROBADO' ? 'Aprobado' : 'Pendiente'), orden: (f) => f.estado,
+    chip: () => ({ fondo: '#dcfce7', texto: '#166534' }) }
 ];
 
 @Component({

@@ -29,6 +29,8 @@ Se distinguen seis elementos que **no deben analizarse como un único codebase**
 src/app/
   core/shell/            # AppShell, menú, form-registry (APP_FORMS)  — no modificar salvo Q-032
   core/storage/          # safe-storage.ts, documento-storage.ts (IndexedDB)
+  shared/ui/             # componentes genéricos sin dominio: modal, grilla, barra-filtros, campos, filtros, lista, alerta, visor-pdf, selector-filtrable
+  shared/utils/          # formato.ts (pesos, fechas), dom.ts (valorDe)
   modules/
     adm-mod, con-mod, apl-mod/   # base existente (patrones: numeracion, division-politica)
     sum-mod/             # models, domain, services, data (semillas), pages, shared, components

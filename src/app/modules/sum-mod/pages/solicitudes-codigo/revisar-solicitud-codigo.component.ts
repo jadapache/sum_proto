@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { generarPdfSimple } from '../../domain/pdf';
-import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
+import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
 import { PRESENTACIONES } from '../../data/seed.mock';
 import { DatosCodigo, SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';

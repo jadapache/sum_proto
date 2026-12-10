@@ -1,6 +1,6 @@
-import { AlertaComponent } from '../../../shared/alerta/alerta.component';
+import { AlertaComponent } from '../../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { CampoFechaComponent } from '../../../../../shared/components/filtros/campo-fecha.component';
+import { CampoFechaComponent } from '../../../../../shared/ui/filtros/campo-fecha.component';
 import { OrdenCompraService } from '../../../services/orden-compra.service';
 import { RecepcionService } from '../../../services/recepcion.service';
 import { RequerimientoContextService } from '../../../services/requerimiento-context.service';

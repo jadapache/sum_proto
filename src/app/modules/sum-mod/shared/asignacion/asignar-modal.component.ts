@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { OpcionFiltrable, SelectorFiltrableComponent } from '../selector-filtrable/selector-filtrable.component';
+import { OpcionFiltrable, SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtrable/selector-filtrable.component';
 import { hoyIso } from '../../../../shared/utils/formato';
 import { valorDe } from '../../../../shared/utils/dom';
 import { ModalComponent } from '../../../../shared/ui/modal/modal.component';

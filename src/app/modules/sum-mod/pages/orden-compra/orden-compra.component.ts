@@ -1,4 +1,4 @@
-import { AlertaComponent } from '../../shared/alerta/alerta.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, input, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
@@ -11,8 +11,8 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { DatoResumen, VisorPdfComponent } from '../../shared/visor-pdf/visor-pdf.component';
-import { SelectorFiltrableComponent } from '../../shared/selector-filtrable/selector-filtrable.component';
+import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
+import { SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtrable/selector-filtrable.component';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 import { pesos } from '../../../../shared/utils/formato';
 

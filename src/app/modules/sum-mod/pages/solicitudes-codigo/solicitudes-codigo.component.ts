@@ -1,4 +1,4 @@
-import { AlertaComponent } from '../../shared/alerta/alerta.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 import { DatosCodigo } from '../../models/catalogacion.model';
@@ -8,7 +8,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { SolicitudCodigoService } from '../../services/solicitud-codigo.service';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
-import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../shared/grilla/grilla.component';
+import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
 import { RevisarSolicitudCodigoComponent } from './revisar-solicitud-codigo.component';
 
 const ICONO_REVISAR = 'M9 4h6l1 2h3v14H5V6h3z M9 14l2 2 4-4';

@@ -1,4 +1,4 @@
-import { AlertaComponent } from '../../shared/alerta/alerta.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FORMAS_FACTURACION, FormaFacturacion, ImpactoClinico, ModalidadConsumo, NIVELES_PRIORIDAD, NivelPrioridad, SOLICITUD_POR, SedeId, SolicitudPor, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';

@@ -1,4 +1,4 @@
-import { EstadoFlujo } from '../../domain/flujo-compras';
+import { EstadoFlujo } from './flujo-compras';
 
 /** Colores del chip de estado (plan de rediseño, sección 3.1). */
 export const ESTADO_CHIP: Record<EstadoFlujo, { fondo: string; texto: string }> = {

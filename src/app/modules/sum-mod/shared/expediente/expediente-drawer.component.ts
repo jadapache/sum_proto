@@ -1,4 +1,4 @@
-import { AlertaComponent } from '../alerta/alerta.component';
+import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -18,8 +18,8 @@ import { ServicioError } from '../../services/servicio-error';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { EstadoFlujoPipe } from '../estado-flujo.pipe';
-import { ESTADO_CHIP } from '../grilla/estado-chip';
-import { tiempoEnEtapa } from '../grilla/tiempo-en-etapa';
+import { ESTADO_CHIP } from '../../domain/estado-chip';
+import { tiempoEnEtapa } from '../../../../shared/ui/grilla/tiempo-en-etapa';
 import { FIRMANTE_NIVEL, bitacora } from './bitacora';
 import { ValidacionPlaneacionComponent } from './validacion-planeacion.component';
 

@@ -4,7 +4,7 @@ import { Requerimiento } from '../../models/requerimiento.model';
 import { AccionAprobacion, AprobacionFlujoService } from '../../services/aprobacion-flujo.service';
 import { AprobacionService } from '../../services/aprobacion.service';
 import { CatalogoService } from '../../services/catalogo.service';
-import { VistaLista } from '../lista/vista-lista';
+import { VistaLista } from '../../../../shared/ui/lista/vista-lista';
 import { ExpedienteService } from '../../services/expediente.service';
 import { InventarioService } from '../../services/inventario.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';

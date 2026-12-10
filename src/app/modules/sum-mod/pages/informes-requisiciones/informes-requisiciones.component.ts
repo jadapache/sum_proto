@@ -7,9 +7,9 @@ import {
   FILTROS_INFORME_VACIOS, FiltrosInforme, InformesRequisicionesService, TipoInforme, TITULOS_INFORME
 } from '../../services/informes-requisiciones.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
-import { CampoFechaComponent } from '../../../../shared/components/filtros/campo-fecha.component';
-import { PanelFiltrosComponent } from '../../../../shared/components/filtros/panel-filtros.component';
-import { TarjetaResultadosComponent } from '../../../../shared/components/filtros/tarjeta-resultados.component';
+import { CampoFechaComponent } from '../../../../shared/ui/filtros/campo-fecha.component';
+import { PanelFiltrosComponent } from '../../../../shared/ui/filtros/panel-filtros.component';
+import { TarjetaResultadosComponent } from '../../../../shared/ui/filtros/tarjeta-resultados.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
 

@@ -12,9 +12,9 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { BarraFiltrosComponent } from '../../shared/grilla/barra-filtros.component';
-import { FiltroAccionComponent } from '../../shared/grilla/filtro-accion.component';
-import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../shared/grilla/grilla.component';
+import { BarraFiltrosComponent } from '../../../../shared/ui/barra-filtros/barra-filtros.component';
+import { FiltroAccionComponent } from '../../../../shared/ui/barra-filtros/filtro-accion.component';
+import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
 import { CotizacionRequerimientoComponent } from './cotizacion-requerimiento.component';
 import { fechaConHora } from '../../../../shared/utils/formato';
 import { FiltroSelectComponent } from '../../../../shared/ui/campos/filtro-select.component';
