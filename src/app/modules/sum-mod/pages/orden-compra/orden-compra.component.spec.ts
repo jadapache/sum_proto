@@ -147,6 +147,18 @@ describe('Orden de compra asistida (WI-040)', () => {
   describe('WI-043: desde el menú, OC con o sin requerimiento', () => {
     let svc: OrdenCompraService;
     const elegir = (s: string, v: string) => { const e = q(s) as HTMLSelectElement; e.value = v; e.dispatchEvent(new Event('change')); f.detectChanges(); };
+    /** Combo con filtro: se escribe y se pulsa la opción que coincide. */
+    const elegirProducto = (id: string) => {
+      const p = svc.productosActivos().find((x) => String(x.id) === id)!;
+      const texto = p.nombre.slice(0, 6);
+      const i = q('[data-testid="sel-producto"] input') as HTMLInputElement;
+      i.dispatchEvent(new Event('focus')); i.value = texto; i.dispatchEvent(new Event('input')); f.detectChanges();
+      const ops = qa('[data-testid="sf-opcion"]');
+      expect(ops.length).toBeGreaterThan(0);
+      expect(ops.length).toBeLessThan(svc.productosActivos().length); // el filtro redujo la lista
+      const op = ops.find((o) => o.textContent!.includes(p.codigo))!;
+      op.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); f.detectChanges();
+    };
     const escribir = (s: string, v: string) => { const e = q(s) as HTMLInputElement; e.value = v; e.dispatchEvent(new Event('input')); f.detectChanges(); };
     async function abrirDesdeMenu(): Promise<void> {
       svc = TestBed.inject(OrdenCompraService);
@@ -170,7 +182,7 @@ describe('Orden de compra asistida (WI-040)', () => {
     it('crea una OC sin requerimiento: no cambia el estado de ningún requerimiento', async () => {
       await abrirDesdeMenu();
       const antes = reqs.lista().map((r) => [r.id, r.etapa]);
-      elegir('[data-testid="sel-producto"]', '1001');
+      elegirProducto('1001');
       elegir('[data-testid="sel-proveedor"]', '1');
       escribir('[data-testid="in-cantidad"]', '5');
       escribir('[data-testid="in-unitario"]', '1000');
@@ -195,7 +207,7 @@ describe('Orden de compra asistida (WI-040)', () => {
       await render();
       expect(q('[data-testid="error-oc"]')).not.toBeNull();
       expect(q('[data-testid="sel-producto"]')!.classList.contains('oc-mal')).toBe(true);
-      elegir('[data-testid="sel-producto"]', '1003');
+      elegirProducto('1003');
       elegir('[data-testid="sel-proveedor"]', '1');
       escribir('[data-testid="in-cantidad"]', '10');
       escribir('[data-testid="in-unitario"]', '216000');

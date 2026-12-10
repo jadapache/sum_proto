@@ -10,6 +10,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
+import { SelectorFiltrableComponent } from '../../shared/selector-filtrable/selector-filtrable.component';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
 
 const pesos = (n: number) => '$ ' + Math.round(n).toLocaleString('es-CO');
@@ -30,7 +31,7 @@ function formularioVacio(): DatosOcIndependiente {
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [ExpedienteDrawerComponent, OrdenDuplicadaModalComponent],
+  imports: [ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css'],
   template: `
@@ -117,10 +118,8 @@ function formularioVacio(): DatosOcIndependiente {
                     @for (l of ind().lineas; track $index; let i = $index) {
                       <tr data-testid="oc-linea">
                         <td class="oc-cod">
-                          <select class="oc-sel" data-testid="sel-producto" [class.oc-mal]="mal('lineas.' + i + '.productoId')" (change)="editarLinea(i, { productoId: numero($event) })">
-                            <option value="" [selected]="!l.productoId">—</option>
-                            @for (p of productos(); track p.id) { <option [value]="p.id" [selected]="p.id === l.productoId">{{ p.codigo }} · {{ p.nombre }}</option> }
-                          </select>
+                          <app-selector-filtrable data-testid="sel-producto" [class.oc-mal]="mal('lineas.' + i + '.productoId')" [invalido]="mal('lineas.' + i + '.productoId')"
+                            [opciones]="opcionesProducto()" [valor]="l.productoId" placeholder="Busca por código o nombre…" (seleccionar)="editarLinea(i, { productoId: $event })" />
                           @if (l.productoId) { <span class="oc-et" data-testid="oc-sedes">{{ sedesTexto(l.productoId) }}</span> }
                         </td>
                         <td class="n"><input type="number" min="1" class="oc-num" data-testid="in-cantidad" [class.oc-mal]="mal('lineas.' + i + '.cantidad')" [value]="l.cantidad ?? ''" (input)="editarLinea(i, { cantidad: numero($event) })" /></td>
@@ -220,6 +219,7 @@ export class OrdenCompraComponent {
   readonly eligeSolicitud = computed(() => !this.ctx.ocRequerimientoId());
   readonly pendientesOc = computed(() => { this.ctx.reloj(); this.svc.ordenes(); return this.svc.pendientesDeOc(); });
   readonly productos = computed(() => this.svc.productosActivos());
+  readonly opcionesProducto = computed(() => this.productos().map((p) => ({ id: p.id, etiqueta: `${p.codigo} · ${p.nombre}` })));
 
   /** OC sin requerimiento (WI-043): datos del formulario. IVA 19 % como las ofertas por defecto. */
   readonly ind = signal<DatosOcIndependiente>(formularioVacio());
