@@ -184,7 +184,7 @@ function formularioVacio(): DatosOcIndependiente {
         }
       </div>
     </div>
-    @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoDuplicado()" (ver)="verExistente($event)" /> }
+    @if (duplicada(); as d) { <app-orden-duplicada-modal [detalle]="d" [producto]="vista()?.oc?.insumo ?? productoDuplicado()" (ver)="verExistente($event)" (continuar)="continuarConDuplicada()" /> }
     @if (!incrustado()) { <app-expediente-drawer /> }
   `
 })
@@ -326,8 +326,8 @@ export class OrdenCompraComponent {
   totalLinea(l: LineaOcIndependiente, iva = this.ind().ivaPct): number { return (l.cantidad ?? 0) * (l.valorUnitario ?? 0) * (1 + iva / 100); }
   mal(campo: string): boolean { return this.camposMal().includes(campo); }
 
-  async emitir(): Promise<void> {
-    if (this.independiente()) return this.emitirIndependiente();
+  async emitir(reconocer = false): Promise<void> {
+    if (this.independiente()) return this.emitirIndependiente(reconocer);
     const m = this.ocMostrada();
     if (!m || m.consulta || !m.oc.requerimientoId) return;
     this.error.set(''); this.errorPago.set(''); this.mensaje.set('');
@@ -337,7 +337,7 @@ export class OrdenCompraComponent {
     const id = m.oc.requerimientoId;
     this.emitiendo.set(true);
     try {
-      const oc = await this.svc.emitir(id, { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: pago });
+      const oc = await this.svc.emitir(id, { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: pago, reconocerDuplicidad: reconocer });
       this.redirigirAConsulta(oc);
       this.avisarEnvio(oc, await this.envios.enviar(id));
     } catch (e) {
@@ -349,12 +349,12 @@ export class OrdenCompraComponent {
   }
 
   /** WI-043: OC sin requerimiento; no cambia el estado de ningún requerimiento. */
-  private async emitirIndependiente(): Promise<void> {
+  private async emitirIndependiente(reconocer = false): Promise<void> {
     this.error.set(''); this.errorPago.set(''); this.mensaje.set(''); this.camposMal.set([]);
     const sede = this.sedeActual();
     this.emitiendo.set(true);
     try {
-      const oc = this.svc.emitirIndependiente(this.ind(), { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: this.pagoActual() });
+      const oc = this.svc.emitirIndependiente(this.ind(), { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: this.pagoActual(), reconocerDuplicidad: reconocer });
       this.limpiarFormulario();
       this.redirigirAConsulta(oc);
       this.avisarEnvio(oc, await this.envios.enviarIndependiente(oc.id));
@@ -379,6 +379,11 @@ export class OrdenCompraComponent {
   }
 
   /** «Ver orden existente»: la OC previa se abre en esta misma pantalla en modo consulta. */
+  /** «Entiendo la alerta, continuar»: emite la OC aun con otra abierta del mismo producto (queda en la bitácora). */
+  continuarConDuplicada(): void {
+    this.duplicada.set(null);
+    void this.emitir(true);
+  }
   verExistente(ocId: string): void {
     this.duplicada.set(null);
     this.mensaje.set('');

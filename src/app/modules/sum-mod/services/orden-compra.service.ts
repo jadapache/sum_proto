@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
 import { PRODUCTOS } from '../data/seed.mock';
-import { ACTORES_COMPRAS, SedeId } from '../models/enums';
+import { ACTORES_COMPRAS, Etapa, SedeId } from '../models/enums';
 import {
   DatosHomologoOC, DatosOcIndependiente, DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, LineaOC, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA, lineasDeOc
 } from '../models/orden-compra.model';
@@ -13,6 +13,7 @@ import { ExpedienteService } from './expediente.service';
 import { RequerimientoService } from './requerimiento.service';
 import { RevisionService } from './revision.service';
 import { ServicioError } from './servicio-error';
+import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { cantidadTotal, preciosPorLinea } from '../domain/items-requerimiento';
 
@@ -33,6 +34,7 @@ export class OrdenCompraService {
   private readonly expediente = inject(ExpedienteService);
   private readonly revision = inject(RevisionService);
   private readonly usuarios = inject(UsuarioService);
+  private readonly traza = inject(TrazabilidadService);
 
   private readonly _ordenes = signal<OrdenCompra[]>(leerJson<OrdenCompra[]>(CLAVE, structuredClone([...OC_ABIERTAS_DEMO])));
   readonly ordenes = this._ordenes.asReadonly();
@@ -190,7 +192,7 @@ export class OrdenCompraService {
     }
     for (const l of lineasDeOc(oc)) this.exigirCodigoActivoYAsociado(l.productoId, params.sedeEntregaId, oc.proveedorId, oc.origen === 'HOMOLOGO');
     const dup = lineasDeOc(oc).map((l) => this.buscarDuplicada(l.productoId, requerimientoId)).find((d) => d !== null) ?? null;
-    if (dup) {
+    if (dup && !params.reconocerDuplicidad) {
       throw new ServicioError('OC_DUPLICADA', `Ya existe la OC ${dup.ocNumero} abierta para este producto (saldo ${dup.saldo}).`, undefined, dup);
     }
     const usuario = this.usuarios.actual().usuario;
@@ -201,6 +203,7 @@ export class OrdenCompraService {
       modalidadPago: params.modalidadPago.trim(), usuario, fecha: new Date().toISOString()
     };
     this.guardar(this._ordenes().map((o) => (o.id === oc.id ? emitida : o)));
+    if (dup) this.registrarReconocimiento(requerimientoId, this.reqs.obtener(requerimientoId).etapa, dup, numero);
     return emitida;
   }
 
@@ -230,9 +233,10 @@ export class OrdenCompraService {
     if (!params.modalidadPago?.trim()) faltan.push('modalidadPago');
     if (faltan.length) throw new ServicioError('VALIDACION', 'Completa los datos de la orden de compra.', faltan);
     for (const p of prods) this.exigirCodigoActivoYAsociado(p!.id, params.sedeEntregaId, datos.proveedorId!, true);
+    const duplicadas = prods.map((p) => this.buscarDuplicada(p!.id)).filter((d): d is DetalleOcDuplicada => d !== null);
     for (const p of prods) {
       const dup = this.buscarDuplicada(p!.id);
-      if (dup) throw new ServicioError('OC_DUPLICADA', `Ya existe la OC ${dup.ocNumero} abierta para este producto (saldo ${dup.saldo}).`, undefined, dup);
+      if (dup && !params.reconocerDuplicidad) throw new ServicioError('OC_DUPLICADA', `Ya existe la OC ${dup.ocNumero} abierta para este producto (saldo ${dup.saldo}).`, undefined, dup);
     }
     const lineas: LineaOC[] = llenas.map(({ l }, k) => ({
       productoId: prods[k]!.id, insumo: prods[k]!.nombre, cantidad: l.cantidad!, cantidadRecibida: 0, valorUnitario: l.valorUnitario!
@@ -249,7 +253,17 @@ export class OrdenCompraService {
       usuario: this.usuarios.actual().usuario, fecha: new Date().toISOString()
     };
     this.guardar([...this._ordenes(), oc]);
+    // Sin requerimiento, el evento queda con el id de la OC como referencia.
+    for (const d of duplicadas) this.registrarReconocimiento(oc.id, 'EN_ORDEN_COMPRA', d, oc.numero!);
     return oc;
+  }
+
+  /** Bitácora: el usuario entendió la alerta de OC existente y emitió de todos modos. */
+  private registrarReconocimiento(referenciaId: string, etapa: Etapa, dup: DetalleOcDuplicada, ocNueva: string): void {
+    this.traza.registrar({
+      requerimientoId: referenciaId, estadoAnterior: etapa, estadoNuevo: etapa, evento: 'reconocerOcExistente',
+      usuario: this.usuarios.actual().usuario, detalle: { ocNueva, ocPrevia: dup.ocNumero, proveedorPrevio: dup.proveedor, saldo: dup.saldo }
+    });
   }
 
   /** WI-008: acumulado recibido de la OC; con saldo 0 deja de contar como abierta para la duplicidad (RULE-019). */

@@ -38,6 +38,7 @@ import { DetalleOcDuplicada } from '../../../models/orden-compra.model';
           </div>
         </div>
         <div class="od-pie">
+          <button type="button" class="od-btn od-sec" data-testid="dup-continuar" (click)="continuar.emit()">Entiendo la alerta, continuar</button>
           <button type="button" class="od-btn" data-testid="dup-ver" (click)="ver.emit(detalle().ocId)">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
@@ -61,6 +62,7 @@ import { DetalleOcDuplicada } from '../../../models/orden-compra.model';
     td { text-align: left; padding: 10px; font-size: 12.5px; color: #24354e; }
     .n { text-align: right; }
     .od-pie { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 26px; border-top: 1px solid #dee1e4; }
+    .od-sec { background: #fff; color: #24354e; border: 1px solid #dee1e4; }
     .od-btn { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; background: #226cb6; color: #fff; border: 1px solid #226cb6; }
   `]
 })
@@ -69,4 +71,6 @@ export class OrdenDuplicadaModalComponent {
   readonly producto = input.required<string>();
   /** Id de la OC existente a la que navegar. */
   readonly ver = output<string>();
+  /** El usuario entendió la alerta y emite la OC de todos modos (queda en la bitácora). */
+  readonly continuar = output<void>();
 }

@@ -9,6 +9,7 @@ import { DemoService } from './demo.service';
 import { OrdenCompraService } from './orden-compra.service';
 import { DatosRequerimiento, RequerimientoService } from './requerimiento.service';
 import { ServicioError } from './servicio-error';
+import { fraseBitacora } from '../shared/expediente/bitacora';
 import { TrazabilidadService } from './trazabilidad.service';
 import { UsuarioService } from './usuario.service';
 import { EnvioOcService } from './envio-oc.service';
@@ -180,8 +181,18 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
     expect(oc.ordenes().filter((o) => o.estado === 'EMITIDA').map((o) => o.numero)).toEqual(['12']);
     expect(oc.ordenDe(id)?.estado).toBe('BORRADOR');
-    // Sin camino de "omitir advertencia": nada se registra en la bitácora.
+    // Sin reconocer la alerta no se emite ni se registra nada en la bitácora.
     expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((x) => /emitirOC|advertencia|omit/i.test(x.evento))).toBe(false);
+  });
+
+  it('«Entiendo la alerta, continuar»: emite con la OC previa abierta y lo registra en la bitácora', async () => {
+    const id = await enOrdenCompra(1003); // OC 12 abierta del mismo producto
+    oc.generarBorrador(id);
+    const emitida = await oc.emitir(id, { ...params(), reconocerDuplicidad: true });
+    expect(emitida.estado).toBe('EMITIDA');
+    const ev = TestBed.inject(TrazabilidadService).porRequerimiento(id).find((x) => x.evento === 'reconocerOcExistente')!;
+    expect(ev.detalle).toMatchObject({ ocPrevia: '12', ocNueva: emitida.numero, saldo: 10 });
+    expect(fraseBitacora(ev)).toContain('OC 12');
   });
 
   it('una OC emitida bloquea otra del mismo producto', async () => {

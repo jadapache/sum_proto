@@ -11,6 +11,7 @@ import { EnvioOcService } from '../../services/envio-oc.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
+import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { firmarTodas } from '../../testing/firmas';
 import { revisarOferta } from '../../testing/revision-oferta';
@@ -86,7 +87,7 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect(txt('[data-testid="btn-emitir"]')).toBe('Emitir orden de compra');
   });
 
-  it('duplicidad bloqueante: modal con un único botón «Ver orden existente» que abre la OC 12', async () => {
+  it('duplicidad: el modal ofrece «Ver orden existente» (abre la OC 12) o continuar entendiendo la alerta', async () => {
     await montar();
     await f.componentInstance.emitir();
     await render();
@@ -96,7 +97,7 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect([...modal.querySelectorAll('th')].map((t) => t.textContent!.trim())).toEqual(['OC previa', 'Proveedor', 'Fecha', 'Pedida', 'Saldo']);
     expect([...modal.querySelectorAll('td')].map((t) => t.textContent!.trim())).toEqual(['12', 'MedEquip del Pacífico S.A.', '2026-11-28', '20', '10']);
     const botones = [...modal.querySelectorAll('button')].map((b) => b.textContent!.trim());
-    expect(botones).toEqual(['Ver orden existente']);
+    expect(botones).toEqual(['Entiendo la alerta, continuar', 'Ver orden existente']);
     expect(reqs.obtener(id).etapa).toBe('EN_ORDEN_COMPRA');
 
     (modal.querySelector('[data-testid="dup-ver"]') as HTMLElement).click();
@@ -124,6 +125,18 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect(ctx.ocConsultaId()).toBeNull();
     expect(envio.envioDe(id)?.estado).toBe('ENVIADO');
     expect(ctx.mensajeOrdenes()).toBe('Orden de compra 13 emitida y enviada al proveedor.');
+  });
+
+  it('«Entiendo la alerta, continuar» emite la OC y deja el evento en la bitácora', async () => {
+    await montar();
+    await f.componentInstance.emitir();
+    await render();
+    (q('[data-testid="dup-continuar"]') as HTMLElement).click();
+    await new Promise((r) => setTimeout(r, 50)); await render();
+    expect(q('[data-testid="modal-duplicada"]')).toBeNull();
+    expect(['OC_EMITIDA', 'OC_ENVIADA']).toContain(reqs.obtener(id).etapa);
+    expect(TestBed.inject(TrazabilidadService).porRequerimiento(id).some((x) => x.evento === 'reconocerOcExistente')).toBe(true);
+    expect(TestBed.inject(RequerimientoContextService).pestanaOrdenes()).toBe('CONSULTAR');
   });
 
   it('reintento automático: dos fallos y al tercer intento se envía', async () => {

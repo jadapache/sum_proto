@@ -78,6 +78,8 @@ export interface ParametrosOC {
   sedeEntregaId: SedeId;
   direccionEntrega: string;
   modalidadPago: string;
+  /** El usuario entendió la alerta de «OC existente» y decide emitir igual; queda registrado en la bitácora. */
+  reconocerDuplicidad?: boolean;
 }
 
 /** OC abierta del mismo producto que bloquea la emisión (RULE-019, `OC_DUPLICADA`): fila del modal del tablero. */

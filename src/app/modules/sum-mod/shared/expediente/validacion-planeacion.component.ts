@@ -64,7 +64,6 @@ import { ExistenciasModalComponent } from './existencias-modal.component';
                         <input type="text" data-testid="vp-homologo" placeholder="Buscar homólogo" autocomplete="off" [value]="consulta()" (input)="consulta.set($any($event.target).value)" />
                       </div>
                       <button type="button" class="vp-op vp-sin" data-testid="vp-sin-homologo" (click)="elegirHomologo(f.linea, null)">Sin homólogo</button>
-                      <div class="vp-cab">Homólogos de {{ f.nombre }} · {{ homologosFiltrados().length }} de {{ f.homologos.length }}</div>
                       @for (h of homologosFiltrados(); track h.id) {
                         <button type="button" class="vp-op" data-testid="vp-homologo-opcion" [attr.data-nombre]="h.nombre" [class.sel]="h.nombre === f.homologoNombre" (click)="elegirHomologo(f.linea, h.id)">
                           <span class="vp-op-txt"><span class="vp-op-nom">{{ h.nombre }}</span><span class="vp-cod">{{ h.codigo }}</span></span>
