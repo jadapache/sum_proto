@@ -7,7 +7,7 @@ consolidated_from:
   - knowledge/sources/00-discovery/decisions-log.md
 ---
 
-# Decisiones vigentes (D-001..D-018)
+# Decisiones vigentes (D-001..D-019)
 
 Todas decididas el 2026-11-30 por Daniel (FCV). Fuente: `knowledge/sources/00-discovery/decisions-log.md`. Estado de cada una: **confirmada** (decisión humana explícita).
 
@@ -31,5 +31,6 @@ Todas decididas el 2026-11-30 por Daniel (FCV). Fuente: `knowledge/sources/00-di
 | D-016 | 2026-12-14 (Daniel, FCV): **Q-004** cerrada. El requerimiento de insumos médicos no es un tipo de `comSolicitudTipo` (45/97) sino una clasificación del producto: Insumo, Medicamento, Bien devolutivo o Reactivo. | Cierra Q-004. |
 | D-017 | 2026-12-14 (Daniel, FCV): **Q-007** cerrada. La duplicidad de OC se resolvió en WI-040 (D-015): bloquea otra OC emitida con saldo del mismo producto, en cualquier sede. Los estados reales de `comOrden` se mapearán en la integración con el legado. | Cierra Q-007. |
 | D-018 | 2026-12-14 (Daniel, FCV): **Q-016** cerrada. «Menor valor» se calcula sobre el total con IVA, como ya hace el prototipo (casos demo). | Cierra Q-016. |
+| D-019 | 2026-12-14 (Daniel, FCV): WI-048. El expediente tiene **6 etapas**: nueva «En Aprobación» (estado Pendiente) entre Solicitado y En Revisión. El tipo de producto «Bien devolutivo» se muestra como «Activo Fijo-Bien Devolutivo» (precisa D-016). La OC generada desde solicitud admite editar cantidad y agregar o quitar insumos en borrador, y registra la ubicación de entrega en la nota del PDF. El símbolo de moneda es una constante (`SIMBOLO_MONEDA`) a mapear con la moneda predeterminada de «Administración de Aplicación». | Precisa D-016. |
 
 Decisiones pendientes: Q-027, Q-028, Q-031 (Q-032 aprobada con D-010). Ver `knowledge/business/business.md` y `knowledge/delivery/roadmap.md`.

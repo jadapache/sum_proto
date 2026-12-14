@@ -59,7 +59,7 @@ La implementación vigente (D-013): el estado oficial son los cinco de `flujo-co
 
 > Manda sobre lo dicho arriba y en D-011..D-014 donde haya conflicto. Detalle en el plan de implementación del rediseño (secciones 3.1–3.3) y en `knowledge/delivery/work-items/` (WI-030..042).
 
-**Estados (9)** de `Requerimiento.estado` y su etapa en el expediente: Pendiente y Devuelto y Rechazado (Solicitado) · Aprobado y Atendido sin compra (En Revisión) · Verificado y Cotizado (Gestión de Compra) · Orden de Compra (OC Enviada) · Cerrado (Recibido). «Producto Creado» desaparece: la creación del código es interna y el requerimiento sigue en Cotizado.
+**Estados (9)** de `Requerimiento.estado` y su etapa en el expediente (6 etapas desde WI-048): Devuelto y Rechazado (Solicitado) · Pendiente (En Aprobación: exige las tres firmas para pasar a En Revisión) · Aprobado y Atendido sin compra (En Revisión) · Verificado y Cotizado (Gestión de Compra) · Orden de Compra (OC Enviada) · Cerrado (Recibido). «Producto Creado» desaparece: la creación del código es interna y el requerimiento sigue en Cotizado.
 
 | Regla vigente | Dónde |
 |---|---|
