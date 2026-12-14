@@ -24,3 +24,12 @@ modules:
 module_skills:
   installed: true
   installed_at: 2026-11-30
+scan:
+  language: typescript
+  framework: angular
+  packageManager: npm
+  codeDirs:
+    - src
+  infraFiles:
+    - docker-compose.yml
+    - Dockerfile
