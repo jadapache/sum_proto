@@ -1,32 +1,40 @@
 ---
 type: fix
 id: WI-043
-title: "Correcciones de la verificación visual del rediseño"
+title: Correcciones de la verificación visual del rediseño
 knowledge_level: K1
-status: draft
+status: completed
 phase: now
 initiative: RM-014
 domains:
   - sum-mod
 code:
-  - "src/app/core/shell/menu-data.ts"
-  - "src/app/core/shell/models/menu.model.ts"
-  - "src/app/modules/sum-mod/data/casos-demo.mock.ts"
-  - "src/app/modules/sum-mod/data/seed.mock.ts"
-  - "src/app/modules/sum-mod/shared/grilla/grilla.component.ts"
-  - "src/app/modules/sum-mod/shared/asignacion/asignar-modal.component.ts"
-  - "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html"
-  - "src/app/modules/sum-mod/pages/cotizaciones/ofertas/registrar-oferta-modal.component.ts"
-  - "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts"
-  - "src/app/modules/sum-mod/services/orden-compra.service.ts"
-  - "src/app/modules/sum-mod/services/envio-oc.service.ts"
-created_at: 2026-12-09
+  - src/app/core/shell/menu-data.ts
+  - src/app/core/shell/models/menu.model.ts
+  - src/app/modules/sum-mod/data/casos-demo.mock.ts
+  - src/app/modules/sum-mod/data/seed.mock.ts
+  - src/app/modules/sum-mod/shared/grilla/grilla.component.ts
+  - src/app/modules/sum-mod/shared/asignacion/asignar-modal.component.ts
+  - src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html
+  - >-
+    src/app/modules/sum-mod/pages/cotizaciones/ofertas/registrar-oferta-modal.component.ts
+  - src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts
+  - src/app/modules/sum-mod/services/orden-compra.service.ts
+  - src/app/modules/sum-mod/services/envio-oc.service.ts
+created_at: 2026-12-09T00:00:00.000Z
 source: user
-source_title: "Defectos de la verificación visual (verification-results-wi-042.md)"
-source_context: "Corrige los defectos D-01…D-18 que salieron al comparar el prototipo con los tableros; D-19 se reporta sin corregir."
+source_title: Defectos de la verificación visual (verification-results-wi-042.md)
+source_context: >-
+  Corrige los defectos D-01…D-18 que salieron al comparar el prototipo con los
+  tableros; D-19 se reporta sin corregir.
 dependencies:
-  - "WI-042"
-summary: "Usuarios Aux. Compras 1/2/3, menú reducido, grilla y modales como el tablero, formulario de requerimiento, cotizaciones sin pestaña de ofertas y OC con o sin requerimiento"
+  - WI-042
+summary: >-
+  Usuarios Aux. Compras 1/2/3, menú reducido, grilla y modales como el tablero,
+  formulario de requerimiento, cotizaciones sin pestaña de ofertas y OC con o
+  sin requerimiento
+completed_at: '2026-12-11'
+telemetry_work_item_id: 11431358-2b8e-44d9-a8d0-452c9500f53d
 ---
 
 # Correcciones de la verificación visual del rediseño
@@ -62,3 +70,20 @@ No se corrigió. Queda reportado.
 - `ng test`: 56 archivos y 459 pruebas en verde. `ng build` sin errores.
 - Pruebas nuevas o ajustadas: selector de rol, usuarios, asignación con los 3 auxiliares, menú (slug-router), prioridades del formulario, vencidas en rojo, comparativo y registro de ofertas, OC con y sin requerimiento, y casos de demo (15 y D-04).
 - No se pudo verificar en el navegador: la pestaña no respondió.
+
+## Cierre
+
+- **Estado:** completed. Cerrado el 2026-12-11 por consolidación del historial de git (`completeWorkItem` de `@kaddo/cli/core` 3.160.0: la misma lógica de `kaddo learn`, sin el prompt interactivo).
+- **Ramas / PR:** #44 (feat/wi-043-correcciones-verificacion).
+- **Commits (6):**
+  - `4949828` 2026-12-09 fix(wi-043): align the requirement panel with the Detalle board
+  - `1662dc3` 2026-12-09 feat(wi-043): allow creating purchase orders without a requirement
+  - `255a4db` 2026-12-09 fix(wi-043): fix the visual check defects in menu, grid, form, assignment and quotations
+  - `2613e2c` 2026-12-09 docs(wi-043): add the work item and update the demo script
+  - `c72a0c8` 2026-12-09 fix(wi-043): keep modals above the side menu and fix spacing found in the browser check
+  - `f6d8e82` 2026-12-09 docs(wi-043): record the second visual check
+- **Verificación:** `ng test` en `main` al 2026-12-11: 66 archivos, 512 pruebas en verde.
+
+## Learning
+
+Cierre retroactivo (2026-12-11) a partir del historial de git: 6 commit(s) entre 2026-12-09 y 2026-12-09. Entregado: align the requirement panel with the Detalle board; allow creating purchase orders without a requirement; fix the visual check defects in menu, grid, form, assignment and quotations; add the work item and update the demo script; keep modals above the side menu and fix spacing found in the browser check; record the second visual check. Verificación: 512 pruebas en verde en `main`. No se registraron aprendizajes de proceso en su momento.

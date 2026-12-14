@@ -1,39 +1,48 @@
 ---
 type: feature
 id: WI-042
-title: "Cierre: datos demo, guion, verificación visual y documentación"
+title: 'Cierre: datos demo, guion, verificación visual y documentación'
 knowledge_level: K1
-status: draft
+status: completed
 phase: now
 initiative: RM-014
 domains:
   - sum-mod
 code:
-  - "src/app/modules/sum-mod/data/casos-demo.mock.ts"
-  - "src/app/modules/sum-mod/data/seed.mock.ts"
-  - "src/app/modules/sum-mod/data/proveedores.mock.ts"
-  - "src/app/modules/sum-mod/services/demo.service.ts"
-  - "src/app/app.config.ts"
-  - "src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.ts"
-  - "src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.variantes.ts"
-created_at: 2026-12-07
+  - src/app/modules/sum-mod/data/casos-demo.mock.ts
+  - src/app/modules/sum-mod/data/seed.mock.ts
+  - src/app/modules/sum-mod/data/proveedores.mock.ts
+  - src/app/modules/sum-mod/services/demo.service.ts
+  - src/app/app.config.ts
+  - src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.ts
+  - src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.variantes.ts
+created_at: 2026-12-07T00:00:00.000Z
 source: user
-source_title: "Plan de implementación - Rediseño Suministros (WI-042; secciones 6 y 9; Anexos A y C)"
-source_context: "Último WI de RM-014: casos de demo de los tableros, limpieza de referencias, documentación, guion y verificación visual."
+source_title: >-
+  Plan de implementación - Rediseño Suministros (WI-042; secciones 6 y 9; Anexos
+  A y C)
+source_context: >-
+  Último WI de RM-014: casos de demo de los tableros, limpieza de referencias,
+  documentación, guion y verificación visual.
 dependencies:
-  - "WI-030"
-  - "WI-031"
-  - "WI-032"
-  - "WI-033"
-  - "WI-034"
-  - "WI-035"
-  - "WI-036"
-  - "WI-037"
-  - "WI-038"
-  - "WI-039"
-  - "WI-040"
-  - "WI-041"
-summary: "Siembra los casos de los tableros al abrir la app y con «Restablecer datos de demo», retira las últimas referencias a Requisiciones y actualiza README, reglas, negocio, roadmap, D-015, trazabilidad y guion"
+  - WI-030
+  - WI-031
+  - WI-032
+  - WI-033
+  - WI-034
+  - WI-035
+  - WI-036
+  - WI-037
+  - WI-038
+  - WI-039
+  - WI-040
+  - WI-041
+summary: >-
+  Siembra los casos de los tableros al abrir la app y con «Restablecer datos de
+  demo», retira las últimas referencias a Requisiciones y actualiza README,
+  reglas, negocio, roadmap, D-015, trazabilidad y guion
+completed_at: '2026-12-11'
+telemetry_work_item_id: 45bb44c8-4c64-43d7-bbf9-56f597989d07
 ---
 
 # Cierre: datos demo, guion, verificación visual y documentación
@@ -59,3 +68,21 @@ summary: "Siembra los casos de los tableros al abrir la app y con «Restablecer 
 - `ng test`: 442 pruebas en verde; `ng build` sin errores.
 - Pruebas nuevas: `services/casos-demo.spec.ts` (estados del Main, expediente del 3, Mis asignadas, «en gestión», numeración y marca, tiempo en etapa). Ajustadas por los datos: selector de rol, usuarios, catálogo, inventario, Cotizaciones, Crear solicitud, atajos y guía de etapa. Retirada: TEST-043.
 - Navegador: la app carga con los casos sembrados; la comparación con los tableros **no se hizo** (ver `verification-results-wi-042.md`).
+
+## Cierre
+
+- **Estado:** completed. Cerrado el 2026-12-11 por consolidación del historial de git (`completeWorkItem` de `@kaddo/cli/core` 3.160.0: la misma lógica de `kaddo learn`, sin el prompt interactivo).
+- **Ramas / PR:** #43 (feat/wi-042-cierre-rediseno).
+- **Commits (7):**
+  - `7e86f88` 2026-12-07 feat(wi-042): seed the redesign demo cases and load them on first start
+  - `24be118` 2026-12-07 refactor(wi-042): remove legacy requisitions references from screens and titles
+  - `9594710` 2026-12-07 docs(wi-042): update readme, rules, business, roadmap and record decision d-015
+  - `66a927f` 2026-12-07 docs(wi-042): add traceability matrix, demo script and verification results
+  - `74686c1` 2026-12-07 fix(wi-042): show requirements still in quotation as verificado until the award
+  - `9a11e6a` 2026-12-07 refactor(wi-042): rename the requisitions reports to requerimientos
+  - `22a4ad7` 2026-12-09 docs(wi-042): record the visual check against the boards and its defects
+- **Verificación:** `ng test` en `main` al 2026-12-11: 66 archivos, 512 pruebas en verde.
+
+## Learning
+
+Cierre retroactivo (2026-12-11) a partir del historial de git: 7 commit(s) entre 2026-12-07 y 2026-12-09. Entregado: seed the redesign demo cases and load them on first start; remove legacy requisitions references from screens and titles; update readme, rules, business, roadmap and record decision d-015; add traceability matrix, demo script and verification results; show requirements still in quotation as verificado until the award; rename the requisitions reports to requerimientos; y 1 más. Verificación: 512 pruebas en verde en `main`. No se registraron aprendizajes de proceso en su momento.
