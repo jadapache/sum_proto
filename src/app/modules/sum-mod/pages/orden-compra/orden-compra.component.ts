@@ -17,6 +17,7 @@ import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
 import { SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtrable/selector-filtrable.component';
+import { InputMonedaDirective } from '../../../../shared/ui/input-moneda/input-moneda.directive';
 import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
 import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
@@ -34,7 +35,7 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [PageHeaderComponent, AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent, DropdownComponent],
+  imports: [PageHeaderComponent, AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent, DropdownComponent, InputMonedaDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './orden-compra.component.html',
   styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css']

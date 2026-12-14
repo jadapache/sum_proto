@@ -93,7 +93,7 @@
                         placeholder="Agregar insumo: busca por código o nombre…" (seleccionar)="nuevoProducto.set($event)" />
                     </td>
                     <td class="n"><input type="number" min="1" step="1" class="oc-num" data-testid="in-agregar-cantidad" aria-label="Cantidad" placeholder="Cant." [value]="nuevaCantidad() ?? ''" (input)="nuevaCantidad.set(numero($event))" /></td>
-                    <td class="n"><input type="number" min="0" class="oc-num" data-testid="in-agregar-valor" aria-label="Valor unitario" placeholder="Valor unit." [value]="nuevoValor() ?? ''" (input)="nuevoValor.set(numero($event))" /></td>
+                    <td class="n"><input class="oc-num" data-testid="in-agregar-valor" aria-label="Valor unitario" placeholder="Valor unit." [appMoneda]="nuevoValor()" (valorChange)="nuevoValor.set($event)" /></td>
                     <td></td>
                     <td class="oc-quitar"><button type="button" class="oc-mas" data-testid="btn-agregar-insumo" aria-label="Agregar insumo" title="Agregar insumo" [disabled]="!nuevoProducto()" (click)="agregarLineaOc()">+</button></td>
                   </tr>
@@ -127,7 +127,7 @@
                       @if (l.productoId) { <span class="oc-et" data-testid="oc-sedes">{{ sedesTexto(l.productoId) }}</span> }
                     </td>
                     <td class="n"><input type="number" min="1" class="oc-num" data-testid="in-cantidad" [class.oc-mal]="mal('lineas.' + i + '.cantidad')" [value]="l.cantidad ?? ''" (input)="editarLinea(i, { cantidad: numero($event) })" /></td>
-                    <td class="n"><input type="number" min="0" class="oc-num" data-testid="in-unitario" [class.oc-mal]="mal('lineas.' + i + '.valorUnitario')" [value]="l.valorUnitario ?? ''" (input)="editarLinea(i, { valorUnitario: numero($event) })" /></td>
+                    <td class="n"><input class="oc-num" data-testid="in-unitario" [class.oc-mal]="mal('lineas.' + i + '.valorUnitario')" [appMoneda]="l.valorUnitario" (valorChange)="editarLinea(i, { valorUnitario: $event })" /></td>
                     <td class="n">{{ pesos(totalLinea(l)) }}</td>
                     <td class="oc-quitar">@if (ind().lineas.length > 1 && l.productoId) { <button type="button" class="oc-x" data-testid="quitar-linea" aria-label="Quitar insumo" (click)="quitarLinea(i)">×</button> }</td>
                   </tr>
