@@ -139,6 +139,7 @@ Nueve estados, tres firmas y nuevas pantallas según los tableros de `knowledge/
 | WI-045 | Formulario: ubicación y nombre del ítem (PR #46) | Hecho (fusionado en main) |
 | WI-046 | Retiro del precio estimado y ajuste de columnas (PR #47, cambio incompatible) | Hecho (fusionado en main) |
 | WI-047 | PDF con formato institucional (PR #48) | Hecho (fusionado en main) |
+| WI-048 | Ajustes de UI y funcionales: expediente en Cotización, OC editable con ubicación, etapa En Aprobación | En curso |
 
 WI-024 (multi-ítem aguas abajo) se entregó aparte del rediseño (RM-013), porque WI-038/WI-040 quedaron de una sola línea; WI-028 (expediente con etapas visibles) por WI-035; WI-029 queda absorbido por el rediseño (D-015).
 
