@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-11-30T20:30:29.576Z",
+  "generatedAt": "2026-12-14T16:51:12.918Z",
   "project": {
     "name": "sum_prop",
     "state": "pre-ai",
@@ -25,224 +25,24 @@
     ],
     "migrationDirectories": [],
     "contractFiles": [],
-    "infrastructureFiles": []
+    "infrastructureFiles": [
+      "docker-compose.yml",
+      "Dockerfile"
+    ]
   },
   "knowledge": {
-    "summary": "> What is true about this product right now.",
+    "summary": "",
     "roadmapSummary": "> Roadmap **preservado** de `knowledge/sources/09-implementation/` (revisión 3, D-001..D-009). No es una replanificación: mismas fases F0–F11, mismo orden y mismos IDs `TASK-xxx` (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK original). Estimación original ≈ 63 puntos (1 punto = ½ día), incertidumbre concentrada en TASK-014 y TASK-016.",
     "inventoryAvailable": true,
-    "workItems": [
-      {
-        "id": "WI-002",
-        "type": "feature",
-        "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-014A",
-          "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
-          "context": "Migrado desde el backlog SDD TASK-014 (parte 1 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014A bajo RM-006.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-003",
-        "type": "feature",
-        "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-014B",
-          "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
-          "context": "Migrado desde el backlog SDD TASK-014 (parte 2 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014B bajo RM-006.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-004",
-        "type": "feature",
-        "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-014C",
-          "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
-          "context": "Migrado desde el backlog SDD TASK-014 (parte 3 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014C bajo RM-006.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-005",
-        "type": "feature",
-        "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-015",
-          "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
-          "context": "Migrado desde el backlog SDD TASK-015 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-015 bajo RM-007.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-006",
-        "type": "feature",
-        "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-016A",
-          "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
-          "context": "Migrado desde el backlog SDD TASK-016 (parte 1 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016A bajo RM-008.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-007",
-        "type": "feature",
-        "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-016B",
-          "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
-          "context": "Migrado desde el backlog SDD TASK-016 (parte 2 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016B bajo RM-008.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-008",
-        "type": "feature",
-        "title": "Recepción y cierre (TASK-017)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-017",
-          "title": "Recepción y cierre (TASK-017)",
-          "context": "Migrado desde el backlog SDD TASK-017 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-017 bajo RM-009.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-009",
-        "type": "feature",
-        "title": "Informes de requisiciones (TASK-018)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-018",
-          "title": "Informes de requisiciones (TASK-018)",
-          "context": "Migrado desde el backlog SDD TASK-018 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-018 bajo RM-010.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-010",
-        "type": "feature",
-        "title": "Mensajes guía entre etapas (TASK-019, alcance reducido)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-019",
-          "title": "Botón Actualizar, autoguardado y mensajes guía (TASK-019)",
-          "context": "Migrado desde el backlog SDD TASK-019 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-019 bajo RM-011.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-011",
-        "type": "chore",
-        "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K1",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-020",
-          "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
-          "context": "Migrado desde el backlog SDD TASK-020 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-020 bajo RM-011.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-012",
-        "type": "chore",
-        "title": "README y limpieza de dependencias vestigiales (TASK-021)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K1",
-        "domains": [],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-021",
-          "title": "README y limpieza de dependencias vestigiales (TASK-021)",
-          "context": "Migrado desde el backlog SDD TASK-021 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-021 bajo RM-011.",
-          "inferred": false
-        }
-      },
+    "workItems": [],
+    "activeWorkItems": [],
+    "completedWorkItems": [
       {
         "id": "WI-001",
         "type": "chore",
         "title": "Verificación visual en navegador de TASK-006..013",
-        "status": "ready",
-        "lifecycle": "ready",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K1",
         "domains": [
           "sum-mod",
@@ -254,16 +54,17 @@
           "title": "Verificación visual en navegador de TASK-006..013",
           "context": "Migrado desde el backlog SDD TASK-006..013 (cierre de IN-REVIEW) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-VERIF-001 bajo RM-002.",
           "inferred": false
-        }
-      }
-    ],
-    "activeWorkItems": [
+        },
+        "implementationStatus": "completed",
+        "validationStatus": "passed",
+        "releaseStatus": "not-assessed"
+      },
       {
         "id": "WI-002",
         "type": "feature",
         "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
@@ -275,14 +76,17 @@
           "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
           "context": "Migrado desde el backlog SDD TASK-014 (parte 1 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014A bajo RM-006.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-003",
         "type": "feature",
         "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
@@ -294,14 +98,17 @@
           "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
           "context": "Migrado desde el backlog SDD TASK-014 (parte 2 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014B bajo RM-006.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-004",
         "type": "feature",
         "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
@@ -313,14 +120,17 @@
           "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
           "context": "Migrado desde el backlog SDD TASK-014 (parte 3 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014C bajo RM-006.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-005",
         "type": "feature",
         "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
@@ -332,14 +142,17 @@
           "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
           "context": "Migrado desde el backlog SDD TASK-015 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-015 bajo RM-007.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-006",
         "type": "feature",
         "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
@@ -351,14 +164,17 @@
           "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
           "context": "Migrado desde el backlog SDD TASK-016 (parte 1 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016A bajo RM-008.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-007",
         "type": "feature",
         "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
@@ -370,14 +186,17 @@
           "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
           "context": "Migrado desde el backlog SDD TASK-016 (parte 2 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016B bajo RM-008.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-008",
         "type": "feature",
         "title": "Recepción y cierre (TASK-017)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
@@ -389,14 +208,17 @@
           "title": "Recepción y cierre (TASK-017)",
           "context": "Migrado desde el backlog SDD TASK-017 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-017 bajo RM-009.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-009",
         "type": "feature",
         "title": "Informes de requisiciones (TASK-018)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "req-mod"
@@ -407,14 +229,17 @@
           "title": "Informes de requisiciones (TASK-018)",
           "context": "Migrado desde el backlog SDD TASK-018 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-018 bajo RM-010.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-010",
         "type": "feature",
         "title": "Mensajes guía entre etapas (TASK-019, alcance reducido)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
@@ -426,14 +251,17 @@
           "title": "Botón Actualizar, autoguardado y mensajes guía (TASK-019)",
           "context": "Migrado desde el backlog SDD TASK-019 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-019 bajo RM-011.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-011",
         "type": "chore",
         "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K1",
         "domains": [
           "sum-mod",
@@ -445,14 +273,17 @@
           "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
           "context": "Migrado desde el backlog SDD TASK-020 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-020 bajo RM-011.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
         "id": "WI-012",
         "type": "chore",
         "title": "README y limpieza de dependencias vestigiales (TASK-021)",
-        "status": "draft",
-        "lifecycle": "draft",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K1",
         "domains": [],
         "source": {
@@ -461,242 +292,724 @@
           "title": "README y limpieza de dependencias vestigiales (TASK-021)",
           "context": "Migrado desde el backlog SDD TASK-021 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-021 bajo RM-011.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       },
       {
-        "id": "WI-001",
-        "type": "chore",
-        "title": "Verificación visual en navegador de TASK-006..013",
-        "status": "ready",
-        "lifecycle": "ready",
-        "knowledgeLevel": "K1",
+        "id": "WI-013",
+        "type": "feature",
+        "title": "Atajos de teclado y comandos (reimplementación con @tanstack/angular-hotkeys)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
         "domains": [
           "sum-mod",
           "req-mod"
         ],
         "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-VERIF-001",
-          "title": "Verificación visual en navegador de TASK-006..013",
-          "context": "Migrado desde el backlog SDD TASK-006..013 (cierre de IN-REVIEW) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-VERIF-001 bajo RM-002.",
-          "inferred": false
-        }
+          "type": "unknown",
+          "title": "Reimplementar atajos y comandos para el piloto (referencia: knowledge/sources/Rev Comandos/RevComandos.md)",
+          "context": "Solicitud del usuario tras el cierre de WI-001..012. Revierte parcialmente D-009 (sin atajos/comandos); requiere aprobación de Q-032 para tocar el shell.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-014",
+        "type": "feature",
+        "title": "Paridad visual con la app real (appqas) y combobox de rol",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Validar la UI real (appqas) y dejar el mockup igual; menú de usuario con combobox de rol",
+          "context": "El mockup se basó en la app real del proyecto de migración. Rama aparte, apilada sobre WI-013 (conserva el botón F1).",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-015",
+        "type": "feature",
+        "title": "Modelo del flujo de compras: cinco estados, transiciones y roles nuevos",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica de negocio: roles y estados de la solicitud",
+          "context": "D-011 y RM-012 en knowledge/business/business.md. Primer WI de la serie: solo capa de dominio.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-016",
+        "type": "feature",
+        "title": "Pendiente: firmas sin devolver ni rechazar, edición previa y cancelación por el Servicio",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Segundo WI de RM-012. Aplica el estado Pendiente del flujo de cinco estados sobre el modelo vigente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-017",
+        "type": "feature",
+        "title": "En Revisión: validación de existencias y homólogo, confirmación del servicio y tres salidas",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Tercer WI de RM-012. En Revisión equivale a APROBADO en el modelo vigente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-018",
+        "type": "feature",
+        "title": "Cotización: operación compartida de Compras, soportes y revisión de la oferta con Coordinación, Especialista y servicio",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Cuarto WI de RM-012. Cotización equivale a EN_COTIZACION … EN_CATALOGACION en el modelo vigente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-019",
+        "type": "feature",
+        "title": "Enviado: orden de compra por homólogo sin adjudicación ni código nuevo",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Quinto WI de RM-012. Enviado equivale a EN_ORDEN_COMPRA … OC_ENVIADA en el modelo vigente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-020",
+        "type": "feature",
+        "title": "Cierre de RM-012: retiro de la máquina de 20 estados, migración de datos y niveles 3–6",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Sexto y último WI de RM-012.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-021",
+        "type": "feature",
+        "title": "Siete estados de la solicitud y cadena de cuatro firmas (D-014)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Cambio funcional: estados, Crear solicitud y UX (cambioFuncional.md)",
+          "context": "Primer WI de RM-013.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-022",
+        "type": "feature",
+        "title": "Solicitud con varios insumos (grid R-DCS 101-01)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-023",
+        "type": "feature",
+        "title": "Retirar la validación técnica del flujo",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-024",
+        "type": "feature",
+        "title": "Multi-ítem aguas abajo: cotización, OC, catalogación y recepción por línea",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-025",
+        "type": "feature",
+        "title": "Selector de proveedores con autofiltro en la RFQ",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-026",
+        "type": "feature",
+        "title": "Bandejas: ajuste de opciones del menú, prioridad, orden por encabezado y filtro por tipo de producto",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-027",
+        "type": "feature",
+        "title": "Confirmación en el sistema y aviso manual por correo",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-030",
+        "type": "feature",
+        "title": "Nueve estados, tres firmas y roles nuevos (rediseño de Suministros)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros Estados, Flujo y Validación)",
+          "context": "Primer WI de RM-014.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-031",
+        "type": "feature",
+        "title": "Componentes compartidos de grilla (rediseño de Suministros)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros Main, Aprobar, Asignación, Cotización)",
+          "context": "Segundo WI de RM-014; reutilizado por Requerimientos, Aprobación, Asignación y Cotizaciones.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-032",
+        "type": "feature",
+        "title": "Requerimientos › Consultar (rediseño de Suministros)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero Main)",
+          "context": "Tercer WI de RM-014; primera pantalla que usa la grilla compartida.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-033",
+        "type": "feature",
+        "title": "Pestaña Requerimiento (crear/editar) y modal Listado de atenciones",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros NuevaSolicitud y NuevaSolicitudModal)",
+          "context": "Cuarto WI de RM-014; completa la pantalla Requerimientos iniciada en WI-032.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-034",
+        "type": "feature",
+        "title": "Aprobación en lote, modal de firma y rechazo",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros Aprobar y Firma)",
+          "context": "Quinto WI de RM-014; las firmas se hacen desde la grilla de Requerimientos.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-035",
+        "type": "feature",
+        "title": "Expediente con validación de Planeación",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros Detalle, DetalleExistencias, DetalleHomologo)",
+          "context": "Sexto WI de RM-014; la revisión de Planeación pasa de pantalla propia al expediente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-036",
+        "type": "feature",
+        "title": "Menú y registro de pantallas: sección Insumos",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero Menú, estructura Propuesta)",
+          "context": "Séptimo WI de RM-014; retira el módulo Requisiciones y reúne el flujo en Suministros › Insumos.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-037",
+        "type": "feature",
+        "title": "Asignación del Jefe de Compras",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero Asignación)",
+          "context": "Octavo WI de RM-014; el Jefe de Compras reparte los Verificados desde la grilla de Requerimientos.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-038",
+        "type": "feature",
+        "title": "Cotizaciones: lista y espacio por requerimiento (parte 1)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros CotizacionLista, Cotizacion y CotizacionProveedores)",
+          "context": "Noveno WI de RM-014, en dos PRs: lista y seguimiento de RFQ (este) y comparativo/adjudicación (siguiente).",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-039",
+        "type": "feature",
+        "title": "Solicitudes de código (Tablas Básicas)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero Codigo)",
+          "context": "Décimo WI de RM-014: reemplaza «Actualiza productos» por «Solicitudes de código» a cargo de Tablas Básicas.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-040",
+        "type": "feature",
+        "title": "Orden de compra asistida y duplicidad bloqueante",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero OrdenCompra)",
+          "context": "Undécimo WI de RM-014: pantalla de orden de compra asistida con duplicidad bloqueante (sin «Continuar» ni advertencia omitida).",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-041",
+        "type": "feature",
+        "title": "Recepción en bodega y cierre",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (WI-041; 3.2 paso 9; 3.3 Bodega)",
+          "context": "Duodécimo WI de RM-014: Bodega recibe la mercancía de la OC enviada y la recepción total cierra el requerimiento. Sin tablero: cambios mínimos.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-042",
+        "type": "feature",
+        "title": "Cierre: datos demo, guion, verificación visual y documentación",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (WI-042; secciones 6 y 9; Anexos A y C)",
+          "context": "Último WI de RM-014: casos de demo de los tableros, limpieza de referencias, documentación, guion y verificación visual.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-043",
+        "type": "fix",
+        "title": "Correcciones de la verificación visual del rediseño",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Defectos de la verificación visual (verification-results-wi-042.md)",
+          "context": "Corrige los defectos D-01…D-18 que salieron al comparar el prototipo con los tableros; D-19 se reporta sin corregir.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-044",
+        "type": "fix",
+        "title": "Diferencias menores de la verificación visual",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Verificación visual WI-042 §6",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-045",
+        "type": "fix",
+        "title": "Formulario de requerimiento: ubicación fija y nombre del ítem",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Ajustes tras pruebas (rama fix/wi-045-expediente-solicitante)",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-046",
+        "type": "feature",
+        "title": "Retiro del precio estimado y ajuste de columnas del registro",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Ajustes tras pruebas (rama feat/wi-046-mod-cols-registro)",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-047",
+        "type": "feature",
+        "title": "PDF del requerimiento en formato institucional R-DCS 101-01",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Formato R-DCS 101-01 v7 (evidencia) y rama feat/wi-047-pdf-formato-institucional",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-048",
+        "type": "feat",
+        "title": "Ajustes de UI y funcionales: expediente, orden de compra y etapa En Aprobación",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Ajustes para el uso correcto del toolkit Kaddo",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       }
     ],
-    "completedWorkItems": [],
     "archivedWorkItems": [],
     "allWorkItems": [
       {
-        "id": "WI-002",
-        "type": "feature",
-        "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-014A",
-          "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
-          "context": "Migrado desde el backlog SDD TASK-014 (parte 1 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014A bajo RM-006.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-003",
-        "type": "feature",
-        "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-014B",
-          "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
-          "context": "Migrado desde el backlog SDD TASK-014 (parte 2 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014B bajo RM-006.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-004",
-        "type": "feature",
-        "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-014C",
-          "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
-          "context": "Migrado desde el backlog SDD TASK-014 (parte 3 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014C bajo RM-006.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-005",
-        "type": "feature",
-        "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-015",
-          "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
-          "context": "Migrado desde el backlog SDD TASK-015 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-015 bajo RM-007.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-006",
-        "type": "feature",
-        "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-016A",
-          "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
-          "context": "Migrado desde el backlog SDD TASK-016 (parte 1 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016A bajo RM-008.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-007",
-        "type": "feature",
-        "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-016B",
-          "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
-          "context": "Migrado desde el backlog SDD TASK-016 (parte 2 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016B bajo RM-008.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-008",
-        "type": "feature",
-        "title": "Recepción y cierre (TASK-017)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-017",
-          "title": "Recepción y cierre (TASK-017)",
-          "context": "Migrado desde el backlog SDD TASK-017 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-017 bajo RM-009.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-009",
-        "type": "feature",
-        "title": "Informes de requisiciones (TASK-018)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-018",
-          "title": "Informes de requisiciones (TASK-018)",
-          "context": "Migrado desde el backlog SDD TASK-018 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-018 bajo RM-010.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-010",
-        "type": "feature",
-        "title": "Mensajes guía entre etapas (TASK-019, alcance reducido)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K2",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-019",
-          "title": "Botón Actualizar, autoguardado y mensajes guía (TASK-019)",
-          "context": "Migrado desde el backlog SDD TASK-019 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-019 bajo RM-011.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-011",
-        "type": "chore",
-        "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K1",
-        "domains": [
-          "sum-mod",
-          "req-mod"
-        ],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-020",
-          "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
-          "context": "Migrado desde el backlog SDD TASK-020 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-020 bajo RM-011.",
-          "inferred": false
-        }
-      },
-      {
-        "id": "WI-012",
-        "type": "chore",
-        "title": "README y limpieza de dependencias vestigiales (TASK-021)",
-        "status": "draft",
-        "lifecycle": "draft",
-        "knowledgeLevel": "K1",
-        "domains": [],
-        "source": {
-          "type": "roadmap",
-          "id": "WI-CANDIDATE-021",
-          "title": "README y limpieza de dependencias vestigiales (TASK-021)",
-          "context": "Migrado desde el backlog SDD TASK-021 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-021 bajo RM-011.",
-          "inferred": false
-        }
-      },
-      {
         "id": "WI-001",
         "type": "chore",
         "title": "Verificación visual en navegador de TASK-006..013",
-        "status": "ready",
-        "lifecycle": "ready",
+        "status": "completed",
+        "lifecycle": "completed",
         "knowledgeLevel": "K1",
         "domains": [
           "sum-mod",
@@ -708,10 +1021,977 @@
           "title": "Verificación visual en navegador de TASK-006..013",
           "context": "Migrado desde el backlog SDD TASK-006..013 (cierre de IN-REVIEW) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-VERIF-001 bajo RM-002.",
           "inferred": false
-        }
+        },
+        "implementationStatus": "completed",
+        "validationStatus": "passed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-002",
+        "type": "feature",
+        "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014A",
+          "title": "RFQ y registro de ofertas (TASK-014 parte 1)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 1 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014A bajo RM-006.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-003",
+        "type": "feature",
+        "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014B",
+          "title": "Validación técnica de insumo nuevo y aval (TASK-014 parte 2)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 2 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014B bajo RM-006.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-004",
+        "type": "feature",
+        "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-014C",
+          "title": "Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)",
+          "context": "Migrado desde el backlog SDD TASK-014 (parte 3 de 3) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-014C bajo RM-006.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-005",
+        "type": "feature",
+        "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-015",
+          "title": "Actualiza productos: catalogación única y multisede (TASK-015)",
+          "context": "Migrado desde el backlog SDD TASK-015 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-015 bajo RM-007.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-006",
+        "type": "feature",
+        "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-016A",
+          "title": "Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)",
+          "context": "Migrado desde el backlog SDD TASK-016 (parte 1 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016A bajo RM-008.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-007",
+        "type": "feature",
+        "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-016B",
+          "title": "PDF de OC y envío simulado con reintentos (TASK-016 parte 2)",
+          "context": "Migrado desde el backlog SDD TASK-016 (parte 2 de 2) (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-016B bajo RM-008.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-008",
+        "type": "feature",
+        "title": "Recepción y cierre (TASK-017)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-017",
+          "title": "Recepción y cierre (TASK-017)",
+          "context": "Migrado desde el backlog SDD TASK-017 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-017 bajo RM-009.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-009",
+        "type": "feature",
+        "title": "Informes de requisiciones (TASK-018)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-018",
+          "title": "Informes de requisiciones (TASK-018)",
+          "context": "Migrado desde el backlog SDD TASK-018 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-018 bajo RM-010.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-010",
+        "type": "feature",
+        "title": "Mensajes guía entre etapas (TASK-019, alcance reducido)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-019",
+          "title": "Botón Actualizar, autoguardado y mensajes guía (TASK-019)",
+          "context": "Migrado desde el backlog SDD TASK-019 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-019 bajo RM-011.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-011",
+        "type": "chore",
+        "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-020",
+          "title": "Specs Vitest completos y guion de demo multi-rol (TASK-020)",
+          "context": "Migrado desde el backlog SDD TASK-020 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-020 bajo RM-011.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-012",
+        "type": "chore",
+        "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [],
+        "source": {
+          "type": "roadmap",
+          "id": "WI-CANDIDATE-021",
+          "title": "README y limpieza de dependencias vestigiales (TASK-021)",
+          "context": "Migrado desde el backlog SDD TASK-021 (knowledge/sources/09-implementation/implementation-tasks.md). Roadmap candidate WI-CANDIDATE-021 bajo RM-011.",
+          "inferred": false
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-013",
+        "type": "feature",
+        "title": "Atajos de teclado y comandos (reimplementación con @tanstack/angular-hotkeys)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K2",
+        "domains": [
+          "sum-mod",
+          "req-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Reimplementar atajos y comandos para el piloto (referencia: knowledge/sources/Rev Comandos/RevComandos.md)",
+          "context": "Solicitud del usuario tras el cierre de WI-001..012. Revierte parcialmente D-009 (sin atajos/comandos); requiere aprobación de Q-032 para tocar el shell.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-014",
+        "type": "feature",
+        "title": "Paridad visual con la app real (appqas) y combobox de rol",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Validar la UI real (appqas) y dejar el mockup igual; menú de usuario con combobox de rol",
+          "context": "El mockup se basó en la app real del proyecto de migración. Rama aparte, apilada sobre WI-013 (conserva el botón F1).",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-015",
+        "type": "feature",
+        "title": "Modelo del flujo de compras: cinco estados, transiciones y roles nuevos",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica de negocio: roles y estados de la solicitud",
+          "context": "D-011 y RM-012 en knowledge/business/business.md. Primer WI de la serie: solo capa de dominio.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-016",
+        "type": "feature",
+        "title": "Pendiente: firmas sin devolver ni rechazar, edición previa y cancelación por el Servicio",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Segundo WI de RM-012. Aplica el estado Pendiente del flujo de cinco estados sobre el modelo vigente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-017",
+        "type": "feature",
+        "title": "En Revisión: validación de existencias y homólogo, confirmación del servicio y tres salidas",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Tercer WI de RM-012. En Revisión equivale a APROBADO en el modelo vigente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-018",
+        "type": "feature",
+        "title": "Cotización: operación compartida de Compras, soportes y revisión de la oferta con Coordinación, Especialista y servicio",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Cuarto WI de RM-012. Cotización equivale a EN_COTIZACION … EN_CATALOGACION en el modelo vigente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-019",
+        "type": "feature",
+        "title": "Enviado: orden de compra por homólogo sin adjudicación ni código nuevo",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Quinto WI de RM-012. Enviado equivale a EN_ORDEN_COMPRA … OC_ENVIADA en el modelo vigente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-020",
+        "type": "feature",
+        "title": "Cierre de RM-012: retiro de la máquina de 20 estados, migración de datos y niveles 3–6",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Replantear la lógica del negocio: roles y estados de la solicitud (D-011)",
+          "context": "Sexto y último WI de RM-012.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-021",
+        "type": "feature",
+        "title": "Siete estados de la solicitud y cadena de cuatro firmas (D-014)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Cambio funcional: estados, Crear solicitud y UX (cambioFuncional.md)",
+          "context": "Primer WI de RM-013.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-022",
+        "type": "feature",
+        "title": "Solicitud con varios insumos (grid R-DCS 101-01)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-023",
+        "type": "feature",
+        "title": "Retirar la validación técnica del flujo",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-024",
+        "type": "feature",
+        "title": "Multi-ítem aguas abajo: cotización, OC, catalogación y recepción por línea",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-025",
+        "type": "feature",
+        "title": "Selector de proveedores con autofiltro en la RFQ",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-026",
+        "type": "feature",
+        "title": "Bandejas: ajuste de opciones del menú, prioridad, orden por encabezado y filtro por tipo de producto",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-027",
+        "type": "feature",
+        "title": "Confirmación en el sistema y aviso manual por correo",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Decisión D-014 / D-015",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-030",
+        "type": "feature",
+        "title": "Nueve estados, tres firmas y roles nuevos (rediseño de Suministros)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros Estados, Flujo y Validación)",
+          "context": "Primer WI de RM-014.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-031",
+        "type": "feature",
+        "title": "Componentes compartidos de grilla (rediseño de Suministros)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros Main, Aprobar, Asignación, Cotización)",
+          "context": "Segundo WI de RM-014; reutilizado por Requerimientos, Aprobación, Asignación y Cotizaciones.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-032",
+        "type": "feature",
+        "title": "Requerimientos › Consultar (rediseño de Suministros)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero Main)",
+          "context": "Tercer WI de RM-014; primera pantalla que usa la grilla compartida.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-033",
+        "type": "feature",
+        "title": "Pestaña Requerimiento (crear/editar) y modal Listado de atenciones",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros NuevaSolicitud y NuevaSolicitudModal)",
+          "context": "Cuarto WI de RM-014; completa la pantalla Requerimientos iniciada en WI-032.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-034",
+        "type": "feature",
+        "title": "Aprobación en lote, modal de firma y rechazo",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros Aprobar y Firma)",
+          "context": "Quinto WI de RM-014; las firmas se hacen desde la grilla de Requerimientos.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-035",
+        "type": "feature",
+        "title": "Expediente con validación de Planeación",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros Detalle, DetalleExistencias, DetalleHomologo)",
+          "context": "Sexto WI de RM-014; la revisión de Planeación pasa de pantalla propia al expediente.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-036",
+        "type": "feature",
+        "title": "Menú y registro de pantallas: sección Insumos",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero Menú, estructura Propuesta)",
+          "context": "Séptimo WI de RM-014; retira el módulo Requisiciones y reúne el flujo en Suministros › Insumos.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-037",
+        "type": "feature",
+        "title": "Asignación del Jefe de Compras",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero Asignación)",
+          "context": "Octavo WI de RM-014; el Jefe de Compras reparte los Verificados desde la grilla de Requerimientos.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-038",
+        "type": "feature",
+        "title": "Cotizaciones: lista y espacio por requerimiento (parte 1)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tableros CotizacionLista, Cotizacion y CotizacionProveedores)",
+          "context": "Noveno WI de RM-014, en dos PRs: lista y seguimiento de RFQ (este) y comparativo/adjudicación (siguiente).",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-039",
+        "type": "feature",
+        "title": "Solicitudes de código (Tablas Básicas)",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero Codigo)",
+          "context": "Décimo WI de RM-014: reemplaza «Actualiza productos» por «Solicitudes de código» a cargo de Tablas Básicas.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-040",
+        "type": "feature",
+        "title": "Orden de compra asistida y duplicidad bloqueante",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (tablero OrdenCompra)",
+          "context": "Undécimo WI de RM-014: pantalla de orden de compra asistida con duplicidad bloqueante (sin «Continuar» ni advertencia omitida).",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-041",
+        "type": "feature",
+        "title": "Recepción en bodega y cierre",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (WI-041; 3.2 paso 9; 3.3 Bodega)",
+          "context": "Duodécimo WI de RM-014: Bodega recibe la mercancía de la OC enviada y la recepción total cierra el requerimiento. Sin tablero: cambios mínimos.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-042",
+        "type": "feature",
+        "title": "Cierre: datos demo, guion, verificación visual y documentación",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Plan de implementación - Rediseño Suministros (WI-042; secciones 6 y 9; Anexos A y C)",
+          "context": "Último WI de RM-014: casos de demo de los tableros, limpieza de referencias, documentación, guion y verificación visual.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-043",
+        "type": "fix",
+        "title": "Correcciones de la verificación visual del rediseño",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Defectos de la verificación visual (verification-results-wi-042.md)",
+          "context": "Corrige los defectos D-01…D-18 que salieron al comparar el prototipo con los tableros; D-19 se reporta sin corregir.",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-044",
+        "type": "fix",
+        "title": "Diferencias menores de la verificación visual",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Verificación visual WI-042 §6",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-045",
+        "type": "fix",
+        "title": "Formulario de requerimiento: ubicación fija y nombre del ítem",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Ajustes tras pruebas (rama fix/wi-045-expediente-solicitante)",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-046",
+        "type": "feature",
+        "title": "Retiro del precio estimado y ajuste de columnas del registro",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Ajustes tras pruebas (rama feat/wi-046-mod-cols-registro)",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-047",
+        "type": "feature",
+        "title": "PDF del requerimiento en formato institucional R-DCS 101-01",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Formato R-DCS 101-01 v7 (evidencia) y rama feat/wi-047-pdf-formato-institucional",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
+      },
+      {
+        "id": "WI-048",
+        "type": "feat",
+        "title": "Ajustes de UI y funcionales: expediente, orden de compra y etapa En Aprobación",
+        "status": "completed",
+        "lifecycle": "completed",
+        "knowledgeLevel": "K1",
+        "domains": [
+          "sum-mod"
+        ],
+        "source": {
+          "type": "unknown",
+          "title": "Ajustes para el uso correcto del toolkit Kaddo",
+          "inferred": true,
+          "reason": "Invalid source value: \"user\"."
+        },
+        "implementationStatus": "not-assessed",
+        "validationStatus": "not-assessed",
+        "releaseStatus": "not-assessed"
       }
     ],
     "artifacts": [
+      {
+        "id": "WI-001",
+        "type": "chore",
+        "title": "Verificación visual en navegador de TASK-006..013",
+        "summary": "TASK-006",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/components/selector-rol.component.*",
+          "src/app/modules/sum-mod/pages/crear-solicitud/**",
+          "src/app/modules/sum-mod/pages/consulta-solicitudes/**",
+          "src/app/modules/sum-mod/pages/mis-solicitudes/**",
+          "src/app/modules/sum-mod/pages/despacho-recepcion/**",
+          "src/app/modules/sum-mod/pages/aprobaciones/**",
+          "src/app/modules/sum-mod/pages/solicitudes-devueltas/**",
+          "src/app/modules/sum-mod/pages/tipo-compra/**",
+          "src/app/modules/sum-mod/pages/devueltas-tipocompra-despacho.spec.ts",
+          "src/app/modules/sum-mod/shared/expediente/**",
+          "src/app/modules/sum-mod/shared/bandeja/**",
+          "src/app/modules/sum-mod/shared/aprobaciones/**",
+          "src/app/modules/sum-mod/shared/stock-panel/**",
+          "src/app/modules/sum-mod/shared/estilos/**"
+        ]
+      },
       {
         "id": "WI-002",
         "type": "feature",
@@ -862,25 +2142,592 @@
         ]
       },
       {
-        "id": "WI-001",
-        "type": "chore",
-        "title": "Verificación visual en navegador de TASK-006..013",
-        "summary": "TASK-006",
+        "id": "WI-013",
+        "type": "feature",
+        "title": "Atajos de teclado y comandos (reimplementación con @tanstack/angular-hotkeys)",
+        "summary": "Recuperar los atajos y comandos del mockup anterior y del legado de Suministros para el acceso directo a las pantallas del piloto",
         "codeGlobs": [
-          "src/app/modules/sum-mod/components/selector-rol.component.*",
-          "src/app/modules/sum-mod/pages/crear-solicitud/**",
-          "src/app/modules/sum-mod/pages/consulta-solicitudes/**",
-          "src/app/modules/sum-mod/pages/mis-solicitudes/**",
-          "src/app/modules/sum-mod/pages/despacho-recepcion/**",
-          "src/app/modules/sum-mod/pages/aprobaciones/**",
+          "src/app/core/atajos/**",
+          "src/app/app.config.ts",
+          "src/app/core/shell/components/app-shell/app-shell.component.ts",
+          "src/app/core/shell/components/app-shell/app-shell.component.html",
+          "src/app/core/shell/components/menu-node/menu-node.component.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts",
+          "src/app/modules/adm-mod/adm-mod.registry.ts",
+          "src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.ts",
+          "src/app/modules/sum-mod/pages/informes-requisiciones/informes-requisiciones.component.ts",
+          "src/app/modules/sum-mod/pages/solicitudes-devueltas/solicitudes-devueltas.component.ts",
+          "src/app/modules/sum-mod/pages/tipo-compra/tipo-compra.component.ts",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts",
+          "src/app/modules/sum-mod/shared/bandeja/bandeja-base.ts",
+          "src/index.html",
+          "public/manifest.webmanifest",
+          "public/icons/**"
+        ]
+      },
+      {
+        "id": "WI-014",
+        "type": "feature",
+        "title": "Paridad visual con la app real (appqas) y combobox de rol",
+        "summary": "Igualar el shell y las pantallas de Suministros a la UI de appqas y reemplazar el selector de rol por un combobox en el menú del usuario",
+        "codeGlobs": [
+          "src/styles.css",
+          "src/index.html",
+          "src/app/core/shell/components/app-shell/**",
+          "src/app/core/shell/components/menu-usuario/**",
+          "src/app/core/shell/components/menu-node/menu-node.component.ts",
+          "src/app/shared/components/filtros/**",
+          "src/app/modules/sum-mod/shared/bandeja/**",
+          "src/app/modules/sum-mod/shared/lista/**",
+          "src/app/modules/sum-mod/shared/aprobaciones/**",
+          "src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.variantes.ts",
+          "src/app/modules/sum-mod/pages/informes-requisiciones/**",
           "src/app/modules/sum-mod/pages/solicitudes-devueltas/**",
           "src/app/modules/sum-mod/pages/tipo-compra/**",
-          "src/app/modules/sum-mod/pages/devueltas-tipocompra-despacho.spec.ts",
-          "src/app/modules/sum-mod/shared/expediente/**",
-          "src/app/modules/sum-mod/shared/bandeja/**",
-          "src/app/modules/sum-mod/shared/aprobaciones/**",
-          "src/app/modules/sum-mod/shared/stock-panel/**",
-          "src/app/modules/sum-mod/shared/estilos/**"
+          "src/app/modules/sum-mod/pages/cotizaciones/validacion-tecnica/validacion-tecnica-tab.component.ts",
+          "src/app/modules/sum-mod/pages/despacho-recepcion/recepcion/recepcion-tab.component.ts",
+          "src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.*",
+          "src/app/modules/sum-mod/pages/consulta-solicitudes/**",
+          "src/app/modules/sum-mod/pages/mis-solicitudes/mis-solicitudes.component.ts",
+          "src/app/core/shell/form-registry.ts",
+          "src/app/core/shell/components/menu-node/menu-node.component.spec.ts",
+          "src/app/core/shell/services/slug-router.ts",
+          "src/app/core/shell/services/slug-router.spec.ts",
+          "src/app/app.routes.ts",
+          "src/app/app.routes.server.ts",
+          "src/app/modules/sum-mod/components/selector-rol.component.ts",
+          "src/app/modules/sum-mod/components/selector-rol.component.spec.ts",
+          "src/app/modules/sum-mod/shared/estilos/pantalla.css",
+          "src/app/modules/sum-mod/shared/bandeja/bandeja.component.css",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.css",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.css",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css",
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.css"
+        ]
+      },
+      {
+        "id": "WI-015",
+        "type": "feature",
+        "title": "Modelo del flujo de compras: cinco estados, transiciones y roles nuevos",
+        "summary": "Máquina de estados pura de cinco estados con firmas en Pendiente, cancelación como marca de cierre, roles ACT-10..12 y migración de los 20 estados anteriores",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/flujo-compras.ts",
+          "src/app/modules/sum-mod/domain/flujo-compras.spec.ts",
+          "src/app/modules/sum-mod/domain/migracion-estados.ts",
+          "src/app/modules/sum-mod/models/enums.ts"
+        ]
+      },
+      {
+        "id": "WI-016",
+        "type": "feature",
+        "title": "Pendiente: firmas sin devolver ni rechazar, edición previa y cancelación por el Servicio",
+        "summary": "En Pendiente solo se firma: sin rechazar ni devolver; se edita antes de la primera firma; solo el Servicio cancela con motivo; la última firma avisa a Compras",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/requerimiento-state-machine.ts",
+          "src/app/modules/sum-mod/domain/flujo-compras.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts",
+          "src/app/modules/sum-mod/services/aprobacion-flujo.service.ts",
+          "src/app/modules/sum-mod/shared/aprobaciones/**"
+        ]
+      },
+      {
+        "id": "WI-017",
+        "type": "feature",
+        "title": "En Revisión: validación de existencias y homólogo, confirmación del servicio y tres salidas",
+        "summary": "Compras y la Coord. de Planeación validan existencias u homólogo, el servicio confirma y la revisión cierra por existencias, homólogo o cotización",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/services/revision.service.ts",
+          "src/app/modules/sum-mod/pages/revision-solicitudes/**",
+          "src/app/modules/sum-mod/domain/requerimiento-state-machine.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts",
+          "src/app/modules/sum-mod/data/seed.mock.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-018",
+        "type": "feature",
+        "title": "Cotización: operación compartida de Compras, soportes y revisión de la oferta con Coordinación, Especialista y servicio",
+        "summary": "El Auxiliar y el Profesional Junior operan la cotización; las ofertas llevan soporte y no se seleccionan sin concepto favorable de la Coord. y del Especialista y confirmación del servicio",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/services/revision-oferta.service.ts",
+          "src/app/modules/sum-mod/services/comparativo.service.ts",
+          "src/app/modules/sum-mod/services/cotizacion.service.ts",
+          "src/app/modules/sum-mod/pages/cotizaciones/**",
+          "src/app/modules/sum-mod/domain/requerimiento-state-machine.ts",
+          "src/app/modules/sum-mod/models/enums.ts"
+        ]
+      },
+      {
+        "id": "WI-019",
+        "type": "feature",
+        "title": "Enviado: orden de compra por homólogo sin adjudicación ni código nuevo",
+        "summary": "Cuando En Revisión confirma el homólogo, Compras emite la OC fijando proveedor y valor, sin comparativo, adjudicación ni creación de código",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/services/orden-compra.service.ts",
+          "src/app/modules/sum-mod/models/orden-compra.model.ts",
+          "src/app/modules/sum-mod/pages/orden-compra/**",
+          "src/app/modules/sum-mod/domain/requerimiento-state-machine.ts"
+        ]
+      },
+      {
+        "id": "WI-020",
+        "type": "feature",
+        "title": "Cierre de RM-012: retiro de la máquina de 20 estados, migración de datos y niveles 3–6",
+        "summary": "El estado oficial son los cinco; la etapa guarda el paso interno; se retiran Despacho, Solicitudes devueltas y los niveles 3–6; los datos antiguos se migran al leerlos",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/migracion-estados.ts",
+          "src/app/modules/sum-mod/shared/estado-flujo.pipe.ts",
+          "src/app/modules/sum-mod/domain/etapas-requerimiento.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts"
+        ]
+      },
+      {
+        "id": "WI-021",
+        "type": "feature",
+        "title": "Siete estados de la solicitud y cadena de cuatro firmas (D-014)",
+        "summary": "El estado oficial pasa de cinco a siete; cadena de cuatro firmas; se agrega la etapa Verificado; los datos guardados recalculan el estado desde la etapa",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/flujo-compras.ts",
+          "src/app/modules/sum-mod/domain/migracion-estados.ts",
+          "src/app/modules/sum-mod/domain/etapas-requerimiento.ts",
+          "src/app/modules/sum-mod/services/revision.service.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts"
+        ]
+      },
+      {
+        "id": "WI-022",
+        "type": "feature",
+        "title": "Solicitud con varios insumos (grid R-DCS 101-01)",
+        "summary": "",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/items-requerimiento.ts",
+          "src/app/modules/sum-mod/models/form-solicitud.ts",
+          "src/app/modules/sum-mod/models/requerimiento.model.ts",
+          "src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.spec.ts",
+          "src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.variantes.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts",
+          "src/app/modules/sum-mod/pages/informes-requisiciones/informes-requisiciones.component.spec.ts",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts",
+          "src/app/modules/sum-mod/services/aprobacion-flujo.service.spec.ts",
+          "src/app/modules/sum-mod/services/catalogacion.service.spec.ts",
+          "src/app/modules/sum-mod/services/catalogacion.service.ts",
+          "src/app/modules/sum-mod/services/comparativo.service.spec.ts",
+          "src/app/modules/sum-mod/services/comparativo.service.ts",
+          "src/app/modules/sum-mod/services/cotizacion.service.spec.ts",
+          "src/app/modules/sum-mod/services/cotizacion.service.ts",
+          "src/app/modules/sum-mod/services/demo.service.spec.ts",
+          "src/app/modules/sum-mod/services/envio-oc.service.spec.ts",
+          "src/app/modules/sum-mod/services/expediente.service.spec.ts",
+          "src/app/modules/sum-mod/services/flujo-completo.spec.ts",
+          "src/app/modules/sum-mod/services/informes-requisiciones.service.spec.ts",
+          "src/app/modules/sum-mod/services/informes-requisiciones.service.ts",
+          "src/app/modules/sum-mod/services/orden-compra.service.spec.ts",
+          "src/app/modules/sum-mod/services/orden-compra.service.ts",
+          "src/app/modules/sum-mod/services/recepcion.service.spec.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.spec.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts",
+          "src/app/modules/sum-mod/services/revision.service.spec.ts",
+          "src/app/modules/sum-mod/services/revision.service.ts",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.html",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.html",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.spec.ts",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.ts",
+          "src/app/modules/sum-mod/shared/guia-etapa/guia-etapa.component.spec.ts",
+          "src/app/modules/sum-mod/shared/items-solicitud/items-solicitud.component.ts",
+          "src/app/modules/sum-mod/data/seed.mock.ts",
+          "src/app/modules/sum-mod/services/inventario.service.ts",
+          "src/app/modules/sum-mod/services/recepcion.service.ts",
+          "src/app/modules/sum-mod/shared/stock-panel/stock-panel.component.ts",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.css",
+          "src/app/modules/sum-mod/domain/guia-etapa.spec.ts",
+          "src/app/modules/sum-mod/domain/guia-etapa.ts",
+          "src/app/modules/sum-mod/shared/guia-etapa/guia-etapa.component.ts",
+          "src/app/modules/sum-mod/models/enums.ts",
+          "src/app/modules/sum-mod/services/catalogo.service.ts",
+          "src/app/modules/sum-mod/services/catalogo.service.spec.ts",
+          "src/app/modules/sum-mod/domain/pdf-solicitud.ts",
+          "src/app/modules/sum-mod/domain/pdf.ts",
+          "src/app/modules/sum-mod/services/aprobacion-flujo.service.ts",
+          "src/app/modules/sum-mod/services/expediente.service.ts",
+          "src/app/core/atajos/atajos.service.spec.ts",
+          "src/app/core/shell/menu-data.ts",
+          "src/app/core/shell/services/slug-router.spec.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-023",
+        "type": "feature",
+        "title": "Retirar la validación técnica del flujo",
+        "summary": "",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/carril.ts",
+          "src/app/modules/sum-mod/domain/etapas-requerimiento.spec.ts",
+          "src/app/modules/sum-mod/domain/etapas-requerimiento.ts",
+          "src/app/modules/sum-mod/domain/flujo-compras.spec.ts",
+          "src/app/modules/sum-mod/domain/guia-etapa.spec.ts",
+          "src/app/modules/sum-mod/domain/guia-etapa.ts",
+          "src/app/modules/sum-mod/domain/migracion-estados.ts",
+          "src/app/modules/sum-mod/models/catalogacion.model.ts",
+          "src/app/modules/sum-mod/models/documentacion-sanitaria.model.ts",
+          "src/app/modules/sum-mod/models/enums.ts",
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.ts",
+          "src/app/modules/sum-mod/services/catalogacion.service.spec.ts",
+          "src/app/modules/sum-mod/services/catalogacion.service.ts",
+          "src/app/modules/sum-mod/services/cotizacion.service.spec.ts",
+          "src/app/modules/sum-mod/services/cotizacion.service.ts",
+          "src/app/modules/sum-mod/services/demo.service.ts",
+          "src/app/modules/sum-mod/services/documentacion-sanitaria.service.spec.ts",
+          "src/app/modules/sum-mod/services/documentacion-sanitaria.service.ts",
+          "src/app/modules/sum-mod/services/flujo-completo.spec.ts",
+          "src/app/modules/sum-mod/services/orden-compra.service.ts",
+          "src/app/modules/sum-mod/services/revision.service.ts"
+        ]
+      },
+      {
+        "id": "WI-026",
+        "type": "feature",
+        "title": "Bandejas: ajuste de opciones del menú, prioridad, orden por encabezado y filtro por tipo de producto",
+        "summary": "",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/data/seed.mock.ts",
+          "src/app/modules/sum-mod/models/enums.ts",
+          "src/app/modules/sum-mod/domain/bandeja.ts",
+          "src/app/modules/sum-mod/services/informes-requisiciones.service.ts",
+          "src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.spec.ts",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.css",
+          "src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.html",
+          "src/app/modules/sum-mod/shared/items-solicitud/items-solicitud.component.ts",
+          "src/app/core/shell/menu-data.ts",
+          "src/app/core/shell/services/slug-router.spec.ts",
+          "src/app/modules/sum-mod/domain/guia-etapa.spec.ts",
+          "src/app/modules/sum-mod/domain/guia-etapa.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts",
+          "src/app/modules/sum-mod/services/flujo-completo.spec.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts",
+          "src/app/core/shell/components/app-shell/app-shell.component.html"
+        ]
+      },
+      {
+        "id": "WI-027",
+        "type": "feature",
+        "title": "Confirmación en el sistema y aviso manual por correo",
+        "summary": "",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/data/seed.mock.ts",
+          "src/app/modules/sum-mod/domain/pdf-solicitud.ts",
+          "src/app/modules/sum-mod/models/form-solicitud.ts",
+          "src/app/modules/sum-mod/models/requerimiento.model.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts",
+          "src/app/modules/sum-mod/domain/etapas-requerimiento.spec.ts",
+          "src/app/modules/sum-mod/domain/etapas-requerimiento.ts",
+          "src/app/modules/sum-mod/services/aviso-solicitante.service.ts",
+          "src/app/modules/sum-mod/services/revision.service.spec.ts",
+          "src/app/modules/sum-mod/services/revision.service.ts",
+          "src/app/modules/sum-mod/testing/revision-oferta.ts"
+        ]
+      },
+      {
+        "id": "WI-030",
+        "type": "feature",
+        "title": "Nueve estados, tres firmas y roles nuevos (rediseño de Suministros)",
+        "summary": "El estado oficial pasa de siete a nueve; cadena de tres firmas con rechazo y observación obligatoria; roles Jefe de Compras y Tablas Básicas; sin tipo de compra ni sobrecosto; ID numérico",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/flujo-compras.ts",
+          "src/app/modules/sum-mod/domain/etapas-requerimiento.ts",
+          "src/app/modules/sum-mod/domain/migracion-estados.ts",
+          "src/app/modules/sum-mod/services/aprobacion-flujo.service.ts",
+          "src/app/modules/sum-mod/services/revision.service.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts",
+          "src/app/modules/sum-mod/services/comparativo.service.ts",
+          "src/app/modules/sum-mod/models/enums.ts"
+        ]
+      },
+      {
+        "id": "WI-031",
+        "type": "feature",
+        "title": "Componentes compartidos de grilla (rediseño de Suministros)",
+        "summary": "Grilla configurable por columnas con selección múltiple, orden por encabezado, columna de acción, chip de estado y paginación numerada, más el botón de filtro rápido con contador",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/shared/grilla/grilla.component.ts",
+          "src/app/modules/sum-mod/shared/grilla/filtro-accion.component.ts",
+          "src/app/modules/sum-mod/shared/grilla/orden-grilla.ts",
+          "src/app/modules/sum-mod/shared/grilla/seleccion-grilla.ts",
+          "src/app/modules/sum-mod/shared/grilla/tiempo-en-etapa.ts",
+          "src/app/modules/sum-mod/shared/grilla/estado-chip.ts",
+          "src/app/shared/components/filtros/tarjeta-resultados.component.ts"
+        ]
+      },
+      {
+        "id": "WI-032",
+        "type": "feature",
+        "title": "Requerimientos › Consultar (rediseño de Suministros)",
+        "summary": "Pantalla Requerimientos con pestañas Requerimiento y Consultar; Consultar lista una fila por requerimiento con la acción que corresponde al rol",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/requerimientos/requerimientos.component.ts",
+          "src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts",
+          "src/app/modules/sum-mod/domain/accion-fila.ts",
+          "src/app/modules/sum-mod/domain/filtros-requerimientos.ts",
+          "src/app/modules/sum-mod/shared/grilla/barra-filtros.component.ts"
+        ]
+      },
+      {
+        "id": "WI-033",
+        "type": "feature",
+        "title": "Pestaña Requerimiento (crear/editar) y modal Listado de atenciones",
+        "summary": "El formulario de la pestaña Requerimiento muestra el solicitante en un panel colapsado, busca la atención por Id o cliente con modal de listado y guarda con Cancelar/Guardar",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html",
+          "src/app/modules/sum-mod/services/catalogo.service.ts",
+          "src/app/modules/sum-mod/data/seed.mock.ts"
+        ]
+      },
+      {
+        "id": "WI-034",
+        "type": "feature",
+        "title": "Aprobación en lote, modal de firma y rechazo",
+        "summary": "La grilla de Requerimientos aprueba por fila o en lote con modal «Firmar aprobación»; el rechazo exige observación",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/shared/aprobaciones/firma-modal.component.ts",
+          "src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts"
+        ]
+      },
+      {
+        "id": "WI-035",
+        "type": "feature",
+        "title": "Expediente con validación de Planeación",
+        "summary": "Planeación valida por insumo (existencia, homólogo, ¿cubre?) dentro del expediente y confirma: cubre todo → Atendido sin compra; si no → Verificado",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.ts",
+          "src/app/modules/sum-mod/shared/expediente/existencias-modal.component.ts",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.html",
+          "src/app/modules/sum-mod/services/revision.service.ts"
+        ]
+      },
+      {
+        "id": "WI-036",
+        "type": "feature",
+        "title": "Menú y registro de pantallas: sección Insumos",
+        "summary": "Suministros gana la sección Insumos y la sección Informes; el módulo Requisiciones sale del menú y sus pantallas se absorben",
+        "codeGlobs": [
+          "src/app/core/shell/menu-data.ts",
+          "src/app/core/shell/form-registry.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-037",
+        "type": "feature",
+        "title": "Asignación del Jefe de Compras",
+        "summary": "Modal «Asignar requerimientos» con auxiliares y «N en gestión»; la acción por fila y la barra masiva asignan responsable y fecha",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/shared/asignacion/asignar-modal.component.ts",
+          "src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts"
+        ]
+      },
+      {
+        "id": "WI-038",
+        "type": "feature",
+        "title": "Cotizaciones: lista y espacio por requerimiento (parte 1)",
+        "summary": "Lista «Requerimientos por cotizar» con «Mis asignadas» y espacio del requerimiento con seguimiento de RFQ por proveedor y modal «Agregar proveedores»",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.ts",
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizacion-requerimiento.component.ts",
+          "src/app/modules/sum-mod/shared/cotizaciones/agregar-proveedores-modal.component.ts",
+          "src/app/modules/sum-mod/services/cotizacion.service.ts"
+        ]
+      },
+      {
+        "id": "WI-039",
+        "type": "feature",
+        "title": "Solicitudes de código (Tablas Básicas)",
+        "summary": "Grilla «Solicitudes de creación de código», card «Revisar solicitud de código» con creación y activación multisede, devolución al auxiliar y «Solicitar código» del Auxiliar",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/solicitudes-codigo/solicitudes-codigo.component.ts",
+          "src/app/modules/sum-mod/pages/solicitudes-codigo/revisar-solicitud-codigo.component.ts",
+          "src/app/modules/sum-mod/shared/solicitud-codigo/solicitar-codigo-modal.component.ts",
+          "src/app/modules/sum-mod/services/solicitud-codigo.service.ts",
+          "src/app/modules/sum-mod/services/catalogacion.service.ts",
+          "src/app/modules/sum-mod/models/solicitud-codigo.model.ts"
+        ]
+      },
+      {
+        "id": "WI-040",
+        "type": "feature",
+        "title": "Orden de compra asistida y duplicidad bloqueante",
+        "summary": "Card «Orden de compra asistida» con parametrización y envío al emitir; otra OC abierta del mismo producto bloquea con un único botón «Ver orden existente»",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.css",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-duplicada-modal/orden-duplicada-modal.component.ts",
+          "src/app/modules/sum-mod/services/orden-compra.service.ts",
+          "src/app/modules/sum-mod/services/requerimiento-context.service.ts",
+          "src/app/modules/sum-mod/models/orden-compra.model.ts"
+        ]
+      },
+      {
+        "id": "WI-041",
+        "type": "feature",
+        "title": "Recepción en bodega y cierre",
+        "summary": "La opción pasa a «Recepción en bodega»; «Recibir mercancía» de Bodega abre la pantalla con el requerimiento elegido y la recepción total deja el requerimiento Cerrado y la OC sin saldo",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.html",
+          "src/app/modules/sum-mod/pages/despacho-recepcion/recepcion/recepcion-tab.component.ts",
+          "src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts",
+          "src/app/modules/sum-mod/services/requerimiento-context.service.ts",
+          "src/app/modules/sum-mod/services/recepcion.service.ts",
+          "src/app/modules/sum-mod/domain/guia-etapa.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts"
+        ]
+      },
+      {
+        "id": "WI-042",
+        "type": "feature",
+        "title": "Cierre: datos demo, guion, verificación visual y documentación",
+        "summary": "Siembra los casos de los tableros al abrir la app y con «Restablecer datos de demo», retira las últimas referencias a Requisiciones y actualiza README, reglas, negocio, roadmap, D-015, trazabilidad y guion",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/data/casos-demo.mock.ts",
+          "src/app/modules/sum-mod/data/seed.mock.ts",
+          "src/app/modules/sum-mod/data/proveedores.mock.ts",
+          "src/app/modules/sum-mod/services/demo.service.ts",
+          "src/app/app.config.ts",
+          "src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.ts",
+          "src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.variantes.ts"
+        ]
+      },
+      {
+        "id": "WI-043",
+        "type": "fix",
+        "title": "Correcciones de la verificación visual del rediseño",
+        "summary": "Usuarios Aux. Compras 1/2/3, menú reducido, grilla y modales como el tablero, formulario de requerimiento, cotizaciones sin pestaña de ofertas y OC con o sin requerimiento",
+        "codeGlobs": [
+          "src/app/core/shell/menu-data.ts",
+          "src/app/core/shell/models/menu.model.ts",
+          "src/app/modules/sum-mod/data/casos-demo.mock.ts",
+          "src/app/modules/sum-mod/data/seed.mock.ts",
+          "src/app/modules/sum-mod/shared/grilla/grilla.component.ts",
+          "src/app/modules/sum-mod/shared/asignacion/asignar-modal.component.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html",
+          "src/app/modules/sum-mod/pages/cotizaciones/ofertas/registrar-oferta-modal.component.ts",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts",
+          "src/app/modules/sum-mod/services/orden-compra.service.ts",
+          "src/app/modules/sum-mod/services/envio-oc.service.ts"
+        ]
+      },
+      {
+        "id": "WI-044",
+        "type": "fix",
+        "title": "Diferencias menores de la verificación visual",
+        "summary": "Alinear con los tableros las diferencias menores detectadas tras la verificación visual (informes, grilla de insumos, filtros, homólogos, proveedores, selector de rol)",
+        "codeGlobs": [
+          "src/app/core/shell/menu-data.ts",
+          "src/app/modules/sum-mod/services/informes-requisiciones.service.ts",
+          "src/app/modules/sum-mod/sum-mod.registry.ts",
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html",
+          "src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.spec.ts",
+          "src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.ts",
+          "src/app/modules/sum-mod/data/seed.mock.ts",
+          "src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts",
+          "src/app/modules/sum-mod/pages/solicitudes-codigo/solicitudes-codigo.component.ts",
+          "src/app/modules/sum-mod/components/selector-rol.component.spec.ts",
+          "src/app/modules/sum-mod/services/usuario.service.spec.ts",
+          "src/app/modules/sum-mod/services/usuario.service.ts",
+          "src/app/modules/sum-mod/data/proveedores.mock.ts",
+          "src/app/modules/sum-mod/models/cotizacion.model.ts",
+          "src/app/modules/sum-mod/services/cotizacion.service.ts"
+        ]
+      },
+      {
+        "id": "WI-045",
+        "type": "fix",
+        "title": "Formulario de requerimiento: ubicación fija y nombre del ítem",
+        "summary": "La ubicación del requerimiento queda fija al servicio del solicitante y alternar «No codificado» conserva el nombre del ítem",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts"
+        ]
+      },
+      {
+        "id": "WI-046",
+        "type": "feature",
+        "title": "Retiro del precio estimado y ajuste de columnas del registro",
+        "summary": "Se elimina el precio estimado del ítem del requerimiento y se ajustan las columnas de la grilla de insumos del registro",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/data/casos-demo.mock.ts",
+          "src/app/modules/sum-mod/domain/pdf-solicitud.ts",
+          "src/app/modules/sum-mod/models/form-solicitud.ts",
+          "src/app/modules/sum-mod/models/requerimiento.model.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts",
+          "src/app/modules/sum-mod/shared/items-solicitud/items-solicitud.component.ts"
+        ]
+      },
+      {
+        "id": "WI-047",
+        "type": "feature",
+        "title": "PDF del requerimiento en formato institucional R-DCS 101-01",
+        "summary": "El PDF del requerimiento se renderiza con el formato institucional R-DCS 101-01 y el logo de la FCV",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/domain/logo-fcv.ts",
+          "src/app/modules/sum-mod/domain/pdf-lienzo.ts",
+          "src/app/modules/sum-mod/domain/pdf-solicitud.spec.ts",
+          "src/app/modules/sum-mod/domain/pdf-solicitud.ts",
+          "src/app/modules/sum-mod/services/aprobacion-flujo.service.spec.ts",
+          "src/app/modules/sum-mod/services/expediente.service.ts",
+          "src/app/modules/sum-mod/services/requerimiento.service.ts",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.ts"
+        ]
+      },
+      {
+        "id": "WI-048",
+        "type": "feat",
+        "title": "Ajustes de UI y funcionales: expediente, orden de compra y etapa En Aprobación",
+        "summary": "Botón de expediente en Cotización, OC editable con ubicación de entrega en el PDF, etapa «En Aprobación», nuevos textos guía, tipo «Activo Fijo-Bien Devolutivo» y contador del filtro en rojo",
+        "codeGlobs": [
+          "src/app/modules/sum-mod/data/seed.mock.ts",
+          "src/app/modules/sum-mod/domain/guia-etapa.spec.ts",
+          "src/app/modules/sum-mod/domain/guia-etapa.ts",
+          "src/app/modules/sum-mod/domain/pdf-oc.spec.ts",
+          "src/app/modules/sum-mod/domain/pdf-oc.ts",
+          "src/app/modules/sum-mod/models/enums.ts",
+          "src/app/modules/sum-mod/models/orden-compra.model.ts",
+          "src/app/modules/sum-mod/models/solicitud-codigo.model.ts",
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizacion-requerimiento.component.ts",
+          "src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.spec.ts",
+          "src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.html",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.spec.ts",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts",
+          "src/app/modules/sum-mod/pages/orden-compra/orden-compra.css",
+          "src/app/modules/sum-mod/services/catalogacion.service.spec.ts",
+          "src/app/modules/sum-mod/services/envio-oc.service.ts",
+          "src/app/modules/sum-mod/services/orden-compra.service.spec.ts",
+          "src/app/modules/sum-mod/services/orden-compra.service.ts",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.spec.ts",
+          "src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.ts",
+          "src/app/shared/ui/barra-filtros/filtro-accion.component.ts",
+          "src/app/shared/ui/input-moneda/input-moneda.directive.spec.ts",
+          "src/app/shared/ui/input-moneda/input-moneda.directive.ts",
+          "src/app/shared/utils/formato.ts"
         ]
       }
     ]
@@ -909,6 +2756,7 @@
         "codebase.md",
         "contracts.md",
         "current-state.md",
+        "db-lookup.md",
         "decisions-log.md",
         "domain.md",
         "knowledge.md",
@@ -919,6 +2767,7 @@
       "layer": "Delivery",
       "status": "Traceable",
       "detected": [
+        "README.md",
         "WI-001-verificacion-visual-task-006-013.md",
         "WI-002-rfq-y-registro-de-ofertas.md",
         "WI-003-validacion-tecnica-y-aval.md",
@@ -931,8 +2780,48 @@
         "WI-010-actualizar-autoguardado-mensajes-guia.md",
         "WI-011-specs-vitest-y-guion-demo.md",
         "WI-012-readme-y-limpieza-dependencias.md",
+        "WI-013-atajos-y-comandos.md",
+        "WI-014-paridad-visual-appqas.md",
+        "WI-015-modelo-flujo-cinco-estados.md",
+        "WI-016-pendiente-firmas-cancelacion.md",
+        "WI-017-en-revision-existencias-homologo.md",
+        "WI-018-cotizacion-revision-de-ofertas.md",
+        "WI-019-enviado-orden-compra-homologo.md",
+        "WI-020-cierre-cinco-estados.md",
+        "WI-021-siete-estados.md",
+        "WI-022-solicitud-multi-item.md",
+        "WI-023-quitar-validacion-tecnica.md",
+        "WI-024-multi-item-aguas-abajo.md",
+        "WI-025-selector-proveedor-rfq.md",
+        "WI-026-bandeja-prioridad.md",
+        "WI-027-confirmacion-en-sistema.md",
+        "WI-030-modelo-nueve-estados.md",
+        "WI-031-grilla-compartida.md",
+        "WI-032-requerimientos-consultar.md",
+        "WI-033-formulario-requerimiento.md",
+        "WI-034-aprobacion-lote-firma.md",
+        "WI-035-expediente-validacion-planeacion.md",
+        "WI-036-menu-insumos.md",
+        "WI-037-asignacion.md",
+        "WI-038-cotizaciones.md",
+        "WI-039-solicitudes-codigo.md",
+        "WI-040-orden-compra.md",
+        "WI-041-recepcion-bodega.md",
+        "WI-042-cierre-rediseno.md",
+        "WI-043-correcciones-verificacion.md",
+        "WI-044-diferencias-menores.md",
+        "WI-045-formulario-ubicacion-nombre-item.md",
+        "WI-046-retiro-precio-estimado-columnas.md",
+        "WI-047-pdf-formato-institucional.md",
+        "WI-048-ajustes-uso-kaddo.md",
+        "demo-script.md",
+        "plan-implementacion.md",
         "roadmap.md",
-        "transition-report.md"
+        "test-traceability.md",
+        "transition-report.md",
+        "verification-plan-wi-001.md",
+        "verification-results-wi-001.md",
+        "verification-results-wi-042.md"
       ]
     }
   ],
@@ -966,56 +2855,49 @@
   },
   "roadmap": {
     "present": true,
-    "initiatives": 9,
-    "work_item_candidates": 7,
-    "materialized_work_items": 12,
+    "initiatives": 12,
+    "work_item_candidates": 41,
+    "materialized_work_items": 46,
     "remaining_work_item_candidates": 0,
-    "candidates": 7,
-    "materialized": 12,
+    "candidates": 41,
+    "materialized": 46,
     "remaining": 0
   },
   "phase": {
-    "phase": "Active Delivery",
+    "phase": "Maintenance",
     "reasons": [
       "Roadmap available",
-      "12 materialized work item(s)",
-      "draft: 11, ready: 1",
-      "Ownership coverage 100%"
+      "46 materialized work item(s)",
+      "Ownership coverage 96%"
     ],
     "recommendedAgents": [
-      "implementation-agent"
+      "roadmap-agent"
     ],
-    "nextStep": "Prepare implementation for WI-001.",
+    "nextStep": "Use the roadmap-agent to plan the next initiative.",
     "llmInstructions": [
-      "Use the implementation-agent.",
-      "Suggest a branch name only.",
-      "Do not run git commands."
+      "No active work.",
+      "Use the roadmap-agent to plan the next initiative."
     ]
   },
   "nextStepRecommendation": {
-    "id": "prepare-implementation",
-    "phase": "Active Delivery",
-    "label": "Prepare implementation for WI-001.",
-    "command": "kaddo adapters list",
-    "agent": "implementation-agent",
-    "skill": "implementation-planning",
-    "target": "WI-001",
-    "reason": "WI-001 is ready for implementation but no adapter is installed."
+    "id": "plan-next",
+    "phase": "Maintenance",
+    "label": "Use the roadmap-agent to plan the next initiative.",
+    "agent": "roadmap-agent",
+    "reason": "No active Work Items and no remaining roadmap candidates."
   },
   "deliveryState": {
-    "phase": "Active Delivery",
-    "draft_work_items": 11,
+    "phase": "Maintenance",
+    "draft_work_items": 0,
     "refined_draft_work_items": 0,
     "refined_draft_ids": [],
-    "ready_work_items": 1,
-    "ready_work_item_ids": [
-      "WI-001"
-    ],
+    "ready_work_items": 0,
+    "ready_work_item_ids": [],
     "ready_multirepo_wi_ids": [],
     "in_progress_work_items": 0,
     "blocked_work_items": 0,
-    "total_work_items": 12,
-    "ownership_coverage": "12/12",
+    "total_work_items": 46,
+    "ownership_coverage": "44/46",
     "remaining_work_item_candidates": 0,
     "decision_candidates": 0,
     "accepted_adrs": 0,
@@ -1049,7 +2931,7 @@
   },
   "roadmapQuality": {
     "initiatives": {
-      "total": 9,
+      "total": 12,
       "grounded": 0,
       "with_related_domain": 0,
       "with_related_capability": 0,
@@ -1127,48 +3009,69 @@
           "hasRelatedCapability": false,
           "hasSourceSignals": false,
           "grounded": false
+        },
+        {
+          "id": "RM-012",
+          "title": "Replanteamiento del flujo de compras (D-011)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-013",
+          "title": "Cambio funcional y UX (D-014)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
+        },
+        {
+          "id": "RM-014",
+          "title": "Rediseño de Suministros (D-015)",
+          "hasRelatedDomain": false,
+          "hasRelatedCapability": false,
+          "hasSourceSignals": false,
+          "grounded": false
         }
       ]
     },
     "work_item_candidates": {
-      "total": 7,
-      "with_source_initiative": 7,
+      "total": 41,
+      "with_source_initiative": 41,
       "with_related_domain": 0,
       "with_related_capability": 0
     }
   },
   "installedAssets": {
-    "version": "3.150.0",
+    "version": "3.160.0",
     "agents": {
-      "total": 21,
+      "total": 22,
       "installed": 9,
-      "outdated": 0,
+      "outdated": 9,
       "unknown_version": 0,
       "modified": 0
     },
     "skills": {
-      "total": 12,
+      "total": 17,
       "installed": 11,
-      "outdated": 0,
+      "outdated": 11,
       "unknown_version": 0,
       "modified": 0
     }
   },
   "workItemSummary": {
-    "total": 12,
-    "active": 12,
-    "draft": 11,
-    "ready": 1,
+    "total": 46,
+    "active": 0,
+    "draft": 0,
+    "ready": 0,
     "in_progress": 0,
     "blocked": 0,
-    "completed": 0,
+    "completed": 46,
     "archived": 0,
-    "summary": "ready"
+    "summary": "completed-only"
   },
-  "deliveryMix": {
-    "feature": 9,
-    "chore": 3
-  },
+  "deliveryMix": {},
   "external": [],
   "graph": null,
   "graphHints": null,
@@ -1196,7 +3099,9 @@
         "confidence": "medium",
         "evidence": [
           "src/app/core/storage",
+          "src/app/core/storage/documento-storage.spec.ts",
           "src/app/core/storage/documento-storage.ts",
+          "src/app/core/storage/safe-storage.spec.ts",
           "src/app/core/storage/safe-storage.ts"
         ]
       }
@@ -1217,13 +3122,30 @@
       }
     ],
     "security": [],
-    "infrastructure": [],
+    "infrastructure": [
+      {
+        "type": "infrastructure",
+        "label": "Docker Compose",
+        "confidence": "high",
+        "evidence": [
+          "docker-compose.yml"
+        ]
+      },
+      {
+        "type": "infrastructure",
+        "label": "Dockerfile",
+        "confidence": "high",
+        "evidence": [
+          "Dockerfile"
+        ]
+      }
+    ],
     "external_integrations": [],
     "environment": []
   },
   "projectRoute": {
     "type": "pre-ai",
-    "currentStep": "prepare-implementation",
+    "currentStep": "create-work-source",
     "completed": 13,
     "total": 16,
     "progressPercent": 81,
@@ -1298,10 +3220,11 @@
       {
         "id": "create-work-source",
         "label": "Create or connect work source",
-        "status": "done",
+        "status": "warning",
         "evidence": [
-          "knowledge/delivery/roadmap.md"
-        ]
+          "Work Items with unknown source"
+        ],
+        "reason": "Some Work Items have no source metadata."
       },
       {
         "id": "materialize-work-item",
@@ -1319,7 +3242,9 @@
       {
         "id": "suggest-ownership",
         "label": "Suggest ownership",
-        "status": "done"
+        "status": "next",
+        "reason": "Ownership coverage is 44/46.",
+        "command": "kaddo owners suggest"
       },
       {
         "id": "resolve-adrs",
@@ -1329,19 +3254,17 @@
       {
         "id": "prepare-implementation",
         "label": "Prepare implementation",
-        "status": "current",
-        "reason": "Ready Work Items exist but no adapter is installed.",
-        "command": "kaddo adapters list"
+        "status": "done"
       },
       {
         "id": "run-guard",
         "label": "Run guard",
-        "status": "next"
+        "status": "pending"
       },
       {
         "id": "capture-learning",
         "label": "Capture learning",
-        "status": "pending"
+        "status": "done"
       }
     ]
   },
@@ -1354,18 +3277,19 @@
   "moduleStatuses": {},
   "affectedModuleContexts": {},
   "isModuleRepo": false,
-  "missing": [],
+  "missing": [
+    "No project knowledge summary found yet."
+  ],
   "handoff": {
     "recommendedAgents": [
-      "implementation-agent"
+      "roadmap-agent"
     ],
     "nextSteps": [
-      "Prepare implementation for WI-001."
+      "Use the roadmap-agent to plan the next initiative."
     ],
     "instructions": [
-      "Use the implementation-agent.",
-      "Suggest a branch name only.",
-      "Do not run git commands."
+      "No active work.",
+      "Use the roadmap-agent to plan the next initiative."
     ],
     "operatingRules": [
       "**Never run `git commit`, `git push` or `git merge` without explicit human confirmation.**",

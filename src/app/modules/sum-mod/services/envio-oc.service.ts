@@ -172,7 +172,7 @@ export class EnvioOcService {
       ocNumero: oc.numero ?? '', fecha: oc.fecha,
       proveedor: { nombre: prov.nombre, nit: prov.nit, direccion: prov.direccion ?? prov.ciudad, telefono: prov.telefono ?? '', correo: prov.correo },
       comprador: { nombre: comprador, telefono: '097 - 6796470 Ext. 3*053-3*054-3*055', fax: '(7) 6498606' },
-      despacharA: `FCV- ${sede?.nombre ?? oc.sedeEntregaId ?? ''}`, terminosPago: oc.modalidadPago ?? '', ivaPct: oc.ivaPct,
+      despacharA: `FCV- ${sede?.nombre ?? oc.sedeEntregaId ?? ''}`, terminosPago: oc.modalidadPago ?? '', ivaPct: oc.ivaPct, ubicacion: oc.ubicacionEntrega ?? undefined,
       lineas: lineasDeOc(oc).map((l) => {
         const prod = PRODUCTOS.find((p) => p.id === l.productoId);
         return {

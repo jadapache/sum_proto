@@ -179,7 +179,7 @@ export const SOLICITUDES_CODIGO_DEMO: SolicitudCodigo[] = [
     soportes: { FICHA_TECNICA: 'ficha_tecnica_stent_coronario.pdf', REGISTRO_INVIMA: 'INVIMA 2022DM-0024517', CODIGO_UDI: 'udi_stent_coronario.pdf', AVAL_TECNICO: 'aval_hemodinamia.pdf' }
   }),
   solicitudDemo({
-    numero: '18', producto: 'Monitor de signos vitales', tipo: 'Bien devolutivo', proveedorId: 1, proveedor: 'Insumos Médicos Andinos S.A.S.',
+    numero: '18', producto: 'Monitor de signos vitales', tipo: 'Activo Fijo-Bien Devolutivo', proveedorId: 1, proveedor: 'Insumos Médicos Andinos S.A.S.',
     solicitadoPor: 'Usuario Aux. Compras 3', fecha: '2026-12-01', nivelRiesgo: 'IIB',
     soportes: { FICHA_TECNICA: 'ficha_tecnica_monitor_signos.pdf', REGISTRO_INVIMA: 'INVIMA 2021EBC-0007312', CODIGO_UDI: 'udi_monitor_signos.pdf', AVAL_TECNICO: 'aval_uci_adultos.pdf' }
   })

@@ -65,14 +65,14 @@ describe('ExpedienteDrawerComponent (TASK-007)', () => {
     for (const viejo of ['Etapa:', 'Actor pendiente:', 'Línea de tiempo', 'Documentos relacionados', 'BORRADOR →']) expect(texto()).not.toContain(viejo);
   });
 
-  it('D-13: línea de 5 etapas con la actual según el estado y su guía', () => {
+  it('D-13: línea de 6 etapas con la actual según el estado y su guía', () => {
     usuarios.cambiar('coordinacion');
     abrir('demo-req-3');
-    expect(qa('[data-testid="exp-etapa"]').map((e) => e.textContent!.trim())).toEqual(['Solicitado', 'En Revisión', 'Gestión de Compra', 'OC Enviada', 'Recibido']);
+    expect(qa('[data-testid="exp-etapa"]').map((e) => e.textContent!.trim())).toEqual(['Solicitado', 'En Aprobación', 'En Revisión', 'Gestión de Compra', 'OC Enviada', 'Recibido']);
     expect(etapaActual()).toBe('En Revisión');
-    expect(qa('[data-testid="exp-etapa"]').filter((e) => e.classList.contains('hecho'))).toHaveLength(2);
+    expect(qa('[data-testid="exp-etapa"]').filter((e) => e.classList.contains('hecho'))).toHaveLength(3);
     expect(q('[data-testid="guia-etapa"]')!.textContent).toContain('Para pasar a Gestión de Compra:');
-    for (const [id, etapa] of [['demo-req-5', 'Solicitado'], ['demo-req-8', 'Gestión de Compra'], ['demo-req-2', 'Gestión de Compra'], ['demo-req-1', 'Recibido'], ['demo-req-10', 'En Revisión']]) {
+    for (const [id, etapa] of [['demo-req-5', 'En Aprobación'], ['demo-req-8', 'Gestión de Compra'], ['demo-req-2', 'Gestión de Compra'], ['demo-req-1', 'Recibido'], ['demo-req-10', 'En Revisión']]) {
       abrir(id);
       expect(etapaActual()).toBe(etapa);
     }

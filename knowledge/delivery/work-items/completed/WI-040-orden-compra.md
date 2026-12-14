@@ -1,30 +1,37 @@
 ---
 type: feature
 id: WI-040
-title: "Orden de compra asistida y duplicidad bloqueante"
+title: Orden de compra asistida y duplicidad bloqueante
 knowledge_level: K1
-status: draft
+status: completed
 phase: now
 initiative: RM-014
 domains:
   - sum-mod
 code:
-  - "src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts"
-  - "src/app/modules/sum-mod/pages/orden-compra/orden-compra.css"
-  - "src/app/modules/sum-mod/pages/orden-compra/orden-duplicada-modal/orden-duplicada-modal.component.ts"
-  - "src/app/modules/sum-mod/services/orden-compra.service.ts"
-  - "src/app/modules/sum-mod/services/requerimiento-context.service.ts"
-  - "src/app/modules/sum-mod/models/orden-compra.model.ts"
-created_at: 2026-12-07
+  - src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts
+  - src/app/modules/sum-mod/pages/orden-compra/orden-compra.css
+  - >-
+    src/app/modules/sum-mod/pages/orden-compra/orden-duplicada-modal/orden-duplicada-modal.component.ts
+  - src/app/modules/sum-mod/services/orden-compra.service.ts
+  - src/app/modules/sum-mod/services/requerimiento-context.service.ts
+  - src/app/modules/sum-mod/models/orden-compra.model.ts
+created_at: 2026-12-07T00:00:00.000Z
 source: user
-source_title: "Plan de implementación - Rediseño Suministros (tablero OrdenCompra)"
-source_context: "Undécimo WI de RM-014: pantalla de orden de compra asistida con duplicidad bloqueante (sin «Continuar» ni advertencia omitida)."
+source_title: Plan de implementación - Rediseño Suministros (tablero OrdenCompra)
+source_context: >-
+  Undécimo WI de RM-014: pantalla de orden de compra asistida con duplicidad
+  bloqueante (sin «Continuar» ni advertencia omitida).
 dependencies:
-  - "WI-030"
-  - "WI-036"
-  - "WI-038"
-  - "WI-039"
-summary: "Card «Orden de compra asistida» con parametrización y envío al emitir; otra OC abierta del mismo producto bloquea con un único botón «Ver orden existente»"
+  - WI-030
+  - WI-036
+  - WI-038
+  - WI-039
+summary: >-
+  Card «Orden de compra asistida» con parametrización y envío al emitir; otra OC
+  abierta del mismo producto bloquea con un único botón «Ver orden existente»
+completed_at: '2026-12-11'
+telemetry_work_item_id: 73afca02-7216-4a23-baba-676ab47518cb
 ---
 
 # Orden de compra asistida y duplicidad bloqueante
@@ -52,3 +59,16 @@ summary: "Card «Orden de compra asistida» con parametrización y envío al emi
 ## Verificación
 - `ng test`: 435 pruebas en verde; `ng build` sin errores.
 - Pruebas nuevas: servicio (duplicidad bloqueante sin crear OC ni registrar en bitácora, número 13 tras la OC 12, emitir sin borrador, enviado → Orden de Compra, solo el Auxiliar) y pantalla (textos y moneda del tablero, modal con un único botón que navega a la OC 12, emitir y enviar, reintento automático, rol sin «Emitir», «Volver al panel»).
+
+## Cierre
+
+- **Estado:** completed. Cerrado el 2026-12-11 por consolidación del historial de git (`completeWorkItem` de `@kaddo/cli/core` 3.160.0: la misma lógica de `kaddo learn`, sin el prompt interactivo).
+- **Ramas / PR:** #41 (feat/wi-040-orden-compra).
+- **Commits (2):**
+  - `d244457` 2026-12-07 feat(wi-040): add assisted purchase order screen with blocking duplicate check and auto send
+  - `af9faa9` 2026-12-07 docs(wi-040): document the assisted purchase order screen
+- **Verificación:** `ng test` en `main` al 2026-12-11: 66 archivos, 512 pruebas en verde.
+
+## Learning
+
+Cierre retroactivo (2026-12-11) a partir del historial de git: 2 commit(s) entre 2026-12-07 y 2026-12-07. Entregado: add assisted purchase order screen with blocking duplicate check and auto send; document the assisted purchase order screen. Verificación: 512 pruebas en verde en `main`. No se registraron aprendizajes de proceso en su momento.

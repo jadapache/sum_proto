@@ -76,12 +76,12 @@ describe('guiaEtapa (mensajes guía entre etapas)', () => {
 });
 
 describe('etapa y guía del expediente (rediseño 3.1, tablero Detalle)', () => {
-  it('cinco etapas en el orden del tablero', () => {
-    expect(ETAPAS_EXPEDIENTE).toEqual(['Solicitado', 'En Revisión', 'Gestión de Compra', 'OC Enviada', 'Recibido']);
+  it('seis etapas en el orden del tablero', () => {
+    expect(ETAPAS_EXPEDIENTE).toEqual(['Solicitado', 'En Aprobación', 'En Revisión', 'Gestión de Compra', 'OC Enviada', 'Recibido']);
   });
 
   it('cada estado cae en su etapa', () => {
-    expect(etapaExpediente('PENDIENTE')).toBe('Solicitado');
+    expect(etapaExpediente('PENDIENTE')).toBe('En Aprobación');
     expect(etapaExpediente('DEVUELTO')).toBe('Solicitado');
     expect(etapaExpediente('RECHAZADO')).toBe('Solicitado');
     expect(etapaExpediente('APROBADO')).toBe('En Revisión');
@@ -95,9 +95,10 @@ describe('etapa y guía del expediente (rediseño 3.1, tablero Detalle)', () => 
   it('Aprobado usa el texto del tablero; todos los estados tienen guía', () => {
     expect(guiaExpediente('APROBADO')).toEqual({
       titulo: 'Para pasar a Gestión de Compra:',
-      texto: 'homólogo y existencias verificados; decisión de cotizar documentada y requerimiento asignado con responsable y fecha.'
+      texto: 'aprobación finalizada, con validación de existencias y homólogos. Pendiente de gestión de compra y asignación de responsable.'
     });
     for (const e of ESTADOS_FLUJO) expect(guiaExpediente(e).texto.length).toBeGreaterThan(0);
+    expect(guiaExpediente('PENDIENTE').texto).toContain('tres firmas');
     expect(guiaExpediente('PENDIENTE', true).titulo).toContain('cancelada');
   });
 });

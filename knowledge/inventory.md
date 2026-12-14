@@ -28,7 +28,8 @@ _(none detected)_
 
 ## Infrastructure
 
-_(none detected)_
+- docker-compose.yml
+- Dockerfile
 
 ## Tests
 
@@ -39,12 +40,19 @@ _(none detected)_
 ### Storage
 
 - Storage-related paths detected — confidence: medium
-  - Evidence: `src/app/core/storage`, `src/app/core/storage/documento-storage.ts`, `src/app/core/storage/safe-storage.ts`
+  - Evidence: `src/app/core/storage`, `src/app/core/storage/documento-storage.spec.ts`, `src/app/core/storage/documento-storage.ts`, `src/app/core/storage/safe-storage.spec.ts`, `src/app/core/storage/safe-storage.ts`
 
 ### Tests
 
 - Vitest — confidence: high
   - Evidence: `package.json`
+
+### Infrastructure
+
+- Docker Compose — confidence: high
+  - Evidence: `docker-compose.yml`
+- Dockerfile — confidence: high
+  - Evidence: `Dockerfile`
 
 ## Possible Domains
 

@@ -1,31 +1,41 @@
 ---
 type: feature
 id: WI-041
-title: "Recepción en bodega y cierre"
+title: Recepción en bodega y cierre
 knowledge_level: K1
-status: draft
+status: completed
 phase: now
 initiative: RM-014
 domains:
   - sum-mod
 code:
-  - "src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.html"
-  - "src/app/modules/sum-mod/pages/despacho-recepcion/recepcion/recepcion-tab.component.ts"
-  - "src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts"
-  - "src/app/modules/sum-mod/services/requerimiento-context.service.ts"
-  - "src/app/modules/sum-mod/services/recepcion.service.ts"
-  - "src/app/modules/sum-mod/domain/guia-etapa.ts"
-  - "src/app/modules/sum-mod/sum-mod.registry.ts"
-created_at: 2026-12-07
+  - >-
+    src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.html
+  - >-
+    src/app/modules/sum-mod/pages/despacho-recepcion/recepcion/recepcion-tab.component.ts
+  - >-
+    src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts
+  - src/app/modules/sum-mod/services/requerimiento-context.service.ts
+  - src/app/modules/sum-mod/services/recepcion.service.ts
+  - src/app/modules/sum-mod/domain/guia-etapa.ts
+  - src/app/modules/sum-mod/sum-mod.registry.ts
+created_at: 2026-12-07T00:00:00.000Z
 source: user
-source_title: "Plan de implementación - Rediseño Suministros (WI-041; 3.2 paso 9; 3.3 Bodega)"
-source_context: "Duodécimo WI de RM-014: Bodega recibe la mercancía de la OC enviada y la recepción total cierra el requerimiento. Sin tablero: cambios mínimos."
+source_title: Plan de implementación - Rediseño Suministros (WI-041; 3.2 paso 9; 3.3 Bodega)
+source_context: >-
+  Duodécimo WI de RM-014: Bodega recibe la mercancía de la OC enviada y la
+  recepción total cierra el requerimiento. Sin tablero: cambios mínimos.
 dependencies:
-  - "WI-030"
-  - "WI-032"
-  - "WI-036"
-  - "WI-040"
-summary: "La opción pasa a «Recepción en bodega»; «Recibir mercancía» de Bodega abre la pantalla con el requerimiento elegido y la recepción total deja el requerimiento Cerrado y la OC sin saldo"
+  - WI-030
+  - WI-032
+  - WI-036
+  - WI-040
+summary: >-
+  La opción pasa a «Recepción en bodega»; «Recibir mercancía» de Bodega abre la
+  pantalla con el requerimiento elegido y la recepción total deja el
+  requerimiento Cerrado y la OC sin saldo
+completed_at: '2026-12-11'
+telemetry_work_item_id: dfe506c3-024e-4943-b0ca-045df11c56e0
 ---
 
 # Recepción en bodega y cierre
@@ -48,3 +58,16 @@ summary: "La opción pasa a «Recepción en bodega»; «Recibir mercancía» de 
 ## Verificación
 - `ng test`: 437 pruebas en verde; `ng build` sin errores.
 - Pruebas nuevas: servicio (recepción total → Cerrado y OC sin saldo no bloquea duplicidad) y Requerimientos (Bodega cuenta 1 en «Requieren mi acción», «Recibir mercancía» en Orden de Compra abre `mnu_sum_proc_inve_tran` con el requerimiento en contexto, «Ver expediente» en Cerrado para varios roles). Ajustadas: atajos y guía de etapa por el nuevo nombre.
+
+## Cierre
+
+- **Estado:** completed. Cerrado el 2026-12-11 por consolidación del historial de git (`completeWorkItem` de `@kaddo/cli/core` 3.160.0: la misma lógica de `kaddo learn`, sin el prompt interactivo).
+- **Ramas / PR:** #42 (feat/wi-041-recepcion-bodega).
+- **Commits (2):**
+  - `ce628d8` 2026-12-07 feat(wi-041): rename reception screen and open it from the receive goods row action
+  - `d079ccf` 2026-12-07 docs(wi-041): document the warehouse reception and closing
+- **Verificación:** `ng test` en `main` al 2026-12-11: 66 archivos, 512 pruebas en verde.
+
+## Learning
+
+Cierre retroactivo (2026-12-11) a partir del historial de git: 2 commit(s) entre 2026-12-07 y 2026-12-07. Entregado: rename reception screen and open it from the receive goods row action; document the warehouse reception and closing. Verificación: 512 pruebas en verde en `main`. No se registraron aprendizajes de proceso en su momento.

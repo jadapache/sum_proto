@@ -111,7 +111,7 @@ Las reglas RULE-001..031 se consolidan en `knowledge/product/rules-and-states.md
 ## Restricciones y riesgos de negocio
 - RISK-001: instancia MSSQL productiva compartida con el legado → **nunca escribir** en tablas legado.
 - RISK-005: el prototipo diverge del legado si se usa en paralelo.
-- RISK-006: reglas P0 pendientes (Q-004, Q-007, Q-016).
+- RISK-006: reglas P0 (Q-004, Q-007, Q-016) cerradas el 2026-12-14 (D-016..D-018).
 - RISK-008: el video contiene credenciales visibles; se recomienda rotarlas (no se reproducen).
 - Dependencias organizacionales: validación funcional pendiente con Compras, Logística, Gerencia y Calidad/Regulatorio (entrevistas SRC-007 **no realizadas**).
 
@@ -121,7 +121,8 @@ Inventario de fuentes SRC-001..SRC-007: `sources/00-discovery/source-inventory.m
 ## Open questions
 
 - [open] Q-002: sin evidencia observada de los carriles 1, 2 y 4 del AS-IS.
-- [open] Q-004: ¿el "requerimiento de insumos médicos" es tipo 45 (Compra de Insumos), 97 (Requisición) u otro? (P0, bloquea mapeo de datos).
+- [resuelta D-016] Q-004: ¿el "requerimiento de insumos médicos" es tipo 45 (Compra de Insumos), 97 (Requisición) u otro? (P0, bloquea mapeo de datos).
+ → Insumo, Medicamento, Bien devolutivo o Reactivo.
 - [open] Q-009: ¿el requerimiento puede asociarse a paciente? (datos sensibles).
 - [open] Q-012: ¿se mantiene la configuración de precio de venta interna entre UENs?
 - [open] Q-013 / Q-027: umbrales por monto y niveles adicionales de aprobación.

@@ -5,16 +5,19 @@ import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
 import { FILTROS_OC_VACIOS } from '../../domain/filtros-ordenes';
 import { conLineaEditada, estadoEnvioOc, formularioOcVacio, lineasVistaOc, textoSedesActivas, totalFormularioOc, totalLineaOc } from '../../domain/orden-compra-form';
 import { numeroDe } from '../../../../shared/utils/dom';
-import { DatosOcIndependiente, DetalleOcDuplicada, LineaOcIndependiente, OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
+import { LineaEdicionOc, DatosOcIndependiente, DetalleOcDuplicada, LineaOcIndependiente, OrdenCompra, SEDES_ENTREGA, lineasDeOc as lineasDeOcModelo } from '../../models/orden-compra.model';
+import { CatalogoService } from '../../services/catalogo.service';
 import { CotizacionService } from '../../services/cotizacion.service';
 import { EnvioOcService } from '../../services/envio-oc.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
+import { RequerimientoService } from '../../services/requerimiento.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
 import { SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtrable/selector-filtrable.component';
+import { InputMonedaDirective } from '../../../../shared/ui/input-moneda/input-moneda.directive';
 import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
 import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
@@ -32,7 +35,7 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
 @Component({
   selector: 'app-orden-compra',
   standalone: true,
-  imports: [PageHeaderComponent, AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent, DropdownComponent],
+  imports: [PageHeaderComponent, AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent, DropdownComponent, InputMonedaDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './orden-compra.component.html',
   styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css']
@@ -46,10 +49,14 @@ export class OrdenCompraComponent {
   private readonly usuarios = inject(UsuarioService);
   private readonly atajos = inject(AtajosService);
   readonly ctx = inject(RequerimientoContextService);
+  private readonly catalogo = inject(CatalogoService);
+  private readonly reqs = inject(RequerimientoService);
 
   readonly sedes = Object.keys(SEDES_ENTREGA) as SedeId[];
   readonly sede = signal<SedeId | null>(null);
   readonly pago = signal<string | null>(null);
+  /** Ubicación de entrega elegida; null = la del servicio solicitante (o ninguna en una OC sin solicitud). */
+  readonly ubicacion = signal<string | null>(null);
   readonly error = signal('');
   readonly errorPago = signal('');
   readonly mensaje = signal('');
@@ -63,6 +70,7 @@ export class OrdenCompraComponent {
   readonly proveedores = this.cot.proveedores();
   readonly opcProveedores = aOpciones(this.proveedores, (p) => p.id, (p) => p.nombre);
   readonly opcSedes = aOpciones(this.sedes, (x) => x, (x) => x);
+  readonly opcUbicaciones = aOpciones(this.catalogo.ubicaciones(), (u) => u.nombre, (u) => u.nombre);
   readonly opcPagos = aOpciones(this.svc.modalidades, (m) => m, (m) => m);
   /** Requerimiento elegido en «Solicitud» al abrir desde el menú ('' = Sin solicitud). */
   readonly solicitud = signal('');
@@ -104,6 +112,14 @@ export class OrdenCompraComponent {
     return this.pago() ?? (m?.oc.requerimientoId ? this.svc.modalidadSugerida(m.oc.requerimientoId) : 'Crédito 30 días');
   });
 
+  readonly ubicacionActual = computed(() => {
+    const elegida = this.ubicacion();
+    if (elegida !== null) return elegida;
+    const rid = this.ocMostrada()?.oc.requerimientoId;
+    const ubicId = rid ? this.reqs.lista().find((r) => r.id === rid)?.ubicacionId : undefined;
+    return this.catalogo.ubicaciones().find((u) => u.id === ubicId)?.nombre ?? '';
+  });
+
   readonly vista = computed(() => {
     const m = this.ocMostrada();
     if (!m) return null;
@@ -129,7 +145,7 @@ export class OrdenCompraComponent {
       const consulta = this.ctx.ocConsultaId();
       const puede = this.puedeActuar();
       untracked(() => {
-        this.sede.set(null); this.pago.set(null); this.errorPago.set('');
+        this.sede.set(null); this.pago.set(null); this.ubicacion.set(null); this.errorPago.set('');
         if (!id || consulta || !puede || this.svc.ordenDe(id)) return;
         try {
           this.svc.generarBorrador(id);
@@ -146,6 +162,40 @@ export class OrdenCompraComponent {
   }
 
   elegirSede(v: string): void { this.sede.set(v as SedeId); }
+  elegirUbicacion(v: string): void { this.ubicacion.set(v); }
+
+  /** Insumos de la OC en borrador que se pueden editar (cantidad, agregar, quitar). */
+  readonly lineasEditables = computed<LineaEdicionOc[]>(() => {
+    const oc = this.ocMostrada()?.oc;
+    return oc ? lineasDeOcModelo(oc).map((l) => ({ productoId: l.productoId, cantidad: l.cantidad })) : [];
+  });
+  readonly nuevoProducto = signal<number | null>(null);
+  readonly nuevaCantidad = signal<number | null>(1);
+  readonly nuevoValor = signal<number | null>(null);
+  readonly opcAgregables = computed(() => {
+    const usados = new Set(this.lineasEditables().map((l) => l.productoId));
+    return this.opcionesProducto().filter((o) => !usados.has(o.id));
+  });
+
+  private aplicarLineas(edicion: LineaEdicionOc[]): boolean {
+    const rid = this.ocMostrada()?.oc.requerimientoId;
+    if (!rid) return false;
+    try { this.svc.ajustarLineas(rid, edicion); this.error.set(''); return true; } catch (e) { this.mostrarError(e); return false; }
+  }
+  cambiarCantidad(i: number, ev: Event): void {
+    const el = ev.target as HTMLInputElement;
+    const cantidad = numeroDe(ev) ?? 0;
+    const e = this.lineasEditables().map((l, k) => (k === i ? { ...l, cantidad } : l));
+    if (!this.aplicarLineas(e)) el.value = String(this.lineasEditables()[i]?.cantidad ?? '');
+  }
+  private reiniciarNuevo(): void { this.nuevoProducto.set(null); this.nuevaCantidad.set(1); this.nuevoValor.set(null); }
+  quitarLineaOc(i: number): void { this.aplicarLineas(this.lineasEditables().filter((_, k) => k !== i)); }
+  agregarLineaOc(): void {
+    const productoId = this.nuevoProducto();
+    if (!productoId) { this.error.set('Busca y elige el insumo que quieres agregar.'); return; }
+    const e = [...this.lineasEditables(), { productoId, cantidad: this.nuevaCantidad() ?? 0, valorUnitario: this.nuevoValor() ?? undefined }];
+    if (this.aplicarLineas(e)) this.reiniciarNuevo();
+  }
 
   elegirSolicitud(v: string): void {
     this.error.set(''); this.camposMal.set([]);
@@ -171,7 +221,7 @@ export class OrdenCompraComponent {
     const id = m.oc.requerimientoId;
     this.emitiendo.set(true);
     try {
-      const oc = await this.svc.emitir(id, { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: pago, reconocerDuplicidad: reconocer });
+      const oc = await this.svc.emitir(id, { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: pago, ubicacionEntrega: this.ubicacionActual(), reconocerDuplicidad: reconocer });
       this.redirigirAConsulta(oc);
       this.avisarEnvio(oc, await this.envios.enviar(id));
     } catch (e) {
@@ -188,7 +238,7 @@ export class OrdenCompraComponent {
     const sede = this.sedeActual();
     this.emitiendo.set(true);
     try {
-      const oc = this.svc.emitirIndependiente(this.ind(), { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: this.pagoActual(), reconocerDuplicidad: reconocer });
+      const oc = this.svc.emitirIndependiente(this.ind(), { sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: this.pagoActual(), ubicacionEntrega: this.ubicacionActual(), reconocerDuplicidad: reconocer });
       this.limpiarFormulario();
       this.redirigirAConsulta(oc);
       this.avisarEnvio(oc, await this.envios.enviarIndependiente(oc.id));
@@ -249,6 +299,8 @@ export class OrdenCompraComponent {
     this.productoDuplicado.set('');
     this.sede.set(null);
     this.pago.set(null);
+    this.ubicacion.set(null);
+    this.reiniciarNuevo();
   }
 
   /** PDF de la orden de compra abierto en un visor (el mismo que recibe el proveedor). */

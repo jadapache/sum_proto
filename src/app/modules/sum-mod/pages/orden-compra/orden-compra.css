@@ -37,3 +37,8 @@
 .oc-cab-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .oc-cab-acciones { display: inline-flex; align-items: center; gap: 8px; }
 .oc-btn-ico { display: inline-flex; align-items: center; gap: 8px; }
+
+.oc-nueva td { background: #f8fafc; vertical-align: middle; }
+.oc-mas { all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; text-align: center; line-height: 26px; font-size: 18px; font-weight: 600; background: #226cb6; color: #fff; }
+.oc-mas:disabled { opacity: .4; cursor: default; }
+.oc-param > * { min-width: 0; align-self: end; }

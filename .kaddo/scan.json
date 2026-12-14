@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-11-30T16:43:16.390Z",
+  "generatedAt": "2026-12-14T16:50:40.568Z",
   "project": {
     "state": "pre-ai",
     "structure": "monorepo",
@@ -21,7 +21,10 @@
     ],
     "migrationDirectories": [],
     "contractFiles": [],
-    "infrastructureFiles": [],
+    "infrastructureFiles": [
+      "docker-compose.yml",
+      "Dockerfile"
+    ],
     "testDirectories": []
   },
   "signals": {
@@ -35,7 +38,9 @@
         "confidence": "medium",
         "evidence": [
           "src/app/core/storage",
+          "src/app/core/storage/documento-storage.spec.ts",
           "src/app/core/storage/documento-storage.ts",
+          "src/app/core/storage/safe-storage.spec.ts",
           "src/app/core/storage/safe-storage.ts"
         ]
       }
@@ -56,7 +61,24 @@
       }
     ],
     "security": [],
-    "infrastructure": [],
+    "infrastructure": [
+      {
+        "type": "infrastructure",
+        "label": "Docker Compose",
+        "confidence": "high",
+        "evidence": [
+          "docker-compose.yml"
+        ]
+      },
+      {
+        "type": "infrastructure",
+        "label": "Dockerfile",
+        "confidence": "high",
+        "evidence": [
+          "Dockerfile"
+        ]
+      }
+    ],
     "external_integrations": [],
     "environment": []
   },

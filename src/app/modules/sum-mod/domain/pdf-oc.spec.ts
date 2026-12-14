@@ -18,6 +18,12 @@ describe('PDF «Orden de compra»', () => {
       '19605', '150.0', '$135.800,00', '$25.802,00', '$20.370.000,00', 'SUBTOTAL:', '$24.240.300,00', 'TOTAL:', 'FAVOR ENVIAR FACTURA ORIGINAL']) expect(t).toContain(s);
   });
 
+  it('la ubicación de entrega queda en la nota', () => {
+    const t = texto(generarPdfOc({ ...datos(1), ubicacion: 'Urgencias' }, null));
+    expect(t).toContain('UBICACI');
+    expect(t).toContain('URGENCIAS');
+  });
+
   it('con muchos insumos sigue siendo una sola página', () => {
     expect(texto(generarPdfOc(datos(40), null)).match(/\/Type \/Page /g)).toHaveLength(1);
   });

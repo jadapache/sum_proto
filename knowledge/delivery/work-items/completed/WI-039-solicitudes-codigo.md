@@ -1,30 +1,40 @@
 ---
 type: feature
 id: WI-039
-title: "Solicitudes de código (Tablas Básicas)"
+title: Solicitudes de código (Tablas Básicas)
 knowledge_level: K1
-status: draft
+status: completed
 phase: now
 initiative: RM-014
 domains:
   - sum-mod
 code:
-  - "src/app/modules/sum-mod/pages/solicitudes-codigo/solicitudes-codigo.component.ts"
-  - "src/app/modules/sum-mod/pages/solicitudes-codigo/revisar-solicitud-codigo.component.ts"
-  - "src/app/modules/sum-mod/shared/solicitud-codigo/solicitar-codigo-modal.component.ts"
-  - "src/app/modules/sum-mod/services/solicitud-codigo.service.ts"
-  - "src/app/modules/sum-mod/services/catalogacion.service.ts"
-  - "src/app/modules/sum-mod/models/solicitud-codigo.model.ts"
-created_at: 2026-12-07
+  - >-
+    src/app/modules/sum-mod/pages/solicitudes-codigo/solicitudes-codigo.component.ts
+  - >-
+    src/app/modules/sum-mod/pages/solicitudes-codigo/revisar-solicitud-codigo.component.ts
+  - >-
+    src/app/modules/sum-mod/shared/solicitud-codigo/solicitar-codigo-modal.component.ts
+  - src/app/modules/sum-mod/services/solicitud-codigo.service.ts
+  - src/app/modules/sum-mod/services/catalogacion.service.ts
+  - src/app/modules/sum-mod/models/solicitud-codigo.model.ts
+created_at: 2026-12-07T00:00:00.000Z
 source: user
-source_title: "Plan de implementación - Rediseño Suministros (tablero Codigo)"
-source_context: "Décimo WI de RM-014: reemplaza «Actualiza productos» por «Solicitudes de código» a cargo de Tablas Básicas."
+source_title: Plan de implementación - Rediseño Suministros (tablero Codigo)
+source_context: >-
+  Décimo WI de RM-014: reemplaza «Actualiza productos» por «Solicitudes de
+  código» a cargo de Tablas Básicas.
 dependencies:
-  - "WI-030"
-  - "WI-031"
-  - "WI-036"
-  - "WI-038"
-summary: "Grilla «Solicitudes de creación de código», card «Revisar solicitud de código» con creación y activación multisede, devolución al auxiliar y «Solicitar código» del Auxiliar"
+  - WI-030
+  - WI-031
+  - WI-036
+  - WI-038
+summary: >-
+  Grilla «Solicitudes de creación de código», card «Revisar solicitud de código»
+  con creación y activación multisede, devolución al auxiliar y «Solicitar
+  código» del Auxiliar
+completed_at: '2026-12-11'
+telemetry_work_item_id: 3b55bb9b-e3a4-4876-8e9e-916d9ec3d838
 ---
 
 # Solicitudes de código (Tablas Básicas)
@@ -53,3 +63,16 @@ summary: "Grilla «Solicitudes de creación de código», card «Revisar solicit
 ## Verificación
 - `ng test`: 426 pruebas en verde; `ng build` sin errores.
 - Pruebas nuevas: servicio (devolver → Devuelta, bandejas de Tablas Básicas y Auxiliar, reenviar → Pendiente, demo con 3 de 4), catalogación (sedes marcadas, Creada, Cotizado + Generar OC, sin soportes/proveedor, solo Tablas Básicas) y pantalla (chips, botón deshabilitado, Cancelar, crear, devolver con observación).
+
+## Cierre
+
+- **Estado:** completed. Cerrado el 2026-12-11 por consolidación del historial de git (`completeWorkItem` de `@kaddo/cli/core` 3.160.0: la misma lógica de `kaddo learn`, sin el prompt interactivo).
+- **Ramas / PR:** #40 (feat/wi-039-solicitudes-codigo).
+- **Commits (2):**
+  - `6eef10a` 2026-12-07 feat(wi-039): add code request screen with review, multisite activation and return to auxiliary
+  - `3368161` 2026-12-07 docs(wi-039): document the code request screen
+- **Verificación:** `ng test` en `main` al 2026-12-11: 66 archivos, 512 pruebas en verde.
+
+## Learning
+
+Cierre retroactivo (2026-12-11) a partir del historial de git: 2 commit(s) entre 2026-12-07 y 2026-12-07. Entregado: add code request screen with review, multisite activation and return to auxiliary; document the code request screen. Verificación: 512 pruebas en verde en `main`. No se registraron aprendizajes de proceso en su momento.

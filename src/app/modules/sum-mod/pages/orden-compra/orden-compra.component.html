@@ -72,10 +72,31 @@
           }
           <div class="oc-tabla">
             <table>
-              <thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th></tr></thead>
+              <thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Valor unitario</th><th class="n">Total</th>@if (editable() && v.oc.requerimientoId) { <th></th> }</tr></thead>
               <tbody>
-                @for (l of v.lineas; track $index) {
-                  <tr data-testid="oc-linea"><td>{{ l.codigo }}</td><td>{{ l.insumo }}</td><td class="n">{{ l.cantidad }}</td><td class="n">{{ l.unitario }}</td><td class="n">{{ l.total }}</td></tr>
+                @for (l of v.lineas; track $index; let i = $index) {
+                  <tr data-testid="oc-linea"><td>{{ l.codigo }}</td><td>{{ l.insumo }}</td>
+                    @if (editable() && v.oc.requerimientoId) {
+                      <td class="n"><input type="number" min="1" step="1" class="oc-num" data-testid="oc-in-cantidad" [value]="l.cantidad" (change)="cambiarCantidad(i, $event)" /></td>
+                    } @else { <td class="n">{{ l.cantidad }}</td> }
+                    <td class="n">{{ l.unitario }}</td><td class="n">{{ l.total }}</td>
+                    @if (editable() && v.oc.requerimientoId) {
+                      <td class="oc-quitar">@if (v.lineas.length > 1) { <button type="button" class="oc-x" data-testid="oc-quitar-insumo" aria-label="Quitar insumo" (click)="quitarLineaOc(i)">×</button> }</td>
+                    }
+                  </tr>
+                }
+                @if (editable() && v.oc.requerimientoId) {
+                  <!-- Fila de captura: se busca el insumo por código o nombre y se agrega con Enter o con «+». -->
+                  <tr class="oc-nueva" data-testid="oc-agregar" (keydown.enter)="agregarLineaOc()">
+                    <td colspan="2">
+                      <app-selector-filtrable data-testid="sel-agregar-insumo" [opciones]="opcAgregables()" [valor]="nuevoProducto()"
+                        placeholder="Agregar insumo: busca por código o nombre…" (seleccionar)="nuevoProducto.set($event)" />
+                    </td>
+                    <td class="n"><input type="number" min="1" step="1" class="oc-num" data-testid="in-agregar-cantidad" aria-label="Cantidad" placeholder="Cant." [value]="nuevaCantidad() ?? ''" (input)="nuevaCantidad.set(numero($event))" /></td>
+                    <td class="n"><input class="oc-num" data-testid="in-agregar-valor" aria-label="Valor unitario" placeholder="Valor unit." [appMoneda]="nuevoValor()" (valorChange)="nuevoValor.set($event)" /></td>
+                    <td></td>
+                    <td class="oc-quitar"><button type="button" class="oc-mas" data-testid="btn-agregar-insumo" aria-label="Agregar insumo" title="Agregar insumo" [disabled]="!nuevoProducto()" (click)="agregarLineaOc()">+</button></td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -106,7 +127,7 @@
                       @if (l.productoId) { <span class="oc-et" data-testid="oc-sedes">{{ sedesTexto(l.productoId) }}</span> }
                     </td>
                     <td class="n"><input type="number" min="1" class="oc-num" data-testid="in-cantidad" [class.oc-mal]="mal('lineas.' + i + '.cantidad')" [value]="l.cantidad ?? ''" (input)="editarLinea(i, { cantidad: numero($event) })" /></td>
-                    <td class="n"><input type="number" min="0" class="oc-num" data-testid="in-unitario" [class.oc-mal]="mal('lineas.' + i + '.valorUnitario')" [value]="l.valorUnitario ?? ''" (input)="editarLinea(i, { valorUnitario: numero($event) })" /></td>
+                    <td class="n"><input class="oc-num" data-testid="in-unitario" [class.oc-mal]="mal('lineas.' + i + '.valorUnitario')" [appMoneda]="l.valorUnitario" (valorChange)="editarLinea(i, { valorUnitario: $event })" /></td>
                     <td class="n">{{ pesos(totalLinea(l)) }}</td>
                     <td class="oc-quitar">@if (ind().lineas.length > 1 && l.productoId) { <button type="button" class="oc-x" data-testid="quitar-linea" aria-label="Quitar insumo" (click)="quitarLinea(i)">×</button> }</td>
                   </tr>
@@ -122,13 +143,15 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#226cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
           <h3>Parametrización</h3>
         </div>
-        <div class="oc-param">
+        <div class="oc-param oc-param--4">
           @if (editable() || soloLectura()) {
             <app-dropdown etiqueta="Sede de entrega" [requerido]="true" testid="sel-sede" [opciones]="opcSedes" [valor]="sedeActual()" (valorChange)="elegirSede($event)" />
             <app-dropdown etiqueta="Modalidad de pago" [requerido]="true" testid="sel-pago" [opciones]="opcPagos" [valor]="pagoActual()" (valorChange)="pago.set($event)" />
+            <app-dropdown etiqueta="Ubicación de entrega" todos="—" testid="sel-ubicacion" [opciones]="opcUbicaciones" [valor]="ubicacionActual()" (valorChange)="elegirUbicacion($event)" />
           } @else {
             <label class="oc-campo"><span>Sede de entrega</span><span class="oc-caja oc-caja--lectura" data-testid="oc-sede">{{ vista()?.oc?.sedeEntregaId }}</span></label>
             <label class="oc-campo"><span>Modalidad de pago</span><span class="oc-caja oc-caja--lectura" data-testid="oc-pago">{{ vista()?.oc?.modalidadPago }}</span></label>
+            <label class="oc-campo"><span>Ubicación de entrega</span><span class="oc-caja oc-caja--lectura" data-testid="oc-ubicacion">{{ vista()?.oc?.ubicacionEntrega || '—' }}</span></label>
           }
           <label class="oc-campo">Horario de recepción de la sede
             <span class="oc-caja oc-caja--lectura" data-testid="horario">{{ horario(editable() ? sedeActual() : vista()?.oc?.sedeEntregaId ?? null) }}</span>

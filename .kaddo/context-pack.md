@@ -21,43 +21,40 @@
 
 ## Current Phase
 
-Phase: Active Delivery
+Phase: Maintenance
 
 Reason:
 
 - Roadmap available
-- 12 materialized work item(s)
-- draft: 11, ready: 1
-- Ownership coverage 100%
+- 46 materialized work item(s)
+- Ownership coverage 96%
 
-Recommended next: implementation-agent
+Recommended next: roadmap-agent
 
-Next step: Prepare implementation for WI-001.
+Next step: Use the roadmap-agent to plan the next initiative.
 
 ## Delivery State
 
-- Phase: Active Delivery
-- Draft Work Items: 11
-- Ready Work Items: 1
+- Phase: Maintenance
+- Draft Work Items: 0
+- Ready Work Items: 0
 - In-progress Work Items: 0
-- Ownership coverage: 12/12
+- Ownership coverage: 44/46
 - Remaining Work Item candidates: 0
 
 ## Next Step Recommendation
 
-- Prepare implementation for WI-001.
-  - id: prepare-implementation
-  - reason: WI-001 is ready for implementation but no adapter is installed.
-  - agent: implementation-agent
-  - skill: implementation-planning
-  - command: `kaddo adapters list`
+- Use the roadmap-agent to plan the next initiative.
+  - id: plan-next
+  - reason: No active Work Items and no remaining roadmap candidates.
+  - agent: roadmap-agent
 
 ## Project Route
 
 Route: pre-ai · Progress: 13/16
 
-Current:
-- Prepare implementation
+Warnings:
+- Create or connect work source — Some Work Items have no source metadata.
 
 ## Knowledge Layers
 
@@ -77,12 +74,14 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 - ✓ codebase.md
 - ✓ contracts.md
 - ✓ current-state.md
+- ✓ db-lookup.md
 - ✓ decisions-log.md
 - ✓ domain.md
 - ✓ knowledge.md
 - ✓ legacy.md
 
 ### Delivery — Traceable
+- ✓ README.md
 - ✓ WI-001-verificacion-visual-task-006-013.md
 - ✓ WI-002-rfq-y-registro-de-ofertas.md
 - ✓ WI-003-validacion-tecnica-y-aval.md
@@ -95,8 +94,48 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 - ✓ WI-010-actualizar-autoguardado-mensajes-guia.md
 - ✓ WI-011-specs-vitest-y-guion-demo.md
 - ✓ WI-012-readme-y-limpieza-dependencias.md
+- ✓ WI-013-atajos-y-comandos.md
+- ✓ WI-014-paridad-visual-appqas.md
+- ✓ WI-015-modelo-flujo-cinco-estados.md
+- ✓ WI-016-pendiente-firmas-cancelacion.md
+- ✓ WI-017-en-revision-existencias-homologo.md
+- ✓ WI-018-cotizacion-revision-de-ofertas.md
+- ✓ WI-019-enviado-orden-compra-homologo.md
+- ✓ WI-020-cierre-cinco-estados.md
+- ✓ WI-021-siete-estados.md
+- ✓ WI-022-solicitud-multi-item.md
+- ✓ WI-023-quitar-validacion-tecnica.md
+- ✓ WI-024-multi-item-aguas-abajo.md
+- ✓ WI-025-selector-proveedor-rfq.md
+- ✓ WI-026-bandeja-prioridad.md
+- ✓ WI-027-confirmacion-en-sistema.md
+- ✓ WI-030-modelo-nueve-estados.md
+- ✓ WI-031-grilla-compartida.md
+- ✓ WI-032-requerimientos-consultar.md
+- ✓ WI-033-formulario-requerimiento.md
+- ✓ WI-034-aprobacion-lote-firma.md
+- ✓ WI-035-expediente-validacion-planeacion.md
+- ✓ WI-036-menu-insumos.md
+- ✓ WI-037-asignacion.md
+- ✓ WI-038-cotizaciones.md
+- ✓ WI-039-solicitudes-codigo.md
+- ✓ WI-040-orden-compra.md
+- ✓ WI-041-recepcion-bodega.md
+- ✓ WI-042-cierre-rediseno.md
+- ✓ WI-043-correcciones-verificacion.md
+- ✓ WI-044-diferencias-menores.md
+- ✓ WI-045-formulario-ubicacion-nombre-item.md
+- ✓ WI-046-retiro-precio-estimado-columnas.md
+- ✓ WI-047-pdf-formato-institucional.md
+- ✓ WI-048-ajustes-uso-kaddo.md
+- ✓ demo-script.md
+- ✓ plan-implementacion.md
 - ✓ roadmap.md
+- ✓ test-traceability.md
 - ✓ transition-report.md
+- ✓ verification-plan-wi-001.md
+- ✓ verification-results-wi-001.md
+- ✓ verification-results-wi-042.md
 
 ## Technical Inventory
 
@@ -105,21 +144,25 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 - Package manager: npm
 - Source directories:
   - src
+- Infrastructure:
+  - docker-compose.yml
+  - Dockerfile
 
 ## Scan Signals
 
 - Storage: Storage-related paths detected
 - Tests: Vitest
+- Infrastructure: 2
 
 ## Current Knowledge
 
-> What is true about this product right now.
+No project knowledge summary found yet.
 
 ## Roadmap Status
 
-- Initiatives: 9
-- Work Item candidates: 7
-- Materialized Work Items: 12
+- Initiatives: 12
+- Work Item candidates: 41
+- Materialized Work Items: 46
 - Remaining Work Item candidates: 0
 
 > Roadmap **preservado** de `knowledge/sources/09-implementation/` (revisión 3, D-001..D-009). No es una replanificación: mismas fases F0–F11, mismo orden y mismos IDs `TASK-xxx` (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK original). Estimación original ≈ 63 puntos (1 punto = ½ día), incertidumbre concentrada en TASK-014 y TASK-016.
@@ -127,56 +170,27 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 ## Roadmap Quality
 
 Initiatives:
-- Candidates evaluated: 9
-- Grounded: 0/9
-- With related domain: 0/9
-- With related capability: 0/9
-- With source signals: 0/9
+- Candidates evaluated: 12
+- Grounded: 0/12
+- With related domain: 0/12
+- With related capability: 0/12
+- With source signals: 0/12
 
 Work Item Candidates:
-- Candidates: 7
-- With source initiative: 7/7
-- With related domain: 0/7
-- With related capability: 0/7
+- Candidates: 41
+- With source initiative: 41/41
+- With related domain: 0/41
+- With related capability: 0/41
 
 Roadmap quality: needs refinement. Use the roadmap-agent to add domain / capability / source signals.
 
 ## Active Work Items
 
-- WI-002 [feature] [K2] (draft) — RFQ y registro de ofertas (TASK-014 parte 1) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-014A
-- WI-003 [feature] [K2] (draft) — Validación técnica de insumo nuevo y aval (TASK-014 parte 2) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-014B
-- WI-004 [feature] [K2] (draft) — Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-014C
-- WI-005 [feature] [K2] (draft) — Actualiza productos: catalogación única y multisede (TASK-015) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-015
-- WI-006 [feature] [K2] (draft) — Orden de compra y bloqueo por duplicidad (TASK-016 parte 1) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-016A
-- WI-007 [feature] [K2] (draft) — PDF de OC y envío simulado con reintentos (TASK-016 parte 2) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-016B
-- WI-008 [feature] [K2] (draft) — Recepción y cierre (TASK-017) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-017
-- WI-009 [feature] [K2] (draft) — Informes de requisiciones (TASK-018) · domains: req-mod
-  - Source: roadmap · WI-CANDIDATE-018
-- WI-010 [feature] [K2] (draft) — Mensajes guía entre etapas (TASK-019, alcance reducido) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-019
-- WI-011 [chore] [K1] (draft) — Specs Vitest completos y guion de demo multi-rol (TASK-020) · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-020
-- WI-012 [chore] [K1] (draft) — README y limpieza de dependencias vestigiales (TASK-021)
-  - Source: roadmap · WI-CANDIDATE-021
-- WI-001 [chore] [K1] (ready) — Verificación visual en navegador de TASK-006..013 · domains: sum-mod, req-mod
-  - Source: roadmap · WI-CANDIDATE-VERIF-001
-
-## Delivery Mix
-
-Active Work Items by type:
-
-- Features: 9
-- Chores: 3
+No active work items found.
 
 ## Artifacts and Ownership
 
+- WI-001 [chore] owns: src/app/modules/sum-mod/components/selector-rol.component.*, src/app/modules/sum-mod/pages/crear-solicitud/**, src/app/modules/sum-mod/pages/consulta-solicitudes/**, src/app/modules/sum-mod/pages/mis-solicitudes/**, src/app/modules/sum-mod/pages/despacho-recepcion/**, src/app/modules/sum-mod/pages/aprobaciones/**, src/app/modules/sum-mod/pages/solicitudes-devueltas/**, src/app/modules/sum-mod/pages/tipo-compra/**, src/app/modules/sum-mod/pages/devueltas-tipocompra-despacho.spec.ts, src/app/modules/sum-mod/shared/expediente/**, src/app/modules/sum-mod/shared/bandeja/**, src/app/modules/sum-mod/shared/aprobaciones/**, src/app/modules/sum-mod/shared/stock-panel/**, src/app/modules/sum-mod/shared/estilos/**
 - WI-002 [feature] owns: src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.*, src/app/modules/sum-mod/pages/cotizaciones/rfq/**, src/app/modules/sum-mod/pages/cotizaciones/ofertas/**, src/app/modules/sum-mod/services/cotizacion.service.*, src/app/modules/sum-mod/services/correo-outbox.service.*, src/app/modules/sum-mod/models/cotizacion.model.ts, src/app/modules/sum-mod/models/correo.model.ts, src/app/modules/sum-mod/data/proveedores.mock.ts, src/app/modules/sum-mod/sum-mod.registry.ts
 - WI-003 [feature] owns: src/app/modules/sum-mod/pages/cotizaciones/validacion-tecnica/**, src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.*, src/app/modules/sum-mod/services/validacion-tecnica.service.*, src/app/modules/sum-mod/models/validacion-tecnica.model.ts
 - WI-004 [feature] owns: src/app/modules/sum-mod/pages/cotizaciones/comparativo/**, src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.*, src/app/modules/sum-mod/services/comparativo.service.*, src/app/modules/sum-mod/models/comparativo.model.ts, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.html, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts, src/app/modules/req-mod/req-mod.registry.ts
@@ -188,7 +202,38 @@ Active Work Items by type:
 - WI-010 [feature] owns: src/app/modules/sum-mod/shared/guia-etapa/**, src/app/modules/sum-mod/domain/guia-etapa.*, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.ts, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.html
 - WI-011 [chore] owns: src/app/modules/sum-mod/domain/requerimiento-state-machine.spec.ts, src/app/modules/sum-mod/services/requerimiento.service.spec.ts, src/app/modules/sum-mod/services/expediente.service.spec.ts, src/app/modules/sum-mod/services/trazabilidad.service.spec.ts, src/app/modules/sum-mod/services/aprobacion-flujo.service.spec.ts, src/app/modules/sum-mod/services/despacho-tipocompra.service.spec.ts, src/app/modules/sum-mod/services/usuario.service.spec.ts, src/app/modules/sum-mod/services/aprobacion.service.spec.ts, src/app/modules/sum-mod/services/catalogo.service.spec.ts, src/app/modules/sum-mod/services/inventario.service.spec.ts, src/app/modules/sum-mod/services/demo.service.spec.ts, src/app/modules/sum-mod/services/requerimiento-context.service.spec.ts, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.spec.ts, src/app/core/storage/*.spec.ts
 - WI-012 [chore] owns: README.md
-- WI-001 [chore] owns: src/app/modules/sum-mod/components/selector-rol.component.*, src/app/modules/sum-mod/pages/crear-solicitud/**, src/app/modules/sum-mod/pages/consulta-solicitudes/**, src/app/modules/sum-mod/pages/mis-solicitudes/**, src/app/modules/sum-mod/pages/despacho-recepcion/**, src/app/modules/sum-mod/pages/aprobaciones/**, src/app/modules/sum-mod/pages/solicitudes-devueltas/**, src/app/modules/sum-mod/pages/tipo-compra/**, src/app/modules/sum-mod/pages/devueltas-tipocompra-despacho.spec.ts, src/app/modules/sum-mod/shared/expediente/**, src/app/modules/sum-mod/shared/bandeja/**, src/app/modules/sum-mod/shared/aprobaciones/**, src/app/modules/sum-mod/shared/stock-panel/**, src/app/modules/sum-mod/shared/estilos/**
+- WI-013 [feature] owns: src/app/core/atajos/**, src/app/app.config.ts, src/app/core/shell/components/app-shell/app-shell.component.ts, src/app/core/shell/components/app-shell/app-shell.component.html, src/app/core/shell/components/menu-node/menu-node.component.ts, src/app/modules/sum-mod/sum-mod.registry.ts, src/app/modules/adm-mod/adm-mod.registry.ts, src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.ts, src/app/modules/sum-mod/pages/informes-requisiciones/informes-requisiciones.component.ts, src/app/modules/sum-mod/pages/solicitudes-devueltas/solicitudes-devueltas.component.ts, src/app/modules/sum-mod/pages/tipo-compra/tipo-compra.component.ts, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts, src/app/modules/sum-mod/shared/bandeja/bandeja-base.ts, src/index.html, public/manifest.webmanifest, public/icons/**
+- WI-014 [feature] owns: src/styles.css, src/index.html, src/app/core/shell/components/app-shell/**, src/app/core/shell/components/menu-usuario/**, src/app/core/shell/components/menu-node/menu-node.component.ts, src/app/shared/components/filtros/**, src/app/modules/sum-mod/shared/bandeja/**, src/app/modules/sum-mod/shared/lista/**, src/app/modules/sum-mod/shared/aprobaciones/**, src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.variantes.ts, src/app/modules/sum-mod/pages/informes-requisiciones/**, src/app/modules/sum-mod/pages/solicitudes-devueltas/**, src/app/modules/sum-mod/pages/tipo-compra/**, src/app/modules/sum-mod/pages/cotizaciones/validacion-tecnica/validacion-tecnica-tab.component.ts, src/app/modules/sum-mod/pages/despacho-recepcion/recepcion/recepcion-tab.component.ts, src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.*, src/app/modules/sum-mod/pages/consulta-solicitudes/**, src/app/modules/sum-mod/pages/mis-solicitudes/mis-solicitudes.component.ts, src/app/core/shell/form-registry.ts, src/app/core/shell/components/menu-node/menu-node.component.spec.ts, src/app/core/shell/services/slug-router.ts, src/app/core/shell/services/slug-router.spec.ts, src/app/app.routes.ts, src/app/app.routes.server.ts, src/app/modules/sum-mod/components/selector-rol.component.ts, src/app/modules/sum-mod/components/selector-rol.component.spec.ts, src/app/modules/sum-mod/shared/estilos/pantalla.css, src/app/modules/sum-mod/shared/bandeja/bandeja.component.css, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.css, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.css, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css, src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.css
+- WI-015 [feature] owns: src/app/modules/sum-mod/domain/flujo-compras.ts, src/app/modules/sum-mod/domain/flujo-compras.spec.ts, src/app/modules/sum-mod/domain/migracion-estados.ts, src/app/modules/sum-mod/models/enums.ts
+- WI-016 [feature] owns: src/app/modules/sum-mod/domain/requerimiento-state-machine.ts, src/app/modules/sum-mod/domain/flujo-compras.ts, src/app/modules/sum-mod/services/requerimiento.service.ts, src/app/modules/sum-mod/services/aprobacion-flujo.service.ts, src/app/modules/sum-mod/shared/aprobaciones/**
+- WI-017 [feature] owns: src/app/modules/sum-mod/services/revision.service.ts, src/app/modules/sum-mod/pages/revision-solicitudes/**, src/app/modules/sum-mod/domain/requerimiento-state-machine.ts, src/app/modules/sum-mod/services/requerimiento.service.ts, src/app/modules/sum-mod/data/seed.mock.ts, src/app/modules/sum-mod/sum-mod.registry.ts
+- WI-018 [feature] owns: src/app/modules/sum-mod/services/revision-oferta.service.ts, src/app/modules/sum-mod/services/comparativo.service.ts, src/app/modules/sum-mod/services/cotizacion.service.ts, src/app/modules/sum-mod/pages/cotizaciones/**, src/app/modules/sum-mod/domain/requerimiento-state-machine.ts, src/app/modules/sum-mod/models/enums.ts
+- WI-019 [feature] owns: src/app/modules/sum-mod/services/orden-compra.service.ts, src/app/modules/sum-mod/models/orden-compra.model.ts, src/app/modules/sum-mod/pages/orden-compra/**, src/app/modules/sum-mod/domain/requerimiento-state-machine.ts
+- WI-020 [feature] owns: src/app/modules/sum-mod/domain/migracion-estados.ts, src/app/modules/sum-mod/shared/estado-flujo.pipe.ts, src/app/modules/sum-mod/domain/etapas-requerimiento.ts, src/app/modules/sum-mod/services/requerimiento.service.ts
+- WI-021 [feature] owns: src/app/modules/sum-mod/domain/flujo-compras.ts, src/app/modules/sum-mod/domain/migracion-estados.ts, src/app/modules/sum-mod/domain/etapas-requerimiento.ts, src/app/modules/sum-mod/services/revision.service.ts, src/app/modules/sum-mod/services/requerimiento.service.ts
+- WI-022 [feature] owns: src/app/modules/sum-mod/domain/items-requerimiento.ts, src/app/modules/sum-mod/models/form-solicitud.ts, src/app/modules/sum-mod/models/requerimiento.model.ts, src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.spec.ts, src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.variantes.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts, src/app/modules/sum-mod/pages/informes-requisiciones/informes-requisiciones.component.spec.ts, src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts, src/app/modules/sum-mod/services/aprobacion-flujo.service.spec.ts, src/app/modules/sum-mod/services/catalogacion.service.spec.ts, src/app/modules/sum-mod/services/catalogacion.service.ts, src/app/modules/sum-mod/services/comparativo.service.spec.ts, src/app/modules/sum-mod/services/comparativo.service.ts, src/app/modules/sum-mod/services/cotizacion.service.spec.ts, src/app/modules/sum-mod/services/cotizacion.service.ts, src/app/modules/sum-mod/services/demo.service.spec.ts, src/app/modules/sum-mod/services/envio-oc.service.spec.ts, src/app/modules/sum-mod/services/expediente.service.spec.ts, src/app/modules/sum-mod/services/flujo-completo.spec.ts, src/app/modules/sum-mod/services/informes-requisiciones.service.spec.ts, src/app/modules/sum-mod/services/informes-requisiciones.service.ts, src/app/modules/sum-mod/services/orden-compra.service.spec.ts, src/app/modules/sum-mod/services/orden-compra.service.ts, src/app/modules/sum-mod/services/recepcion.service.spec.ts, src/app/modules/sum-mod/services/requerimiento.service.spec.ts, src/app/modules/sum-mod/services/requerimiento.service.ts, src/app/modules/sum-mod/services/revision.service.spec.ts, src/app/modules/sum-mod/services/revision.service.ts, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.html, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.html, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.spec.ts, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.ts, src/app/modules/sum-mod/shared/guia-etapa/guia-etapa.component.spec.ts, src/app/modules/sum-mod/shared/items-solicitud/items-solicitud.component.ts, src/app/modules/sum-mod/data/seed.mock.ts, src/app/modules/sum-mod/services/inventario.service.ts, src/app/modules/sum-mod/services/recepcion.service.ts, src/app/modules/sum-mod/shared/stock-panel/stock-panel.component.ts, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.css, src/app/modules/sum-mod/domain/guia-etapa.spec.ts, src/app/modules/sum-mod/domain/guia-etapa.ts, src/app/modules/sum-mod/shared/guia-etapa/guia-etapa.component.ts, src/app/modules/sum-mod/models/enums.ts, src/app/modules/sum-mod/services/catalogo.service.ts, src/app/modules/sum-mod/services/catalogo.service.spec.ts, src/app/modules/sum-mod/domain/pdf-solicitud.ts, src/app/modules/sum-mod/domain/pdf.ts, src/app/modules/sum-mod/services/aprobacion-flujo.service.ts, src/app/modules/sum-mod/services/expediente.service.ts, src/app/core/atajos/atajos.service.spec.ts, src/app/core/shell/menu-data.ts, src/app/core/shell/services/slug-router.spec.ts, src/app/modules/sum-mod/sum-mod.registry.ts
+- WI-023 [feature] owns: src/app/modules/sum-mod/domain/carril.ts, src/app/modules/sum-mod/domain/etapas-requerimiento.spec.ts, src/app/modules/sum-mod/domain/etapas-requerimiento.ts, src/app/modules/sum-mod/domain/flujo-compras.spec.ts, src/app/modules/sum-mod/domain/guia-etapa.spec.ts, src/app/modules/sum-mod/domain/guia-etapa.ts, src/app/modules/sum-mod/domain/migracion-estados.ts, src/app/modules/sum-mod/models/catalogacion.model.ts, src/app/modules/sum-mod/models/documentacion-sanitaria.model.ts, src/app/modules/sum-mod/models/enums.ts, src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.ts, src/app/modules/sum-mod/services/catalogacion.service.spec.ts, src/app/modules/sum-mod/services/catalogacion.service.ts, src/app/modules/sum-mod/services/cotizacion.service.spec.ts, src/app/modules/sum-mod/services/cotizacion.service.ts, src/app/modules/sum-mod/services/demo.service.ts, src/app/modules/sum-mod/services/documentacion-sanitaria.service.spec.ts, src/app/modules/sum-mod/services/documentacion-sanitaria.service.ts, src/app/modules/sum-mod/services/flujo-completo.spec.ts, src/app/modules/sum-mod/services/orden-compra.service.ts, src/app/modules/sum-mod/services/revision.service.ts
+- WI-026 [feature] owns: src/app/modules/sum-mod/data/seed.mock.ts, src/app/modules/sum-mod/models/enums.ts, src/app/modules/sum-mod/domain/bandeja.ts, src/app/modules/sum-mod/services/informes-requisiciones.service.ts, src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.spec.ts, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones-base.ts, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.css, src/app/modules/sum-mod/shared/aprobaciones/aprobaciones.component.html, src/app/modules/sum-mod/shared/items-solicitud/items-solicitud.component.ts, src/app/core/shell/menu-data.ts, src/app/core/shell/services/slug-router.spec.ts, src/app/modules/sum-mod/domain/guia-etapa.spec.ts, src/app/modules/sum-mod/domain/guia-etapa.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts, src/app/modules/sum-mod/services/flujo-completo.spec.ts, src/app/modules/sum-mod/sum-mod.registry.ts, src/app/core/shell/components/app-shell/app-shell.component.html
+- WI-027 [feature] owns: src/app/modules/sum-mod/data/seed.mock.ts, src/app/modules/sum-mod/domain/pdf-solicitud.ts, src/app/modules/sum-mod/models/form-solicitud.ts, src/app/modules/sum-mod/models/requerimiento.model.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts, src/app/modules/sum-mod/services/requerimiento.service.ts, src/app/modules/sum-mod/domain/etapas-requerimiento.spec.ts, src/app/modules/sum-mod/domain/etapas-requerimiento.ts, src/app/modules/sum-mod/services/aviso-solicitante.service.ts, src/app/modules/sum-mod/services/revision.service.spec.ts, src/app/modules/sum-mod/services/revision.service.ts, src/app/modules/sum-mod/testing/revision-oferta.ts
+- WI-030 [feature] owns: src/app/modules/sum-mod/domain/flujo-compras.ts, src/app/modules/sum-mod/domain/etapas-requerimiento.ts, src/app/modules/sum-mod/domain/migracion-estados.ts, src/app/modules/sum-mod/services/aprobacion-flujo.service.ts, src/app/modules/sum-mod/services/revision.service.ts, src/app/modules/sum-mod/services/requerimiento.service.ts, src/app/modules/sum-mod/services/comparativo.service.ts, src/app/modules/sum-mod/models/enums.ts
+- WI-031 [feature] owns: src/app/modules/sum-mod/shared/grilla/grilla.component.ts, src/app/modules/sum-mod/shared/grilla/filtro-accion.component.ts, src/app/modules/sum-mod/shared/grilla/orden-grilla.ts, src/app/modules/sum-mod/shared/grilla/seleccion-grilla.ts, src/app/modules/sum-mod/shared/grilla/tiempo-en-etapa.ts, src/app/modules/sum-mod/shared/grilla/estado-chip.ts, src/app/shared/components/filtros/tarjeta-resultados.component.ts
+- WI-032 [feature] owns: src/app/modules/sum-mod/pages/requerimientos/requerimientos.component.ts, src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts, src/app/modules/sum-mod/domain/accion-fila.ts, src/app/modules/sum-mod/domain/filtros-requerimientos.ts, src/app/modules/sum-mod/shared/grilla/barra-filtros.component.ts
+- WI-033 [feature] owns: src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html, src/app/modules/sum-mod/services/catalogo.service.ts, src/app/modules/sum-mod/data/seed.mock.ts
+- WI-034 [feature] owns: src/app/modules/sum-mod/shared/aprobaciones/firma-modal.component.ts, src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts
+- WI-035 [feature] owns: src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.ts, src/app/modules/sum-mod/shared/expediente/existencias-modal.component.ts, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.html, src/app/modules/sum-mod/services/revision.service.ts
+- WI-036 [feature] owns: src/app/core/shell/menu-data.ts, src/app/core/shell/form-registry.ts, src/app/modules/sum-mod/sum-mod.registry.ts
+- WI-037 [feature] owns: src/app/modules/sum-mod/shared/asignacion/asignar-modal.component.ts, src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts, src/app/modules/sum-mod/services/requerimiento.service.ts
+- WI-038 [feature] owns: src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.ts, src/app/modules/sum-mod/pages/cotizaciones/cotizacion-requerimiento.component.ts, src/app/modules/sum-mod/shared/cotizaciones/agregar-proveedores-modal.component.ts, src/app/modules/sum-mod/services/cotizacion.service.ts
+- WI-039 [feature] owns: src/app/modules/sum-mod/pages/solicitudes-codigo/solicitudes-codigo.component.ts, src/app/modules/sum-mod/pages/solicitudes-codigo/revisar-solicitud-codigo.component.ts, src/app/modules/sum-mod/shared/solicitud-codigo/solicitar-codigo-modal.component.ts, src/app/modules/sum-mod/services/solicitud-codigo.service.ts, src/app/modules/sum-mod/services/catalogacion.service.ts, src/app/modules/sum-mod/models/solicitud-codigo.model.ts
+- WI-040 [feature] owns: src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts, src/app/modules/sum-mod/pages/orden-compra/orden-compra.css, src/app/modules/sum-mod/pages/orden-compra/orden-duplicada-modal/orden-duplicada-modal.component.ts, src/app/modules/sum-mod/services/orden-compra.service.ts, src/app/modules/sum-mod/services/requerimiento-context.service.ts, src/app/modules/sum-mod/models/orden-compra.model.ts
+- WI-041 [feature] owns: src/app/modules/sum-mod/pages/despacho-recepcion/despacho-recepcion.component.html, src/app/modules/sum-mod/pages/despacho-recepcion/recepcion/recepcion-tab.component.ts, src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts, src/app/modules/sum-mod/services/requerimiento-context.service.ts, src/app/modules/sum-mod/services/recepcion.service.ts, src/app/modules/sum-mod/domain/guia-etapa.ts, src/app/modules/sum-mod/sum-mod.registry.ts
+- WI-042 [feature] owns: src/app/modules/sum-mod/data/casos-demo.mock.ts, src/app/modules/sum-mod/data/seed.mock.ts, src/app/modules/sum-mod/data/proveedores.mock.ts, src/app/modules/sum-mod/services/demo.service.ts, src/app/app.config.ts, src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.ts, src/app/modules/sum-mod/pages/aprobaciones/aprobaciones.variantes.ts
+- WI-043 [fix] owns: src/app/core/shell/menu-data.ts, src/app/core/shell/models/menu.model.ts, src/app/modules/sum-mod/data/casos-demo.mock.ts, src/app/modules/sum-mod/data/seed.mock.ts, src/app/modules/sum-mod/shared/grilla/grilla.component.ts, src/app/modules/sum-mod/shared/asignacion/asignar-modal.component.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html, src/app/modules/sum-mod/pages/cotizaciones/ofertas/registrar-oferta-modal.component.ts, src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts, src/app/modules/sum-mod/services/orden-compra.service.ts, src/app/modules/sum-mod/services/envio-oc.service.ts
+- WI-044 [fix] owns: src/app/core/shell/menu-data.ts, src/app/modules/sum-mod/services/informes-requisiciones.service.ts, src/app/modules/sum-mod/sum-mod.registry.ts, src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html, src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.spec.ts, src/app/modules/sum-mod/shared/expediente/validacion-planeacion.component.ts, src/app/modules/sum-mod/data/seed.mock.ts, src/app/modules/sum-mod/pages/requerimientos/consultar-requerimientos.component.ts, src/app/modules/sum-mod/pages/solicitudes-codigo/solicitudes-codigo.component.ts, src/app/modules/sum-mod/components/selector-rol.component.spec.ts, src/app/modules/sum-mod/services/usuario.service.spec.ts, src/app/modules/sum-mod/services/usuario.service.ts, src/app/modules/sum-mod/data/proveedores.mock.ts, src/app/modules/sum-mod/models/cotizacion.model.ts, src/app/modules/sum-mod/services/cotizacion.service.ts
+- WI-045 [fix] owns: src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts
+- WI-046 [feature] owns: src/app/modules/sum-mod/data/casos-demo.mock.ts, src/app/modules/sum-mod/domain/pdf-solicitud.ts, src/app/modules/sum-mod/models/form-solicitud.ts, src/app/modules/sum-mod/models/requerimiento.model.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.css, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.html, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.ts, src/app/modules/sum-mod/services/requerimiento.service.ts, src/app/modules/sum-mod/shared/items-solicitud/items-solicitud.component.ts
+- WI-047 [feature] owns: src/app/modules/sum-mod/domain/logo-fcv.ts, src/app/modules/sum-mod/domain/pdf-lienzo.ts, src/app/modules/sum-mod/domain/pdf-solicitud.spec.ts, src/app/modules/sum-mod/domain/pdf-solicitud.ts, src/app/modules/sum-mod/services/aprobacion-flujo.service.spec.ts, src/app/modules/sum-mod/services/expediente.service.ts, src/app/modules/sum-mod/services/requerimiento.service.ts, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.ts
+- WI-048 [feat] owns: src/app/modules/sum-mod/data/seed.mock.ts, src/app/modules/sum-mod/domain/guia-etapa.spec.ts, src/app/modules/sum-mod/domain/guia-etapa.ts, src/app/modules/sum-mod/domain/pdf-oc.spec.ts, src/app/modules/sum-mod/domain/pdf-oc.ts, src/app/modules/sum-mod/models/enums.ts, src/app/modules/sum-mod/models/orden-compra.model.ts, src/app/modules/sum-mod/models/solicitud-codigo.model.ts, src/app/modules/sum-mod/pages/cotizaciones/cotizacion-requerimiento.component.ts, src/app/modules/sum-mod/pages/cotizaciones/cotizaciones.component.spec.ts, src/app/modules/sum-mod/pages/crear-solicitud/crear-solicitud.component.spec.ts, src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.html, src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.spec.ts, src/app/modules/sum-mod/pages/orden-compra/orden-compra.component.ts, src/app/modules/sum-mod/pages/orden-compra/orden-compra.css, src/app/modules/sum-mod/services/catalogacion.service.spec.ts, src/app/modules/sum-mod/services/envio-oc.service.ts, src/app/modules/sum-mod/services/orden-compra.service.spec.ts, src/app/modules/sum-mod/services/orden-compra.service.ts, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.spec.ts, src/app/modules/sum-mod/shared/expediente/expediente-drawer.component.ts, src/app/shared/ui/barra-filtros/filtro-accion.component.ts, src/app/shared/ui/input-moneda/input-moneda.directive.spec.ts, src/app/shared/ui/input-moneda/input-moneda.directive.ts, src/app/shared/utils/formato.ts
 
 ## Skills
 
@@ -210,20 +255,19 @@ Read full skill definitions in `knowledge/skills/` or via the Kaddo MCP server (
 
 ## Missing Context
 
-_None — all expected context is present._
+- No project knowledge summary found yet.
 
 ## Recommended Agent Handoff
 
-Recommended next for the **Active Delivery** phase:
+Recommended next for the **Maintenance** phase:
 
-1. implementation-agent
+1. roadmap-agent
 
 Next step:
 
-- Prepare implementation for WI-001.
+- Use the roadmap-agent to plan the next initiative.
 
 ## Instructions for the LLM
 
-- Use the implementation-agent.
-- Suggest a branch name only.
-- Do not run git commands.
+- No active work.
+- Use the roadmap-agent to plan the next initiative.

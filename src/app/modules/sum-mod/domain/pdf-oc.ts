@@ -21,6 +21,8 @@ export interface DatosPdfOc {
   lineas: LineaPdfOc[];
   ivaPct: number;
   nota?: string;
+  /** Ubicación de entrega elegida al generar la OC; se agrega a la nota. */
+  ubicacion?: string;
 }
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -60,7 +62,7 @@ export function generarPdfOc(d: DatosPdfOc, logo: LogoFcv | null = null): Uint8A
   const yTabla = 292;
   const altoTabla = 22 + filas.reduce((a, f) => a + altoFila(f.desc.length), 0) + 18;
   const yTotales = yTabla + altoTabla + 26;
-  const notaLineas = ajustarLineas(`NOTA: ${d.nota || NOTA}`, ANCHO, 8.5);
+  const notaLineas = ajustarLineas(`NOTA: ${d.nota || NOTA}${d.ubicacion ? `. UBICACIÓN DE ENTREGA: ${d.ubicacion.toUpperCase()}` : ''}`, ANCHO, 8.5);
   const yPie = yTotales + 100;
   l.ajustar(ANCHO, yPie + 44 + notaLineas.length * 11);
 

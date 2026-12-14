@@ -133,9 +133,15 @@ Nueve estados, tres firmas y nuevas pantallas según los tableros de `knowledge/
 | WI-039 | Solicitudes de código (Tablas Básicas) | Hecho (fusionado en main) |
 | WI-040 | Orden de compra asistida y duplicidad bloqueante | Hecho (fusionado en main) |
 | WI-041 | Recepción en bodega y cierre | Hecho (fusionado en main) |
-| WI-042 | Cierre: datos demo, guion, verificación visual y documentación | En curso (rama feat/wi-042-cierre-rediseno; verificación visual pendiente) |
+| WI-042 | Cierre: datos demo, guion, verificación visual y documentación | Hecho (fusionado en main) |
+| WI-043 | Correcciones de la verificación visual del rediseño | Hecho (fusionado en main) |
+| WI-044 | Diferencias menores detectadas en la verificación (PR #45) | Hecho (fusionado en main) |
+| WI-045 | Formulario: ubicación y nombre del ítem (PR #46) | Hecho (fusionado en main) |
+| WI-046 | Retiro del precio estimado y ajuste de columnas (PR #47, cambio incompatible) | Hecho (fusionado en main) |
+| WI-047 | PDF con formato institucional (PR #48) | Hecho (fusionado en main) |
+| WI-048 | Ajustes de UI y funcionales: expediente en Cotización, OC editable con ubicación, etapa En Aprobación (PR #52) | Hecho (PR #52) |
 
-WI-024 (multi-ítem aguas abajo) se entrega aparte, después de WI-043, porque WI-038/WI-040 quedaron de una sola línea; WI-028 (expediente con etapas visibles) por WI-035; WI-029 queda absorbido por el rediseño (D-015).
+WI-024 (multi-ítem aguas abajo) se entregó aparte del rediseño (RM-013), porque WI-038/WI-040 quedaron de una sola línea; WI-028 (expediente con etapas visibles) por WI-035; WI-029 queda absorbido por el rediseño (D-015).
 
 ## Dependencias entre candidatos
 014A → 014B → 014C → 015 → 016A → 016B → 017 → 018 → 020; 019 depende de las pantallas 007–018; 021 independiente.

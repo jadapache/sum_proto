@@ -20,8 +20,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, input, model } f
   styles: `
     .fa-btn { display: inline-flex; align-items: center; gap: 8px; height: 37px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; background: #f5f5f5; color: #6b7480; border: 1px solid #e3e6e9; }
     .fa-btn--on { background: #d7e5f2; color: #094e95; border-color: #226cb6; }
-    .fa-cont { padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 600; background: #e3e6e9; color: #5e5e5e; }
-    .fa-btn--on .fa-cont { background: #226cb6; color: #fff; }
+    .fa-cont { padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 600; background: #d92d20; color: #fff; }
   `
 })
 export class FiltroAccionComponent {
