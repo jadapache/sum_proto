@@ -65,6 +65,22 @@ describe('Orden de compra asistida (WI-040)', () => {
     id = await enOrdenCompra();
   });
 
+  it('fila de captura: agrega un insumo con cantidad y valor, y se puede quitar', async () => {
+    await montar();
+    expect(q('[data-testid="oc-agregar"]')).toBeTruthy();
+    expect((q('[data-testid="btn-agregar-insumo"]') as HTMLButtonElement).disabled).toBe(true);
+    const c = f.componentInstance;
+    c.nuevoProducto.set(c.opcAgregables()[0].id as number);
+    c.nuevaCantidad.set(2); c.nuevoValor.set(1000);
+    f.detectChanges();
+    (q('[data-testid="btn-agregar-insumo"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(qa('[data-testid="oc-linea"]')).toHaveLength(2);
+    (qa('[data-testid="oc-quitar-insumo"]')[1] as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(qa('[data-testid="oc-linea"]')).toHaveLength(1);
+  });
+
   it('card heredada del requerimiento con los textos del tablero y moneda es-CO', async () => {
     await montar();
     expect(el().textContent).toContain('Suministros / Procesos / Compras / Orden de compra');

@@ -168,11 +168,12 @@ export class OrdenCompraComponent {
     const oc = this.ocMostrada()?.oc;
     return oc ? lineasDeOcModelo(oc).map((l) => ({ productoId: l.productoId, cantidad: l.cantidad })) : [];
   });
-  readonly nuevoProducto = signal('');
+  readonly nuevoProducto = signal<number | null>(null);
+  readonly nuevaCantidad = signal<number | null>(1);
   readonly nuevoValor = signal<number | null>(null);
   readonly opcAgregables = computed(() => {
     const usados = new Set(this.lineasEditables().map((l) => l.productoId));
-    return aOpciones(this.productos().filter((p) => !usados.has(p.id)), (p) => p.id, (p) => `${p.codigo} · ${p.nombre}`);
+    return this.opcionesProducto().filter((o) => !usados.has(o.id));
   });
 
   private aplicarLineas(edicion: LineaEdicionOc[]): boolean {
@@ -186,12 +187,13 @@ export class OrdenCompraComponent {
     const e = this.lineasEditables().map((l, k) => (k === i ? { ...l, cantidad } : l));
     if (!this.aplicarLineas(e)) el.value = String(this.lineasEditables()[i]?.cantidad ?? '');
   }
+  private reiniciarNuevo(): void { this.nuevoProducto.set(null); this.nuevaCantidad.set(1); this.nuevoValor.set(null); }
   quitarLineaOc(i: number): void { this.aplicarLineas(this.lineasEditables().filter((_, k) => k !== i)); }
   agregarLineaOc(): void {
-    const productoId = Number(this.nuevoProducto());
-    const e = [...this.lineasEditables(), { productoId, cantidad: 1, valorUnitario: this.nuevoValor() ?? undefined }];
-    if (!productoId) { this.error.set('Elige el insumo que quieres agregar.'); return; }
-    if (this.aplicarLineas(e)) { this.nuevoProducto.set(''); this.nuevoValor.set(null); }
+    const productoId = this.nuevoProducto();
+    if (!productoId) { this.error.set('Busca y elige el insumo que quieres agregar.'); return; }
+    const e = [...this.lineasEditables(), { productoId, cantidad: this.nuevaCantidad() ?? 0, valorUnitario: this.nuevoValor() ?? undefined }];
+    if (this.aplicarLineas(e)) this.reiniciarNuevo();
   }
 
   elegirSolicitud(v: string): void {
@@ -297,7 +299,7 @@ export class OrdenCompraComponent {
     this.sede.set(null);
     this.pago.set(null);
     this.ubicacion.set(null);
-    this.nuevoProducto.set(''); this.nuevoValor.set(null);
+    this.reiniciarNuevo();
   }
 
   /** PDF de la orden de compra abierto en un visor (el mismo que recibe el proveedor). */
