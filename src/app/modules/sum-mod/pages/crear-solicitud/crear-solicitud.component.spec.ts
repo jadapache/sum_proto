@@ -256,9 +256,9 @@ describe('CrearSolicitudComponent (TASK-008)', () => {
     expect(c.resultadosBusqueda().map((r) => r.producto.id)).toEqual([1001]);
   });
 
-  it('combobox de tipo de producto: Insumo, Medicamento, Bien devolutivo y Reactivo filtran el buscador', () => {
+  it('combobox de tipo de producto: Insumo, Medicamento, Activo Fijo-Bien Devolutivo y Reactivo filtran el buscador', () => {
     const opciones = [...f.nativeElement.querySelectorAll('[data-testid="tipo-producto"] option')].map((o) => (o as HTMLElement).textContent!.trim());
-    expect(opciones).toEqual(['Insumo', 'Medicamento', 'Bien devolutivo', 'Reactivo']);
+    expect(opciones).toEqual(['Insumo', 'Medicamento', 'Activo Fijo-Bien Devolutivo', 'Reactivo']);
     c.set({ busqueda: 'parace' });
     expect(c.resultadosBusqueda()).toHaveLength(0);
     const sel = q('[data-testid="tipo-producto"]') as HTMLSelectElement;

@@ -74,7 +74,7 @@ export type FormaFacturacion = (typeof FORMAS_FACTURACION)[number]['id'];
 export const TIPOS_PRODUCTO = [
   { id: 'INSUMO', nombre: 'Insumo', codigo: 3 },
   { id: 'MEDICAMENTO', nombre: 'Medicamento', codigo: 1 },
-  { id: 'BIEN_DEVOLUTIVO', nombre: 'Bien devolutivo', codigo: 4 },
+  { id: 'BIEN_DEVOLUTIVO', nombre: 'Activo Fijo-Bien Devolutivo', codigo: 4 },
   { id: 'REACTIVO', nombre: 'Reactivo', codigo: 5 }
 ] as const;
 export type TipoProductoSolicitud = (typeof TIPOS_PRODUCTO)[number]['id'];
