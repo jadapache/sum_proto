@@ -125,3 +125,16 @@ Estado: ambos en **Draft**; no se ejecutó `kaddo ready`, no hubo implementació
 6. Agente: `work-item-agent` (skill `work-item-refinement`), luego `kaddo owners suggest`, `kaddo ready WI-001`, `kaddo context && kaddo understand` (cambia a `implementation-agent`).
 7. Handoff: Implementation Handoff generado por `kaddo understand` tras `ready`; crear rama antes de implementar; sin commit/push sin confirmación.
 8. Verificación esperada: `ng test`, `ng build`, capturas por rol; `kaddo verify WI-001` y `kaddo guard` al finalizar (el formato de evidencia de `verify` no está documentado públicamente: verificar con `kaddo verify --help`).
+
+## Actualización 2026-12-14
+
+Este informe describe la transición del 2026-11-30; se conserva tal cual y aquí se anota solo lo que cambió después.
+
+| Punto del informe | Estado al 2026-12-14 |
+|---|---|
+| Work Items WI-002..WI-012 | Completados y cerrados (`work-items/completed/`) |
+| Roadmap | Se agregaron RM-012..RM-014 (D-011, D-014, D-015) y WI-015..WI-047; ver `roadmap.md` |
+| Q-032 (shell) y dependencias vestigiales | Q-032 aprobada con D-010; `@tanstack/angular-hotkeys` se conserva (atajos reimplementados, D-010) |
+| Q-004, Q-007, Q-016 (P0) | Siguen listadas como pendientes en `decisions-log.md`; no se registró decisión posterior |
+| `kaddo guard` y ownership de WI-003..WI-012 | Sin evidencia de ejecución de `guard`; los `code:` de los WI cerrados se generaron retroactivamente (WI-024 y WI-025 quedaron con `code: []` porque sus archivos ya no existen en esas rutas) |
+| `CatalogoService` y códigos de WI-005; `req-mod.registry.ts` con WI-009 | Sin registro de resolución; revisar contra el código antes de darlos por cerrados |

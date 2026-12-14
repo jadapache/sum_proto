@@ -24,7 +24,7 @@ consolidated_from:
 | RULE-007 | Clasificación de insumo nuevo | D | TEST-011/012 |
 | RULE-008 | Documentación sanitaria (ficha, INVIMA vigente, UDI si IIB/III; IIA/I = Q-017) | D | TEST-013/014 |
 | RULE-009 | Aval técnico del servicio | D | TEST-015 |
-| RULE-010 | Sugerencia de menor valor (base de cálculo Q-016) | D | TEST-016 |
+| RULE-010 | Sugerencia de menor valor (total con IVA; Q-016 cerrada, D-018) | D | TEST-016 |
 | RULE-011 | Justificación obligatoria de sobrecosto | D | TEST-017/018 |
 | RULE-012 | Aprobación de sobrecosto por Gerencia | D | TEST-019 |
 | RULE-013 | Precondiciones de creación de código | D | TEST-020 |
@@ -33,7 +33,7 @@ consolidated_from:
 | RULE-016 | OC requiere código activo y proveedor asociado | D | TEST-024 |
 | RULE-017 | Herencia de datos a la OC | D | TEST-025 |
 | RULE-018 | Reservado | — | — |
-| RULE-019 | Bloqueo por duplicidad de OC abierta (estados abiertos Q-007) | D | TEST-026 |
+| RULE-019 | Bloqueo por duplicidad de OC abierta (Q-007 cerrada, D-017: OC emitida con saldo del mismo producto) | D | TEST-026 |
 | RULE-020 | Sede/dirección y modalidad de pago obligatorias | D | TEST-027 |
 | RULE-021 | Envío asíncrono con reintento (3 intentos PROPUESTO) | D | TEST-028/029 |
 | RULE-022 | Cierre por recepción (parcial = Q-020) | D | TEST-030/031 |
