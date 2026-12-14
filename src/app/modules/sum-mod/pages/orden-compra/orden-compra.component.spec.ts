@@ -76,8 +76,9 @@ describe('Orden de compra asistida (WI-040)', () => {
     expect(txt('[data-testid="oc-total"]')).toBe('$ 2.570.400');
     expect(el().textContent).toContain('Selección aprobada');
     expect(el().textContent).toContain('IVA incluido');
-    expect(qa('[data-testid="oc-asistida"] th').map((t) => t.textContent!.trim())).toEqual(['Código', 'Producto', 'Cantidad', 'Valor unitario', 'Total']);
-    expect(qa('[data-testid="oc-linea"] td').map((t) => t.textContent!.trim())).toEqual(['INS-004412', 'Catéter venoso central 7 Fr', '10', '$ 257.040', '$ 2.570.400']);
+    expect(qa('[data-testid="oc-asistida"] th').map((t) => t.textContent!.trim())).toEqual(['Código', 'Producto', 'Cantidad', 'Valor unitario', 'Total', '']);
+    expect(qa('[data-testid="oc-linea"] td').map((t) => t.textContent!.trim())).toEqual(['INS-004412', 'Catéter venoso central 7 Fr', '', '$ 257.040', '$ 2.570.400', '']);
+    expect((q('[data-testid="oc-in-cantidad"]') as HTMLInputElement).value).toBe('10');
     expect((q('[data-testid="sel-sede"]') as HTMLSelectElement).value).toBe('HIC');
     expect((q('[data-testid="sel-pago"]') as HTMLSelectElement).value).toBe('Crédito 30 días');
     expect(txt('[data-testid="horario"]')).toBe('Lun–Vie 7:00 a.m. – 4:00 p.m.');

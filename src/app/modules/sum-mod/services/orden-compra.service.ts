@@ -3,7 +3,7 @@ import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-
 import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS, Etapa, SedeId } from '../models/enums';
 import {
-  DatosHomologoOC, DatosOcIndependiente, DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, LineaOC, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA, lineasDeOc
+  DatosHomologoOC, DatosOcIndependiente, DetalleOcDuplicada, ESTADOS_OC_ABIERTOS, LineaEdicionOc, LineaOC, MODALIDADES_PAGO, OC_ABIERTAS_DEMO, OrdenCompra, ParametrosOC, SEDES_ENTREGA, lineasDeOc
 } from '../models/orden-compra.model';
 import { Requerimiento } from '../models/requerimiento.model';
 import { CatalogacionService } from './catalogacion.service';
@@ -154,6 +154,41 @@ export class OrdenCompraService {
     return oc;
   }
 
+  /**
+   * Ajuste de la OC en borrador generada desde un requerimiento: cambia cantidades y agrega o quita insumos. Los insumos
+   * agregados exigen valor unitario; el descuento de la adjudicación se conserva como factor sobre el nuevo bruto.
+   */
+  ajustarLineas(requerimientoId: string, edicion: LineaEdicionOc[]): OrdenCompra {
+    this.exigirCompras();
+    const oc = this.ordenDe(requerimientoId);
+    if (!oc || oc.estado !== 'BORRADOR') throw new ServicioError('ESTADO_INVALIDO', 'Solo se edita una OC en borrador.');
+    if (!edicion.length) throw new ServicioError('VALIDACION', 'La OC debe tener al menos un insumo.', ['lineas']);
+    const actuales = lineasDeOc(oc);
+    const catalogo = this.productosActivos();
+    const campos: string[] = [];
+    const lineas: LineaOC[] = edicion.map((e, i) => {
+      const previa = actuales.find((l) => l.productoId === e.productoId);
+      const nombre = previa?.insumo ?? catalogo.find((p) => p.id === e.productoId)?.nombre;
+      const unitario = previa?.valorUnitario ?? e.valorUnitario;
+      if (!nombre || edicion.findIndex((x) => x.productoId === e.productoId) !== i) campos.push(`lineas.${i}.productoId`);
+      if (!(Number.isInteger(e.cantidad) && e.cantidad > 0)) campos.push(`lineas.${i}.cantidad`);
+      if (!(unitario != null && unitario > 0)) campos.push(`lineas.${i}.valorUnitario`);
+      return { productoId: e.productoId, insumo: nombre ?? '', cantidad: e.cantidad, cantidadRecibida: 0, valorUnitario: unitario ?? 0 };
+    });
+    if (campos.length) throw new ServicioError('VALIDACION', 'Revisa los insumos de la orden: cantidad entera mayor a cero, sin repetidos y con valor unitario.', campos);
+    const iva = 1 + oc.ivaPct / 100;
+    const brutoPrevio = actuales.reduce((a, l) => a + l.valorUnitario * l.cantidad * iva, 0);
+    const factor = brutoPrevio > 0 ? oc.valorTotal / brutoPrevio : 1;
+    const primera = lineas[0];
+    const nueva: OrdenCompra = {
+      ...oc, productoId: primera.productoId, insumo: lineas.length > 1 ? `${primera.insumo} (+${lineas.length - 1} más)` : primera.insumo,
+      cantidad: lineas.reduce((a, l) => a + l.cantidad, 0), valorUnitario: primera.valorUnitario, lineas,
+      valorTotal: Math.round(lineas.reduce((a, l) => a + l.valorUnitario * l.cantidad * iva * factor, 0))
+    };
+    this.guardar(this._ordenes().map((o) => (o.id === oc.id ? nueva : o)));
+    return nueva;
+  }
+
   /** OC abierta (emitida con saldo) con una línea del mismo producto (RULE-019); null si no hay. */
   buscarDuplicada(productoId: number, excluirRequerimientoId?: string): DetalleOcDuplicada | null {
     for (const oc of this._ordenes()) {
@@ -176,7 +211,8 @@ export class OrdenCompraService {
   async emitir(requerimientoId: string, params: ParametrosOC, homologo?: DatosHomologoOC): Promise<OrdenCompra> {
     this.exigirCompras();
     const previa = this.ordenDe(requerimientoId);
-    if (!previa || (previa.estado === 'BORRADOR' && params.sedeEntregaId && previa.sedeEntregaId !== params.sedeEntregaId)) {
+    // Un borrador existente se conserva aunque cambie la sede: así no se pierden las líneas que Compras editó.
+    if (!previa) {
       this.generarBorrador(requerimientoId, params.sedeEntregaId || undefined, homologo);
     }
     const oc = this.ordenDe(requerimientoId);
@@ -200,7 +236,7 @@ export class OrdenCompraService {
     this.reqs.aplicar(requerimientoId, 'emitirOC', { ocValida: true }, usuario, { ocNumero: numero, sedeEntregaId: params.sedeEntregaId });
     const emitida: OrdenCompra = {
       ...oc, numero, estado: 'EMITIDA', sedeEntregaId: params.sedeEntregaId, direccionEntrega: params.direccionEntrega.trim(),
-      modalidadPago: params.modalidadPago.trim(), usuario, fecha: new Date().toISOString()
+      modalidadPago: params.modalidadPago.trim(), ubicacionEntrega: params.ubicacionEntrega?.trim() || null, usuario, fecha: new Date().toISOString()
     };
     this.guardar(this._ordenes().map((o) => (o.id === oc.id ? emitida : o)));
     if (dup) this.registrarReconocimiento(requerimientoId, this.reqs.obtener(requerimientoId).etapa, dup, numero);

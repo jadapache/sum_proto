@@ -210,4 +210,30 @@ describe('OrdenCompraService (TEST-024..027)', () => {
     u.cambiar('compras');
     expect(oc.ordenDe(id)).toBeUndefined();
   });
+  describe('ajuste del borrador y ubicación de entrega (WI-048)', () => {
+    it('edita la cantidad, agrega y quita insumos y recalcula el total', async () => {
+      const id = await enOrdenCompra(1003);
+      const b = oc.generarBorrador(id);
+      const total0 = b.valorTotal, unit = b.valorUnitario;
+      const ed = oc.ajustarLineas(id, [{ productoId: b.productoId, cantidad: b.cantidad * 2 }]);
+      expect(ed.cantidad).toBe(b.cantidad * 2);
+      expect(ed.valorTotal).toBe(total0 * 2);
+      const otro = oc.productosActivos().find((p) => p.id !== b.productoId)!;
+      expect(await codigo(() => oc.ajustarLineas(id, [...ed.lineas!, { productoId: otro.id, cantidad: 1 }]))).toBe('VALIDACION');
+      const con = oc.ajustarLineas(id, [{ productoId: b.productoId, cantidad: b.cantidad }, { productoId: otro.id, cantidad: 3, valorUnitario: unit }]);
+      expect(con.lineas).toHaveLength(2);
+      expect(oc.ajustarLineas(id, [{ productoId: otro.id, cantidad: 3 }]).lineas).toHaveLength(1);
+      expect(await codigo(() => oc.ajustarLineas(id, []))).toBe('VALIDACION');
+      expect(await codigo(() => oc.ajustarLineas(id, [{ productoId: otro.id, cantidad: 0 }]))).toBe('VALIDACION');
+    });
+
+    it('al emitir conserva las líneas editadas y guarda la ubicación elegida', async () => {
+      const id = await enOrdenCompra(1003);
+      const b = oc.generarBorrador(id);
+      oc.ajustarLineas(id, [{ productoId: b.productoId, cantidad: 7 }]);
+      const e = await oc.emitir(id, params({ sedeEntregaId: 'ICV', ubicacionEntrega: 'Urgencias', reconocerDuplicidad: true }));
+      expect(e.cantidad).toBe(7);
+      expect(e.ubicacionEntrega).toBe('Urgencias');
+    });
+  });
 });

@@ -47,10 +47,15 @@ export interface OrdenCompra {
   origen?: 'ADJUDICACION' | 'HOMOLOGO' | 'INDEPENDIENTE';
   sedeEntregaId: SedeId | null;
   direccionEntrega: string | null;
+  /** Ubicación de entrega (nombre) elegida al emitir; se imprime en la nota del PDF. */
+  ubicacionEntrega?: string | null;
   modalidadPago: string | null;
   usuario: string;
   fecha: string;
 }
+
+/** Línea editada de una OC en borrador: `valorUnitario` solo se exige en los insumos agregados. */
+export interface LineaEdicionOc { productoId: number; cantidad: number; valorUnitario?: number }
 
 /** Proveedor y valor que Compras fija cuando la OC sale por homólogo (sin cotización ni adjudicación). */
 export interface DatosHomologoOC {
@@ -78,6 +83,8 @@ export interface ParametrosOC {
   sedeEntregaId: SedeId;
   direccionEntrega: string;
   modalidadPago: string;
+  /** Ubicación de entrega elegida al generar la OC; sale en la nota del PDF. */
+  ubicacionEntrega?: string;
   /** El usuario entendió la alerta de «OC existente» y decide emitir igual; queda registrado en la bitácora. */
   reconocerDuplicidad?: boolean;
 }
