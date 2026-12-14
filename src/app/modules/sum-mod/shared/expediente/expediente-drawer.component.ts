@@ -25,7 +25,7 @@ import { ValidacionPlaneacionComponent } from './validacion-planeacion.component
 
 /**
  * Expediente del requerimiento (panel lateral, tablero Detalle; D-13 de WI-043). Cabecera con estado y tiempo en la
- * etapa, línea de 5 etapas con su guía, «Detalles Solicitud», «Insumos solicitados» con la validación de Planeación,
+ * etapa, línea de 6 etapas con su guía, «Detalles Solicitud», «Insumos solicitados» con la validación de Planeación,
  * y Firmas / Bitácora. Se abre con `RequerimientoContextService.abrirExpediente`. Todo es de solo lectura salvo la
  * validación de Planeación (solo Planeación, en Aprobado) y la cancelación del Servicio (D-011).
  * Los documentos del expediente siguen en `ExpedienteService`; el panel solo los usa para «Ver PDF».
@@ -77,7 +77,7 @@ export class ExpedienteDrawerComponent {
     return tiempoEnEtapa(new Date(Date.now() - ms).toISOString());
   });
 
-  /** Línea de 5 etapas: hechas (incluida la actual) y la actual en negrita. */
+  /** Línea de 6 etapas: hechas (incluida la actual) y la actual en negrita. */
   readonly linea = computed(() => {
     const r = this.req();
     if (!r) return { actual: -1, pasos: [] as { nombre: string; hecho: boolean; actual: boolean }[] };
