@@ -1,8 +1,14 @@
 const dos = (n: number): string => String(n).padStart(2, '0');
 
+/**
+ * Símbolo de la moneda predeterminada. Constante única para toda la UI: más adelante se mapea a la moneda marcada como
+ * predeterminada en «Administración de Aplicación» (donde se registran los tipos de moneda).
+ */
+export const SIMBOLO_MONEDA = '$';
+
 /** «$ 238.000»: pesos sin decimales y con punto como separador de miles. */
 export const pesos = (valor: number): string =>
-  '$ ' + Math.round(valor).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  SIMBOLO_MONEDA + ' ' + Math.round(valor).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 /** Fecha local en formato `AAAA-MM-DD`. */
 export function fechaIso(fecha: Date): string {

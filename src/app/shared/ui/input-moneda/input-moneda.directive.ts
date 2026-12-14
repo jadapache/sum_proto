@@ -1,9 +1,12 @@
 import { Directive, ElementRef, effect, inject, input, output } from '@angular/core';
+import { SIMBOLO_MONEDA } from '../../utils/formato';
 
-const conPuntos = (digitos: string): string => digitos.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+/** «$ 1.250.000»; vacío si no hay dígitos. */
+const conPuntos = (digitos: string): string =>
+  digitos === '' ? '' : `${SIMBOLO_MONEDA} ${digitos.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
 
 /**
- * Campo de monto en pesos: mientras se escribe agrupa los dígitos con punto (1.000, 25.000, 1.250.000) y emite el
+ * Campo de monto en pesos: mientras se escribe antepone el símbolo de moneda y agrupa los dígitos con punto ($ 1.000, $ 25.000, $ 1.250.000) y emite el
  * número entero (o null si está vacío). Se usa sobre un `<input>`: `<input [appMoneda]="valor" (valorChange)="…" />`.
  */
 @Directive({
