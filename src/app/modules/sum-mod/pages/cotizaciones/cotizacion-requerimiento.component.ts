@@ -28,6 +28,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
       <div class="cr-titulo cr-titulo--cab"><h3>Requerimiento {{ req()?.numero }}</h3></div>
       <div class="cr-cab-fila">
         <span class="cr-chip" data-testid="cr-estado-req">{{ estadoReq() }}</span>
+        <button type="button" class="btn-sec cr-btn-ico cr-btn-exp" data-testid="ver-expediente" (click)="verExpediente()">Ver expediente</button>
         <button type="button" class="btn-sec cr-btn-ico" data-testid="volver-cotizaciones" (click)="volver()">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
           Cerrar
@@ -99,6 +100,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
     .cr-cab-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .cr-chip { display: inline-block; padding: 5px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; background: #d7e5f2; color: #094e95; white-space: nowrap; }
     .cr-btn-ico { display: inline-flex; align-items: center; gap: 8px; }
+    .cr-btn-exp { margin-left: auto; }
     .cr-btn { height: 34px; padding: 0 14px; border-radius: 12px; border: 1px solid #dee1e4; background: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
     .cr-pri { background: #226cb6; border-color: #226cb6; color: #fff; } .cr-btn:disabled { opacity: .5; cursor: default; }
     .cr-tabla { width: 100%; border-collapse: collapse; font-size: 12px; } .cr-tabla th { background: #d4e4f4; text-align: left; padding: 6px 8px; }
@@ -184,6 +186,9 @@ export class CotizacionRequerimientoComponent {
 
   /** Las ofertas se registran mientras la RFQ está enviada y abierta (En cotización). */
   readonly recibeOfertas = computed(() => this.req()?.etapa === 'EN_COTIZACION' && !this.req()?.cancelacion);
+
+  /** Abre el expediente del requerimiento (con los insumos solicitados) sin salir del espacio de cotización. */
+  verExpediente(): void { const r = this.req(); if (r) this.ctx.abrirExpediente(r.id); }
 
   volver(): void { this.ctx.cotizacionAbiertaId.set(null); }
 
