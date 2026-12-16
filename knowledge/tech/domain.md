@@ -1,6 +1,6 @@
 ---
 type: domain
-project_state: pre-ai
+project_state: legacy
 generated_by: manual-consolidation
 template_version: 1
 consolidated_from:

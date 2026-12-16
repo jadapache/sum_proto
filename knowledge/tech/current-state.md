@@ -1,6 +1,6 @@
 ---
 type: current-state
-project_state: pre-ai
+project_state: legacy
 generated_by: kaddo-bootstrap
 template_version: 1
 consolidated_from:

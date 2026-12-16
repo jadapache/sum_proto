@@ -4,27 +4,26 @@
 
 ## Project
 
-- Name: sum_prop
-- State: pre-ai
-- Team: indie
+- Name: embargos_prop
+- State: legacy
+- Team: small
 - Structure: monorepo
 - Language: Spanish
 
 ## Current Phase
 
-- Phase: Active Delivery
-- Recommended agent: implementation-agent
-- Recommended skill: implementation-planning
-- Next step: Prepare implementation for WI-001.
-- Reason: WI-001 is ready for implementation but no adapter is installed.
+- Phase: Maintenance
+- Recommended agent: roadmap-agent
+- Next step: Use the roadmap-agent to plan the next initiative.
+- Reason: No active Work Items and no remaining roadmap candidates.
 
 ## Delivery State
 
-- Draft Work Items: 11
-- Ready Work Items: 1
+- Draft Work Items: 0
+- Ready Work Items: 0
 - In-progress Work Items: 0
 - Blocked Work Items: 0
-- Ownership coverage: 12/12
+- Ownership coverage: 44/46
 - Remaining Work Item candidates: 0
 - Technical decision candidates: 0
 - Accepted ADRs: 0
@@ -32,49 +31,22 @@
 
 ## Project Route
 
-Route: pre-ai · Progress: 13/16
+Route: legacy · Progress: 11/16
 
-Current:
-- Prepare implementation
+Warnings:
+- Create modernization candidates — Some Work Items have no source metadata.
 
 ## Recommended Agent Flow
 
-1. implementation-agent
+Recommended order for a legacy project:
+
+1. legacy-agent → `knowledge/legacy/risks.md`
 
 ## Primary Recommendation
 
-- id: prepare-implementation
-- agent: implementation-agent
-- skill: implementation-planning
-- command: `kaddo adapters list`
-- reason: WI-001 is ready for implementation but no adapter is installed.
-
-## Active Work Items
-
-- WI-002 [feature] draft — RFQ y registro de ofertas (TASK-014 parte 1)
-  - Source: roadmap · WI-CANDIDATE-014A
-- WI-003 [feature] draft — Validación técnica de insumo nuevo y aval (TASK-014 parte 2)
-  - Source: roadmap · WI-CANDIDATE-014B
-- WI-004 [feature] draft — Comparativo/Tabulación, adjudicación y sobrecosto (TASK-014 parte 3)
-  - Source: roadmap · WI-CANDIDATE-014C
-- WI-005 [feature] draft — Actualiza productos: catalogación única y multisede (TASK-015)
-  - Source: roadmap · WI-CANDIDATE-015
-- WI-006 [feature] draft — Orden de compra y bloqueo por duplicidad (TASK-016 parte 1)
-  - Source: roadmap · WI-CANDIDATE-016A
-- WI-007 [feature] draft — PDF de OC y envío simulado con reintentos (TASK-016 parte 2)
-  - Source: roadmap · WI-CANDIDATE-016B
-- WI-008 [feature] draft — Recepción y cierre (TASK-017)
-  - Source: roadmap · WI-CANDIDATE-017
-- WI-009 [feature] draft — Informes de requisiciones (TASK-018)
-  - Source: roadmap · WI-CANDIDATE-018
-- WI-010 [feature] draft — Mensajes guía entre etapas (TASK-019, alcance reducido)
-  - Source: roadmap · WI-CANDIDATE-019
-- WI-011 [chore] draft — Specs Vitest completos y guion de demo multi-rol (TASK-020)
-  - Source: roadmap · WI-CANDIDATE-020
-- WI-012 [chore] draft — README y limpieza de dependencias vestigiales (TASK-021)
-  - Source: roadmap · WI-CANDIDATE-021
-- WI-001 [chore] ready — Verificación visual en navegador de TASK-006..013
-  - Source: roadmap · WI-CANDIDATE-VERIF-001
+- id: plan-next
+- agent: roadmap-agent
+- reason: No active Work Items and no remaining roadmap candidates.
 
 ## Context Pack
 
@@ -84,28 +56,24 @@ Use `.kaddo/context-pack.md` as the primary input.
 
 Use:
 
-- `knowledge/agents/delivery/implementation-agent.md`
-- `knowledge/skills/implementation-planning/skill.md`
+- `knowledge/agents/delivery/roadmap-agent.md`
 - `.kaddo/context-pack.md`
 
 ## Expected Outputs
 
-The LLM should produce:
-
-- `WI-001`
-- An adapter configured and injected (`kaddo adapters list`).
+- `knowledge/legacy/risks.md`
 
 ## Copy/Paste Instructions
 
-Paste the following into your LLM chat:
+Start with **legacy-agent**:
 
-1. `knowledge/agents/delivery/implementation-agent.md`
-2. `knowledge/skills/implementation-planning/skill.md`
-3. `.kaddo/context-pack.md`
-
-Ask the LLM to follow the implementation-agent instructions.
+1. Open your preferred LLM chat (Claude, ChatGPT, Cursor, Copilot, Windsurf…).
+2. Paste the context pack: `.kaddo/context-pack.md`
+3. Paste the agent prompt: `knowledge/agents/utilities/legacy-agent.md`
+4. Ask the LLM to produce: `knowledge/legacy/risks.md`
+5. Save the result in: `knowledge/legacy/risks.md`
 
 ## Next Steps
 
-1. Prepare implementation for WI-001.
+1. Use the roadmap-agent to plan the next initiative.
 2. Re-run `kaddo explain`.

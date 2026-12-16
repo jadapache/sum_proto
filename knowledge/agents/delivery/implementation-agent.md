@@ -1,7 +1,7 @@
 ---
 type: agent
 name: implementation-agent
-version: 3.150.0
+version: 3.160.0
 group: delivery
 ---
 # Implementation Agent

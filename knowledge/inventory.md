@@ -4,9 +4,9 @@
 
 ## Project Context
 
-- State: pre-ai
+- State: legacy
 - Structure: monorepo
-- Team size: indie
+- Team size: small
 
 ## Detected Stack
 
@@ -62,3 +62,4 @@ _(none detected)_
 
 - Confirm whether the 'app' domain reflects a real bounded context.
 - No test directory detected — confirm how this project is tested.
+- Legacy project: identify the highest-risk areas before changing them.

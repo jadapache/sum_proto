@@ -1,15 +1,16 @@
 version: 1
 project:
-  name: sum_prop
-  state: pre-ai
+  name: embargos_prop
+  state: legacy
   mode: standard
   structure: monorepo
   language: es
-  domains: []
+  domains:
+    - "# app"
 team:
-  size: indie
+  size: small
 knowledge:
-  default_level: K2
+  default_level: K3
 guard:
   silent_without_ownership: true
 telemetry:
@@ -17,16 +18,16 @@ telemetry:
   consentVersion: 1
 module_agents:
   installed: true
-  installed_at: 2026-11-30
+  installed_at: 2026-12-16
 modules:
   - agents
   - skills
 module_skills:
   installed: true
-  installed_at: 2026-11-30
+  installed_at: 2026-12-16
 scan:
   language: typescript
-  framework: angular
+  framework: express
   packageManager: npm
   codeDirs:
     - src

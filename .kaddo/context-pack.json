@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-14T16:51:12.918Z",
+  "generatedAt": "2026-12-16T18:07:40.403Z",
   "project": {
-    "name": "sum_prop",
-    "state": "pre-ai",
+    "name": "embargos_prop",
+    "state": "legacy",
     "mode": "standard",
-    "teamSize": "indie",
+    "teamSize": "small",
     "structure": "monorepo",
     "language": "Spanish"
   },
@@ -31,8 +31,8 @@
     ]
   },
   "knowledge": {
-    "summary": "",
-    "roadmapSummary": "> Roadmap **preservado** de `knowledge/sources/09-implementation/` (revisión 3, D-001..D-009). No es una replanificación: mismas fases F0–F11, mismo orden y mismos IDs `TASK-xxx` (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK original). Estimación original ≈ 63 puntos (1 punto = ½ día), incertidumbre concentrada en TASK-014 y TASK-016.",
+    "summary": "> What is true about this product right now.",
+    "roadmapSummary": "",
     "inventoryAvailable": true,
     "workItems": [],
     "activeWorkItems": [],
@@ -2756,7 +2756,6 @@
         "codebase.md",
         "contracts.md",
         "current-state.md",
-        "db-lookup.md",
         "decisions-log.md",
         "domain.md",
         "knowledge.md",
@@ -2818,7 +2817,6 @@
         "plan-implementacion.md",
         "roadmap.md",
         "test-traceability.md",
-        "transition-report.md",
         "verification-plan-wi-001.md",
         "verification-results-wi-001.md",
         "verification-results-wi-042.md"
@@ -3047,15 +3045,15 @@
     "version": "3.160.0",
     "agents": {
       "total": 22,
-      "installed": 9,
-      "outdated": 9,
+      "installed": 8,
+      "outdated": 0,
       "unknown_version": 0,
       "modified": 0
     },
     "skills": {
       "total": 17,
-      "installed": 11,
-      "outdated": 11,
+      "installed": 16,
+      "outdated": 0,
       "unknown_version": 0,
       "modified": 0
     }
@@ -3077,15 +3075,20 @@
   "graphHints": null,
   "skills": [
     "adr-writing",
+    "architecture-assessment",
+    "code-quality-assessment",
     "evidence-verification",
     "graph-metadata-review",
     "implementation-planning",
     "knowledge-consolidation",
     "learning-capture",
+    "legacy-modernization-assessment",
     "legacy-risk-assessment",
     "module-context-refinement",
     "ownership-suggestion",
     "poc-report-writing",
+    "reliability-testing-assessment",
+    "security-assessment",
     "work-item-refinement"
   ],
   "scanSignals": {
@@ -3144,11 +3147,11 @@
     "environment": []
   },
   "projectRoute": {
-    "type": "pre-ai",
-    "currentStep": "create-work-source",
-    "completed": 13,
+    "type": "legacy",
+    "currentStep": "identify-legacy-modules",
+    "completed": 11,
     "total": 16,
-    "progressPercent": 81,
+    "progressPercent": 69,
     "steps": [
       {
         "id": "enable-kaddo",
@@ -3176,24 +3179,14 @@
         ]
       },
       {
-        "id": "define-business",
-        "label": "Define business context",
-        "status": "done",
-        "evidence": [
-          "knowledge/business/business.md"
-        ]
-      },
-      {
-        "id": "define-product",
-        "label": "Define product context",
-        "status": "done",
-        "evidence": [
-          "knowledge/product/product.md"
-        ]
+        "id": "identify-legacy-modules",
+        "label": "Identify legacy modules",
+        "status": "pending",
+        "agent": "legacy-agent"
       },
       {
         "id": "discover-capabilities",
-        "label": "Discover capabilities",
+        "label": "Discover critical capabilities",
         "status": "done",
         "evidence": [
           "knowledge/product/capabilities.md"
@@ -3209,6 +3202,12 @@
         ]
       },
       {
+        "id": "identify-risks",
+        "label": "Identify operational risks",
+        "status": "pending",
+        "agent": "legacy-agent"
+      },
+      {
         "id": "capture-technical-decisions",
         "label": "Capture technical decisions",
         "status": "done",
@@ -3219,7 +3218,7 @@
       },
       {
         "id": "create-work-source",
-        "label": "Create or connect work source",
+        "label": "Create modernization candidates",
         "status": "warning",
         "evidence": [
           "Work Items with unknown source"
@@ -3228,7 +3227,7 @@
       },
       {
         "id": "materialize-work-item",
-        "label": "Materialize first Work Item",
+        "label": "Materialize safe Work Item",
         "status": "done",
         "evidence": [
           "knowledge/delivery/work-items/"
@@ -3253,7 +3252,7 @@
       },
       {
         "id": "prepare-implementation",
-        "label": "Prepare implementation",
+        "label": "Prepare safe implementation",
         "status": "done"
       },
       {
@@ -3278,7 +3277,7 @@
   "affectedModuleContexts": {},
   "isModuleRepo": false,
   "missing": [
-    "No project knowledge summary found yet."
+    "No roadmap baseline found."
   ],
   "handoff": {
     "recommendedAgents": [

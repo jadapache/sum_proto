@@ -1,10 +1,10 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-14T16:50:40.568Z",
+  "generatedAt": "2026-12-16T18:56:53.129Z",
   "project": {
-    "state": "pre-ai",
+    "state": "legacy",
     "structure": "monorepo",
-    "teamSize": "indie"
+    "teamSize": "small"
   },
   "detected": {
     "languages": [
@@ -88,7 +88,8 @@
     ],
     "openQuestions": [
       "Confirm whether the 'app' domain reflects a real bounded context.",
-      "No test directory detected — confirm how this project is tested."
+      "No test directory detected — confirm how this project is tested.",
+      "Legacy project: identify the highest-risk areas before changing them."
     ]
   }
 }
