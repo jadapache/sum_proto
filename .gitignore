@@ -42,3 +42,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Skills de Claude: no se versionan; cada persona las instala (ver skills-lock.json y `npx skills add <origen>`)
+.agents/*
+.claude/skills/*
