@@ -1,17 +1,14 @@
 ---
 type: roadmap
-updated_at: 2026-11-30
+updated_at: 2026-12-16
 generated_by: manual-consolidation
 template_version: 1
-consolidated_from:
-  - knowledge/sources/09-implementation/implementation-roadmap.md
-  - knowledge/sources/09-implementation/implementation-tasks.md
-  - knowledge/sources/09-implementation/implementation-progress.md
+module: suministros
 ---
 
-# sum_prop — Roadmap
+# Suministros — Roadmap
 
-> Roadmap **preservado** de `knowledge/sources/09-implementation/` (revisión 3, D-001..D-009). No es una replanificación: mismas fases F0–F11, mismo orden y mismos IDs `TASK-xxx` (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK original). Estimación original ≈ 63 puntos (1 punto = ½ día), incertidumbre concentrada en TASK-014 y TASK-016.
+> Roadmap del módulo Compras y Suministros: candidatos `RM-000..RM-014` con los IDs `TASK-xxx` de la planificación original (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK) y los Work Items que los materializaron (WI-001..WI-048). Las decisiones que lo reordenaron son D-011..D-015. Embargos tendrá su propio bloque de candidatos cuando se levante su conocimiento.
 
 ```mermaid
 flowchart LR
