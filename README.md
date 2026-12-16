@@ -23,9 +23,9 @@ El prototipo admite navegación para cualquiera de los submenús de los módulos
   - **Orden de compra** (`comp_orde`): OC asistida; la duplicidad **bloquea** y solo ofrece «Ver orden existente»; envío en PDF con reintento.
   - **Recepción en bodega** (`inve_tran`): la recepción total cierra el requerimiento.
   - La sección **Informes** conserva los 4 informes con exportación CSV (`mnu_sum_info_*`). El módulo Requisiciones ya no existe en el menú.
-- **Admisiones (`adm-mod`)**: Gestión de citas, Alertas de admisiones, Atención del paciente.
-- **Contratos (`con-mod`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
-- **Administración de Aplicación (`apl-mod`)**: División política internacional, Documentos y valores de pago, Numeración.
+- **Admisiones (`modules/adm`)**: Gestión de citas, Alertas de admisiones, Atención del paciente.
+- **Contratos (`modules/contr`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
+- **Administración de Aplicación (`modules/apl`)**: División política internacional, Documentos y valores de pago, Numeración.
 
 ### Proceso de compra (nueve estados, D-015)
 
@@ -75,7 +75,7 @@ Salidas: Devuelto (rechaza Especialista o Jefe) · Rechazado (rechaza Gerencia) 
 - `src/libs/common/storage/` (`@sahi/common`): acceso seguro a `localStorage` (`safe-storage.ts`) y binarios en IndexedDB (`documento-storage.ts`).
 - `src/modules/sum/` (`@sahi/sum`): módulo Suministros; su única entrada pública es `index.ts` (registro de pantallas y atajos). Capas internas:
   - `domain/` (lógica pura y modelos: máquina de estados, PDF, CSV, mensajes guía), `data-access/` (servicios *root* con signals y semillas), `feature/` (una carpeta por pantalla, y `compartido/` para componentes con servicios como el expediente) y `ui/` (componentes sin servicios).
-- `src/app/modules/{adm,con,apl}-mod/`: módulos con vistas mockeadas.
+- `src/modules/{adm,apl,contr}/` (`@sahi/adm`, `@sahi/apl`, `@sahi/contr`): módulos base con vistas mockeadas, cada uno con su `index.ts`.
 
 ## Comandos
 

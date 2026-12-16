@@ -1,4 +1,4 @@
-import { AtajoPantalla } from '../../core/atajos/atajos.model';
+import { AtajoPantalla } from '../../app/core/atajos/atajos.model';
 
 /** Atajos de acceso a pantallas de Admisiones (mockup anterior): solo vigentes con el módulo Admisiones activo. */
 export const ADM_MOD_ATAJOS: AtajoPantalla[] = [

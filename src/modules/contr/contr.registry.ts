@@ -1,4 +1,4 @@
-import { FormDefinition } from '../../core/shell/form-registry';
+import { FormDefinition } from '../../app/core/shell/form-registry';
 
 export const CON_MOD_FORMS: Record<string, FormDefinition> = {
   mnu_Con_Conf_Apac: {

@@ -1,4 +1,4 @@
-import { ADM_MOD_ATAJOS } from '../../modules/adm-mod/adm-mod.atajos';
+import { ADM_MOD_ATAJOS } from '@sahi/adm';
 import { SUM_MOD_ATAJOS } from '@sahi/sum';
 import { AtajoPantalla } from './atajos.model';
 

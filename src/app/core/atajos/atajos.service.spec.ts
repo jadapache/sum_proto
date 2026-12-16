@@ -5,7 +5,7 @@ import { MENU_MODULES } from '../shell/menu-data';
 import { MenuItem } from '../shell/models/menu.model';
 import { FILTROS_REQ_VACIOS } from '@sahi/sum';
 import { RequerimientoContextService } from '@sahi/sum';
-import { ADM_MOD_ATAJOS } from '../../modules/adm-mod/adm-mod.atajos';
+import { ADM_MOD_ATAJOS } from '@sahi/adm';
 import { SUM_MOD_ATAJOS } from '@sahi/sum';
 import { AtajosService } from './atajos.service';
 import { ATAJOS_PANTALLA } from './atajos.token';

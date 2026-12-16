@@ -1,4 +1,4 @@
-import { FormDefinition } from '../../core/shell/form-registry';
+import { FormDefinition } from '../../app/core/shell/form-registry';
 
 export const ADM_MOD_FORMS: Record<string, FormDefinition> = {
   mnu_Adm_Proc_Cita: {
@@ -25,7 +25,7 @@ export const ADM_MOD_FORMS: Record<string, FormDefinition> = {
   mnu_adm_info_ProV: {
     id: 'mnu_adm_info_ProV',
     title: 'Contratos Próximos a Vencer',
-    loadComponent: () => import('../con-mod/pages/contratos-pages/contratos-pages.component').then((m) => m.ProximoVencerComponent),
+    loadComponent: () => import('@sahi/contr').then((m) => m.ProximoVencerComponent),
     width: 780,
     height: 480
   }

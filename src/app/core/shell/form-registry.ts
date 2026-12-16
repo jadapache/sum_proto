@@ -1,8 +1,8 @@
 import { Type } from '@angular/core';
 import { InicioViewComponent } from './components/inicio-view.component';
-import { APL_MOD_FORMS } from '../../modules/apl-mod/apl-mod.registry';
-import { CON_MOD_FORMS } from '../../modules/con-mod/con-mod.registry';
-import { ADM_MOD_FORMS } from '../../modules/adm-mod/adm-mod.registry';
+import { APL_MOD_FORMS } from '@sahi/apl';
+import { CON_MOD_FORMS } from '@sahi/contr';
+import { ADM_MOD_FORMS } from '@sahi/adm';
 import { SUM_MOD_FORMS } from '@sahi/sum';
 
 export interface FormDefinition {

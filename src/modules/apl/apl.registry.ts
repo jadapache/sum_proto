@@ -1,4 +1,4 @@
-import { FormDefinition } from '../../core/shell/form-registry';
+import { FormDefinition } from '../../app/core/shell/form-registry';
 
 export const APL_MOD_FORMS: Record<string, FormDefinition> = {
   mnu_apl_ento_dipo: {
