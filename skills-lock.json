@@ -35,6 +35,13 @@
       "source": "bytebase/dbhub",
       "sourceType": "github"
     },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "setup": {
       "commit": "bcc4f0ac1c6b7d264d5231a8db6b02e2f55872c5",
       "computedHash": "75543fd04e5797af5b7e8b5bfec85d721e2bf15ae2abecde5da95461759c0c79",
