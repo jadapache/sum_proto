@@ -1,0 +1,43 @@
+---
+type: source-inventory
+module: embargos
+updated_at: 2026-12-16
+---
+
+# Inventario de fuentes — Embargos y Retenciones Salariales
+
+> Los originales viven en `knowledge/sources/embargos/evidence/` y **no se versionan** (contienen datos personales; ver `kit-levantamiento/07-trabajar-con-los-soportes.md`). No se modifican: el análisis se redacta en las capas de `knowledge/`.
+
+| ID | Tipo | Título | Origen (quién lo entregó) | Fecha | Versión | Ubicación | Confiabilidad | Qué cubre |
+|---|---|---|---|---|---|---|---|---|
+| SRC-001 | Especificación (.docx) | Mejoras Emb./Ret. Salariales — Recepción y notificación | Área funcional (FCV) | 2026-11-17 | 1 (código M27) | `evidence/formatos/recepcion_notificacion/2_Mejoras_Emb_Ret_Salariales_Recepción_Notificación.docx` | alta (aprobación por verificar) | Fase 1: recepción y notificación al colaborador. 12 marcadores `XXXX` sin completar (normograma y referenciaciones) |
+| SRC-002 | Especificación (.docx) | Mejoras Emb./Ret. Salariales — Liquidación | Área funcional (FCV) | 2026-11-18 | 1 (código M27) | `evidence/formatos/liquidacion_normativa/2_Mejoras_Emb_Ret_Salariales_Liquidación.docx` | alta (aprobación por verificar) | Fase 2: liquidación normativa y control de saldos (motor de cálculo, mínimo vital, cierre de nómina) |
+| SRC-003 | Especificación (.docx) | Mejoras Emb./Ret. Salariales — Pago y reporte a entidades | Área funcional (FCV) | 2026-11-18 | 1 (código M27) | `evidence/formatos/pago_reportes_entidades/2_Mejoras_Emb_Ret_Salariales_Pago_Reporte_Entidades.docx` | alta (aprobación por verificar) | Fase 3: pago y reporte a entidades. 2 marcadores `XXXX` sin completar |
+| SRC-004 | Formato de trabajo (.xlsx) | Embargos, descuentos y levantamientos | Área funcional (FCV) | PENDIENTE | PENDIENTE | `evidence/formatos/recepcion_notificacion/EMBARGOS, DESCUENTOS Y LEVANTAMIENTOS OK.xlsx` | media | Control de recepción (AS-IS): tipos y estados de caso. **Datos personales** |
+| SRC-005 | Formato de trabajo (.xlsx) | Prenómina FCV septiembre 2026 — embargos, SS, fondos | Área funcional (FCV) | 2026-09 | PENDIENTE | `evidence/formatos/liquidacion_normativa/PRENOMINA FCV SEPTIEMBRE 2026-4 EMBARGOS-SS-FONDOS (1).xlsx` | media | Cálculo de la liquidación (AS-IS). **Datos personales** |
+| SRC-006 | Formato de trabajo (.xlsm) | Macro archivo plano emisión DJ PSE 2026 | Área funcional (FCV) | 2026 | PENDIENTE | `evidence/formatos/pago_reportes_entidades/MACRO ARCHIVO PLANO EMISIÓN DJ PSE 2026 (1).xlsm` | media | Archivo plano para entidades (contiene macros; no ejecutar) |
+| SRC-007 | Transcripción (.txt) | Sesión 2026-10-21 13:38 | Sesión grabada con usuarios | 2026-10-21 | — | `evidence/formatos/Transcripcion_2026_10_21_13_38_21.txt` | media (reconocimiento automático) | PENDIENTE de resumir |
+| SRC-008 | Transcripción (.txt) | Sesión 2026-10-21 14:20 | Sesión grabada con usuarios | 2026-10-21 | — | `evidence/formatos/Transcripcion_2026_10_21_14_20_29.txt` | media | PENDIENTE de resumir |
+| SRC-009 | Transcripción (.txt) | Sesión 2026-10-27 13:37 | Sesión grabada con usuarios | 2026-10-27 | — | `evidence/formatos/Transcripcion_2026_10_27_13_37_40.txt` | media | PENDIENTE de resumir |
+| SRC-010 | Transcripción (.txt) | Sesión 2026-10-27 14:13 | Sesión grabada con usuarios | 2026-10-27 | — | `evidence/formatos/Transcripcion_2026_10_27_14_13_43.txt` | media | PENDIENTE de resumir |
+| SRC-011 | Transcripción (.txt) | Sesión 2026-10-28 10:52 | Sesión grabada con usuarios | 2026-10-28 | — | `evidence/formatos/Transcripcion_2026_10_28_10_52_01.txt` | media | PENDIENTE de resumir |
+| SRC-012 | Transcripción (.txt) | Sesión 2026-10-28 13:10 | Sesión grabada con usuarios | 2026-10-28 | — | `evidence/formatos/Transcripcion_2026_10_28_13_10_48.txt` | media | PENDIENTE de resumir |
+| SRC-013 | Transcripción (.txt) | Sesión 2026-11-06 14:48 | Sesión grabada con usuarios | 2026-11-06 | — | `evidence/formatos/Transcripcion_2026_11_06_14_48_06.txt` | media | PENDIENTE de resumir |
+| SRC-014 | Transcripción (.txt) | Sesión 2026-11-06 15:25 | Sesión grabada con usuarios | 2026-11-06 | — | `evidence/formatos/Transcripcion_2026_11_06_15_25_42.txt` | media | PENDIENTE de resumir |
+
+| SRC-015 | Especificación (.docx) | Documento complementario de levantamiento funcional y técnico — Módulo Embargos y Retenciones Salariales | Área funcional (FCV) | PENDIENTE | PENDIENTE | `evidence/formatos/1_Levantamiento_Modulo_Embargos_Retenciones_Salariales.docx` | alta (aprobación por verificar) | Visión general del módulo: áreas usuarias (Nómina, Jurídico Laboral, Contabilidad, Tesorería), sedes (FCV y HIC), objetivo, AS-IS, dificultades, riesgos. **Antecede** a los `.docx` de mejoras (prefijo `1_` vs `2_`) |
+| SRC-016 | Manual / formato de trabajo (.xlsx) | Instructivo liquidación de embargos | Área funcional (FCV) | PENDIENTE | PENDIENTE | `evidence/formatos/manuales/INSTRUCTIVO LIQUIDACIÓN DE EMBARGOS.xlsx` | media | Cómo se liquida hoy (AS-IS) y reglas de cálculo. Hojas: Parte 1, Anexo 1, Parte 2, Anexo 2, Estructura pines, Cuadros, Ejemplos 1, En cola, Insolvencia, Liquidación, Hoja2 y una **oculta** (`LIQUIDACION EMBARGO`). Es el soporte citado por SRC-001 |
+| SRC-017 | Formato de trabajo (.xlsx) | Relación de embargo y notificación | Área funcional (FCV) | PENDIENTE | PENDIENTE | `evidence/formatos/manuales/RELACIÓN DE EMBARGO Y NOTIFICACIÓN.xlsx` | media | Formatos de relación y de notificación de embargo (fase 1). **Datos personales** posibles |
+| SRC-018 | Notas informales (.xlsx) | Datos (hoja «Datos curiosos») | Área funcional (FCV) | PENDIENTE | PENDIENTE | `evidence/formatos/manuales/DATOS.xlsx` | baja (notas informales; preguntar antes de descartar) | Observaciones sueltas del funcional |
+| SRC-019 | Captura / diagrama (.png) | Flujograma AS-IS de Embargos FCV | Área funcional (FCV) | PENDIENTE | PENDIENTE | `evidence/formatos/manuales/Flujograma_AS_IS_Embargos_FCV.png` | media | Proceso actual de punta a punta |
+
+Tipos: especificación, manual, formato, video, captura, acta, correo, consulta BD, código existente.
+
+## Pendientes de este inventario
+
+- **Aprobación de los `.docx`:** los tres traen la tabla «Firma Participantes o Aprobadores» (dos usuarios funcionales de nómina, el líder funcional de nómina y el gerente de proyecto de software). Verificar la columna de aprobación antes de marcar nada `CONFIRMADO`.
+- **Soporte antes faltante:** `INSTRUCTIVO LIQUIDACIÓN DE EMBARGOS.xlsx` ya se entregó (SRC-016); queda por leer, incluida su hoja oculta.
+- **Fecha, versión y aprobación de SRC-015:** leer el encabezado y la tabla de firmas del documento.
+- **Marcadores sin completar** (`Normograma XXXX`, `Referenciaciones XXXX`): son pendientes del funcional, no requisitos; cada uno llevará su `Q-###`.
+- Los «Participante 1/2…» de las transcripciones no tienen rol asignado: pedirlo al funcional y anotarlo aquí.
+- Los tres `.docx` comparten sede (HIC-ICV) y área (Dirección de relaciones laborales / Nómina).
