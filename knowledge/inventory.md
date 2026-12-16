@@ -40,7 +40,7 @@ _(none detected)_
 ### Storage
 
 - Storage-related paths detected — confidence: medium
-  - Evidence: `src/app/core/storage`, `src/app/core/storage/documento-storage.spec.ts`, `src/app/core/storage/documento-storage.ts`, `src/app/core/storage/safe-storage.spec.ts`, `src/app/core/storage/safe-storage.ts`
+  - Evidence: `src/app/core/storage`, `src/libs/common/storage`, `src/libs/common/storage/documento-storage.spec.ts`, `src/libs/common/storage/documento-storage.ts`, `src/libs/common/storage/safe-storage.spec.ts`
 
 ### Tests
 
@@ -57,9 +57,13 @@ _(none detected)_
 ## Possible Domains
 
 - app
+- libs
+- modules
 
 ## Open Questions
 
 - Confirm whether the 'app' domain reflects a real bounded context.
+- Confirm whether the 'libs' domain reflects a real bounded context.
+- Confirm whether the 'modules' domain reflects a real bounded context.
 - No test directory detected — confirm how this project is tested.
 - Legacy project: identify the highest-risk areas before changing them.
