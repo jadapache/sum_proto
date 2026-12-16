@@ -5,7 +5,8 @@
   "compilerOptions": {
     "paths": {
       "@sahi/common": ["./src/libs/common/index.ts"],
-      "@sahi/ui": ["./src/libs/ui-components/index.ts"]
+      "@sahi/ui": ["./src/libs/ui-components/index.ts"],
+      "@sahi/sum": ["./src/modules/sum/index.ts"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

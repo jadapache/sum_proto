@@ -3,10 +3,10 @@ import { provideHotkeys } from '@tanstack/angular-hotkeys';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { MENU_MODULES } from '../shell/menu-data';
 import { MenuItem } from '../shell/models/menu.model';
-import { FILTROS_REQ_VACIOS } from '../../modules/sum-mod/domain/filtros-requerimientos';
-import { RequerimientoContextService } from '../../modules/sum-mod/services/requerimiento-context.service';
+import { FILTROS_REQ_VACIOS } from '@sahi/sum';
+import { RequerimientoContextService } from '@sahi/sum';
 import { ADM_MOD_ATAJOS } from '../../modules/adm-mod/adm-mod.atajos';
-import { SUM_MOD_ATAJOS } from '../../modules/sum-mod/sum-mod.atajos';
+import { SUM_MOD_ATAJOS } from '@sahi/sum';
 import { AtajosService } from './atajos.service';
 import { ATAJOS_PANTALLA } from './atajos.token';
 
