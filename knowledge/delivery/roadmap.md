@@ -117,7 +117,7 @@ Siete estados (Solicitado, Aprobado, Verificado, Cotizado, Producto Creado, Orde
 
 ## RM-014: Rediseño de Suministros (D-015)
 
-Nueve estados, tres firmas y nuevas pantallas según los tableros de `knowledge/delivery/ui-rediseno-suministros` y el plan de implementación. Un WI a la vez, en este orden; el menú «Insumos» (WI-036) se hace después del bloque Requerimientos para no dejar pantallas transitorias.
+Nueve estados, tres firmas y nuevas pantallas según los tableros de `knowledge/sources/suministros/rediseno-ui` y el plan de implementación. Un WI a la vez, en este orden; el menú «Insumos» (WI-036) se hace después del bloque Requerimientos para no dejar pantallas transitorias.
 
 | WI | Alcance | Estado |
 |---|---|---|
