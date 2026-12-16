@@ -50,7 +50,7 @@ Refactor general sin cambio de comportamiento: cada módulo como «app» en `src
 - **Imports reescritos:** 10.
 - **Pruebas:** antes 67 archivos / 519 tests; después 67 / 519. **`ng build`:** OK.
 - **Excepción a la regla 1 (entre módulos):** `adm/adm.registry.ts` carga `ProximoVencerComponent` de `@sahi/contr` (`import(@sahi/contr)`). Acoplamiento que ya existía; no se reescribe. Por eso `contr/index.ts` exporta también `contratos-pages.component`.
-- **Recorrido manual del menú:** pendiente.
+- **Recorrido manual del menú:** validado por el usuario (2026-12-16).
 - **Defectos hallados:** ninguno.
 
 ## Etapa 4 — Prueba de límites de arquitectura
