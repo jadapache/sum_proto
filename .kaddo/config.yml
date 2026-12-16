@@ -1,6 +1,6 @@
 version: 1
 project:
-  name: embargos_prop
+  name: sahierp_proto
   state: legacy
   mode: standard
   structure: monorepo

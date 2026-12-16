@@ -18,7 +18,7 @@ Se distinguen seis elementos que **no deben analizarse como un único codebase**
 | # | Elemento | Ubicación | Rol |
 |---|---|---|---|
 | 1 | Sistema legado SAHISmart ERP (VB6) | fuera del repo | Evidencia AS-IS; no se modifica |
-| 2 | Proyecto de modernización/prototipo | este repo (`sum_prop`) | Codebase vivo |
+| 2 | Proyecto de modernización/prototipo | este repo (`sahierp_proto`) | Codebase vivo |
 | 3 | Documentación del levantamiento | `knowledge/sources/` | Fuentes originales |
 | 4 | Base de datos MSSQL legado (`SAHISwOne`) | servidor externo vía MCP DBHub | Solo lectura; evidencia en `sources/00-discovery/mssql-*.md` |
 | 5 | UI Angular existente (`sum_proto`) | `src/app/core`, `adm-mod`, `con-mod`, `apl-mod` | Base reutilizable (shell + patrones) |

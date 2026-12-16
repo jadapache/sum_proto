@@ -1,8 +1,8 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-16T18:07:40.403Z",
+  "generatedAt": "2026-12-16T20:42:50.546Z",
   "project": {
-    "name": "embargos_prop",
+    "name": "sahierp_proto",
     "state": "legacy",
     "mode": "standard",
     "teamSize": "small",
@@ -32,7 +32,7 @@
   },
   "knowledge": {
     "summary": "> What is true about this product right now.",
-    "roadmapSummary": "",
+    "roadmapSummary": "> Roadmap del módulo Compras y Suministros: candidatos `RM-000..RM-014` con los IDs `TASK-xxx` de la planificación original (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK) y los Work Items que los materializaron (WI-001..WI-048). Las decisiones que lo reordenaron son D-011..D-015. Embargos tendrá su propio bloque de candidatos cuando se levante su conocimiento.",
     "inventoryAvailable": true,
     "workItems": [],
     "activeWorkItems": [],
@@ -2756,6 +2756,7 @@
         "codebase.md",
         "contracts.md",
         "current-state.md",
+        "db-lookup.md",
         "decisions-log.md",
         "domain.md",
         "knowledge.md",
@@ -2766,7 +2767,6 @@
       "layer": "Delivery",
       "status": "Traceable",
       "detected": [
-        "README.md",
         "WI-001-verificacion-visual-task-006-013.md",
         "WI-002-rfq-y-registro-de-ofertas.md",
         "WI-003-validacion-tecnica-y-aval.md",
@@ -2814,7 +2814,7 @@
         "WI-047-pdf-formato-institucional.md",
         "WI-048-ajustes-uso-kaddo.md",
         "demo-script.md",
-        "plan-implementacion.md",
+        "reestructuracion-frontend.md",
         "roadmap.md",
         "test-traceability.md",
         "verification-plan-wi-001.md",
@@ -3276,9 +3276,7 @@
   "moduleStatuses": {},
   "affectedModuleContexts": {},
   "isModuleRepo": false,
-  "missing": [
-    "No roadmap baseline found."
-  ],
+  "missing": [],
   "handoff": {
     "recommendedAgents": [
       "roadmap-agent"

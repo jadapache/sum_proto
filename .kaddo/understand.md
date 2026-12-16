@@ -4,7 +4,7 @@
 
 ## Project
 
-- Name: embargos_prop
+- Name: sahierp_proto
 - State: legacy
 - Team: small
 - Structure: monorepo

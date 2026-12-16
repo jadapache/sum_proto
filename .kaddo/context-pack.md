@@ -12,7 +12,7 @@
 
 ## Project Metadata
 
-- Name: embargos_prop
+- Name: sahierp_proto
 - State: legacy
 - Mode: standard
 - Team size: small
@@ -74,13 +74,13 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 - ✓ codebase.md
 - ✓ contracts.md
 - ✓ current-state.md
+- ✓ db-lookup.md
 - ✓ decisions-log.md
 - ✓ domain.md
 - ✓ knowledge.md
 - ✓ legacy.md
 
 ### Delivery — Traceable
-- ✓ README.md
 - ✓ WI-001-verificacion-visual-task-006-013.md
 - ✓ WI-002-rfq-y-registro-de-ofertas.md
 - ✓ WI-003-validacion-tecnica-y-aval.md
@@ -128,7 +128,7 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 - ✓ WI-047-pdf-formato-institucional.md
 - ✓ WI-048-ajustes-uso-kaddo.md
 - ✓ demo-script.md
-- ✓ plan-implementacion.md
+- ✓ reestructuracion-frontend.md
 - ✓ roadmap.md
 - ✓ test-traceability.md
 - ✓ verification-plan-wi-001.md
@@ -163,7 +163,7 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 - Materialized Work Items: 46
 - Remaining Work Item candidates: 0
 
-No roadmap baseline found.
+> Roadmap del módulo Compras y Suministros: candidatos `RM-000..RM-014` con los IDs `TASK-xxx` de la planificación original (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK) y los Work Items que los materializaron (WI-001..WI-048). Las decisiones que lo reordenaron son D-011..D-015. Embargos tendrá su propio bloque de candidatos cuando se levante su conocimiento.
 
 ## Roadmap Quality
 
@@ -258,7 +258,7 @@ Read full skill definitions in `knowledge/skills/` or via the Kaddo MCP server (
 
 ## Missing Context
 
-- No roadmap baseline found.
+_None — all expected context is present._
 
 ## Recommended Agent Handoff
 
