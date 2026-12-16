@@ -68,3 +68,12 @@ Refactor general sin cambio de comportamiento: cada módulo como «app» en `src
 
 - `project.name` de Kaddo: `sahierp_proto` (reemplaza a `erp_prop`, que el plan consideraba).
 - Título de `knowledge/knowledge.md` y de la página (`src/index.html`): **SAHIErp Proto**.
+
+## Etapa 5 — Conocimiento Kaddo al día
+
+- **`tech/codebase.md`:** nueva estructura (`src/app` shell, `src/modules/*`, `src/libs/*`), alias, reglas de dependencia, excepciones declaradas y patrón 5 «una entrada pública por módulo» (reemplaza al patrón 5 anterior).
+- **`tech/current-state.md`:** estado vigente (monorepo, 522 tests en 68 archivos) y dominios reales (`sum` y el shell).
+- **`tech/decisions/decisions-log.md`:** **D-020** (2026-12-16, Daniel, FCV): reestructuración sin cambio de comportamiento; se actualizó también D-001.
+- **`.kaddo/config.yml`:** `domains: [sum]` (se agregará `emb` cuando exista). `project.name` queda `sahierp_proto`.
+- **Rutas viejas corregidas** en `knowledge.md`, `product/capabilities.md`, `tech/domain.md`, `tech/discovery/db-lookup.md`, `delivery/test-traceability.md` y `README.md`. El kit (`docs/kit-levantamiento/`) no citaba rutas de código viejas. Los Work Items completados y `sources/suministros/rediseno-ui/plan-rediseno-suministros.md` no se reescriben (historia).
+- **Pendiente:** correr `kaddo scan` (interactivo) para que `.kaddo/scan.json` y el context pack dejen de citar `sum-mod`; hasta entonces `context-pack.md` conserva ~43 menciones viejas generadas por el scan anterior.
