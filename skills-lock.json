@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "angular-developer": {
+      "commit": "cae1c61ac4b40ff239c0fbda072fb5af00c5ce0f",
+      "computedHash": "66c997bf604f471bc99a1c2fdf47b4ec180d612114d9c33bb63eedfbb772327c",
+      "skillPath": "angular-developer/SKILL.md",
+      "source": "angular/skills",
+      "sourceType": "github"
+    },
+    "angular-new-app": {
+      "commit": "cae1c61ac4b40ff239c0fbda072fb5af00c5ce0f",
+      "computedHash": "0be79572cc707eaf995feb4f3d767594765656edc5deda33b9afa5c7bb177d00",
+      "skillPath": "angular-new-app/SKILL.md",
+      "source": "angular/skills",
+      "sourceType": "github"
+    },
+    "dbhub": {
+      "commit": "bcc4f0ac1c6b7d264d5231a8db6b02e2f55872c5",
+      "computedHash": "898c34bd008c3f770ae030914b30264914096788378bfa5ffe8c32061a8b6f56",
+      "skillPath": "skills/dbhub/SKILL.md",
+      "source": "bytebase/dbhub",
+      "sourceType": "github"
+    },
+    "explore": {
+      "commit": "bcc4f0ac1c6b7d264d5231a8db6b02e2f55872c5",
+      "computedHash": "d24262ce71c30e0b6df0e9250ac93a8bdbaae79411a65f1a62dab71f5cad2fb4",
+      "skillPath": "plugin/skills/explore/SKILL.md",
+      "source": "bytebase/dbhub",
+      "sourceType": "github"
+    },
+    "fix-bug": {
+      "commit": "bcc4f0ac1c6b7d264d5231a8db6b02e2f55872c5",
+      "computedHash": "51ec98ee632b47917446daa25c861d25f6386507d94d9e63c22e93c7328878bd",
+      "skillPath": ".claude/skills/fix-bug/SKILL.md",
+      "source": "bytebase/dbhub",
+      "sourceType": "github"
+    },
+    "setup": {
+      "commit": "bcc4f0ac1c6b7d264d5231a8db6b02e2f55872c5",
+      "computedHash": "75543fd04e5797af5b7e8b5bfec85d721e2bf15ae2abecde5da95461759c0c79",
+      "skillPath": "plugin/skills/setup/SKILL.md",
+      "source": "bytebase/dbhub",
+      "sourceType": "github"
+    },
+    "testing": {
+      "commit": "bcc4f0ac1c6b7d264d5231a8db6b02e2f55872c5",
+      "computedHash": "6f6687232551874d6e49360588c623008ecd09a5111675449213b7d55f524d0a",
+      "skillPath": ".claude/skills/testing/SKILL.md",
+      "source": "bytebase/dbhub",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
