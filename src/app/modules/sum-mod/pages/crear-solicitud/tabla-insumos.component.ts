@@ -3,7 +3,7 @@ import { FORMAS_FACTURACION, FormaFacturacion } from '../../models/enums';
 import { LineaForm } from '../../models/form-solicitud';
 import { CampoLineaMarcable, campoLineaMarcado } from '../../domain/solicitud-form';
 import { CatalogoService } from '../../services/catalogo.service';
-import { valorDe } from '../../../../shared/utils/dom';
+import { valorDe } from '@sahi/common';
 import { SelectorPresentacion } from './selector-presentacion';
 
 export interface EdicionLinea { indice: number; cambios: Partial<LineaForm> }

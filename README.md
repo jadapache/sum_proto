@@ -72,7 +72,7 @@ Salidas: Devuelto (rechaza Especialista o Jefe) · Rechazado (rechaza Gerencia) 
 - `src/app/core/shell/form-registry.ts`: registro central (`APP_FORMS`) que asocia identificadores de menú con sus componentes; combina los registros de cada módulo.
 - `src/app/core/shell/menu-data.ts`: definición de módulos y árboles de navegación.
 - `src/app/core/shell/services/slug-router.ts`: resolución y generación de slugs para rutas profundas.
-- `src/app/core/storage/`: acceso seguro a `localStorage` (`safe-storage.ts`) y binarios en IndexedDB (`documento-storage.ts`).
+- `src/libs/common/storage/` (`@sahi/common`): acceso seguro a `localStorage` (`safe-storage.ts`) y binarios en IndexedDB (`documento-storage.ts`).
 - `src/app/modules/sum-mod/`: módulo Suministros, con `sum-mod.registry.ts` y las carpetas:
   - `pages/` (una carpeta por pantalla), `services/` (estado en servicios *root* con signals), `domain/` (lógica pura: máquina de estados, PDF, CSV, mensajes guía), `models/`, `data/` (semillas) y `shared/` (expediente documental, bandejas, aprobaciones).
 - `src/app/modules/{adm,con,apl}-mod/`: módulos con vistas mockeadas.

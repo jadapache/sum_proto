@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
+import { ModalComponent } from '@sahi/ui';
 import { DetalleOcDuplicada } from '../../../models/orden-compra.model';
 
 /**

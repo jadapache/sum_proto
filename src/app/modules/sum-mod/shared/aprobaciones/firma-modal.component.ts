@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { valorDe } from '../../../../shared/utils/dom';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
+import { valorDe } from '@sahi/common';
+import { ModalComponent } from '@sahi/ui';
 
 export interface FilaFirma { id: string; numero: string; prioridad: string; servicio: string; fecha: string }
 

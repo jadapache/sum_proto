@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS, Etapa, SedeId } from '../models/enums';
 import {

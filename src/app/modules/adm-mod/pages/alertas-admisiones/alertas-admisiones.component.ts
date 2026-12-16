@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { PageHeaderComponent } from '@sahi/ui';
 
 interface AlertaItem {
   id: string;

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { escribirJson, leerJson } from '@sahi/common';
 import { casosDemo, SECUENCIA_DEMO } from '../data/casos-demo.mock';
 import { AprobacionFlujoService } from './aprobacion-flujo.service';
 import { AprobacionService } from './aprobacion.service';

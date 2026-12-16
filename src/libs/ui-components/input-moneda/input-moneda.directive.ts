@@ -1,5 +1,5 @@
 import { Directive, ElementRef, effect, inject, input, output } from '@angular/core';
-import { SIMBOLO_MONEDA } from '../../utils/formato';
+import { SIMBOLO_MONEDA } from '@sahi/common';
 
 /** «$ 1.250.000»; vacío si no hay dígitos. */
 const conPuntos = (digitos: string): string =>

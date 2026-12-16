@@ -1,6 +1,6 @@
 import { Component, signal, input } from '@angular/core';
-import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
-import { valorDe } from '../../../../../shared/utils/dom';
+import { ModalComponent } from '@sahi/ui';
+import { valorDe } from '@sahi/common';
 
 @Component({
   selector: 'app-numeracion-modal',

@@ -6,7 +6,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { RequerimientoService } from '../../services/requerimiento.service';
 import { TrazabilidadService } from '../../services/trazabilidad.service';
 import { ConsultarRequerimientosComponent } from './consultar-requerimientos.component';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { PageHeaderComponent } from '@sahi/ui';
 
 /**
  * Pantalla «Requerimientos» (WI-032): pestañas «Requerimiento» (crear/editar) y «Consultar» (por defecto).

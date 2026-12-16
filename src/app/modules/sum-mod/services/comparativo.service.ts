@@ -1,6 +1,6 @@
 import { ACTORES_COMPRAS } from '../models/enums';
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { BaseMenorValor, FilaComparativo, SeleccionComparativo } from '../models/comparativo.model';
 import { Oferta } from '../models/cotizacion.model';
 import { Requerimiento, RequerimientoItem } from '../models/requerimiento.model';

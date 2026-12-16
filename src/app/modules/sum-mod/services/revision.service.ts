@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { ActorId } from '../models/enums';
 import { Requerimiento } from '../models/requerimiento.model';
 import { RequerimientoService } from './requerimiento.service';

@@ -1,4 +1,4 @@
-import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
+import { AlertaComponent } from '@sahi/ui';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FORMAS_FACTURACION, FormaFacturacion, NIVELES_PRIORIDAD, NivelPrioridad, SOLICITUD_POR, SedeId, TIPOS_PRODUCTO, TipoProductoSolicitud, codigoTipoProducto } from '../../models/enums';
 import { FormSolicitud as FormState, LineaForm, lineaVacia } from '../../models/form-solicitud';
@@ -6,12 +6,12 @@ import { ContactoServicio, Requerimiento } from '../../models/requerimiento.mode
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { CONTACTO_DEMO, PRIORIDAD_POR_NIVEL } from '../../data/seed.mock';
 import { CAMPOS_LINEA, CampoLineaMarcable, campoLineaMarcado, contactosDe, datosDeFormulario, formDesdeRequerimiento, formInicial, lineaIdentificada } from '../../domain/solicitud-form';
-import { fechaHoraAmPm } from '../../../../shared/utils/formato';
+import { fechaHoraAmPm } from '@sahi/common';
 import { BuscarInsumosModalComponent, OpcionInsumo } from '../../shared/buscar-insumos/buscar-insumos-modal.component';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
-import { valorDe } from '../../../../shared/utils/dom';
+import { ModalComponent } from '@sahi/ui';
+import { DropdownComponent } from '@sahi/ui';
+import { aOpciones } from '@sahi/ui';
+import { valorDe } from '@sahi/common';
 import { BuscadorAtencion } from './buscador-atencion';
 import { EdicionLinea, TablaInsumosComponent } from './tabla-insumos.component';
 import { CatalogoService } from '../../services/catalogo.service';

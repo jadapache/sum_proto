@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { valorDe } from '../../utils/dom';
+import { valorDe } from '@sahi/common';
 import { OpcionDropdown } from './opcion-dropdown';
 
 /**

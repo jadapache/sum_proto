@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { NIVELES_APROBACION } from '../data/seed.mock';
 import { NivelAprobacionConfig } from '../models/requerimiento.model';
 

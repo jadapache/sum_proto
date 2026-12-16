@@ -2,10 +2,10 @@ import { Component, signal, computed, inject, OnDestroy } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DivisionPoliticaService } from '../../services/division-politica.service';
 import { DivisionPoliticaItem, NivelDivision } from '../../models/division-politica.model';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
-import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
-import { valorDe } from '../../../../shared/utils/dom';
+import { ModalComponent } from '@sahi/ui';
+import { AlertaComponent } from '@sahi/ui';
+import { PageHeaderComponent } from '@sahi/ui';
+import { valorDe } from '@sahi/common';
 import { ArbolDivisionComponent } from './arbol-division/arbol-division.component';
 import {
   aplicarValidadoresNivel, camposAdicionales, ejemploCodigo, etiquetaAgregarHijo, etiquetaCrear, etiquetaEliminar, etiquetaNivel,

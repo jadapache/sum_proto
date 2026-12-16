@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { OpcionDropdown } from '../../../../shared/ui/dropdown/opcion-dropdown';
+import { DropdownComponent } from '@sahi/ui';
+import { OpcionDropdown } from '@sahi/ui';
 
 /** Tarjeta de datos del responsable y del acompañante de la atención. */
 @Component({

@@ -3,7 +3,7 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { ConsultarOrdenesComponent } from './consultar-ordenes.component';
 import { OrdenCompraComponent } from './orden-compra.component';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { PageHeaderComponent } from '@sahi/ui';
 
 /**
  * Pantalla «Orden de compra»: pestañas «Crear Orden» y «Consultar Orden» (por defecto), como Requerimientos. Crear Orden aloja
@@ -15,7 +15,7 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
   standalone: true,
   imports: [PageHeaderComponent, ConsultarOrdenesComponent, OrdenCompraComponent, ExpedienteDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/estilos/pantalla.css'],
+  styleUrls: ['../../../../../libs/ui-styles/pantalla.css'],
   template: `
     <div class="page-container">
       <app-page-header titulo="Orden de compra" [migas]="['Suministros', 'Procesos', 'Compras']">

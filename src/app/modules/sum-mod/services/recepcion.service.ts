@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { lineasDeOc } from '../models/orden-compra.model';
 import { DatosRecepcion, Recepcion } from '../models/recepcion.model';
 import { Requerimiento } from '../models/requerimiento.model';

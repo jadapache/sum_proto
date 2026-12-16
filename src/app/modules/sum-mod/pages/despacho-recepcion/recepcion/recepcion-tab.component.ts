@@ -1,7 +1,7 @@
-import { AlertaComponent } from '../../../../../shared/ui/alerta/alerta.component';
+import { AlertaComponent } from '@sahi/ui';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DropdownComponent } from '../../../../../shared/ui/dropdown/dropdown.component';
-import { CampoFechaComponent } from '../../../../../shared/ui/filtros/campo-fecha.component';
+import { DropdownComponent } from '@sahi/ui';
+import { CampoFechaComponent } from '@sahi/ui';
 import { OrdenCompraService } from '../../../services/orden-compra.service';
 import { RecepcionService } from '../../../services/recepcion.service';
 import { RequerimientoContextService } from '../../../services/requerimiento-context.service';
@@ -21,7 +21,7 @@ import { etiquetaEstado } from '../../../domain/migracion-estados';
   imports: [AlertaComponent, CampoFechaComponent, DropdownComponent, EstadoFlujoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'ui-pila' },
-  styleUrls: ['../../../shared/estilos/pantalla.css', '../../cotizaciones/cotizaciones.css'],
+  styleUrls: ['../../../../../../libs/ui-styles/pantalla.css', '../../cotizaciones/cotizaciones.css'],
   template: `
     @if (mensaje(); as m) {
       <app-alerta [tipo]="m.tipo === 'error' ? 'error' : 'ok'" data-testid="mensaje-recepcion">{{ m.texto }}</app-alerta>

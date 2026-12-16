@@ -1,5 +1,5 @@
 import { DatosOcIndependiente, LineaOcIndependiente, OrdenCompra, lineasDeOc } from '../models/orden-compra.model';
-import { pesos } from '../../../shared/utils/formato';
+import { pesos } from '@sahi/common';
 
 export type EstadoEnvioOc = 'Enviada' | 'Enviando…' | 'Error de envío';
 

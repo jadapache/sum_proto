@@ -12,15 +12,15 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { RequerimientoService } from '../../services/requerimiento.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { BarraFiltrosComponent } from '../../../../shared/ui/barra-filtros/barra-filtros.component';
-import { FiltroAccionComponent } from '../../../../shared/ui/barra-filtros/filtro-accion.component';
-import { AccionFila, ColumnaGrilla, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
+import { BarraFiltrosComponent } from '@sahi/ui';
+import { FiltroAccionComponent } from '@sahi/ui';
+import { AccionFila, ColumnaGrilla, GrillaComponent } from '@sahi/ui';
 import { CotizacionRequerimientoComponent } from './cotizacion-requerimiento.component';
-import { fechaConHora } from '../../../../shared/utils/formato';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
-import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { fechaConHora } from '@sahi/common';
+import { DropdownComponent } from '@sahi/ui';
+import { FiltroTextoComponent } from '@sahi/ui';
+import { aOpciones } from '@sahi/ui';
+import { PageHeaderComponent } from '@sahi/ui';
 
 interface FilaCot { req: Requerimiento; nivel: NivelPrioridad; prioridad: string; servicio: string; asignada: string; vence: string; vencida: boolean; estado: string }
 
@@ -72,7 +72,7 @@ const POR_COTIZAR = ['VERIFICADO', 'EN_COTIZACION', 'EN_COMPARATIVO'];
     </div>
     <app-expediente-drawer />
   `,
-  styleUrls: ['../../shared/estilos/pantalla.css', './cotizaciones.css'],
+  styleUrls: ['../../../../../libs/ui-styles/pantalla.css', './cotizaciones.css'],
   styles: `
     :host .content-body { display: flex; flex-direction: column; gap: 16px; }
     :host .btn-actualizar { display: inline-flex; white-space: nowrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }

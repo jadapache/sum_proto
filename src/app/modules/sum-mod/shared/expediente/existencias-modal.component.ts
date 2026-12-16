@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { CatalogoService } from '../../services/catalogo.service';
 import { InventarioService } from '../../services/inventario.service';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
-import { pesos } from '../../../../shared/utils/formato';
+import { ModalComponent } from '@sahi/ui';
+import { pesos } from '@sahi/common';
 
 /**
  * Modal «Existencias y antecedentes de compra» (WI-035, tablero DetalleExistencias): existencias por bodega, bodega de

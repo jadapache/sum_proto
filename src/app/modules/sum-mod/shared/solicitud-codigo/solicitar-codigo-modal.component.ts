@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, outp
 import { PRESENTACIONES } from '../../data/seed.mock';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';
 import { DatosProductoSolicitud, ETIQUETA_RIESGO, SOPORTES_CODIGO, SOPORTES_VACIOS, SoporteCodigo, SoportesSolicitud, TIPOS_SOLICITUD, UNIDADES_MEDIDA } from '../../models/solicitud-codigo.model';
-import { valorDe } from '../../../../shared/utils/dom';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
+import { valorDe } from '@sahi/common';
+import { DropdownComponent } from '@sahi/ui';
+import { aOpciones } from '@sahi/ui';
+import { ModalComponent } from '@sahi/ui';
 
 export interface EnvioSolicitudCodigo { soportes: SoportesSolicitud; datos: DatosProductoSolicitud; }
 

@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { DocumentoStorage } from '../../../core/storage/documento-storage';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { DocumentoStorage } from '@sahi/common';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { ArchivoEntrada, generarPdfSimple, validarPdf } from '../domain/pdf';
 import { EtapasRequerimiento } from '../domain/etapas-requerimiento';
 import { ACTOR_NOMBRE, ActorId } from '../models/enums';

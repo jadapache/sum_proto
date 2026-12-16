@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { generarPdfSimple } from '../../domain/pdf';
-import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
+import { DatoResumen, VisorPdfComponent } from '@sahi/ui';
 import { PRESENTACIONES } from '../../data/seed.mock';
 import { DatosCodigo, SEDES_ACTIVACION } from '../../models/catalogacion.model';
 import { NIVELES_RIESGO, NivelRiesgo } from '../../models/documentacion-sanitaria.model';
 import { SedeId } from '../../models/enums';
 import { ETIQUETA_RIESGO, SOPORTES_CODIGO, SolicitudCodigo, TIPOS_SOLICITUD, UNIDADES_MEDIDA, soportesCompletos } from '../../models/solicitud-codigo.model';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
-import { valorDe } from '../../../../shared/utils/dom';
+import { DropdownComponent } from '@sahi/ui';
+import { aOpciones } from '@sahi/ui';
+import { valorDe } from '@sahi/common';
 
 const NOMBRE_SEDE: Record<string, string> = { HIC: 'HIC', ICV: 'ICV', IMAP: 'IMAP', COM: 'Comercializadora' };
 const INFO = 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8h.01 M11 12h1v5h1';

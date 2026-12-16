@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { valorDe } from '../../utils/dom';
+import { valorDe } from '@sahi/common';
 
 /** Campo de texto de la barra de filtros: etiqueta + `<input>`. El `data-testid` se aplica al `<input>`. */
 @Component({

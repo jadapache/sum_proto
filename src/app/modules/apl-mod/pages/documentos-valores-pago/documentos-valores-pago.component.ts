@@ -1,6 +1,6 @@
 import { Component, signal, computed } from '@angular/core';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
-import { valorDe } from '../../../../shared/utils/dom';
+import { PageHeaderComponent } from '@sahi/ui';
+import { valorDe } from '@sahi/common';
 import { CATEGORIAS_INICIALES, DocPagoNode } from './documentos-valores-pago.data';
 
 type Requisito = keyof NonNullable<DocPagoNode['requiereInfo']>;

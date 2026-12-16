@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
-import { DropdownComponent } from '../../../../../shared/ui/dropdown/dropdown.component';
-import { aOpciones } from '../../../../../shared/ui/dropdown/opcion-dropdown';
-import { valorDe } from '../../../../../shared/utils/dom';
+import { ModalComponent } from '@sahi/ui';
+import { DropdownComponent } from '@sahi/ui';
+import { aOpciones } from '@sahi/ui';
+import { valorDe } from '@sahi/common';
 import { descripcionLinea } from '../../../domain/items-requerimiento';
 import { DatosOferta } from '../../../models/cotizacion.model';
 import { MODALIDADES_PAGO } from '../../../models/orden-compra.model';

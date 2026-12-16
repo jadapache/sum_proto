@@ -1,6 +1,6 @@
 import { ACTORES_COMPRAS } from '../models/enums';
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { ArchivoEntrada } from '../domain/pdf';
 import { DocumentacionSanitaria, NivelRiesgo, NIVELES_RIESGO, udiObligatorio } from '../models/documentacion-sanitaria.model';
 import { ExpedienteService } from './expediente.service';

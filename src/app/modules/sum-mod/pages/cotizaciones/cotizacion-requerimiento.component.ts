@@ -1,4 +1,4 @@
-import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
+import { AlertaComponent } from '@sahi/ui';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ACTORES_COMPRAS } from '../../models/enums';
 import { CotizacionService } from '../../services/cotizacion.service';
@@ -7,7 +7,7 @@ import { RequerimientoService } from '../../services/requerimiento.service';
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { AgregarProveedoresModalComponent, OpcionProveedor } from '../../shared/cotizaciones/agregar-proveedores-modal.component';
-import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
+import { DatoResumen, VisorPdfComponent } from '@sahi/ui';
 import { CuadroComparativoComponent } from './comparativo/cuadro-comparativo.component';
 import { RegistrarOfertaModalComponent } from './ofertas/registrar-oferta-modal.component';
 
@@ -89,7 +89,7 @@ const fecha = (iso: string) => iso.slice(0, 10);
       <app-agregar-proveedores-modal [proveedores]="opciones()" [yaAgregados]="yaAgregados()" (confirmar)="agregar($event)" (cancelar)="modal.set(false)" />
     }
   `,
-  styleUrls: ['../../shared/estilos/pantalla.css', './cotizaciones.css'],
+  styleUrls: ['../../../../../libs/ui-styles/pantalla.css', './cotizaciones.css'],
   styles: `
     :host { display: block; }
     .cr-msg { padding: 10px 14px; border-radius: 12px; background: #ecfdf5; color: #065f46; font-size: 13px; margin-bottom: 12px; } .cr-msg--error { background: #fef2f2; color: #991b1b; }

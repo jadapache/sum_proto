@@ -7,14 +7,14 @@ import {
   FILTROS_INFORME_VACIOS, FiltrosInforme, InformesRequisicionesService, TipoInforme, TITULOS_INFORME
 } from '../../services/informes-requisiciones.service';
 import { RequerimientoService } from '../../services/requerimiento.service';
-import { CampoFechaComponent } from '../../../../shared/ui/filtros/campo-fecha.component';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
-import { PanelFiltrosComponent } from '../../../../shared/ui/filtros/panel-filtros.component';
-import { TarjetaResultadosComponent } from '../../../../shared/ui/filtros/tarjeta-resultados.component';
+import { CampoFechaComponent } from '@sahi/ui';
+import { DropdownComponent } from '@sahi/ui';
+import { aOpciones } from '@sahi/ui';
+import { PanelFiltrosComponent } from '@sahi/ui';
+import { TarjetaResultadosComponent } from '@sahi/ui';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
 import { injectAccionActualizar } from '../../../../core/atajos/inject-actualizar';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { PageHeaderComponent } from '@sahi/ui';
 
 /**
  * FEATURE-030 Informes de Requisiciones (mnu_req_info_*): consolidado por producto y por ubicación,
@@ -25,7 +25,7 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
   standalone: true,
   imports: [PageHeaderComponent, ExpedienteDrawerComponent, PanelFiltrosComponent, TarjetaResultadosComponent, CampoFechaComponent, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/estilos/pantalla.css', '../cotizaciones/cotizaciones.css'],
+  styleUrls: ['../../../../../libs/ui-styles/pantalla.css', '../cotizaciones/cotizaciones.css'],
   template: `
     <div class="page-container">
       <app-page-header [titulo]="titulo()" [migas]="['Suministros', 'Informes']" testidTitulo="titulo-informe">

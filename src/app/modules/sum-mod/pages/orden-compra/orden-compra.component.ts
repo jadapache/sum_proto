@@ -1,10 +1,10 @@
-import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
+import { AlertaComponent } from '@sahi/ui';
 import { ChangeDetectionStrategy, Component, input, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
 import { ACTORES_COMPRAS, SedeId } from '../../models/enums';
 import { FILTROS_OC_VACIOS } from '../../domain/filtros-ordenes';
 import { conLineaEditada, estadoEnvioOc, formularioOcVacio, lineasVistaOc, textoSedesActivas, totalFormularioOc, totalLineaOc } from '../../domain/orden-compra-form';
-import { numeroDe } from '../../../../shared/utils/dom';
+import { numeroDe } from '@sahi/common';
 import { LineaEdicionOc, DatosOcIndependiente, DetalleOcDuplicada, LineaOcIndependiente, OrdenCompra, SEDES_ENTREGA, lineasDeOc as lineasDeOcModelo } from '../../models/orden-compra.model';
 import { CatalogoService } from '../../services/catalogo.service';
 import { CotizacionService } from '../../services/cotizacion.service';
@@ -15,14 +15,14 @@ import { RequerimientoContextService } from '../../services/requerimiento-contex
 import { ServicioError } from '../../services/servicio-error';
 import { UsuarioService } from '../../services/usuario.service';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { DatoResumen, VisorPdfComponent } from '../../../../shared/ui/visor-pdf/visor-pdf.component';
-import { SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtrable/selector-filtrable.component';
-import { InputMonedaDirective } from '../../../../shared/ui/input-moneda/input-moneda.directive';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
+import { DatoResumen, VisorPdfComponent } from '@sahi/ui';
+import { SelectorFiltrableComponent } from '@sahi/ui';
+import { InputMonedaDirective } from '@sahi/ui';
+import { DropdownComponent } from '@sahi/ui';
+import { aOpciones } from '@sahi/ui';
 import { OrdenDuplicadaModalComponent } from './orden-duplicada-modal/orden-duplicada-modal.component';
-import { pesos } from '../../../../shared/utils/formato';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { pesos } from '@sahi/common';
+import { PageHeaderComponent } from '@sahi/ui';
 
 /**
  * Orden de compra asistida (WI-040, tablero OrdenCompra; mnu_sum_proc_comp_orde). El Auxiliar llega con «Generar OC»
@@ -38,7 +38,7 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
   imports: [PageHeaderComponent, AlertaComponent, ExpedienteDrawerComponent, OrdenDuplicadaModalComponent, SelectorFiltrableComponent, VisorPdfComponent, DropdownComponent, InputMonedaDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './orden-compra.component.html',
-  styleUrls: ['../../shared/estilos/pantalla.css', './orden-compra.css']
+  styleUrls: ['../../../../../libs/ui-styles/pantalla.css', './orden-compra.css']
 })
 export class OrdenCompraComponent {
   /** Dentro de la pantalla con pestañas (Crear Orden / Consultar Orden) no repite el encabezado ni el expediente. */

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
-import { valorDe } from '../../../../shared/utils/dom';
+import { ModalComponent } from '@sahi/ui';
+import { valorDe } from '@sahi/common';
 
 export interface OpcionInsumo {
   id: number;

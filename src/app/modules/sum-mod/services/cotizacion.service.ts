@@ -3,7 +3,7 @@ import { generarPdfRfq } from '../domain/pdf-rfq';
 import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS } from '../models/enums';
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { PROVEEDORES } from '../data/proveedores.mock';
 import { DatosOferta, Oferta, Proveedor, Rfq } from '../models/cotizacion.model';
 import { Requerimiento } from '../models/requerimiento.model';

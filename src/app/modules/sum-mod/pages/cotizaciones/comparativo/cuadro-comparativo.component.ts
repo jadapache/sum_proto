@@ -6,7 +6,7 @@ import { RequerimientoContextService } from '../../../services/requerimiento-con
 import { RequerimientoService } from '../../../services/requerimiento.service';
 import { ServicioError } from '../../../services/servicio-error';
 import { UsuarioService } from '../../../services/usuario.service';
-import { pesos } from '../../../../../shared/utils/formato';
+import { pesos } from '@sahi/common';
 
 
 /**

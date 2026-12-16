@@ -1,9 +1,9 @@
 import { Component, signal, computed } from '@angular/core';
 import { NumeracionModalComponent } from './numeracion-modal/numeracion-modal.component';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { OpcionDropdown } from '../../../../shared/ui/dropdown/opcion-dropdown';
-import { valorDe } from '../../../../shared/utils/dom';
+import { PageHeaderComponent } from '@sahi/ui';
+import { DropdownComponent } from '@sahi/ui';
+import { OpcionDropdown } from '@sahi/ui';
+import { valorDe } from '@sahi/common';
 
 export interface NumeracionRecord {
   id: string;

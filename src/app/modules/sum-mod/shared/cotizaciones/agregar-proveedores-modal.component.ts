@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { valorDe } from '../../../../shared/utils/dom';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
+import { valorDe } from '@sahi/common';
+import { DropdownComponent } from '@sahi/ui';
+import { aOpciones } from '@sahi/ui';
+import { ModalComponent } from '@sahi/ui';
 import { Proveedor } from '../../models/cotizacion.model';
 
 export interface OpcionProveedor extends Proveedor { /** Fecha de la última cotización, si la hay. */ ultimaCotizacion: string | null }

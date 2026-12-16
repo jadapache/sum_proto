@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { escribirJson, leerJson } from '@sahi/common';
 import { SOLICITUDES_CODIGO_DEMO } from '../data/seed.mock';
 import { SolicitudCodigo } from '../models/solicitud-codigo.model';
 import { RequerimientoService } from './requerimiento.service';

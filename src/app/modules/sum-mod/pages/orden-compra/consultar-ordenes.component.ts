@@ -1,5 +1,5 @@
-import { pesos } from '../../../../shared/utils/formato';
-import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
+import { pesos } from '@sahi/common';
+import { AlertaComponent } from '@sahi/ui';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FILTROS_OC_VACIOS, FiltrosOrdenes, filtrarOrdenes, hayFiltrosOrdenes } from '../../domain/filtros-ordenes';
 import { OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../models/orden-compra.model';
@@ -7,11 +7,11 @@ import { CotizacionService } from '../../services/cotizacion.service';
 import { EnvioOcService } from '../../services/envio-oc.service';
 import { OrdenCompraService } from '../../services/orden-compra.service';
 import { RequerimientoContextService } from '../../services/requerimiento-context.service';
-import { BarraFiltrosComponent } from '../../../../shared/ui/barra-filtros/barra-filtros.component';
-import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '../../../../shared/ui/grilla/grilla.component';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { FiltroTextoComponent } from '../../../../shared/ui/campos/filtro-texto.component';
-import { OpcionDropdown, aOpciones } from '../../../../shared/ui/dropdown/opcion-dropdown';
+import { BarraFiltrosComponent } from '@sahi/ui';
+import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '@sahi/ui';
+import { DropdownComponent } from '@sahi/ui';
+import { FiltroTextoComponent } from '@sahi/ui';
+import { OpcionDropdown, aOpciones } from '@sahi/ui';
 import { EstadoEnvioOc, estadoEnvioOc } from '../../domain/orden-compra-form';
 
 const ICONO_VER = 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
@@ -47,7 +47,7 @@ const CHIP_ENVIO: Record<EstadoEnvioOc, { fondo: string; texto: string }> = {
   imports: [AlertaComponent, BarraFiltrosComponent, DropdownComponent, FiltroTextoComponent, GrillaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'ui-pila' },
-  styleUrls: ['../../shared/estilos/pantalla.css'],
+  styleUrls: ['../../../../../libs/ui-styles/pantalla.css'],
   template: `
     @if (ctx.mensajeOrdenes(); as m) { <app-alerta tipo="ok" data-testid="mensaje-ordenes">{{ m }}</app-alerta> }
     <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">

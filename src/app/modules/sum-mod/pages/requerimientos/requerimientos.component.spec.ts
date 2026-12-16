@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Requerimiento } from '../../models/requerimiento.model';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AtajosService } from '../../../../core/atajos/atajos.service';
-import { fechaConHora } from '../../../../shared/utils/formato';
+import { fechaConHora } from '@sahi/common';
 import { RequerimientosComponent } from './requerimientos.component';
 import { FILTROS_REQ_VACIOS } from '../../domain/filtros-requerimientos';
 import { DemoService } from '../../services/demo.service';

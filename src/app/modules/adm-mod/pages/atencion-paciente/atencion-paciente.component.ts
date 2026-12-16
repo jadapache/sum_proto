@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
-import { DropdownComponent } from '../../../../shared/ui/dropdown/dropdown.component';
-import { OpcionDropdown } from '../../../../shared/ui/dropdown/opcion-dropdown';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { DropdownComponent } from '@sahi/ui';
+import { OpcionDropdown } from '@sahi/ui';
+import { PageHeaderComponent } from '@sahi/ui';
 import { ResponsableAcompananteComponent } from './responsable-acompanante.component';
 
 type Pestana = 'basicos' | 'ingreso' | 'vinculaciones' | 'accidente' | 'egreso' | 'requisitos';

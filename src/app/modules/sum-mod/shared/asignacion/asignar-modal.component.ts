@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { OpcionFiltrable, SelectorFiltrableComponent } from '../../../../shared/ui/selector-filtrable/selector-filtrable.component';
-import { hoyIso } from '../../../../shared/utils/formato';
-import { valorDe } from '../../../../shared/utils/dom';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
+import { OpcionFiltrable, SelectorFiltrableComponent } from '@sahi/ui';
+import { hoyIso } from '@sahi/common';
+import { valorDe } from '@sahi/common';
+import { ModalComponent } from '@sahi/ui';
 
 export interface FilaAsignacion { id: string; numero: string; prioridad: string; servicio: string; fecha: string; estado: string; insumos: number }
 export interface AuxiliarOpcion { usuario: string; nombre: string; enGestion: number }

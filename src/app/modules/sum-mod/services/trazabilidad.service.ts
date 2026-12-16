@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { Etapa } from '../models/enums';
 import { EventoTrazabilidad } from '../models/requerimiento.model';
 

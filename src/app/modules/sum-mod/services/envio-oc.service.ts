@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '../../../core/storage/safe-storage';
+import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { PRESENTACIONES, PRODUCTOS } from '../data/seed.mock';
 import { LogoFcv, cargarLogo } from '../domain/logo-fcv';
 import { generarPdfOc } from '../domain/pdf-oc';

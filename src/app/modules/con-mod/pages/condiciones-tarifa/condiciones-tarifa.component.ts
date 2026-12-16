@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { ModalComponent } from '@sahi/ui';
+import { PageHeaderComponent } from '@sahi/ui';
 import { CONTRATOS_DEMO } from '../../data/contratos-demo';
 
 @Component({

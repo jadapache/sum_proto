@@ -1,11 +1,11 @@
-import { AlertaComponent } from '../../../../shared/ui/alerta/alerta.component';
+import { AlertaComponent } from '@sahi/ui';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AprobacionesBase } from '../../shared/aprobaciones/aprobaciones-base';
-import { TarjetaResultadosComponent } from '../../../../shared/ui/filtros/tarjeta-resultados.component';
-import { FiltrosListaComponent } from '../../../../shared/ui/lista/filtros-lista.component';
+import { TarjetaResultadosComponent } from '@sahi/ui';
+import { FiltrosListaComponent } from '@sahi/ui';
 import { ItemsSolicitudComponent } from '../../shared/items-solicitud/items-solicitud.component';
 import { ExpedienteDrawerComponent } from '../../shared/expediente/expediente-drawer.component';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { PageHeaderComponent } from '@sahi/ui';
 
 /**
  * Variantes de UI-L-05 por opción de menú (A23). Desde D-014 hay una sola pantalla de firma: el nivel lo define el
