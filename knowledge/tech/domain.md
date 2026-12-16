@@ -28,4 +28,4 @@ Decisiones de modelado: aprobación como entidad (no columnas `Can*`), proveedor
 | DATA-021..022 | Expediente, DocumentoExpediente/VersionDocumento | Transaccional | comRequisicionAdjunto (precedente) |
 | DATA-023/024 | NivelAprobacionConfig, TipoCompra (provisional) | Catálogo | comRequisicion (hitos), FecTipoCompra |
 
-Mapeo de estados legado ↔ prototipo (INFERIDO): `knowledge/sources/03-domain/legacy-data-mapping.md`. Implementación actual de modelos: `src/app/modules/sum-mod/models/`.
+Mapeo de estados legado ↔ prototipo (INFERIDO): `knowledge/sources/03-domain/legacy-data-mapping.md`. Implementación actual de modelos: `src/modules/sum/domain/models/`.

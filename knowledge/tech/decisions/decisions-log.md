@@ -7,13 +7,13 @@ consolidated_from:
   - knowledge/sources/00-discovery/decisions-log.md
 ---
 
-# Decisiones vigentes (D-001..D-019)
+# Decisiones vigentes (D-001..D-020)
 
 Todas decididas el 2026-11-30 por Daniel (FCV). Fuente: `knowledge/sources/00-discovery/decisions-log.md`. Estado de cada una: **confirmada** (decisión humana explícita).
 
 | ID | Decisión | Impacto |
 |---|---|---|
-| D-001 | Pantallas del proceso se construyen dentro del shell existente, en `modules/sum-mod` y `modules/req-mod` | UI, backlog |
+| D-001 | Pantallas del proceso se construyen dentro del shell existente, en `modules/sum` (antes `sum-mod`/`req-mod`, ver D-020) | UI, backlog |
 | D-002 | Prototipo solo navegador: servicios Angular con semillas + almacenamiento local; sin backend | API, persistencia |
 | D-003 | Registro del requerimiento en Suministros (`mnu_sum_proc_soli_soli`) | UI, FEATURE-001 |
 | D-004 | Módulo web Requisiciones (`req`) se replica e incorpora en el mismo prototipo | UI, FEATURE-027..030 |
@@ -32,5 +32,6 @@ Todas decididas el 2026-11-30 por Daniel (FCV). Fuente: `knowledge/sources/00-di
 | D-017 | 2026-12-14 (Daniel, FCV): **Q-007** cerrada. La duplicidad de OC se resolvió en WI-040 (D-015): bloquea otra OC emitida con saldo del mismo producto, en cualquier sede. Los estados reales de `comOrden` se mapearán en la integración con el legado. | Cierra Q-007. |
 | D-018 | 2026-12-14 (Daniel, FCV): **Q-016** cerrada. «Menor valor» se calcula sobre el total con IVA, como ya hace el prototipo (casos demo). | Cierra Q-016. |
 | D-019 | 2026-12-14 (Daniel, FCV): WI-048. El expediente tiene **6 etapas**: nueva «En Aprobación» (estado Pendiente) entre Solicitado y En Revisión. El tipo de producto «Bien devolutivo» se muestra como «Activo Fijo-Bien Devolutivo» (precisa D-016). La OC generada desde solicitud admite editar cantidad y agregar o quitar insumos en borrador, y registra la ubicación de entrega en la nota del PDF. El símbolo de moneda es una constante (`SIMBOLO_MONEDA`) a mapear con la moneda predeterminada de «Administración de Aplicación». | Precisa D-016. |
+| D-020 | 2026-12-16 (Daniel, FCV): **reestructuración del frontend con forma de monorepo**. Cada módulo vive aislado en `src/modules/<mod>` con una sola entrada pública (`@sahi/<mod>`); lo transversal pasa a `src/libs/{common,ui-components,ui-styles}`; Suministros se organiza en capas `domain`, `data-access`, `feature` y `ui`; una spec de Vitest (`src/architecture.spec.ts`) hace cumplir las reglas de dependencia. **No cambia comportamiento ni pantallas.** Carpeta de Contratación: `contr` (`con` es nombre reservado en Windows). Nombre del proyecto Kaddo: `sahierp_proto`. Registro: `delivery/reestructuracion-frontend.md`. | Estructura del código, `tsconfig.json` (alias), tests, `.kaddo/config.yml`. |
 
 Decisiones pendientes: Q-027, Q-028, Q-031 (Q-032 aprobada con D-010). Ver `knowledge/business/business.md` y `knowledge/delivery/roadmap.md`.

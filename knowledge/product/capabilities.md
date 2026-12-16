@@ -13,7 +13,7 @@ consolidated_from:
 
 # Existing Capabilities
 
-Capacidades del **prototipo** (código en `src/app/modules/sum-mod` y `req-mod`) agrupadas por dominio funcional. "Status" refleja `implementation-progress.md` al 2026-11-30: `implemented` = hecho y con tests; todas las pantallas IN-REVIEW tienen tests OK pero **sin verificación visual en navegador**. Los dominios pendientes figuran como gaps. La especificación detallada de cada FEATURE está en `knowledge/sources/05-features/<dominio>/README.md`.
+Capacidades del **prototipo** (código en `src/modules/sum`) agrupadas por dominio funcional. "Status" refleja `implementation-progress.md` al 2026-11-30: `implemented` = hecho y con tests; todas las pantallas IN-REVIEW tienen tests OK pero **sin verificación visual en navegador**. Los dominios pendientes figuran como gaps. La especificación detallada de cada FEATURE está en `knowledge/sources/05-features/<dominio>/README.md`.
 
 ## Capability Domains
 
@@ -22,9 +22,9 @@ Capacidades del **prototipo** (código en `src/app/modules/sum-mod` y `req-mod`)
 **Purpose:** Registro de módulos en el shell, modelos, máquina de estados, servicios con semillas, bitácora y expediente.
 
 **Evidence summary:**
-- `src/app/modules/sum-mod/{models,domain,services,data}`, `src/app/core/storage/`, `src/app/core/shell/form-registry.ts`
+- `src/modules/sum/{domain,data-access}`, `src/libs/common/storage/`, `src/app/core/shell/form-registry.ts`
 
-#### Capability: Registro de módulos `sum-mod` / `req-mod` en el shell (TASK-001)
+#### Capability: Registro de módulos en el shell (`sum.registry`) (TASK-001)
 - Status: implemented
 - Capability type: technical
 - User-facing: no
@@ -35,7 +35,7 @@ Capacidades del **prototipo** (código en `src/app/modules/sum-mod` y `req-mod`)
 - Status: implemented
 - Capability type: product
 - User-facing: no
-- Evidence: `modules/sum-mod/domain/*`, `services/trazabilidad.service.ts`; 27 transiciones con specs Vitest
+- Evidence: `modules/sum/domain/*`, `data-access/services/trazabilidad.service.ts`; 27 transiciones con specs Vitest
 - Related data: `EventoTrazabilidad` (DATA-004)
 
 #### Capability: Servicios locales con semillas (TASK-004)
@@ -46,7 +46,7 @@ Capacidades del **prototipo** (código en `src/app/modules/sum-mod` y `req-mod`)
 
 #### Capability: Selector de rol simulado (TASK-006)
 - Status: partial
-- Evidence: `modules/sum-mod/components/selector-rol.component.ts`
+- Evidence: `modules/sum/feature/compartido/selector-rol/selector-rol.component.ts`
 - Open questions: [open] verificar "cambiar rol cambia bandejas" en navegador.
 
 ### Domain: Gestión documental (FEATURE-025/026)
@@ -55,7 +55,7 @@ Capacidades del **prototipo** (código en `src/app/modules/sum-mod` y `req-mod`)
 - Status: implemented (servicio) / partial (UI sin verificación visual)
 - Capability type: product
 - User-facing: yes
-- Evidence: `core/storage/documento-storage.ts`, `services/expediente.service.ts`, `shared/expediente/expediente-drawer.component.ts`
+- Evidence: `libs/common/storage/documento-storage.ts`, `data-access/services/expediente.service.ts`, `feature/compartido/expediente/expediente-drawer.component.ts`
 - Current behavior: documentos PDF ≤ 10 MB, versiones inmutables, hash SHA-256, línea de tiempo, actor pendiente, visor PDF, drawer lateral.
 - Known constraints: IndexedDB con fallback a memoria para SSR (RISK-009); visibilidad simplificada (Q-028).
 

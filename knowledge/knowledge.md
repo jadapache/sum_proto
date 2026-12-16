@@ -16,7 +16,7 @@ Este repositorio aloja los prototipos de modernización del ERP SAHISmart (FCV) 
 
 ## Architecture overview
 
-Angular 22.2 standalone (signals, SSR) sobre el shell de pantalla única `sum_proto`; módulos `sum-mod` y `req-mod`; servicios Angular con semillas + localStorage + IndexedDB; sin backend (D-002). Detalle: `tech/current-state.md`, `tech/codebase.md`.
+Angular 22.2 standalone (signals, SSR) sobre el shell de pantalla única `sum_proto`; módulos en `src/modules/` (`sum`, `adm`, `apl`, `contr`) con una entrada pública `@sahi/<mod>` y librerías en `src/libs/`; servicios Angular con semillas + localStorage + IndexedDB; sin backend (D-002). Detalle: `tech/current-state.md`, `tech/codebase.md`.
 
 ## Key domains
 

@@ -16,12 +16,12 @@ consolidated_from:
 
 ## What exists today (confirmado)
 - Proyecto Angular `sum_proto` (commit `069e0ef`, D-009): shell de pantalla única (`core/shell`), menú del ERP con ids `mnu_*`, búsqueda, slugs `/:moduleSlug/:formSlug`. **Sin MDI, sin comandos, sin atajos** (no reintroducir).
-- Sobre esa base se agregó (sin commitear aún) `modules/sum-mod`, `modules/req-mod` y `core/storage` con las tareas TASK-001..013 (ver `knowledge/delivery/roadmap.md`).
+- Sobre esa base se construyó el módulo Suministros (`src/modules/sum`, WI-001..WI-048; ver `knowledge/delivery/roadmap.md`) y desde 2026-12-16 el repositorio tiene forma de monorepo (`src/modules/*` con entrada pública `@sahi/<mod>` y `src/libs/*`; ver `tech/codebase.md` y D-020).
 - Sin backend ni `HttpClient` (D-002): servicios Angular con semillas, `localStorage` (metadatos) e IndexedDB (binarios PDF del expediente).
-- Pruebas: Vitest + jsdom (`ng test`); 146 tests en 15 archivos tras TASK-010 y `ng build` OK (2 warnings CSS preexistentes) según `implementation-progress.md`.
+- Pruebas: Vitest + jsdom (`ng test`); 522 tests en 68 archivos, incluida la prueba de límites de arquitectura, y `ng build` OK (2026-12-16).
 
 ## Observed technical signals
-Detalle en `knowledge/inventory.md` y `.kaddo/scan.json` (generados por `kaddo scan`): lenguaje TypeScript, gestor npm, directorio `src/`, señales de storage (`core/storage`) y Vitest.
+Detalle en `knowledge/inventory.md` y `.kaddo/scan.json` (generados por `kaddo scan`): lenguaje TypeScript, gestor npm, directorio `src/`, señales de storage (`libs/common/storage`) y Vitest.
 
 ## Arquitectura confirmada
 | Aspecto | Valor |
@@ -60,7 +60,7 @@ Detalle en `knowledge/inventory.md` y `.kaddo/scan.json` (generados por `kaddo s
 |---|---|---|---|
 | 1 | `kaddo scan` detecta `framework: express` y no Angular | Limitación del scan (Angular 22 no reconocido; Express viene de `server.ts` SSR) | Documentado; stack real = Angular 22.2 (evidencia `package.json`) |
 | 2 | Scan: "no test directory detected" | Falso negativo: specs `*.spec.ts` junto al código + Vitest | Documentado |
-| 3 | `Possible domains: app` | No es un bounded context real; dominios reales `sum-mod`, `req-mod`, `core` | Documentado |
+| 3 | `Possible domains: app` | No es un bounded context real; dominios reales: `sum` (módulo Suministros) y el shell (`app/core`) | Documentado |
 | 4 | `agent-context-package.md` cita RULE-001..024, API-001..023, TEST-001..034, TASK-000..025 | Información desactualizada: hoy RULE-001..031, API-001..028, TEST hasta 045, TASK-000..022 | Fuente intacta; este knowledge usa los rangos vigentes |
 | 5 | `package.json`, shell y `.gitignore` con cambios sin commitear | Estado de trabajo en curso | Sin acción (commits requieren confirmación) |
 
