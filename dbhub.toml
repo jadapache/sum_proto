@@ -1,0 +1,14 @@
+# Conexión a la BD legada (SOLO LECTURA). El DSN no va en el repo:
+# define DATABASE_URL en tu entorno (formato en kit-levantamiento/06-preparar-entorno.md).
+[[sources]]
+id = "legado"
+dsn = "${DATABASE_URL}"
+
+[[tools]]
+name = "execute_sql"
+source = "legado"
+readonly = true
+
+[[tools]]
+name = "search_objects"
+source = "legado"

@@ -3,7 +3,7 @@ type: skill
 id: knowledge-consolidation
 name: knowledge-consolidation
 title: Knowledge Consolidation Skill
-version: 3.150.0
+version: 3.160.0
 group: delivery
 applies_to:
   - knowledge-consolidation-agent

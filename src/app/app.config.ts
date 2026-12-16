@@ -6,7 +6,7 @@ import { provideClientHydration } from '@angular/platform-browser';
 import { provideHotkeys } from '@tanstack/angular-hotkeys';
 import { ATAJOS_DE_MODULOS } from './core/atajos/atajos.registry';
 import { ATAJOS_PANTALLA } from './core/atajos/atajos.token';
-import { DemoService } from './modules/sum-mod/services/demo.service';
+import { DemoService } from '@sahi/sum';
 
 export const appConfig: ApplicationConfig = {
   providers: [

@@ -13,7 +13,7 @@ Base de contexto recolectada para cuando se integre el prototipo con la BD legad
 2. **FK incompletas en `admAtencion` y `admCliente`.** Solo se leyeron algunas; casi todas apuntan a `genLista`. Para `admAtencion` se vieron `IdZona`, `IdParentescoRes` y `TipoPoblacionEspecial`; para `admCliente`, `IdSexo`. Falta el listado completo si se necesita.
 3. **No se revisaron datos**, solo estructura: volúmenes, valores de `IndEstado`, contenido de `genLista` y similares siguen sin documentar.
 4. **Falta el detalle de la solicitud.** Entre las 3 secciones no hay tabla de líneas de `comSolicitud`. Probablemente existe otra (por descubrir) que las vistas `SumVwSolicitudDetalle` y `SumVwOtrasSolicitudes` agregan en texto.
-5. **Alcance de la correspondencia con el prototipo:** se hizo contra los modelos TypeScript de `src/app/modules/sum-mod/models/`. No se leyó `data/seed.mock.ts` ni los servicios.
+5. **Alcance de la correspondencia con el prototipo:** se hizo contra los modelos TypeScript de `src/modules/sum/domain/models/`. No se leyó `data/seed.mock.ts` ni los servicios.
 
 ## 2. A. Núcleo de solicitudes
 

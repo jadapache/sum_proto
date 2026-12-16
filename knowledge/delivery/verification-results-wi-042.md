@@ -7,7 +7,7 @@ created_at: 2026-12-07
 
 # Resultados de verificación — WI-042
 
-> **Verificación visual realizada el 2026-12-09** en Chrome (Claude in Chrome) sobre `ng serve` (puerto 4300), con los datos demo sembrados y cambiando de rol desde el selector de la demo. Cada pantalla se comparó contra la copia local del tablero (`knowledge/delivery/ui-rediseno-suministros/*.dc.html`): textos, columnas, orden, acciones y datos, más una captura para el aspecto. Los defectos encontrados están en la sección 4. La ventana tenía 1280 × 503 px de área visible, menor que la de los tableros.
+> **Verificación visual realizada el 2026-12-09** en Chrome (Claude in Chrome) sobre `ng serve` (puerto 4300), con los datos demo sembrados y cambiando de rol desde el selector de la demo. Cada pantalla se comparó contra la copia local del tablero (`knowledge/sources/suministros/rediseno-ui/*.dc.html`): textos, columnas, orden, acciones y datos, más una captura para el aspecto. Los defectos encontrados están en la sección 4. La ventana tenía 1280 × 503 px de área visible, menor que la de los tableros.
 
 ## 1. Puerta automática
 

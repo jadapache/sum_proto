@@ -16,16 +16,16 @@ Es un prototipo **sin backend**: los datos se guardan en el navegador (`localSto
 
 El prototipo admite navegación para cualquiera de los submenús de los módulos configurados en `menu-data.ts`. Los módulos con pantallas propias son:
 
-- **Suministros (`sum-mod`)** — proceso de compra completo (RM-014, D-015). La sección **Insumos** del menú reúne:
+- **Suministros (`modules/sum`)** — proceso de compra completo (RM-014, D-015). La sección **Insumos** del menú reúne:
   - **Requerimientos** (`soli_spen`; Ctrl+S abre la pestaña «Requerimiento»): pestañas **Requerimiento** (nuevo / corregir y reenviar) y **Consultar** (grilla con selección múltiple, «Requieren mi acción N», aprobación en lote con modal «Firmar aprobación», asignación del Jefe de Compras y expediente en panel lateral con la validación de Planeación).
   - **Cotizaciones** (`comp_coti`): lista «Requerimientos por cotizar» con «Mis asignadas» y un espacio por requerimiento (seguimiento de RFQ, «Agregar proveedores», cuadro comparativo y adjudicación).
   - **Solicitudes de código** (`conf_actp`): Tablas Básicas revisa, crea y activa el código en las 4 sedes o devuelve al auxiliar.
   - **Orden de compra** (`comp_orde`): OC asistida; la duplicidad **bloquea** y solo ofrece «Ver orden existente»; envío en PDF con reintento.
   - **Recepción en bodega** (`inve_tran`): la recepción total cierra el requerimiento.
   - La sección **Informes** conserva los 4 informes con exportación CSV (`mnu_sum_info_*`). El módulo Requisiciones ya no existe en el menú.
-- **Admisiones (`adm-mod`)**: Gestión de citas, Alertas de admisiones, Atención del paciente.
-- **Contratos (`con-mod`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
-- **Administración de Aplicación (`apl-mod`)**: División política internacional, Documentos y valores de pago, Numeración.
+- **Admisiones (`modules/adm`)**: Gestión de citas, Alertas de admisiones, Atención del paciente.
+- **Contratos (`modules/contr`)**: Asociar productos a contratos, Condiciones de tarifa, Contratante.
+- **Administración de Aplicación (`modules/apl`)**: División política internacional, Documentos y valores de pago, Numeración.
 
 ### Proceso de compra (nueve estados, D-015)
 
@@ -63,7 +63,7 @@ Salidas: Devuelto (rechaza Especialista o Jefe) · Rechazado (rechaza Gerencia) 
 - Metadatos en `localStorage` con claves `sum.*.vN` (requerimientos, trazabilidad, ofertas, órdenes de compra, etc.); binarios PDF del expediente en IndexedDB (`sum-expediente`). Si no hay almacenamiento disponible, se usa memoria.
 - Los adjuntos son solo **PDF de hasta 10 MB**; los documentos del sistema se generan como PDF, se versionan y no se pueden eliminar.
 - Al abrir la app por primera vez se cargan los **casos de demo** de los tableros (marca `sum.demo.casos.v1`; `data/casos-demo.mock.ts`). **Restablecer datos de demo** limpia todo, vuelve a cargarlos y deja el rol Servicio solicitante. Guion: `knowledge/delivery/demo-script.md`.
-- Catálogos, proveedores, existencias y usuarios son datos ficticios en `modules/sum-mod/data/` (no provienen del sistema legado). Varias reglas son valores *PROPUESTO* pendientes de validar; están listadas en el guion de demo.
+- Catálogos, proveedores, existencias y usuarios son datos ficticios en `modules/sum/data-access/data/` (no provienen del sistema legado). Varias reglas son valores *PROPUESTO* pendientes de validar; están listadas en el guion de demo.
 
 ## Estructura principal
 
@@ -72,10 +72,10 @@ Salidas: Devuelto (rechaza Especialista o Jefe) · Rechazado (rechaza Gerencia) 
 - `src/app/core/shell/form-registry.ts`: registro central (`APP_FORMS`) que asocia identificadores de menú con sus componentes; combina los registros de cada módulo.
 - `src/app/core/shell/menu-data.ts`: definición de módulos y árboles de navegación.
 - `src/app/core/shell/services/slug-router.ts`: resolución y generación de slugs para rutas profundas.
-- `src/app/core/storage/`: acceso seguro a `localStorage` (`safe-storage.ts`) y binarios en IndexedDB (`documento-storage.ts`).
-- `src/app/modules/sum-mod/`: módulo Suministros, con `sum-mod.registry.ts` y las carpetas:
-  - `pages/` (una carpeta por pantalla), `services/` (estado en servicios *root* con signals), `domain/` (lógica pura: máquina de estados, PDF, CSV, mensajes guía), `models/`, `data/` (semillas) y `shared/` (expediente documental, bandejas, aprobaciones).
-- `src/app/modules/{adm,con,apl}-mod/`: módulos con vistas mockeadas.
+- `src/libs/common/storage/` (`@sahi/common`): acceso seguro a `localStorage` (`safe-storage.ts`) y binarios en IndexedDB (`documento-storage.ts`).
+- `src/modules/sum/` (`@sahi/sum`): módulo Suministros; su única entrada pública es `index.ts` (registro de pantallas y atajos). Capas internas:
+  - `domain/` (lógica pura y modelos: máquina de estados, PDF, CSV, mensajes guía), `data-access/` (servicios *root* con signals y semillas), `feature/` (una carpeta por pantalla, y `compartido/` para componentes con servicios como el expediente) y `ui/` (componentes sin servicios).
+- `src/modules/{adm,apl,contr}/` (`@sahi/adm`, `@sahi/apl`, `@sahi/contr`): módulos base con vistas mockeadas, cada uno con su `index.ts`.
 
 ## Comandos
 

@@ -1,0 +1,120 @@
+import { pesos } from '@sahi/common';
+import { AlertaComponent } from '@sahi/ui';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { FILTROS_OC_VACIOS, FiltrosOrdenes, filtrarOrdenes, hayFiltrosOrdenes } from '../../domain/filtros-ordenes';
+import { OrdenCompra, SEDES_ENTREGA, lineasDeOc } from '../../domain/models/orden-compra.model';
+import { CotizacionService } from '../../data-access/services/cotizacion.service';
+import { EnvioOcService } from '../../data-access/services/envio-oc.service';
+import { OrdenCompraService } from '../../data-access/services/orden-compra.service';
+import { RequerimientoContextService } from '../../data-access/services/requerimiento-context.service';
+import { BarraFiltrosComponent } from '@sahi/ui';
+import { AccionFila, ColumnaGrilla, EventoAccion, GrillaComponent } from '@sahi/ui';
+import { DropdownComponent } from '@sahi/ui';
+import { FiltroTextoComponent } from '@sahi/ui';
+import { OpcionDropdown, aOpciones } from '@sahi/ui';
+import { EstadoEnvioOc, estadoEnvioOc } from '../../domain/orden-compra-form';
+
+const ICONO_VER = 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
+
+export interface FilaOc {
+  oc: OrdenCompra;
+  numero: string;
+  solicitud: string;
+  proveedor: string;
+  proveedorId: number;
+  /** Solo para buscar: una OC puede traer varios insumos y no cabe en la grilla. */
+  insumo: string;
+  total: number;
+  sede: string;
+  fecha: string;
+  envio: EstadoEnvioOc;
+  origen: 'SOLICITUD' | 'INDEPENDIENTE';
+}
+
+const CHIP_ENVIO: Record<EstadoEnvioOc, { fondo: string; texto: string }> = {
+  Enviada: { fondo: '#dcfce7', texto: '#166534' },
+  'Enviando…': { fondo: '#e0efff', texto: '#14538f' },
+  'Error de envío': { fondo: '#fee2e2', texto: '#991b1b' }
+};
+
+/**
+ * Orden de compra › Consultar Orden: una fila por OC emitida (con o sin solicitud). Tras emitir en «Crear Orden» llega aquí
+ * con el número de la OC filtrado y el aviso del envío; «Ver orden» abre el detalle en la misma pantalla.
+ */
+@Component({
+  selector: 'app-consultar-ordenes',
+  standalone: true,
+  imports: [AlertaComponent, BarraFiltrosComponent, DropdownComponent, FiltroTextoComponent, GrillaComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ui-pila' },
+  styleUrls: ['../../../../libs/ui-styles/pantalla.css'],
+  template: `
+    @if (ctx.mensajeOrdenes(); as m) { <app-alerta tipo="ok" data-testid="mensaje-ordenes">{{ m }}</app-alerta> }
+    <app-barra-filtros (buscar)="buscar()" (limpiar)="limpiar()">
+      <app-filtro-texto etiqueta="N.º de OC" placeholder="Ej. 14" [maxlength]="12" testid="f-numero" [valor]="borrador().numero" (valorChange)="editar({ numero: $event })" />
+      <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="Solicitud, insumo o proveedor" testid="f-q" [valor]="borrador().q" (valorChange)="editar({ q: $event })" />
+      <app-dropdown [filtro]="true" etiqueta="Proveedor" todos="Todos" testid="f-proveedor" [opciones]="proveedores" [valor]="borrador().proveedorId"
+        (valorChange)="editar({ proveedorId: $event ? +$event : null })" />
+      <app-dropdown [filtro]="true" etiqueta="Sede" todos="Todas" testid="f-sede" [opciones]="sedes" [valor]="borrador().sede" (valorChange)="editar({ sede: $event })" />
+      <app-dropdown [filtro]="true" etiqueta="Origen" todos="Todos" testid="f-origen" [opciones]="origenes" [valor]="borrador().origen" (valorChange)="editar({ origen: $any($event) })" />
+    </app-barra-filtros>
+
+    @if (!ocultarGrilla()) {
+    <app-grilla titulo="Órdenes de compra" [columnas]="columnas" [filas]="filas()" [idDe]="idDe" [accionDe]="accionDe"
+      [ordenPorDefecto]="porDefecto" [vacio]="hayFiltros() ? 'No hay órdenes de compra para los filtros indicados.' : 'No hay órdenes de compra emitidas.'"
+      (abrir)="ver($event)" (accion)="ver($event.fila)" />
+    }
+  `
+})
+export class ConsultarOrdenesComponent {
+  /** Con el detalle de una OC abierto debajo, la lista se oculta y quedan solo los filtros. */
+  readonly ocultarGrilla = input(false);
+  readonly ctx = inject(RequerimientoContextService);
+  private readonly svc = inject(OrdenCompraService);
+  private readonly cot = inject(CotizacionService);
+  private readonly envios = inject(EnvioOcService);
+
+  readonly proveedores = aOpciones(this.cot.proveedores(), (p) => p.id, (p) => p.nombre);
+  readonly sedes = aOpciones(Object.keys(SEDES_ENTREGA), (s) => s, (s) => s);
+  readonly origenes: readonly OpcionDropdown[] = [{ valor: 'SOLICITUD', etiqueta: 'Con solicitud' }, { valor: 'INDEPENDIENTE', etiqueta: 'Sin solicitud' }];
+  /** Lo escrito en la barra; solo se aplica al pulsar «Buscar» (o Enter). */
+  readonly borrador = signal<FiltrosOrdenes>({ ...this.ctx.filtrosOrdenes() });
+  readonly filtros = this.ctx.filtrosOrdenes;
+  readonly hayFiltros = computed(() => hayFiltrosOrdenes(this.filtros()));
+
+  readonly columnas: readonly ColumnaGrilla<FilaOc>[] = [
+    { clave: 'numero', titulo: 'OC', tipo: 'enlace', valor: (f) => f.numero, orden: (f) => Number(f.numero) },
+    { clave: 'solicitud', titulo: 'Solicitud', valor: (f) => f.solicitud, orden: (f) => Number(f.solicitud) || 0 },
+    { clave: 'proveedor', titulo: 'Proveedor', valor: (f) => f.proveedor },
+    { clave: 'total', titulo: 'Valor total', valor: (f) => pesos(f.total), orden: (f) => f.total },
+    { clave: 'sede', titulo: 'Sede', valor: (f) => f.sede },
+    { clave: 'fecha', titulo: 'Fecha', valor: (f) => f.fecha, orden: (f) => f.oc.fecha },
+    { clave: 'envio', titulo: 'Envío', tipo: 'chip', valor: (f) => f.envio, chip: (f) => CHIP_ENVIO[f.envio] }
+  ];
+  readonly idDe = (f: FilaOc) => f.oc.id;
+  readonly accionDe = (): AccionFila => ({ texto: 'Ver orden', icono: ICONO_VER });
+  /** Sin orden elegido: la más reciente primero. */
+  readonly porDefecto = (a: FilaOc, b: FilaOc) => b.oc.fecha.localeCompare(a.oc.fecha);
+
+  private readonly todas = computed<FilaOc[]>(() => {
+    this.envios.envios();
+    return this.svc.ordenes().filter((o) => o.estado === 'EMITIDA' && !!o.numero).map((oc) => ({
+      oc, numero: oc.numero!, solicitud: oc.requerimientoNumero ?? 'Sin solicitud',
+      proveedor: this.cot.proveedor(oc.proveedorId)?.nombre ?? String(oc.proveedorId), proveedorId: oc.proveedorId,
+      insumo: lineasDeOc(oc).length > 1 ? lineasDeOc(oc).map((l) => l.insumo).join(', ') : oc.insumo,
+      total: oc.valorTotal, sede: oc.sedeEntregaId ?? '', fecha: oc.fecha.slice(0, 10),
+      envio: estadoEnvioOc(oc, this.envios.envioDe(oc.requerimientoId ?? oc.id)), origen: oc.requerimientoId ? 'SOLICITUD' as const : 'INDEPENDIENTE' as const
+    }));
+  });
+  readonly filas = computed(() => filtrarOrdenes(this.todas(), this.filtros()));
+
+  constructor() {
+    // Si otra pantalla fija los filtros (p. ej. al emitir), la barra los refleja.
+    effect(() => this.borrador.set({ ...this.ctx.filtrosOrdenes() }));
+  }
+
+  editar(parcial: Partial<FiltrosOrdenes>): void { this.borrador.update((b) => ({ ...b, ...parcial })); }
+  buscar(): void { this.ctx.ocConsultaId.set(null); this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...this.borrador() }); }
+  limpiar(): void { this.ctx.ocConsultaId.set(null); this.ctx.mensajeOrdenes.set(''); this.ctx.filtrosOrdenes.set({ ...FILTROS_OC_VACIOS }); }
+  ver(f: FilaOc | EventoAccion<FilaOc>['fila']): void { this.ctx.ocConsultaId.set(f.oc.id); }
+}
