@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-16T20:42:50.546Z",
+  "generatedAt": "2026-12-16T20:55:21.535Z",
   "project": {
     "name": "sahierp_proto",
     "state": "legacy",
@@ -3102,10 +3102,10 @@
         "confidence": "medium",
         "evidence": [
           "src/app/core/storage",
-          "src/app/core/storage/documento-storage.spec.ts",
-          "src/app/core/storage/documento-storage.ts",
-          "src/app/core/storage/safe-storage.spec.ts",
-          "src/app/core/storage/safe-storage.ts"
+          "src/libs/common/storage",
+          "src/libs/common/storage/documento-storage.spec.ts",
+          "src/libs/common/storage/documento-storage.ts",
+          "src/libs/common/storage/safe-storage.spec.ts"
         ]
       }
     ],

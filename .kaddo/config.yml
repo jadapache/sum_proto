@@ -6,7 +6,7 @@ project:
   structure: monorepo
   language: es
   domains:
-    - "# app"
+    - sum
 team:
   size: small
 knowledge:
