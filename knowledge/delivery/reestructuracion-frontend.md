@@ -52,3 +52,19 @@ Refactor general sin cambio de comportamiento: cada módulo como «app» en `src
 - **Excepción a la regla 1 (entre módulos):** `adm/adm.registry.ts` carga `ProximoVencerComponent` de `@sahi/contr` (`import(@sahi/contr)`). Acoplamiento que ya existía; no se reescribe. Por eso `contr/index.ts` exporta también `contratos-pages.component`.
 - **Recorrido manual del menú:** pendiente.
 - **Defectos hallados:** ninguno.
+
+## Etapa 4 — Prueba de límites de arquitectura
+
+- **Qué se agregó:** `src/architecture.spec.ts` (Vitest, sin dependencias nuevas: `node:fs` y expresiones regulares). Recorre los `.ts` de producción de `src/` y falla si un import viola las reglas 1 a 4 (entre módulos, shell solo por `@sahi/<mod>`, libs sin `modules/` ni `app/`, capas de `modules/sum`). Los `*.spec.ts` no se evalúan: arman escenarios con varias capas. Corre en el hook `pre-commit` (`npm test`).
+- **Excepciones declaradas (lista explícita con motivo, dentro de la spec):**
+  1. `modules/adm/adm.registry` → `modules/contr` (carga `ProximoVencerComponent`; acoplamiento previo).
+  2. `modules/sum/domain/models/requerimiento.model` → `modules/sum/data-access` (solo un tipo de la semilla).
+  Una tercera prueba falla si una excepción deja de usarse, para que no queden obsoletas.
+- **Validación provocando cada violación** (archivos temporales ya eliminados): entre módulos (`apl → @sahi/sum`), shell con ruta interna (`app → ../modules/sum/domain/...`), librería hacia módulo (`libs/common → @sahi/sum`), `domain` con `@angular/core`, `domain → data-access`, `data-access → feature` y `ui → data-access`. Las siete fallaron con el mensaje esperado; después se revirtieron.
+- **Pruebas:** antes 67 archivos / 519 tests; después 68 / 522 (la spec nueva aporta 1 archivo y 3 tests).
+- **Defectos hallados:** ninguno.
+
+## Cambios de identidad del proyecto (decisión del usuario, 2026-12-16)
+
+- `project.name` de Kaddo: `sahierp_proto` (reemplaza a `erp_prop`, que el plan consideraba).
+- Título de `knowledge/knowledge.md` y de la página (`src/index.html`): **SAHIErp Proto**.
