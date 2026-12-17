@@ -390,7 +390,7 @@ Ocho sesiones grabadas (octubre y noviembre de 2026) con las analistas, auxiliar
 | RULE-EMB-085 | Una cuota fija y una retención pueden aplicarse a la vez si no superan el 50 %. **Matiza RULE-EMB-059** (orden de llegada) | ENTREVISTA (ENT-04) |
 | RULE-EMB-086 | La quinta se prorratea por días laborados cuando hay incapacidad; la incapacidad parcial solo cambia la base, no la prelación | ENTREVISTA (ENT-04) |
 | RULE-EMB-087 | La retención en la fuente se revisa al final, después de que el equipo de retención termina y antes de subir los valores; solo se recalcula si el neto queda bajo el 50 % o el mínimo | ENTREVISTA (ENT-04) |
-| RULE-EMB-088 | El SMMLV y los conceptos base son parámetros por año y no deben quedar fijos | ENTREVISTA (ENT-08) |
+| RULE-EMB-088 | **Decisión del líder del proyecto (2026-12-17):** el SMMLV es una **constante parametrizada por año** (un solo valor con su vigencia, que se actualiza cada año y del que leen todos los cálculos: topes, quinta, retenciones); nunca se escribe dentro de una fórmula. Los conceptos que forman la base también son parámetros, no valores fijos. Cierra Q-EMB-041 y Q-EMB-089 | DOCUMENTADO (decisión) y ENTREVISTA (ENT-08) |
 | RULE-EMB-089 | Los depósitos judiciales se pagan por el portal del Banco Agrario con recepción PSE y creación masiva de archivo plano; el portal valida el archivo y lo rechaza si una celda es incorrecta o la fecha no es la del día. **Cierra la parte de depósitos judiciales de Q-EMB-048** | ENTREVISTA (ENT-06) |
 | RULE-EMB-090 | En la práctica la cuenta de ahorros del plano va siempre en cero y la oficina de origen es 30 para el pago en línea. **Matiza Q-EMB-044 y Q-EMB-025** | ENTREVISTA (ENT-05, ENT-06) |
 | RULE-EMB-091 | El valor del depósito por juzgado sale del «cubo de embargos» (estado de cuenta mensual por tercero), que suma nómina, vacaciones y liquidación de contrato | ENTREVISTA (ENT-05, ENT-06) |
@@ -401,7 +401,7 @@ Ocho sesiones grabadas (octubre y noviembre de 2026) con las analistas, auxiliar
 
 - **Q-EMB-004 (el cubo):** es un Excel mensual de «estado de cuenta de embargos» (cédula, entidades, meses descontados, límite, saldo) en la carpeta de embargos; también aporta el valor por juzgado al plano del banco. Se usa porque el saldo de SAHI queda inflado cuando la nómina se reprocesa. **Cerrada en lo funcional**; queda quién lo mantiene y de dónde se alimenta (Q-EMB-070).
 - **Q-EMB-005:** cerrada (RULE-EMB-082).
-- **Q-EMB-041 (SMMLV):** cerrada en lo funcional (parámetro por año). El funcional dictó 1.750.000 para 2026 y la plantilla trae 1.750.905: ver Q-EMB-089.
+- **Q-EMB-041 (SMMLV):** **cerrada por decisión de diseño** (RULE-EMB-088): constante parametrizada por año. El funcional dictó 1.750.000 para 2026 y la plantilla trae 1.750.905; se toma el de la plantilla como valor 2026.
 - **Q-EMB-048:** cerrada para depósitos judiciales; queda el resto de conceptos.
 - **Q-EMB-024:** matizada a favor: el banco acepta hoy el archivo de la macro. Falta la confirmación formal de Tesorería.
 - **Q-EMB-043:** hoy se envían 3 dígitos del proceso, sin el último, y el banco los ha aceptado (Q-EMB-092 pide las posiciones exactas).
@@ -439,7 +439,7 @@ Ocho sesiones grabadas (octubre y noviembre de 2026) con las analistas, auxiliar
 - [open] **Q-EMB-086** — Hay medidas que liquidan dos personas en paralelo (cuota fija y quinta frente a porcentajes): ¿cómo se evita el cruce en el mismo archivo? Y en la quinta, ¿se resta 1 SMMLV completo o prorrateado por días, y en qué orden se hacen las operaciones?
 - [open] **Q-EMB-087** — ¿Las consultas al abogado laboral (fecha y criterio) deben registrarse como parámetros auditables? En liquidación de contrato, ¿quién decide si entran indemnizaciones y vacaciones a la base y cuándo queda registrado?
 - [open] **Q-EMB-088** — ¿Cuál es la lista vigente de conceptos salariales (cuadro 8, desactualizado según el funcional) y quién aprueba un concepto nuevo?
-- [open] **Q-EMB-089** — El funcional dictó 1.750.000 como SMMLV 2026 y la plantilla trae 1.750.905: ¿cuál rige y desde cuándo?
+- [resolved] **Q-EMB-089** — El funcional dictó 1.750.000 como SMMLV 2026 y la plantilla trae 1.750.905. Se parametriza por año (RULE-EMB-088) y el valor 2026 es el de la plantilla (1.750.905).
 - [open] **Q-EMB-090** — Los informes de insolvencia y de levantamientos y el «estado de saldos mensual»: ¿a quién (externo) se entregan, con qué periodicidad y estructura?
 - [open] **Q-EMB-091** — La macro del banco nunca la envió el banco y se hereda de un mes a otro: ¿quién custodia la versión vigente y qué pasa si se daña? Cuando cambia la cuenta judicial de un juzgado, ¿cómo se avisa y desde qué fecha rige? ¿Qué se hace si la cuenta del oficio no aparece en el listado mensual de cuentas activas, y se puede importar ese listado?
 - [open] **Q-EMB-092** — El expediente se toma como «tres dígitos sin el último»: ¿de qué posiciones exactas del radicado salen y depende del despacho? ¿Las cuotas alimentarias con cuenta de ahorros del beneficiario se pagan por este archivo, si hoy va en cero?
