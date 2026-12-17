@@ -12,7 +12,7 @@ updated_at: 2026-12-16
 Este repositorio aloja los prototipos de modernización del ERP SAHISmart (FCV) sobre el shell de pantalla única `sum_proto`. Hoy contiene dos módulos:
 
 - **Compras y Suministros — Requerimiento de Insumos Médicos** (implementado, WI-001..WI-048): del requerimiento del servicio al cierre por recepción de la OC, con REQ-ID único y expediente documental. Sirve a Servicio solicitante, Bodega, CDA, Gerencia, Compras y Catalogación. Detalle: `business/business.md`, `product/product.md`.
-- **Embargos** (en preparación): su conocimiento se levanta sobre esta misma estructura; la evidencia original está pendiente de incorporar.
+- **Embargos y Retenciones Salariales** (en levantamiento): fuentes en `sources/embargos/source-inventory.md`; contexto de negocio y proceso actual en `business/embargos.md`. Las capas `product/` y `tech/` se consolidan a medida que se analizan los soportes.
 
 ## Architecture overview
 
