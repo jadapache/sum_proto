@@ -13,7 +13,7 @@ FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=4000 \
-    NG_ALLOWED_HOSTS=localhost
+    NG_ALLOWED_HOSTS=172.16.19.216,localhost
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=build /app/dist/erp-mockup ./dist/erp-mockup
