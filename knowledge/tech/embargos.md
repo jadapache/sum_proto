@@ -250,6 +250,52 @@ El libro de septiembre de 2026 es el archivo en que Nómina monta y concilia la 
 - Revisar los netos: **los menores a un SMMLV son por juzgados y deben recibir el 50 %.**
 - Con la prenómina lista, comparar el valor de embargos y retenciones contra la liquidación; **revisar los netos por cambios de retención en la fuente**; comparar netos y terceros en una copia del archivo, y revisar los terceros.
 
+# Histórico de control de embargos (SRC-004)
+
+Libro de seguimiento del equipo de Nómina (AS-IS). Se leyó por estructura; **las hojas principales traen datos de colaboradores y no se copian**. Etiqueta: `OBSERVADO`.
+
+## Hojas
+
+| Hoja | Filas | Qué es |
+|---|---|---|
+| Embargos | ≈ 2.000 | Registro histórico de todas las medidas recibidas, una fila por oficio. Es el registro maestro |
+| Levantamientos | ≈ 1.090 | Levantamientos recibidos: ciudad, estado del empleado, cargo, entidad, radicado, observaciones, fecha de recepción, quién registró |
+| En cola | ≈ 310 | Medidas que esperan porque hay otra vigente; con empresa (NIT), estado, entidad, datos de la deuda y límite |
+| Insolvencia | ≈ 13 | Procesos de insolvencia: fecha de aplicación, entidad, texto del oficio, fecha de recepción, registrado por |
+| Hojas de apoyo | pocas | Plantillas de reporte mensual por estado (septiembre, y ocultas de agosto a diciembre), un listado auxiliar de ≈ 1.650 filas y una hoja de condiciones de descuento vacía |
+
+## Columnas de la hoja maestra (≈ 28)
+
+Orden, año, mes, empresa a la cual se encuentra, estado del empleado, cédula, nombre, entidad o juzgado, límite de la medida, tipo de descuento, tipo, texto del oficio, datos de la deuda (pagaré, obligación o radicado), observación, pagaré diligenciado, datos para consignación, a quién informar, fecha de recepción, notificación al colaborador, observaciones, **registrado** (quién lo ingresó), fecha de liquidación, y el bloque «otros embargos»: entidad, tipo, límite, descuentos a la fecha, saldo a la fecha y otros embargos o retenciones.
+
+## Valores de catálogo observados
+
+- **Empresa/base:** FCV, HIC, zona franca, FMA, FCV-Avidanti y combinaciones; escritas de varias formas (p. ej. «FCV», «fcv», «FCV ZONA FRANCA»). No hay catálogo.
+- **Estado del empleado:** activo, activo en cola, activo con modificación de límite, activo con modificación de cuenta, liquidado, inactivo, «vuelve a llegar» (activo o inactivo), ninguna base y «no está en ninguna base de datos».
+- **Estado de la medida (hoja En cola):** en cola, OK, activo, levantamiento, liquidado.
+- **Tipo de descuento:** embargo judicial, retención salarial, libranza con cuota fija, quinta.
+- **Tipo:** quinta, 50 %, cuota fija con el valor escrito en el texto, embargo y retención de la quinta.
+- **Fecha de liquidación:** a veces una fecha, a veces texto libre («liquidación de contrato 16/julio», «liquidado por la base de datos de…»).
+- **Datos de otros embargos:** texto libre con varios montos en la misma celda (p. ej. «límite A + límite B»).
+
+## Observaciones de calidad (relevantes para el diseño)
+
+- No hay identificador único de medida; se identifica por cédula + entidad + datos de la deuda, escritos a mano.
+- Los meses vienen con errores de escritura y las fechas en formatos distintos, incluso con años mal digitados.
+- Se registra **quién** ingresó cada oficio, con el nombre de pila de la persona: el nuevo sistema necesita auditoría de usuario.
+- Los datos de contacto de la entidad («informar a») viven en texto libre en el histórico.
+- Las hojas ocultas son copias mensuales previas del mismo formato (reportes), no lógica.
+
+# Formatos de relación y notificación (SRC-017)
+
+Documento de procedimiento sin datos personales. Dos hojas, cada una con actividad, descripción, medio, acciones, aspectos a tener en cuenta y responsable (siempre «Auxiliar de nómina 1»).
+
+**Relación de embargo (6 actividades):** recepción por correo y en físico con verificación legible y de los pagos en los pagarés; registro en el Excel de control; búsqueda en todas las bases por identificación o apellidos sin revelar datos de otros empleados; escaneo a la carpeta «soportes año» (subcarpeta de embargos o levantamientos); **registro en SAHI antes de pasar a nómina**; notificación al personal activo por correo institucional.
+
+**Notificación de embargo (8 pasos):** recepción solo de activos; preparar correo con el documento adjunto legible; enviar al correo institucional (la notificación es formal y **no condiciona el embargo**); imprimirla; adjuntarla al expediente físico; entregar los expedientes a las analistas; registrar en SAHI (Procesos, Administración, Novedades generales); verificar identidad por número de identificación, atento a **homónimos**.
+
+Coincide con los pasos 1 a 4 del flujograma AS-IS (`business/embargos.md`) y con RULE-EMB de las fases 1 y 2; la novedad es la **verificación de homónimos** y que el responsable de todo el tramo inicial es un solo rol.
+
 ## Pendientes de este archivo
 
-Leer el histórico de control (SRC-004) y los formatos de relación y notificación (SRC-017). Preguntas nuevas: ver `product/embargos.md`.
+Leer SRC-018 y las transcripciones. Preguntas nuevas: ver `product/embargos.md`.

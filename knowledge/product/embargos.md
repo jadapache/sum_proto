@@ -356,3 +356,11 @@ Nuevas del contraste con la prenómina (SRC-005):
 - [open] **Q-EMB-053** — Paso 9 de la lista de chequeo: «revisar provisiones de embargo del proceso de vacaciones». ¿Qué se revisa y qué provisión de embargo existe?
 - [open] **Q-EMB-054** — Paso 20: «revisar los netos por cambios de retención en la fuente». Si la retención cambia después de calcular el embargo, ¿se recalcula? ¿En qué momento se congela el cálculo? (relacionado con Q-EMB-015).
 - [open] **Q-EMB-055** — En la hoja de terceros, el documento del tercero de un juzgado es su cuenta judicial de 12 dígitos. ¿Así se crea el juzgado en el maestro de terceros de Contabilidad? (relacionado con RULE-EMB-010).
+
+Nuevas del histórico de control (SRC-004) y los formatos (SRC-017):
+
+- [open] **Q-EMB-056** — El histórico no tiene identificador único de medida (se identifica por cédula, entidad y datos de la deuda escritos a mano). ¿Qué identificador debe tener cada medida en el sistema (consecutivo interno, radicado, pagaré)? ¿Cómo se maneja una misma entidad con dos obligaciones del mismo colaborador?
+- [open] **Q-EMB-057** — El estado del empleado mezcla situaciones («activo en cola», «activo con modificación de límite», «vuelve a llegar», «no está en ninguna base de datos»). ¿Cuáles son estados del empleado y cuáles de la medida? (relacionado con Q-EMB-007 y Q-EMB-052).
+- [open] **Q-EMB-058** — Las empresas del grupo (FCV, HIC, zona franca, FMA, FCV-Avidanti) se escriben de varias formas. ¿Cuál es la lista oficial y a cuántas bases se consulta un colaborador al buscar una medida?
+- [open] **Q-EMB-059** — La verificación de homónimos (SRC-017) hoy es por atención del auxiliar. ¿Qué datos adicionales a la cédula se usan para distinguir a una persona y quién resuelve la duda?
+- [open] **Q-EMB-060** — Los reportes mensuales por estado (septiembre, agosto a diciembre) son copias del formato. ¿Se siguen necesitando como salida del sistema, para quién y con qué campos?
