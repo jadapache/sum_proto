@@ -7,13 +7,14 @@ consolidated_from:
   - SRC-001 (mejora M27, fase 1: recepción y notificación al colaborador)
   - SRC-002 (mejora M27, fase 2: liquidación normativa y control de saldos)
   - SRC-003 (mejora M27, fase 3: pago y reporte a entidades)
+  - SRC-016 (instructivo de liquidación: contraste con las tres fases)
 ---
 
 > Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
 
 # Product — Embargos y Retenciones Salariales
 
-> **Estado:** consolidadas las **fases 1, 2 y 3** (SRC-001, SRC-002, SRC-003). Pendiente contrastar con el instructivo, los Excel y las transcripciones. Todo lo de abajo es **TO-BE solicitado** por el funcional por escrito: etiqueta `DOCUMENTADO`, no `CONFIRMADO`, porque la aprobación del documento sigue sin verificarse (Q-EMB-001). Lo que dice cómo se hace hoy está en `business/embargos.md`.
+> **Estado:** consolidadas las **fases 1, 2 y 3** (SRC-001, SRC-002, SRC-003) y contrastadas con el instructivo (SRC-016, ver «Contraste con el instructivo»). Pendiente contrastar con los demás Excel y las transcripciones. El AS-IS técnico (fórmulas, catálogos, plantilla) está en `tech/embargos.md`. Todo lo de abajo es **TO-BE solicitado** por el funcional por escrito: etiqueta `DOCUMENTADO`, no `CONFIRMADO`, porque la aprobación del documento sigue sin verificarse (Q-EMB-001). Lo que dice cómo se hace hoy está en `business/embargos.md`.
 
 ## Visión del módulo (TO-BE)
 
@@ -194,6 +195,42 @@ Paso final automatizado: conecta lo capturado en la fase 1 con lo calculado en l
 
 Habilitar en la consulta de cada medida un espacio para que Tesorería o Nómina adjunten el comprobante de transferencia o el número de título judicial del Banco Agrario, de modo que el expediente quede 100 % digital para revisiones o requerimientos de jueces.
 
+# Contraste con el instructivo (SRC-016)
+
+El instructivo es el soporte operativo del área y las fases lo citan como base. Confirma casi todo lo anterior y aporta reglas más finas, sobre todo en cómo **concurren** varias medidas y cómo se **ajusta** el descuento. Etiqueta: `DOCUMENTADO` (instructivo), con ejemplos resueltos como evidencia de cómo se aplica.
+
+## Reglas adicionales
+
+| ID | Regla | Evidencia |
+|---|---|---|
+| RULE-EMB-056 | Solo la **quinta parte** depende de los días laborados; el porcentaje y la cuota fija no. En retenciones tampoco, porque su base no incluye los ausentismos | `DOCUMENTADO` (ejemplos 1, 3, 4, 7) |
+| RULE-EMB-057 | La quinta usa el SMMLV multiplicado por los **días realmente laborados** (días de nómina sin incapacidad), no el SMMLV completo | `DOCUMENTADO` (ejemplos 3 y 6) |
+| RULE-EMB-058 | **Concurrencia permitida:** una retención y un embargo (o dos embargos) se aplican juntos si la suma no supera el 50 % de la base embargable | `DOCUMENTADO` (ejemplos 5 y 6) |
+| RULE-EMB-059 | **Dos retenciones:** la combinación cuota fija + retención del 50 % solo es válida si la primera en llegar fue la cuota fija; dos cuotas fijas se permiten mientras no excedan el 50 % | `DOCUMENTADO` (ejemplo 9) |
+| RULE-EMB-060 | **Ajuste al mínimo de 1 SMMLV:** si el neto queda bajo 1 SMMLV, el descuento de la retención se reduce en la diferencia (SMMLV − neto) | `DOCUMENTADO` (ejemplos 7, 8, 9) |
+| RULE-EMB-061 | Antes de reducir la retención, se inactiva el descuento voluntario que corresponda (p. ej. cooperativa) y su valor se suma al neto; si el embargo es judicial y el neto queda bajo el 50 %, los aportes voluntarios no se descuentan | `DOCUMENTADO` (ejemplos 1 y 9) |
+| RULE-EMB-062 | **Modificación de una medida:** se carga el consecutivo inicial, se guarda historial, se inactiva el registro inicial y se inicia la nueva solicitud | `DOCUMENTADO` (Anexo 1) |
+| RULE-EMB-063 | Al agotarse el saldo, se verifica que continúen los descuentos que estaban «En cola» según la prelación | `DOCUMENTADO` (Parte 2, actividad 8) |
+| RULE-EMB-064 | Alertas requeridas: cuando un descuento cambia de «Activo» a «En cola», y cuando el cálculo supera el saldo (se descuenta solo el saldo restante) | `DOCUMENTADO` (Parte 2) |
+| RULE-EMB-065 | El sistema entrega mensualmente un **estado de saldos** de las medidas | `DOCUMENTADO` (Anexo 2) |
+| RULE-EMB-066 | En prestaciones sociales, el valor descontado **también reduce el saldo** del límite de la medida, y el colaborador debe recibir el 50 % neto de la prestación | `DOCUMENTADO` (Anexo 2) |
+| RULE-EMB-067 | Informes pedidos: registro mensual en Excel; medidas del mes por estado del empleado (con las pendientes en cola); novedad de pago separada para retenciones y para juzgados; plano del Banco Agrario; notificación al colaborador | `DOCUMENTADO` (Anexo 1) |
+
+## Catálogos que el instructivo fija
+
+- **Estado de la medida (cuadro 1):** Nuevo, Modificación, En cola, Insolvencia, Suspensión y/o Levantamiento, Terminado.
+- **Estado del empleado (cuadro 2):** Activo, Liquidado, No registra en ninguna base, Practicante, Fallecido.
+- **Prelación (cuadro 3):** alimentos primero y envía a «En cola» a los demás; la retención salarial va sobre el embargo judicial, salvo alimentos.
+- **Base embargable (cuadro 8):** 22 conceptos de SAHI, detallados en `tech/embargos.md`.
+
+## Actualización de preguntas anteriores
+
+- **Q-EMB-005 (topes por naturaleza):** respondida por el instructivo y los ejemplos. Embargo judicial: neto ≥ 50 % de lo devengado. Retención salarial: neto ≥ 1 SMMLV, o ≥ 50 % si el 50 % supera 1 SMMLV. Falta confirmarlo con el funcional.
+- **Q-EMB-007 (catálogo de estados):** el cuadro 1 da seis estados de la medida y el cuadro 2 cinco del empleado. Los demás estados (pendientes, subestados) salen de las fases; hay que reconciliarlos.
+- **Q-EMB-015 (base de la quinta):** la plantilla calcula la quinta sobre una base que **no resta** salud, pensión ni retención en la fuente; la fase 2 sí lo plantea (paso 2). Son dos reglas distintas.
+- **Q-EMB-018 (prestaciones y saldo):** el Anexo 2 dice que el valor descontado en prestaciones se tiene en cuenta para el saldo, sin precisar el momento. Sigue abierta.
+- **Q-EMB-019 (50 % en prestaciones):** el instructivo lo aplica a toda retención o embargo sobre prestaciones, no solo a alimentos y cooperativas.
+
 ## Open questions
 
 Las preguntas están numeradas en `business/embargos.md` (Q-EMB-###). Nuevas de esta fase:
@@ -229,3 +266,17 @@ Nuevas de la fase 3 (SRC-003):
 - [open] **Q-EMB-029** — Estado final por saldo en $0: aquí «Terminado / Cumplido»; en las otras fases «Terminado» y «Terminado Cumplimiento de Límite». Unificar en el catálogo (Q-EMB-007, Q-EMB-021).
 - [open] **Q-EMB-030** — La reactivación aquí es «para el mes siguiente» tras el cierre. Sumada a Q-EMB-017, hay tres redacciones distintas del momento de reactivar.
 - [open] **Q-EMB-031** — ¿Cada tipo de proceso cerrado (vacaciones, prima, liquidación de contrato) genera un lote independiente con su propio archivo y reporte? ¿Quién dispara cada uno?
+
+Nuevas del contraste con el instructivo (SRC-016):
+
+- [open] **Q-EMB-032** — «Cupo libranza depurado» = ((salario + bonificación base + bonificación de promoción integral) − 8 %) / 2. La fase 2 no lo menciona. ¿Qué regla de negocio es, a qué medidas aplica y cuándo? Además la fórmula de la hoja repite la bonificación base en el primer término: ¿error de la plantilla?
+- [open] **Q-EMB-033** — El cuadro 4 define la quinta como (base − SMMLV)/5, sin días; los ejemplos y la fase 2 prorratean el SMMLV por días laborados. ¿Se confirma la versión prorrateada (RULE-EMB-057) y qué cuenta exactamente como «día laborado» cuando hay vacaciones de otro periodo?
+- [open] **Q-EMB-034** — El cuadro 3 dice que el embargo judicial se aplica «siempre y cuando no tenga alimentos o retención salarial», pero el ejemplo 5 aplica retención y embargo juntos. ¿Cuál rige: exclusión o concurrencia bajo el tope?
+- [open] **Q-EMB-035** — Dos retenciones: ¿qué ocurre si llega primero la del 50 % y después una cuota fija? Se asume «En cola», pero no está escrito.
+- [open] **Q-EMB-036** — «Estructura pines» describe un plano distinto del de 17 columnas (código y nombre del juzgado, concepto, proceso, documentos, valor de la operación, comisión, IVA y total a pagar). ¿Cuál está vigente? Además: tipo de embargo es «1 Ejecutivo, 6 Alimentos» (cuadro 6) frente a «1 Depósitos judiciales, 6 Cuotas alimentarias» (fase 1), y el NIT es código 2 en el cuadro 7 frente a «NIT (3)» en la fase 1. Se resuelve con la macro (SRC-006) y Q-EMB-024.
+- [open] **Q-EMB-037** — Para retenciones salariales el instructivo pide banco, número y tipo de cuenta de la entidad; el formulario de la fase 1 solo tiene NIT, tercero y correo. ¿Esos datos viven en el maestro de terceros?
+- [open] **Q-EMB-038** — Liquidación de contrato: el Anexo 2 dice aplicar el porcentaje o valor solicitado y «tener en cuenta el saldo que viene», sin mencionar los topes del 50 % o 1 SMMLV; la Parte 2 dice seguir los mismos pasos. ¿Los topes aplican en liquidación de contrato?
+- [open] **Q-EMB-039** — Prestaciones afectadas: el instructivo lista solo prima y cesantías; la fase 1 agrega intereses de cesantías y vacaciones o liquidación final. ¿Cuáles son?
+- [open] **Q-EMB-040** — Los conceptos base incluyen viáticos de alimentación y actividades adicionales, y excluyen auxilio de alimentación y bonificación no salarial. Además el cuadro 8 lista prima de servicios y cesantías como conceptos base. ¿Quién mantiene esa parametrización y se confirma la lista?
+- [open] **Q-EMB-041** — La plantilla escribe el SMMLV de 2024 y 30 días dentro de las fórmulas. Se parametriza por año (ya está en las observaciones de la fase 1): ¿quién actualiza el valor y desde qué fecha rige?
+- [open] **Q-EMB-042** — La hoja oculta es una versión anterior de la plantilla de liquidación. ¿Se puede descartar o contiene reglas que la hoja vigente ya no tiene?
