@@ -5,13 +5,14 @@ project_state: legacy
 updated_at: 2026-12-17
 consolidated_from:
   - SRC-001 (mejora M27, fase 1: recepción y notificación al colaborador)
+  - SRC-002 (mejora M27, fase 2: liquidación normativa y control de saldos)
 ---
 
 > Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
 
 # Product — Embargos y Retenciones Salariales
 
-> **Estado:** primer pase, solo la **fase 1** (SRC-001). Pendiente sumar fase 2 (SRC-002), fase 3 (SRC-003), instructivo, Excel y transcripciones. Todo lo de abajo es **TO-BE solicitado** por el funcional por escrito: etiqueta `DOCUMENTADO`, no `CONFIRMADO`, porque la aprobación del documento sigue sin verificarse (Q-EMB-001). Lo que dice cómo se hace hoy está en `business/embargos.md`.
+> **Estado:** consolidadas la **fase 1** (SRC-001) y la **fase 2** (SRC-002). Pendiente sumar fase 3 (SRC-003), instructivo, Excel y transcripciones. Todo lo de abajo es **TO-BE solicitado** por el funcional por escrito: etiqueta `DOCUMENTADO`, no `CONFIRMADO`, porque la aprobación del documento sigue sin verificarse (Q-EMB-001). Lo que dice cómo se hace hoy está en `business/embargos.md`.
 
 ## Visión del módulo (TO-BE)
 
@@ -98,6 +99,60 @@ Pendiente Notificar (Radicado Pendiente Notificar), Pendiente Aprobación (Notif
 
 Motor de cálculo, topes inembargables y pausa de descuentos (fase 2); archivo plano `.TXT`, consolidado para cooperativas/ICETEX y reporte a Jurídico Laboral (fase 3).
 
+# Fase 2 — Liquidación normativa y control de saldos (SRC-002)
+
+Motor automático de liquidación conectado a las medidas de la fase 1, que alimenta los reportes de la fase 3. Elimina la plantilla de Excel, la descarga de sábanas de prenómina y la reversión empleado por empleado. Prioridad declarada: **Alta / Crítica**.
+
+## Capacidades
+
+| ID | Capacidad |
+|---|---|
+| CAP-EMB-10 | Leer las medidas en estado «Activo» al ejecutar nómina, vacaciones, prima, cesantías o liquidación de contrato |
+| CAP-EMB-11 | Calcular base embargable y valor a descontar según subtipo (cuota fija, porcentaje, quinta parte) |
+| CAP-EMB-12 | Resolver prelación y concurrencia de medidas, con desplazamiento a «En Cola» |
+| CAP-EMB-13 | Proteger el mínimo vital (50 % del ingreso o 1 SMMLV) y pausar descuentos voluntarios en cascada |
+| CAP-EMB-14 | Controlar saldos y terminar la medida automáticamente |
+| CAP-EMB-15 | Bandeja consolidada de revisión y aprobación (punto de control antes del cierre) |
+| CAP-EMB-16 | Informe de inactividades temporales por embargos |
+
+## Cálculo (secuencia)
+
+1. Sumar los conceptos salariales **parametrizados como base**: sueldo, recargos, horas extras, disponibilidades, retroactivos salariales, bonificaciones salariales, comisiones, vacaciones pagadas y prestaciones cuando aplique. Se excluyen auxilio de transporte, auxilios no salariales e incapacidades/licencias (IGE, LMA, IRL).
+2. Restar las deducciones obligatorias de ley (salud, pensión, FSP, retención en la fuente).
+3. Calcular la cuota según el subtipo y validar el tope de protección.
+4. Si el neto queda bajo el tope, pausar descuentos voluntarios de menor prelación hasta restablecerlo.
+
+Fórmulas por subtipo: **cuota fija** = valor de la orden; **porcentaje** = base embargable × % ordenado; **quinta parte** (Art. 155 CST) = (base embargable − SMMLV/30 × días laborados) / 5, con resultado mínimo 0.
+
+## Reglas de negocio
+
+| ID | Regla | Evidencia |
+|---|---|---|
+| RULE-EMB-025 | Ausentismo que cubre todo el periodo (≥ 30 días o los días de la agenda) por IGE, LMA o IRL: se suspende el descuento solo en esa agenda, sin cambiar el estado maestro; queda causal «No descontado por incapacidad/licencia total» para el reporte jurídico | `DOCUMENTADO` |
+| RULE-EMB-026 | Esa suspensión **no libera** el cupo de medidas «En Cola» (tampoco hay salario para la siguiente) | `DOCUMENTADO` |
+| RULE-EMB-027 | Practicante/aprendiz: valor $0 y registro al reporte de novedades de la fase 3. El parámetro debe ser configurable en el maestro de conceptos | `DOCUMENTADO` |
+| RULE-EMB-028 | Vacaciones inter-periodo: se suma a la base y al neto de referencia el valor proporcional de las vacaciones del mes liquidadas en otro periodo, para calcular sobre los 30 días reales | `DOCUMENTADO` |
+| RULE-EMB-029 | Con ausentismo parcial, el SMMLV se ajusta proporcionalmente a los días realmente laborados (quinta parte) | `DOCUMENTADO` |
+| RULE-EMB-030 | Embargos judiciales: el neto a pagar debe ser **≥ 50 %** del devengado (o de la base embargable según parametrización) | `DOCUMENTADO` |
+| RULE-EMB-031 | Retenciones salariales (libranzas, cooperativas): el neto debe ser como mínimo **1 SMMLV**; si el 50 % del devengado supera 1 SMMLV, se garantiza ese 50 % | `DOCUMENTADO` |
+| RULE-EMB-032 | Nivel 1 (alimentos, hasta 50 % del salario y prestaciones, Art. 156 CST) que absorbe la capacidad de descuento desplaza a «En Cola» las medidas de nivel 2 y 3 | `DOCUMENTADO` |
+| RULE-EMB-033 | Concurrencia parcial: si varias medidas compatibles no agotan el tope legal, se liquidan todas respetando la prelación hasta agotarlo | `DOCUMENTADO` |
+| RULE-EMB-034 | Cascada inversa de descuentos voluntarios, solo para la agenda actual: 1.º aportes voluntarios y ahorros, 2.º créditos y préstamos de terceros o cooperativa no libranza, 3.º cafetería y parqueadero. **Seguros, exequias y membresías no se inactivan** | `DOCUMENTADO` |
+| RULE-EMB-035 | Toda pausa deja la marca «Pausa Temporal por Tope de Embargo», genera el informe de inactividades y se reactiva automáticamente | `DOCUMENTADO` |
+| RULE-EMB-036 | Prestaciones y liquidación de contrato: se lee «¿Aplica en prestaciones sociales?» de la fase 1; si es Sí, se aplica respetando al menos 50 % neto de la prestación (alimentos o cooperativas autorizadas por ley) | `DOCUMENTADO` |
+| RULE-EMB-037 | Si la cuota calculada supera el saldo actual, se descuenta solo el saldo restante | `DOCUMENTADO` |
+| RULE-EMB-038 | Al llegar el saldo a $0, la medida pasa a «Terminado» («Terminado Cumplimiento de Límite») y se activa la siguiente en cola por jerarquía y orden cronológico, avisando al profesional | `DOCUMENTADO` |
+| RULE-EMB-039 | **El saldo no se descuenta en prenómina ni al reversar a estado Inicial**: solo se afecta en el cierre definitivo de la nómina. Corrige el error actual de doble resta | `DOCUMENTADO` |
+| RULE-EMB-040 | «Aprobar y Bloquear Liquidación de Embargos»: bloquea modificaciones del periodo, habilita el cierre definitivo y transfiere los valores cerrados a la fase 3 | `DOCUMENTADO` |
+
+## Bandeja consolidada de revisión
+
+Por colaborador muestra: base embargable depurada, valor calculado, regla de prelación aplicada, alertas de tope (50 % o 1 SMMLV), descuentos voluntarios pausados y saldo proyectado.
+
+## Recomendación del funcional
+
+El parámetro «base de cálculo» del maestro de la fase 1 debería permitir elegir sobre qué se aplica el porcentaje de alimentos: (a) excedente del SMMLV, (b) total devengado embargable o (c) devengado menos deducciones de ley (salud, pensión y retefuente). Los jueces de familia suelen ordenar 30 % o 40 % «previo descuentos de ley» o sobre el total devengado.
+
 ## Open questions
 
 Las preguntas están numeradas en `business/embargos.md` (Q-EMB-###). Nuevas de esta fase:
@@ -110,3 +165,15 @@ Las preguntas están numeradas en `business/embargos.md` (Q-EMB-###). Nuevas de 
 - [open] **Q-EMB-012** — La plantilla del correo al colaborador y el cuerpo de las cartas de respuesta (retirado, fallecido, documentación incompleta): ¿hay textos oficiales?
 - [open] **Q-EMB-013** — Los ejemplos de oficios del documento están sin completar (marcadores `XXXX`). ¿Se pueden aportar para validar los campos?
 - [open] **Q-EMB-014** — ¿El orden por prelación se aplica entre medidas de empresas distintas del grupo, o solo dentro de la empresa pagadora?
+
+Nuevas de la fase 2 (SRC-002):
+
+- [open] **Q-EMB-015** — Paso 2 del cálculo resta las deducciones de ley, y el paso 3 aplica la quinta parte «sobre la base depurada». ¿La base de la quinta parte es antes o después de esas deducciones? Cambia el valor descontado.
+- [open] **Q-EMB-016** — El tiempo mensual de la tarea actual aparece como 2 días/hombre (cómo funciona hoy) y 3,5 días (impacto). ¿Cuál es el dato correcto? (relacionado con Q-EMB-002).
+- [open] **Q-EMB-017** — ¿Cuándo se reactivan los descuentos pausados: al ejecutar el cierre de nómina (§D) o al abrir el siguiente periodo (observación 5)? Son momentos distintos.
+- [open] **Q-EMB-018** — En prestaciones y liquidación de contrato, el valor se descuenta «inmediatamente del saldo» (§E), pero la regla de saldos dice que solo se descuenta en el cierre definitivo (§F.3). ¿Qué prevalece para esos procesos?
+- [open] **Q-EMB-019** — El 50 % neto de prestaciones se menciona para alimentos y cooperativas. ¿Qué pasa con embargos civiles o ejecutivos sobre prestaciones?
+- [open] **Q-EMB-020** — ¿El orden de la cascada de descuentos voluntarios es fijo o configurable por institución? El texto dice «prioridad institucional» pero da ejemplos.
+- [open] **Q-EMB-021** — Estado final por saldo en $0: «Terminado» (§F) o «Terminado Cumplimiento de Límite» (observación 6). ¿Son el mismo? (relacionado con Q-EMB-007).
+- [open] **Q-EMB-022** — Ausentismo parcial (menos de 30 días): el SMMLV se prorratea. ¿Alguna incapacidad por enfermedad común de pocos días cambia el orden de prelación o solo la base?
+- [open] **Q-EMB-023** — ¿La recomendación sobre la base de cálculo del porcentaje (excedente, devengado o devengado menos deducciones) se acepta? Si sí, hay que ampliar el campo «porcentaje» del formulario de la fase 1, que hoy lista solo salario básico, devengado o excedente.
