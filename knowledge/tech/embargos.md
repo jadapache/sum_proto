@@ -298,4 +298,14 @@ Coincide con los pasos 1 a 4 del flujograma AS-IS (`business/embargos.md`) y con
 
 ## Pendientes de este archivo
 
-Leer SRC-018 y las transcripciones. Preguntas nuevas: ver `product/embargos.md`.
+## Lista de chequeo independiente (SRC-018)
+
+El archivo «Datos» es la misma lista de chequeo (7 pasos de revisión de la relación y 22 de liquidación) que la hoja «Datos curiosos» de la prenómina; sin datos personales. Detalles que aporta frente a esa copia:
+
+- El paso 4 de la revisión pide buscar los oficios en físico en **todas las bases de datos «ADP»**.
+- El paso 17 de la liquidación es **«subir los embargos y retenciones»**, después de verificar que los totales coinciden: es la carga de los valores al sistema.
+- El paso 15 marca con «ojo» los tipos de embargo que quedan en N/A en la liquidación.
+
+## Pendientes de este archivo
+
+Leer las transcripciones. Preguntas nuevas: ver `product/embargos.md`.

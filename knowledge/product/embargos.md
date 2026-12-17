@@ -364,3 +364,7 @@ Nuevas del histórico de control (SRC-004) y los formatos (SRC-017):
 - [open] **Q-EMB-058** — Las empresas del grupo (FCV, HIC, zona franca, FMA, FCV-Avidanti) se escriben de varias formas. ¿Cuál es la lista oficial y a cuántas bases se consulta un colaborador al buscar una medida?
 - [open] **Q-EMB-059** — La verificación de homónimos (SRC-017) hoy es por atención del auxiliar. ¿Qué datos adicionales a la cédula se usan para distinguir a una persona y quién resuelve la duda?
 - [open] **Q-EMB-060** — Los reportes mensuales por estado (septiembre, agosto a diciembre) son copias del formato. ¿Se siguen necesitando como salida del sistema, para quién y con qué campos?
+
+Nueva de la lista de chequeo (SRC-018):
+
+- [open] **Q-EMB-061** — La lista de chequeo habla de buscar en «todas las bases de datos ADP» y de «subir los embargos y retenciones» tras cuadrar totales. ¿Qué es ADP, cómo se consulta y a qué sistema o proceso se suben los valores?
