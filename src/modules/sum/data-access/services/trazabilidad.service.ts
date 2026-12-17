@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { Etapa } from '../../domain/models/enums';
 import { EventoTrazabilidad } from '../../domain/models/requerimiento.model';
 
@@ -22,7 +22,7 @@ export class TrazabilidadService {
     detalle?: Record<string, unknown> | null;
   }): EventoTrazabilidad {
     const nuevo: EventoTrazabilidad = {
-      id: crypto.randomUUID(),
+      id: generarUuid(),
       requerimientoId: e.requerimientoId,
       estadoAnterior: e.estadoAnterior,
       estadoNuevo: e.estadoNuevo,

@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { lineasDeOc } from '../../domain/models/orden-compra.model';
 import { DatosRecepcion, Recepcion } from '../../domain/models/recepcion.model';
 import { Requerimiento } from '../../domain/models/requerimiento.model';
@@ -91,7 +91,7 @@ export class RecepcionService {
       cantidad: datos.cantidad, lote: datos.lote.trim(), acumulado, cantidadOC: oc.cantidad
     });
     const recepcion: Recepcion = {
-      id: crypto.randomUUID(), requerimientoId, ocNumero: oc.numero, productoId, ...(lineas.length > 1 ? { lineaIndex: linea } : {}), bodegaId,
+      id: generarUuid(), requerimientoId, ocNumero: oc.numero, productoId, ...(lineas.length > 1 ? { lineaIndex: linea } : {}), bodegaId,
       cantidad: datos.cantidad, lote: datos.lote.trim(), vencimiento: datos.vencimiento, acumulado, cantidadOC: oc.cantidad,
       usuario, fecha: new Date().toISOString()
     };

@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { PRESENTACIONES, PRODUCTOS } from '../data/seed.mock';
 import { LogoFcv, cargarLogo } from '../../domain/logo-fcv';
 import { generarPdfOc } from '../../domain/pdf-oc';
@@ -191,7 +191,7 @@ export class EnvioOcService {
   }
 
   private registrar(e: Omit<EnvioOC, 'id' | 'fecha'>): EnvioOC {
-    const envio: EnvioOC = { ...e, id: crypto.randomUUID(), fecha: new Date().toISOString() };
+    const envio: EnvioOC = { ...e, id: generarUuid(), fecha: new Date().toISOString() };
     this._envios.update((l) => [...l, envio]);
     escribirJson(CLAVE, this._envios());
     return envio;

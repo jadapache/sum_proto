@@ -1,7 +1,7 @@
 import { cargarLogo } from '../../domain/logo-fcv';
 import { FirmaSolicitud, generarPdfRdcs10101 } from '../../domain/pdf-solicitud';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { escribirJson, leerJson } from '@sahi/common';
+import { escribirJson, generarUuid, leerJson } from '@sahi/common';
 import {
   ContextoTransicion, EventoRequerimiento, EtapasRequerimiento, ResultadoTransicion, TransicionError
 } from '../../domain/etapas-requerimiento';
@@ -115,7 +115,7 @@ export class RequerimientoService {
     const ahora = new Date().toISOString();
     const usuario = this.usuarios.actual().usuario;
     const r: Requerimiento = {
-      id: crypto.randomUUID(),
+      id: generarUuid(),
       numero: this.siguienteNumero(),
       ubicacionId: datos.ubicacionId,
       sedeId: datos.sedeId,

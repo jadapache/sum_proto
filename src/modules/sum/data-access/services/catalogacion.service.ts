@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { PRODUCTOS } from '../data/seed.mock';
 import { PROVEEDORES } from '../data/proveedores.mock';
 import { DatosCodigo, ProductoCatalogado, ProductoProveedor, ProductoSede, SEDES_ACTIVACION } from '../../domain/models/catalogacion.model';
@@ -129,7 +129,7 @@ export class CatalogacionService {
     const tipo = r.tipoProducto ?? 'INSUMO';
     const item = r.items[linea];
     return this.solicitudes.guardar({
-      id: crypto.randomUUID(), numero: r.numero, requerimientoId, lineaIndex: linea,
+      id: generarUuid(), numero: r.numero, requerimientoId, lineaIndex: linea,
       producto: item.descripcionNuevo || 'Producto nuevo',
       tipo: tipo === 'INSUMO' ? 'Insumo médico' : TIPOS_PRODUCTO.find((t) => t.id === tipo)!.nombre,
       proveedorId, proveedor: PROVEEDORES.find((p) => p.id === proveedorId)?.nombre ?? String(proveedorId),
