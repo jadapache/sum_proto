@@ -3,7 +3,7 @@ import { generarPdfRfq } from '../../domain/pdf-rfq';
 import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS } from '../../domain/models/enums';
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { PROVEEDORES } from '../data/proveedores.mock';
 import { DatosOferta, Oferta, Proveedor, Rfq } from '../../domain/models/cotizacion.model';
 import { Requerimiento } from '../../domain/models/requerimiento.model';
@@ -128,7 +128,7 @@ export class CotizacionService {
     if (!amplia) this.reqs.aplicar(requerimientoId, 'enviarRFQ', { rfqValida: true }, usuario, { proveedorIds: ids });
     const rfq: Rfq = amplia
       ? { ...previa!, proveedorIds: [...previa!.proveedorIds, ...ids], numeros: { ...previa!.numeros, ...this.numerar(ids) } }
-      : { id: crypto.randomUUID(), numeros: this.numerar(ids), requerimientoId, proveedorIds: ids, fechaEnvio: new Date().toISOString(), usuario, fechaCierre: null };
+      : { id: generarUuid(), numeros: this.numerar(ids), requerimientoId, proveedorIds: ids, fechaEnvio: new Date().toISOString(), usuario, fechaCierre: null };
     this._rfqs.update((l) => amplia ? l.map((x) => (x.id === rfq.id ? rfq : x)) : [...l, rfq]);
     escribirJson(CLAVE_RFQ, this._rfqs());
     this._borradores.update((m) => ({ ...m, [requerimientoId]: (m[requerimientoId] ?? []).filter((x) => !ids.includes(x)) }));
@@ -178,7 +178,7 @@ export class CotizacionService {
     const usuario = this.usuarios.actual().usuario;
     const oferta: Oferta = {
       ...datos, valorUnitario: precios[0], preciosLinea: esMultiItem(r) ? precios : undefined, formaPago: datos.formaPago.trim(), garantia: (datos.garantia ?? '').trim(), soporte: datos.soporte?.trim() || null,
-      id: crypto.randomUUID(), requerimientoId, fecha: new Date().toISOString(), usuario
+      id: generarUuid(), requerimientoId, fecha: new Date().toISOString(), usuario
     };
     this._ofertas.update((l) => [...l, oferta]);
     escribirJson(CLAVE_OFERTAS, this._ofertas());

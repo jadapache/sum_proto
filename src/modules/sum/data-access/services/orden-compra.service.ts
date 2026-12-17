@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { PRODUCTOS } from '../data/seed.mock';
 import { ACTORES_COMPRAS, Etapa, SedeId } from '../../domain/models/enums';
 import {
@@ -144,7 +144,7 @@ export class OrdenCompraService {
     const previa = this.ordenDe(requerimientoId);
     if (previa?.estado === 'EMITIDA') throw new ServicioError('ESTADO_INVALIDO', 'La OC ya fue emitida.');
     const oc: OrdenCompra = {
-      id: previa?.id ?? crypto.randomUUID(), numero: null, requerimientoId, requerimientoNumero: r.numero,
+      id: previa?.id ?? generarUuid(), numero: null, requerimientoId, requerimientoNumero: r.numero,
       productoId: prod.id, insumo: lineas ? `${prod.nombre} (+${lineas.length - 1} más)` : prod.nombre, cantidad: cantidadTotal(r), cantidadRecibida: 0, proveedorId,
       valorUnitario, ivaPct, valorTotal, origen, ...(lineas ? { lineas } : {}),
       estado: 'BORRADOR', sedeEntregaId: sede, direccionEntrega: SEDES_ENTREGA[sede].direccion, modalidadPago: null,
@@ -280,7 +280,7 @@ export class OrdenCompraService {
     const iva = 1 + datos.ivaPct / 100;
     const primera = lineas[0];
     const oc: OrdenCompra = {
-      id: crypto.randomUUID(), numero: this.siguienteNumero(), requerimientoId: null, requerimientoNumero: null,
+      id: generarUuid(), numero: this.siguienteNumero(), requerimientoId: null, requerimientoNumero: null,
       productoId: primera.productoId, insumo: lineas.length > 1 ? `${primera.insumo} (+${lineas.length - 1} más)` : primera.insumo,
       cantidad: lineas.reduce((a, l) => a + l.cantidad, 0), cantidadRecibida: 0, proveedorId: datos.proveedorId!,
       valorUnitario: primera.valorUnitario, ...(lineas.length > 1 ? { lineas } : {}), ivaPct: datos.ivaPct,

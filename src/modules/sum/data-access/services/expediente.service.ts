@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { DocumentoStorage } from '@sahi/common';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { ArchivoEntrada, generarPdfSimple, validarPdf } from '../logica-con-servicios/pdf';
 import { EtapasRequerimiento } from '../../domain/etapas-requerimiento';
 import { ACTOR_NOMBRE, ActorId } from '../../domain/models/enums';
@@ -84,7 +84,7 @@ export class ExpedienteService {
   ): Promise<{ documento: DocumentoExpediente; version: VersionDocumento }> {
     validarPdf(archivo);
     const documento: DocumentoExpediente = {
-      id: crypto.randomUUID(),
+      id: generarUuid(),
       expedienteId: requerimientoId,
       tipo: doc.tipo,
       titulo: doc.titulo,

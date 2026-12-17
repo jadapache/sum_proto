@@ -7,5 +7,5 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4000
-      NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-localhost}
+      NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-172.16.19.216,localhost}
     restart: unless-stopped

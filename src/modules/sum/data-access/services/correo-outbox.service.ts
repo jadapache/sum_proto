@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { CorreoOutbox } from '../../domain/models/correo.model';
 import { UsuarioService } from './usuario.service';
 
@@ -14,7 +14,7 @@ export class CorreoOutboxService {
 
   encolar(c: { requerimientoId: string | null; destinatario: string; asunto: string; cuerpo: string }): CorreoOutbox {
     const nuevo: CorreoOutbox = {
-      id: crypto.randomUUID(), ...c, fecha: new Date().toISOString(),
+      id: generarUuid(), ...c, fecha: new Date().toISOString(),
       usuario: this.usuarios.actual().usuario, estado: 'SIMULADO'
     };
     this._correos.update((l) => [...l, nuevo]);

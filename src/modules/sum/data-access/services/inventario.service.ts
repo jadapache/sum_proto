@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { borrarClave, escribirJson, generarUuid, leerJson } from '@sahi/common';
 import { ANTECEDENTES, AntecedenteCompra, STOCK, StockBodega } from '../data/seed.mock';
 import { SedeId } from '../../domain/models/enums';
 
@@ -52,7 +52,7 @@ export class InventarioService {
   }
 
   registrarMovimiento(m: Omit<MovimientoInventario, 'id' | 'fecha'>): MovimientoInventario {
-    const nuevo: MovimientoInventario = { ...m, id: crypto.randomUUID(), fecha: new Date().toISOString() };
+    const nuevo: MovimientoInventario = { ...m, id: generarUuid(), fecha: new Date().toISOString() };
     this._movs.update((l) => [...l, nuevo]);
     escribirJson(CLAVE, this._movs());
     return nuevo;
