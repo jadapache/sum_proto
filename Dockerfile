@@ -1,19 +1,21 @@
 # syntax=docker/dockerfile:1
 
 # ---- build ----
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
+RUN npm install -g npm@12.2.3
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
 
 # ---- runtime ----
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=4000 \
     NG_ALLOWED_HOSTS=172.16.19.216,localhost
+RUN npm install -g npm@12.2.3
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=build /app/dist/erp-mockup ./dist/erp-mockup
