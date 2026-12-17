@@ -8,13 +8,14 @@ consolidated_from:
   - SRC-002 (mejora M27, fase 2: liquidación normativa y control de saldos)
   - SRC-003 (mejora M27, fase 3: pago y reporte a entidades)
   - SRC-016 (instructivo de liquidación: contraste con las tres fases)
+  - SRC-006 (macro del archivo plano del Banco Agrario: contraste con la fase 3)
 ---
 
 > Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
 
 # Product — Embargos y Retenciones Salariales
 
-> **Estado:** consolidadas las **fases 1, 2 y 3** (SRC-001, SRC-002, SRC-003) y contrastadas con el instructivo (SRC-016, ver «Contraste con el instructivo»). Pendiente contrastar con los demás Excel y las transcripciones. El AS-IS técnico (fórmulas, catálogos, plantilla) está en `tech/embargos.md`. Todo lo de abajo es **TO-BE solicitado** por el funcional por escrito: etiqueta `DOCUMENTADO`, no `CONFIRMADO`, porque la aprobación del documento sigue sin verificarse (Q-EMB-001). Lo que dice cómo se hace hoy está en `business/embargos.md`.
+> **Estado:** consolidadas las **fases 1, 2 y 3** (SRC-001, SRC-002, SRC-003) y contrastadas con el instructivo (SRC-016, ver «Contraste con el instructivo»). y con la macro del archivo plano (SRC-006, ver «Contraste con la macro del Banco Agrario»). Pendiente contrastar con los demás Excel y las transcripciones. El AS-IS técnico (fórmulas, catálogos, plantilla, formato del plano) está en `tech/embargos.md`. Todo lo de abajo es **TO-BE solicitado** por el funcional por escrito: etiqueta `DOCUMENTADO`, no `CONFIRMADO`, porque la aprobación del documento sigue sin verificarse (Q-EMB-001). Lo que dice cómo se hace hoy está en `business/embargos.md`.
 
 ## Visión del módulo (TO-BE)
 
@@ -231,6 +232,34 @@ El instructivo es el soporte operativo del área y las fases lo citan como base.
 - **Q-EMB-018 (prestaciones y saldo):** el Anexo 2 dice que el valor descontado en prestaciones se tiene en cuenta para el saldo, sin precisar el momento. Sigue abierta.
 - **Q-EMB-019 (50 % en prestaciones):** el instructivo lo aplica a toda retención o embargo sobre prestaciones, no solo a alimentos y cooperativas.
 
+# Contraste con la macro del Banco Agrario (SRC-006)
+
+La macro y las instrucciones del banco que trae el libro son la fuente más concreta del plano de depósitos judiciales. El formato físico completo está en `tech/embargos.md`. Aquí quedan las reglas y las diferencias que afectan lo que pide la fase 3.
+
+## Reglas adicionales
+
+| ID | Regla | Evidencia |
+|---|---|---|
+| RULE-EMB-068 | El archivo es de **ancho fijo (200 caracteres)** y tiene una línea de cabecera (consignante y total de registros) seguida de una línea por depósito | `OBSERVADO` (macro) |
+| RULE-EMB-069 | Nombre del archivo: `GD` + fecha (AAAAMMDD) + identificación del consignante + `_` + consecutivo del archivo por día | `OBSERVADO` (macro) |
+| RULE-EMB-070 | Cada archivo lleva el consignante (el pagador): tipo y número de identificación, apellidos y nombres, y la fecha de cargue en cada línea | `DOCUMENTADO` (banco) |
+| RULE-EMB-071 | La cuenta de ahorros del beneficiario solo aplica a cuotas alimentarias; en los demás conceptos va en 0. Si hay orden de pago permanente vigente, el banco abona directo; si no, el depósito queda para autorización del despacho | `DOCUMENTADO` (banco) |
+| RULE-EMB-072 | Si el pago es por PSE, la oficina de origen es siempre 30 | `DOCUMENTADO` (banco) |
+| RULE-EMB-073 | Apellidos y nombres: máximo 20 caracteres cada uno, sin caracteres especiales, tildes, números, puntos ni comas | `DOCUMENTADO` (banco) |
+| RULE-EMB-074 | Los errores 30 y 33 del banco sobre el número de proceso se resuelven con el despacho judicial o ente coactivo: la creación del proceso es responsabilidad exclusiva de ellos | `DOCUMENTADO` (banco) |
+| RULE-EMB-075 | La oficina de destino se valida contra el archivo vigente de cuentas judiciales activas que publica el banco | `DOCUMENTADO` (banco) |
+
+## Qué hace mejor el semáforo de la fase 3 que la macro
+
+La macro solo bloquea campos vacíos y valores negativos. Rellena y **corta sin avisar** (en los números, los dígitos de la derecha), no valida longitudes exactas, el catálogo de conceptos ni el valor en cero, y muestra el resumen de ajustes cuando el archivo ya está escrito. El semáforo que pide la fase 3 (RULE-EMB-044) cubre esos huecos, y conviene que **bloquee** en lugar de truncar.
+
+## Actualización de preguntas anteriores
+
+- **Q-EMB-024 (formato físico):** respondida por la macro: ancho fijo de 200, cabecera, nombre y relleno descritos en `tech/embargos.md`. Falta confirmar con Tesorería que el banco lo acepta tal cual.
+- **Q-EMB-025 (oficina de origen):** el banco fija 30 cuando el pago es por PSE; no dice nada de otros canales de pago.
+- **Q-EMB-028 y Q-EMB-036 (otros canales y plano de pines):** hay dos formas de emitir: por archivo (PSE, la de la macro) y por PIN, que usa la estructura de «Estructura pines» y tiene su propio concepto (4, remates). Falta saber cuál se usa y si el PIN sigue vigente.
+- **Q-EMB-036 (códigos):** el banco usa NIT = 3, como la fase 1; el instructivo (cuadro 7) dice NIT = 2, probablemente desactualizado. El concepto 1 se llama «Depósitos judiciales» y el 6 «Cuotas alimentarias», como en la fase 1 (el instructivo los llamaba «Ejecutivo» y «Alimentos»).
+
 ## Open questions
 
 Las preguntas están numeradas en `business/embargos.md` (Q-EMB-###). Nuevas de esta fase:
@@ -280,3 +309,15 @@ Nuevas del contraste con el instructivo (SRC-016):
 - [open] **Q-EMB-040** — Los conceptos base incluyen viáticos de alimentación y actividades adicionales, y excluyen auxilio de alimentación y bonificación no salarial. Además el cuadro 8 lista prima de servicios y cesantías como conceptos base. ¿Quién mantiene esa parametrización y se confirma la lista?
 - [open] **Q-EMB-041** — La plantilla escribe el SMMLV de 2024 y 30 días dentro de las fórmulas. Se parametriza por año (ya está en las observaciones de la fase 1): ¿quién actualiza el valor y desde qué fecha rige?
 - [open] **Q-EMB-042** — La hoja oculta es una versión anterior de la plantilla de liquidación. ¿Se puede descartar o contiene reglas que la hoja vigente ya no tiene?
+
+Nuevas del contraste con la macro (SRC-006):
+
+- [open] **Q-EMB-043** — Número del expediente: el banco pide hasta 10 dígitos (primeros o últimos 10 del proceso) y la fase 1 pide 3 (posiciones 19 a 21 del radicado). La macro reserva 10 y la fila de ejemplo del libro usa 3. ¿Cuál se envía realmente y qué acepta el banco?
+- [open] **Q-EMB-044** — Cuenta de ahorros: el banco la define como la del **beneficiario**, solo para cuotas alimentarias (0 en los demás); la fase 1 la define como la cuenta pagadora de la empresa. ¿Quién captura la cuenta del beneficiario y cómo se maneja la orden de pago permanente?
+- [open] **Q-EMB-045** — Valor del depósito: la fase 1 dice entero sin decimales; el banco y la macro usan dos decimales. ¿Los descuentos de nómina pueden traer decimales?
+- [open] **Q-EMB-046** — Cuenta judicial: el banco admite 11 o 12 dígitos; las fases piden 12 exactos y la macro rellena con ceros a la izquierda, lo que alteraría una cuenta de 11 dígitos. ¿Hay cuentas de 11 dígitos entre las que usa la institución?
+- [open] **Q-EMB-047** — Consignante: ¿cada empresa pagadora (FCV, HIC, Montañas Azules) genera su propio archivo con su NIT y razón social? ¿Quién controla el consecutivo de archivo por día? (relacionado con Q-EMB-025).
+- [open] **Q-EMB-048** — Emisión por archivo (PSE) o por PIN: ¿cuál se usa hoy para cada concepto y el PIN sigue vigente para la institución? (cierra Q-EMB-028 y Q-EMB-036).
+- [open] **Q-EMB-049** — El banco admite también entes coactivos (2), cauciones (3), prestaciones laborales (5) y arancel judicial (7). La fase 2 menciona embargos coactivos. ¿Alguno entra en el alcance además de los conceptos 1 y 6?
+- [open] **Q-EMB-050** — Razón social larga: el banco limita apellido y nombre a 20 caracteres cada uno. ¿Cómo se parte una razón social de más de 40 caracteres? La macro corta sin avisar; el semáforo debería avisar.
+- [open] **Q-EMB-051** — Rechazos del banco (errores 30 y 33 y otros): ¿quién los recibe, cómo se devuelven al juzgado y cómo se reprocesa un depósito rechazado?

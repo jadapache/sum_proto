@@ -5,6 +5,7 @@ project_state: legacy
 updated_at: 2026-12-17
 consolidated_from:
   - SRC-016 (instructivo de liquidación de embargos, 12 hojas)
+  - SRC-006 (macro del archivo plano de depósitos judiciales: hojas y código VBA leídos sin ejecutar)
   - SRC-001, SRC-002, SRC-003 (descripción del AS-IS en SAHI/ADP)
 ---
 
@@ -125,6 +126,86 @@ Control de saldos: el cuadro de control compara el saldo del mes anterior menos 
 - **En cola** (encabezados): año, mes, estado, NIT, ciudad, cédula, nombre, cooperativa o juzgado, datos de la deuda, límite, otros embargos o retenciones, informe.
 - **Insolvencia** (encabezados): orden, año, mes, empresa a la que está vinculado el colaborador, ciudad, estado del empleado, cédula, nombre, cooperativa o juzgado, fecha de aplicación de la insolvencia, fecha de recepción, notificación al colaborador, observaciones, registrado, fecha de liquidación, entidad actual, tipo de embargo, límite, descuentos a la fecha, saldo, otros embargos en cola, informe.
 
+# Archivo plano del Banco Agrario (SRC-006)
+
+El archivo que hoy se sube al portal del banco para consignar depósitos judiciales sale de un libro con macro. **La macro no se ejecutó**: se leyeron sus hojas y el código VBA descomprimido. Etiqueta: `OBSERVADO`.
+
+## Contenido del libro
+
+| Elemento | Qué es |
+|---|---|
+| Hoja «Instrucciones» | Instrucciones oficiales del banco para cada campo (ver abajo) |
+| Hoja «Formato» | Bloque del consignante (filas 7 a 14) y tabla de detalle de 17 columnas desde la fila 17 (columna A «Registro»; B a Q los 16 campos de captura). **Trae filas con datos de demandados: no copiar** |
+| Hoja oculta «Lista» | Códigos de tipo de documento (1 a 6) y de tipo de depósito (1 a 7) para las listas desplegables |
+| Código VBA | Un módulo de unas 1.170 líneas: la rutina de exportación, la limpieza de campos y la numeración y filtro de registros. Las hojas se protegen al abrir con una clave escrita en el código (no se registra aquí) |
+
+## Instrucciones oficiales del banco
+
+| Campo | Regla del banco |
+|---|---|
+| Año, mes, día, consecutivo | Fecha en que se valida, carga y aplica el archivo y número consecutivo de archivo por día |
+| Tipo de identificación (consignante, demandante, demandado) | 1 Cédula de ciudadanía, 2 Cédula de extranjería, 3 NIT, 4 Pasaporte, 5 Tarjeta de identidad, 6 Permiso por protección temporal |
+| Identificación | NIT sin guion y con dígito de verificación |
+| Apellidos y nombres | Máximo 20 caracteres cada uno; sin caracteres especiales (incluida la eñe), tildes, números, puntos, comas ni tabulaciones |
+| Oficina de origen | Código de la oficina donde se paga; **si se paga por PSE, siempre 30** |
+| Oficina de destino | Código de la oficina asociada a la cuenta judicial; se valida en el archivo vigente de cuentas judiciales activas que publica el banco |
+| Código del concepto | 1 Depósitos judiciales, 2 Entes coactivos, 3 Cauciones y excarcelaciones, 5 Prestaciones laborales, 6 Cuotas alimentarias, 7 Arancel judicial. El 4 (remates) solo aplica para emisión por PIN |
+| Número del expediente | Los 10 primeros o los 10 últimos dígitos del número de proceso; máximo 10 dígitos |
+| Cuenta judicial | 11 o 12 dígitos según el código DANE; cada despacho o ente tiene una única cuenta |
+| Cuenta de ahorros | **Del beneficiario**, solo para concepto 6 (cuotas alimentarias); máximo 12 dígitos; si no se tiene, 0. Si está abierta por una orden de pago permanente vigente, el depósito se abona directo; si no, queda emitido para autorización del despacho (Acuerdo 11731 de 2021) |
+| Valor del depósito | Pesos, sin separadores de miles y con dos decimales si aplica |
+| Número del proceso | 23 dígitos. Si el banco responde con error 30 o 33, se debe contactar al despacho: crear el proceso es responsabilidad exclusiva del juzgado o ente coactivo |
+
+## Formato físico del `.TXT` (según la macro)
+
+- **Nombre:** `GD` + año (4) + mes (2) + día (2) + identificación del consignante (11, ceros a la izquierda) + `_` + consecutivo del archivo (2) + `.txt`.
+- **Codificación y línea:** ANSI, una línea por registro. Se pide confirmación si el archivo ya existe.
+- **Ancho fijo de 200 caracteres** en la cabecera y en cada línea de detalle, sin separadores.
+- **Cabecera (1 línea):** total de registros alineado a la derecha en las posiciones 1 a 33 (10 dígitos con ceros); tipo de identificación del consignante en la posición 74; identificación del consignante en 76 a 85 (rellena con espacios a la derecha); apellidos del consignante en 98 a 117 y nombres en 118 a 137 (20 cada uno); el resto, espacios.
+- **Detalle (1 línea por medida):**
+
+| Campo | Posiciones | Ancho | Relleno |
+|---|---|---|---|
+| Consecutivo del registro | 1–6 | 6 | Ceros a la izquierda; lo numera la macro desde 1 |
+| Fecha de cargue (AAAAMMDD) | 7–14 | 8 | La misma de la cabecera del libro |
+| Oficina de origen | 15–18 | 4 | Ceros a la izquierda |
+| Oficina de destino | 19–22 | 4 | Ceros a la izquierda |
+| Código del concepto | 23 | 1 | Toma el número entre paréntesis de la lista desplegable |
+| Número del expediente | 24–33 | 10 | Ceros a la izquierda |
+| Cuenta judicial | 34–45 | 12 | Ceros a la izquierda |
+| Cuenta de ahorros | 46–57 | 12 | Ceros a la izquierda (0 si no hay) |
+| Valor del depósito | 58–73 | 16 | Con punto decimal y dos decimales; espacios a la izquierda |
+| Tipo de identificación del demandante | 74 | 1 | Número entre paréntesis |
+| Identificación del demandante | 75–85 | 11 | Ceros a la izquierda |
+| Tipo de identificación del demandado | 86 | 1 | Número entre paréntesis |
+| Identificación del demandado | 87–97 | 11 | Ceros a la izquierda |
+| Apellido y nombre del demandante | 98–137 | 20 + 20 | Espacios a la derecha |
+| Apellido y nombre del demandado | 138–177 | 20 + 20 | Espacios a la derecha |
+| Número del proceso | 178–200 | 23 | Ceros a la izquierda |
+
+## Limpieza y validación de la macro
+
+- **Texto:** mayúsculas, sin tildes (incluye Ñ→N y Ç→C), y deja solo letras, **dígitos** y espacio (borra puntos, comas y demás). Corta al ancho del campo sin avisar en el momento.
+- **Números:** conserva solo los dígitos, rellena con ceros a la izquierda y, si sobran dígitos, **corta los de la derecha**.
+- **Valor:** si es negativo lo vuelve positivo; si no es numérico, queda en 0,00.
+- **Bloquea** solo en tres casos: campos de la cabecera vacíos; filas con datos pero con algún campo de B a Q vacío (los resalta en naranja y subraya); valores negativos en el depósito.
+- **Resumen final:** muestra cuántos campos se truncaron o se ajustaron, pero ya con el archivo escrito.
+- **No valida:** longitudes exactas (proceso de 23, cuenta judicial de 12, oficina de 4), catálogo de conceptos, valor igual a 0 ni duplicados.
+- **Apoyos de pantalla:** numera la columna «Registro» (la oculta), filtra por número o rango de registro y limpia el filtro.
+
+## Diferencias con las fases (SRC-001 y SRC-003)
+
+| Tema | Fases de mejora | Banco / macro |
+|---|---|---|
+| Número del expediente | 3 dígitos (posiciones 19 a 21 del radicado) | Hasta 10 dígitos (primeros o últimos 10 del proceso); la macro reserva 10 |
+| Cuenta judicial | 12 dígitos exactos | 11 o 12; la macro rellena con ceros a la izquierda |
+| Cuenta de ahorros | Cuenta pagadora de la empresa, tomada de parámetros | Cuenta del beneficiario, solo para cuotas alimentarias; 0 en los demás |
+| Valor del depósito | Entero, sin decimales | Dos decimales |
+| Cabecera y nombre de archivo | No se describen | Cabecera con consignante y total de registros; nombre con fecha, identificación y consecutivo |
+| Longitud de nombres | Sin límite | 20 caracteres por apellido y por nombre; sin números |
+| Conceptos | 1 y 6 | 1, 2, 3, 5, 6, 7 (el 4 solo por PIN) |
+| Número de columnas | 17 | 17 de detalle, más la cabecera |
+
 ## Pendientes de este archivo
 
-Cruzar con la macro del Banco Agrario (SRC-006) y con la prenómina (SRC-005); leer el histórico de control (SRC-004) y los formatos de relación y notificación (SRC-017). Preguntas nuevas: ver `product/embargos.md`.
+Cruzar con la prenómina (SRC-005); leer el histórico de control (SRC-004) y los formatos de relación y notificación (SRC-017). Preguntas nuevas: ver `product/embargos.md`.
