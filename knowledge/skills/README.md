@@ -21,11 +21,16 @@ git, never call an LLM and never modify files.
 - `legacy-risk-assessment` (delivery) — Legacy Risk Assessment Skill. Applies to: legacy-agent, implementation-agent, work-item-agent.
 - `poc-report-writing` (delivery) — POC Final Report Writing Skill. Applies to: implementation-agent, work-item-agent.
 - `knowledge-consolidation` (delivery) — Knowledge Consolidation Skill. Applies to: knowledge-consolidation-agent, work-item-agent, architecture-agent.
+- `architecture-assessment` (tech) — Architecture Assessment Skill. Applies to: audit-agent.
+- `code-quality-assessment` (tech) — Code Quality Assessment Skill. Applies to: audit-agent.
+- `security-assessment` (tech) — Security Assessment Skill. Applies to: audit-agent.
+- `reliability-testing-assessment` (tech) — Reliability & Testing Assessment Skill. Applies to: audit-agent.
+- `legacy-modernization-assessment` (tech) — Legacy Modernization Assessment Skill. Applies to: audit-agent.
 
 ## Groups
 
 - **delivery**: work-item-refinement, implementation-planning, learning-capture, evidence-verification, legacy-risk-assessment, poc-report-writing, knowledge-consolidation
-- **tech**: adr-writing, ownership-suggestion, graph-metadata-review, module-context-refinement
+- **tech**: adr-writing, ownership-suggestion, graph-metadata-review, module-context-refinement, architecture-assessment, code-quality-assessment, security-assessment, reliability-testing-assessment, legacy-modernization-assessment
 - **integration**: capsule-writing
 
 Install: `kaddo add skills` (recommended), `--all`, or `--group <delivery|tech|integration>`.

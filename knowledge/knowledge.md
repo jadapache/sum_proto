@@ -1,23 +1,26 @@
 ---
 type: current-state
-updated_at: 2026-11-30
+updated_at: 2026-12-16
 ---
 
-# sum_prop — Knowledge
+# SAHIErp Prototipo — Knowledge
 
 > What is true about this product right now.
 
 ## Purpose
 
-Prototipo de modernización del módulo **Compras y Suministros — Requerimiento de Insumos Médicos** del ERP SAHISmart (FCV): del requerimiento del servicio al cierre por recepción de la OC, con REQ-ID único y expediente documental. Sirve a Servicio solicitante, Bodega, CDA, Gerencia, Compras y Catalogación. Detalle: `business/business.md`, `product/product.md`.
+Este repositorio aloja los prototipos de modernización del ERP SAHISmart (FCV) sobre el shell de pantalla única `sum_proto`. Hoy contiene dos módulos:
+
+- **Compras y Suministros — Requerimiento de Insumos Médicos** (implementado, WI-001..WI-048): del requerimiento del servicio al cierre por recepción de la OC, con REQ-ID único y expediente documental. Sirve a Servicio solicitante, Bodega, CDA, Gerencia, Compras y Catalogación. Detalle: `business/business.md`, `product/product.md`.
+- **Embargos** (en preparación): su conocimiento se levanta sobre esta misma estructura; la evidencia original está pendiente de incorporar.
 
 ## Architecture overview
 
-Angular 22.2 standalone (signals, SSR) sobre el shell de pantalla única `sum_proto`; módulos `sum-mod` y `req-mod`; servicios Angular con semillas + localStorage + IndexedDB; sin backend (D-002). Detalle: `tech/current-state.md`, `tech/codebase.md`.
+Angular 22.2 standalone (signals, SSR) sobre el shell de pantalla única `sum_proto`; módulos en `src/modules/` (`sum`, `adm`, `apl`, `contr`) con una entrada pública `@sahi/<mod>` y librerías en `src/libs/`; servicios Angular con semillas + localStorage + IndexedDB; sin backend (D-002). Detalle: `tech/current-state.md`, `tech/codebase.md`.
 
 ## Key domains
 
-Requerimiento y despacho · Aprobaciones y Requisiciones · Gestión documental (expediente) · Cotización y aval · Catálogo · Orden de compra · Recepción. Ver `product/capabilities.md`.
+Suministros: Requerimiento y despacho · Aprobaciones y Requisiciones · Gestión documental (expediente) · Cotización y aval · Catálogo · Orden de compra · Recepción. Ver `product/capabilities.md`.
 
 ## Active constraints
 
@@ -31,8 +34,11 @@ Requerimiento y despacho · Aprobaciones y Requisiciones · Gestión documental 
 | Capa | Ubicación |
 |---|---|
 | Business | `knowledge/business/` |
-| Product | `knowledge/product/` |
-| Tech | `knowledge/tech/` (+ `decisions/`) |
-| Delivery | `knowledge/delivery/` (`roadmap.md`, `work-items/`, `transition-report.md`) |
-| Fuentes originales | `knowledge/sources/` (levantamiento SDD A01–A32 + evidencia; **no modificar**) |
-| Mapeo fuente → Kaddo | `knowledge/sources-map.md` |
+| Product | `knowledge/product/` (`product.md`, `capabilities.md`, `rules-and-states.md`) |
+| Tech | `knowledge/tech/` (+ `decisions/decisions-log.md`) |
+| Delivery | `knowledge/delivery/` (`roadmap.md`, `work-items/`, verificación y guion de demo) |
+| Agentes y skills | `knowledge/agents/`, `knowledge/skills/` |
+
+## Nota de migración
+
+La base de conocimiento se reinició con Kaddo el 2026-12-16. Se conservaron las capas, las decisiones `D-001..D-019` y los Work Items de Suministros; se retiró el paquete de levantamiento previo (`knowledge/sources/`, documentos A01–A32). Las referencias a `knowledge/sources/…` que aún aparezcan en los documentos migrados apuntan a ese paquete, que sigue disponible en el historial de Git (`main`, commit `4165bdf`). Las fuentes de Embargos se registrarán de nuevo en `knowledge/sources/embargos/` con su propio `sources-map.md`.

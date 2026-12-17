@@ -70,7 +70,7 @@ Además, el documento `FORMULARIO_REQUERIMIENTO` lo registra la pantalla Crear s
 
 ## Rediseño de Suministros (RM-014, D-015): reglas → specs de WI-030..042
 
-Rutas relativas a `src/app/modules/sum-mod/` salvo `core/`. TEST-043 (misma bandeja por dos menús) se retira en WI-042 junto con la variante «Requisiciones › Aprobación».
+Rutas relativas a `src/modules/sum/` (capas `domain/`, `data-access/`, `feature/`, `ui/`; antes `src/app/modules/sum-mod/`) salvo `core/`. TEST-043 (misma bandeja por dos menús) se retira en WI-042 junto con la variante «Requisiciones › Aprobación».
 
 | Regla del rediseño | WI | Specs |
 |---|---|---|

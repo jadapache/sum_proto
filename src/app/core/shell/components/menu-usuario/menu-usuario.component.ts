@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, signal } from '@angular/core';
-import { SelectorRolComponent } from '../../../../modules/sum-mod/components/selector-rol.component';
-import { UsuarioService } from '../../../../modules/sum-mod/services/usuario.service';
+import { SelectorRolComponent } from '@sahi/sum';
+import { UsuarioService } from '@sahi/sum';
 
 /**
  * Menú del usuario del encabezado (réplica de la app real: appqas). Muestra la sede actual y la sección de

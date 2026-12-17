@@ -1,7 +1,7 @@
 ---
 type: agent
 name: architecture-agent
-version: 3.150.0
+version: 3.160.0
 group: tech
 ---
 # Architecture Agent

@@ -12,10 +12,10 @@
 
 ## Project Metadata
 
-- Name: sum_prop
-- State: pre-ai
+- Name: sahierp_proto
+- State: legacy
 - Mode: standard
-- Team size: indie
+- Team size: small
 - Structure: monorepo
 - Language: Spanish
 
@@ -51,10 +51,10 @@ Next step: Use the roadmap-agent to plan the next initiative.
 
 ## Project Route
 
-Route: pre-ai · Progress: 13/16
+Route: legacy · Progress: 11/16
 
 Warnings:
-- Create or connect work source — Some Work Items have no source metadata.
+- Create modernization candidates — Some Work Items have no source metadata.
 
 ## Knowledge Layers
 
@@ -81,7 +81,6 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 - ✓ legacy.md
 
 ### Delivery — Traceable
-- ✓ README.md
 - ✓ WI-001-verificacion-visual-task-006-013.md
 - ✓ WI-002-rfq-y-registro-de-ofertas.md
 - ✓ WI-003-validacion-tecnica-y-aval.md
@@ -129,10 +128,9 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 - ✓ WI-047-pdf-formato-institucional.md
 - ✓ WI-048-ajustes-uso-kaddo.md
 - ✓ demo-script.md
-- ✓ plan-implementacion.md
+- ✓ reestructuracion-frontend.md
 - ✓ roadmap.md
 - ✓ test-traceability.md
-- ✓ transition-report.md
 - ✓ verification-plan-wi-001.md
 - ✓ verification-results-wi-001.md
 - ✓ verification-results-wi-042.md
@@ -156,7 +154,7 @@ Knowledge maturity — Business: Consolidated · Product: Structured · Tech: St
 
 ## Current Knowledge
 
-No project knowledge summary found yet.
+> What is true about this product right now.
 
 ## Roadmap Status
 
@@ -165,7 +163,7 @@ No project knowledge summary found yet.
 - Materialized Work Items: 46
 - Remaining Work Item candidates: 0
 
-> Roadmap **preservado** de `knowledge/sources/09-implementation/` (revisión 3, D-001..D-009). No es una replanificación: mismas fases F0–F11, mismo orden y mismos IDs `TASK-xxx` (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK original). Estimación original ≈ 63 puntos (1 punto = ½ día), incertidumbre concentrada en TASK-014 y TASK-016.
+> Roadmap del módulo Compras y Suministros: candidatos `RM-000..RM-014` con los IDs `TASK-xxx` de la planificación original (el sufijo numérico de `WI-CANDIDATE-xxx` coincide con el TASK) y los Work Items que los materializaron (WI-001..WI-048). Las decisiones que lo reordenaron son D-011..D-015. Embargos tendrá su propio bloque de candidatos cuando se levante su conocimiento.
 
 ## Roadmap Quality
 
@@ -240,22 +238,27 @@ No active work items found.
 Available reusable skills (agents apply these; content is not inlined):
 
 - adr-writing
+- architecture-assessment
+- code-quality-assessment
 - evidence-verification
 - graph-metadata-review
 - implementation-planning
 - knowledge-consolidation
 - learning-capture
+- legacy-modernization-assessment
 - legacy-risk-assessment
 - module-context-refinement
 - ownership-suggestion
 - poc-report-writing
+- reliability-testing-assessment
+- security-assessment
 - work-item-refinement
 
 Read full skill definitions in `knowledge/skills/` or via the Kaddo MCP server (`kaddo://skills`).
 
 ## Missing Context
 
-- No project knowledge summary found yet.
+_None — all expected context is present._
 
 ## Recommended Agent Handoff
 
