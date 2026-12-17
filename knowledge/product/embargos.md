@@ -9,6 +9,7 @@ consolidated_from:
   - SRC-003 (mejora M27, fase 3: pago y reporte a entidades)
   - SRC-016 (instructivo de liquidación: contraste con las tres fases)
   - SRC-006 (macro del archivo plano del Banco Agrario: contraste con la fase 3)
+  - SRC-005 (libro de prenómina de septiembre 2026: contraste con la fase 2)
 ---
 
 > Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
@@ -260,6 +261,33 @@ La macro solo bloquea campos vacíos y valores negativos. Rellena y **corta sin 
 - **Q-EMB-028 y Q-EMB-036 (otros canales y plano de pines):** hay dos formas de emitir: por archivo (PSE, la de la macro) y por PIN, que usa la estructura de «Estructura pines» y tiene su propio concepto (4, remates). Falta saber cuál se usa y si el PIN sigue vigente.
 - **Q-EMB-036 (códigos):** el banco usa NIT = 3, como la fase 1; el instructivo (cuadro 7) dice NIT = 2, probablemente desactualizado. El concepto 1 se llama «Depósitos judiciales» y el 6 «Cuotas alimentarias», como en la fase 1 (el instructivo los llamaba «Ejecutivo» y «Alimentos»).
 
+# Contraste con la prenómina de septiembre 2026 (SRC-005)
+
+El libro mensual muestra cómo se concilia hoy lo que las fases piden automatizar. Estructura y fórmulas en `tech/embargos.md`. Etiqueta: `OBSERVADO`.
+
+## Reglas adicionales
+
+| ID | Regla | Evidencia |
+|---|---|---|
+| RULE-EMB-076 | El saldo de cada medida se lleva **por periodo** y baja con **todo lo descontado en el mes en todos los procesos** (nómina, prima y cesantías, tanto embargo como retención) | `OBSERVADO` |
+| RULE-EMB-077 | Conciliación por medida: valor liquidado frente al valor cargado en el informe de SAHI, con diferencia, para embargos y para retenciones. Además, el total de embargos y retenciones debe ser igual en la liquidación y en el cuadro de control | `OBSERVADO` |
+| RULE-EMB-078 | Un colaborador puede tener **varias medidas** a la vez; cada una lleva su propio valor y la suma debe cuadrar con el total del colaborador | `OBSERVADO` |
+| RULE-EMB-079 | Después de la prenómina se revisan los netos: los menores a 1 SMMLV son por juzgados y deben recibir el 50 %; y se revisan los cambios de neto por **retención en la fuente** | `OBSERVADO` |
+| RULE-EMB-080 | Al montar el mes se revisan las medidas con saldo negativo o cercano a cumplir el límite, los levantamientos del mes y las medidas en cola | `OBSERVADO` |
+| RULE-EMB-081 | Las medidas con estado «no registra», inactivo o liquidado se revisan en todas las bases del grupo antes de dar respuesta | `OBSERVADO` |
+
+## Actualización de preguntas anteriores
+
+- **Q-EMB-032 (cupo libranza depurado):** la plantilla de 2026 ya usa las tres columnas correctas ((salario + bonificación base + bonificación de promoción integral) − 8 %) / 2. El error de repetir una columna estaba solo en la hoja anterior del instructivo. Falta saber qué regla es.
+- **Q-EMB-041 (SMMLV):** la plantilla de 2026 escribe el SMMLV de ese año (1.750.905) dentro de la fórmula, como la anterior escribía el de 2024.
+- **Q-EMB-040 (conceptos base):** la fórmula de 2026 agrega a la base las vacaciones, los referidos y membresías y las horas adicionales «RED»; sigue excluyendo transporte, auxilio de alimentación y bonificación no salarial.
+- **Q-EMB-007 (estados):** en la práctica el estado de cada medida vive en el texto libre de «Observaciones» (nuevo, levantamiento, insolvencia, no se descuenta del mes). Confirma que el sistema necesita un estado explícito.
+- **Q-EMB-004 (cubo):** el cuadro de control resuelve el saldo con sus propias columnas mensuales; el cubo sería solo una consulta de verificación.
+
+## Qué automatizaría el módulo de lo que hoy es manual en este libro
+
+Montar la hoja de liquidación copiando la sábana completa (≈ 5.600 colaboradores para ≈ 90 medidas del mes), traer valores con búsquedas por cédula (que fallan con varias medidas por colaborador), conciliar contra los informes de SAHI, arrastrar saldos de mes a mes y mantener el estado de cada medida en texto libre.
+
 ## Open questions
 
 Las preguntas están numeradas en `business/embargos.md` (Q-EMB-###). Nuevas de esta fase:
@@ -321,3 +349,10 @@ Nuevas del contraste con la macro (SRC-006):
 - [open] **Q-EMB-049** — El banco admite también entes coactivos (2), cauciones (3), prestaciones laborales (5) y arancel judicial (7). La fase 2 menciona embargos coactivos. ¿Alguno entra en el alcance además de los conceptos 1 y 6?
 - [open] **Q-EMB-050** — Razón social larga: el banco limita apellido y nombre a 20 caracteres cada uno. ¿Cómo se parte una razón social de más de 40 caracteres? La macro corta sin avisar; el semáforo debería avisar.
 - [open] **Q-EMB-051** — Rechazos del banco (errores 30 y 33 y otros): ¿quién los recibe, cómo se devuelven al juzgado y cómo se reprocesa un depósito rechazado?
+
+Nuevas del contraste con la prenómina (SRC-005):
+
+- [open] **Q-EMB-052** — Hoy el estado de cada medida y el motivo de no descuento se escriben en texto libre («nuevo septiembre-insolvencia», «levantamiento en septiembre», «no se descuenta desde la nómina del mes»…). ¿Cuál es la lista de motivos que debe quedar como catálogo? (relacionado con Q-EMB-007).
+- [open] **Q-EMB-053** — Paso 9 de la lista de chequeo: «revisar provisiones de embargo del proceso de vacaciones». ¿Qué se revisa y qué provisión de embargo existe?
+- [open] **Q-EMB-054** — Paso 20: «revisar los netos por cambios de retención en la fuente». Si la retención cambia después de calcular el embargo, ¿se recalcula? ¿En qué momento se congela el cálculo? (relacionado con Q-EMB-015).
+- [open] **Q-EMB-055** — En la hoja de terceros, el documento del tercero de un juzgado es su cuenta judicial de 12 dígitos. ¿Así se crea el juzgado en el maestro de terceros de Contabilidad? (relacionado con RULE-EMB-010).

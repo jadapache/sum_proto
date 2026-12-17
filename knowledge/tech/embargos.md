@@ -6,6 +6,7 @@ updated_at: 2026-12-17
 consolidated_from:
   - SRC-016 (instructivo de liquidación de embargos, 12 hojas)
   - SRC-006 (macro del archivo plano de depósitos judiciales: hojas y código VBA leídos sin ejecutar)
+  - SRC-005 (libro de prenómina de septiembre 2026: estructura y fórmulas)
   - SRC-001, SRC-002, SRC-003 (descripción del AS-IS en SAHI/ADP)
 ---
 
@@ -206,6 +207,49 @@ El archivo que hoy se sube al portal del banco para consignar depósitos judicia
 | Conceptos | 1 y 6 | 1, 2, 3, 5, 6, 7 (el 4 solo por PIN) |
 | Número de columnas | 17 | 17 de detalle, más la cabecera |
 
+# Libro mensual de prenómina (SRC-005)
+
+El libro de septiembre de 2026 es el archivo en que Nómina monta y concilia la liquidación del mes (base FCV). Se leyó por estructura y fórmulas; **todas sus hojas con filas traen datos de colaboradores y no se copian**. Etiqueta: `OBSERVADO`.
+
+## Hojas
+
+| Hoja | Filas | Qué es |
+|---|---|---|
+| Sábana de nómina (`org`) | ≈ 5.590 | Exportación cruda de SAHI: una fila por colaborador con unas 126 columnas de devengados, ausentismos y tiempos. Sin fórmulas |
+| Liquidación (hoja de trabajo del profesional) | ≈ 4.810 | Copia de la sábana con ≈ 134 columnas: se agregan base embargable, quinta, 50 %, cupo de libranza, valores de embargo y retención, neto y deducciones voluntarias, de ley y provisiones del empleador. ≈ 29.000 fórmulas |
+| Relación de embargos | una por medida | Cuadro de control de las medidas del mes; ver abajo. Tiene fórmulas arrastradas hasta la última fila de la hoja (≈ 1 millón), lo que explica el peso del archivo |
+| Terceros | ≈ 37 | Cruce por colaborador y tercero (documento del tercero —en juzgados, la cuenta judicial—, nombre) con el valor por proceso: liquidación de contrato, nómina y vacaciones |
+| Embargos | ≈ 52 | Informe de SAHI «Novedades por tercero», base FCV, concepto «Embargo judicial» |
+| Retención | ≈ 36 | El mismo informe para «Retención salarial». El tercero sale como «No definido» (NIT 999999) |
+| Vacaciones | ≈ 4.810 | Exportación cruda de la prenómina de vacaciones: devengado, deducciones (incluidos embargo, préstamos y cooperativa), aportes y provisiones del empleador |
+| Datos curiosos | 31 líneas | Lista de chequeo interna del área (ver abajo). Probablemente es la misma de SRC-018 |
+
+## Cuadro de control «Relación de embargos»
+
+- **Por medida (una fila):** cédula, nombre, tercero, tipo (p. ej. quinta), límite de la medida, y los valores por proceso: prima, embargo judicial y retención de prima, embargo judicial y retención de nómina, cesantías y sus dos retenciones.
+- **Prestaciones:** columna con «Aplica prima y cesantías», «No aplica prestaciones sociales» o «Insolvencia».
+- **Observaciones (texto libre):** aquí viven los estados de hecho: nuevo, levantamiento en el mes, insolvencia, «no se descuenta desde la nómina del mes», entidad y valor. No hay un campo de estado.
+- **Saldos por mes:** una columna de saldo por periodo (septiembre, octubre…).
+- **Fórmulas observadas:**
+  - Los valores de nómina se traen de la hoja de liquidación con una búsqueda por cédula.
+  - El saldo del mes siguiente es el saldo anterior menos **todo lo descontado en el mes en todos los procesos** (prima, nómina y cesantías, embargo y retención).
+  - Conciliación por medida: valor liquidado menos valor del informe de SAHI, para embargos y para retenciones.
+  - El nombre del tercero sale de la hoja Terceros.
+- **Limitación:** la búsqueda por cédula devuelve solo la primera coincidencia. Cuando un colaborador tiene varias medidas, se revisa a mano que el valor de cada una se anote en su casilla y que la suma cuadre con el total del colaborador.
+
+## Lista de chequeo interna (hoja «Datos curiosos»)
+
+**Revisión de la relación (7 pasos):** pasar el saldo del mes anterior; poner en cero los valores del mes; ingresar los embargos nuevos; revisar los recibidos en físico con estado «no registra», inactivo o liquidado en todas las bases del grupo; revisar los levantamientos del mes; revisar los que están en cola y pasarlos al cuadro de control de colas; revisar saldos negativos o cercanos a cumplir el límite.
+
+**Liquidación (22 pasos), lo que añade a lo ya documentado:**
+- Copiar la prenómina a otra hoja, filtrar embargos y retenciones para marcar a quién liquidar, y resaltar los conceptos que forman la base.
+- Ordenar los descuentos por prioridad de inactivación e insertar columnas para las bases.
+- Bajar la prenómina de vacaciones, revisar a quienes no tienen 30 días para sumar vacaciones y ajustar la quinta por días proporcionales, y revisar las provisiones de embargo del proceso de vacaciones.
+- Pasar a la relación el tipo de liquidación y los valores de embargo y retención; revisar los que quedan sin color y los que figuran como «N/A».
+- Verificar que el **total de embargos y retenciones sea igual** en la relación y en la liquidación.
+- Revisar los netos: **los menores a un SMMLV son por juzgados y deben recibir el 50 %.**
+- Con la prenómina lista, comparar el valor de embargos y retenciones contra la liquidación; **revisar los netos por cambios de retención en la fuente**; comparar netos y terceros en una copia del archivo, y revisar los terceros.
+
 ## Pendientes de este archivo
 
-Cruzar con la prenómina (SRC-005); leer el histórico de control (SRC-004) y los formatos de relación y notificación (SRC-017). Preguntas nuevas: ver `product/embargos.md`.
+Leer el histórico de control (SRC-004) y los formatos de relación y notificación (SRC-017). Preguntas nuevas: ver `product/embargos.md`.
