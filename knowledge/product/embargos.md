@@ -6,13 +6,14 @@ updated_at: 2026-12-17
 consolidated_from:
   - SRC-001 (mejora M27, fase 1: recepción y notificación al colaborador)
   - SRC-002 (mejora M27, fase 2: liquidación normativa y control de saldos)
+  - SRC-003 (mejora M27, fase 3: pago y reporte a entidades)
 ---
 
 > Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
 
 # Product — Embargos y Retenciones Salariales
 
-> **Estado:** consolidadas la **fase 1** (SRC-001) y la **fase 2** (SRC-002). Pendiente sumar fase 3 (SRC-003), instructivo, Excel y transcripciones. Todo lo de abajo es **TO-BE solicitado** por el funcional por escrito: etiqueta `DOCUMENTADO`, no `CONFIRMADO`, porque la aprobación del documento sigue sin verificarse (Q-EMB-001). Lo que dice cómo se hace hoy está en `business/embargos.md`.
+> **Estado:** consolidadas las **fases 1, 2 y 3** (SRC-001, SRC-002, SRC-003). Pendiente contrastar con el instructivo, los Excel y las transcripciones. Todo lo de abajo es **TO-BE solicitado** por el funcional por escrito: etiqueta `DOCUMENTADO`, no `CONFIRMADO`, porque la aprobación del documento sigue sin verificarse (Q-EMB-001). Lo que dice cómo se hace hoy está en `business/embargos.md`.
 
 ## Visión del módulo (TO-BE)
 
@@ -153,6 +154,46 @@ Por colaborador muestra: base embargable depurada, valor calculado, regla de pre
 
 El parámetro «base de cálculo» del maestro de la fase 1 debería permitir elegir sobre qué se aplica el porcentaje de alimentos: (a) excedente del SMMLV, (b) total devengado embargable o (c) devengado menos deducciones de ley (salud, pensión y retefuente). Los jueces de familia suelen ordenar 30 % o 40 % «previo descuentos de ley» o sobre el total devengado.
 
+# Fase 3 — Pago y reporte a entidades (SRC-003)
+
+Paso final automatizado: conecta lo capturado en la fase 1 con lo calculado en la fase 2. Se ejecuta **al cerrar la nómina** (ordinaria, vacaciones, primas o liquidación de contrato). Prioridad declarada: **Alta (crítica para salida en vivo)**.
+
+## Capacidades
+
+| ID | Capacidad |
+|---|---|
+| CAP-EMB-17 | Generar el archivo plano `.TXT` del Banco Agrario con un clic, más un Excel espejo para revisión |
+| CAP-EMB-18 | Validación previa con «semáforo de errores» que bloquea la exportación e indica empleado y campo |
+| CAP-EMB-19 | Bandeja consolidada de retenciones por tercero (cooperativas, fondos, ICETEX) con relación detallada |
+| CAP-EMB-20 | Envío de comprobante y relación a cada entidad, integrado con Tesorería o en lote por contingencia |
+| CAP-EMB-21 | Actualizar saldos y reactivar descuentos pausados tras el cierre |
+| CAP-EMB-22 | Bandeja de medidas no aplicadas y oficios de respuesta con visto bueno de Jurídico Laboral |
+| CAP-EMB-23 | Adjuntar comprobante de transferencia o número de título judicial al expediente de la medida |
+
+## Reglas de negocio
+
+| ID | Regla | Evidencia |
+|---|---|---|
+| RULE-EMB-041 | El `.TXT` incluye los descuentos efectivamente aplicados por embargo judicial o cuota alimentaria con canal Depósito Judicial; excluye medidas en cola, suspendidas o con valor $0, **sin dejar filas en blanco** | `DOCUMENTADO` |
+| RULE-EMB-042 | Estructura oficial de 17 columnas: REGISTRO, OFICINA DE ORIGEN, OFICINA DE DESTINO, CODIGO DEL CONCEPTO, NUMERO DEL EXPEDIENTE, CUENTA JUDICIAL, NUMERO DE CUENTA DE AHORROS, VALOR DEL DEPOSITO, tipo e identificación del demandante, tipo e identificación del demandado, apellido y nombre del demandante, apellido y nombre del demandado, NUMERO DEL PROCESO | `DOCUMENTADO` |
+| RULE-EMB-043 | Sanitización de apellidos y nombres (demandante y demandado): mayúsculas, sin tildes ni diéresis, Ñ→N, sin puntos, comas ni caracteres especiales | `DOCUMENTADO` |
+| RULE-EMB-044 | El semáforo bloquea la descarga si hay: cuenta judicial vacía o distinta de 12 dígitos; proceso vacío o distinto de 23; oficina de origen distinta de 30 u oficina de destino vacía o distinta de 4 dígitos; concepto fuera del catálogo (1 depósitos judiciales, 6 cuotas alimentarias); expediente vacío o distinto de 3; tipo o número de identificación, apellido o nombre vacíos en demandante o demandado; valor del depósito ≤ $0 | `DOCUMENTADO` |
+| RULE-EMB-045 | Se descarga junto al `.TXT` un Excel espejo con el mismo contenido para que Nómina y Tesorería lo revisen antes de cargarlo en el portal del banco | `DOCUMENTADO` |
+| RULE-EMB-046 | Al confirmar el cierre definitivo (aprobado en la fase 2), las retenciones salariales del periodo se agrupan por tercero (NIT) con la relación de colaboradores descontados: cédula, nombre, pagaré o crédito, valor de cuota y saldo pendiente, y el correo parametrizado en el bloque 3 de la fase 1 | `DOCUMENTADO` |
+| RULE-EMB-047 | **Escenario 1:** cuando Tesorería confirma el pago y asocia el comprobante de egreso al tercero, el sistema envía automáticamente el correo con comprobante y relación | `DOCUMENTADO` |
+| RULE-EMB-048 | **Escenario 2 (contingencia):** si Tesorería entrega los soportes por fuera, se adjunta el PDF por tercero en la bandeja y el botón «Notificar Entidades Seleccionadas» envía el lote, con usuario, fecha, hora y estado de envío en el historial | `DOCUMENTADO` |
+| RULE-EMB-049 | Los saldos pendientes se actualizan solo tras la validación definitiva de la fase 2 y el cierre oficial de nómina | `DOCUMENTADO` |
+| RULE-EMB-050 | Saldo en $0: la medida pasa de Activo a «Terminado / Cumplido» y se activa de inmediato la siguiente en cola | `DOCUMENTADO` |
+| RULE-EMB-051 | Confirmada la dispersión o el cierre, se reactivan automáticamente para el mes siguiente todos los descuentos voluntarios pausados en la fase 2 | `DOCUMENTADO` |
+| RULE-EMB-052 | Al cierre del periodo, se consolidan las medidas vigentes o radicadas en el mes sin descuento efectivo: incapacidad de 30 días, licencia de maternidad o paternidad, retiro, inexistencia en bases de datos, insolvencia o prelación «En Cola» | `DOCUMENTADO` |
+| RULE-EMB-053 | Los oficios de respuesta se pre-diligencian con las plantillas avaladas por Jurídico Laboral (colaborador, radicado o pagaré, motivo exacto de no aplicación y correo del juzgado o entidad) | `DOCUMENTADO` |
+| RULE-EMB-054 | Jurídico Laboral revisa y aprueba cada carta; solo entonces se envía por correo con fecha, hora, usuario aprobador y soporte en el historial | `DOCUMENTADO` |
+| RULE-EMB-055 | Si en el mes se pagan vacaciones anticipadas, prima o liquidación de contrato, se genera el archivo del banco y el reporte a entidades **por cada proceso cerrado**, sin duplicar pagos al consolidar el mes | `DOCUMENTADO` |
+
+## Recomendación del funcional
+
+Habilitar en la consulta de cada medida un espacio para que Tesorería o Nómina adjunten el comprobante de transferencia o el número de título judicial del Banco Agrario, de modo que el expediente quede 100 % digital para revisiones o requerimientos de jueces.
+
 ## Open questions
 
 Las preguntas están numeradas en `business/embargos.md` (Q-EMB-###). Nuevas de esta fase:
@@ -177,3 +218,14 @@ Nuevas de la fase 2 (SRC-002):
 - [open] **Q-EMB-021** — Estado final por saldo en $0: «Terminado» (§F) o «Terminado Cumplimiento de Límite» (observación 6). ¿Son el mismo? (relacionado con Q-EMB-007).
 - [open] **Q-EMB-022** — Ausentismo parcial (menos de 30 días): el SMMLV se prorratea. ¿Alguna incapacidad por enfermedad común de pocos días cambia el orden de prelación o solo la base?
 - [open] **Q-EMB-023** — ¿La recomendación sobre la base de cálculo del porcentaje (excedente, devengado o devengado menos deducciones) se acepta? Si sí, hay que ampliar el campo «porcentaje» del formulario de la fase 1, que hoy lista solo salario básico, devengado o excedente.
+
+Nuevas de la fase 3 (SRC-003):
+
+- [open] **Q-EMB-024** — El texto da las 17 columnas del `.TXT` pero no el formato físico: separador, longitud o alineación de cada campo, codificación, nombre del archivo y códigos de tipo de identificación (p. ej. «NIT (3)»). ¿Hay especificación del banco o se toma de la macro (SRC-006)?
+- [open] **Q-EMB-025** — La validación exige oficina de origen igual a 30, pero los pagos salen de cuentas de FCV, HIC y Montañas Azules. ¿La oficina de origen es única para todas las empresas o varía por cuenta pagadora?
+- [open] **Q-EMB-026** — El escenario 1 supone que el módulo de Tesorería de SAHISmart confirma el pago y asocia el comprobante de egreso. ¿Ese módulo existe hoy o es contingencia permanente (escenario 2)?
+- [open] **Q-EMB-027** — ¿Qué plantillas de oficio avaló Jurídico Laboral? ¿Una por motivo (incapacidad, licencia, retiro, inexistencia, insolvencia, en cola)? (relacionado con Q-EMB-012).
+- [open] **Q-EMB-028** — «Canal Depósito Judicial» implica que hay otros canales de pago para embargos judiciales o alimentos. ¿Cuáles y cómo se pagan?
+- [open] **Q-EMB-029** — Estado final por saldo en $0: aquí «Terminado / Cumplido»; en las otras fases «Terminado» y «Terminado Cumplimiento de Límite». Unificar en el catálogo (Q-EMB-007, Q-EMB-021).
+- [open] **Q-EMB-030** — La reactivación aquí es «para el mes siguiente» tras el cierre. Sumada a Q-EMB-017, hay tres redacciones distintas del momento de reactivar.
+- [open] **Q-EMB-031** — ¿Cada tipo de proceso cerrado (vacaciones, prima, liquidación de contrato) genera un lote independiente con su propio archivo y reporte? ¿Quién dispara cada uno?
