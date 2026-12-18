@@ -146,4 +146,65 @@ describe('MedidasComponent', () => {
     elegirColaborador('demo dos');
     expect(q('emb-colaborador')).toBeNull();
   });
+
+  const gestionar = (el: HTMLElement, fixture: { detectChanges(): void }, id: string) => {
+    const fila = [...el.querySelectorAll('tbody tr')].find((t) => t.textContent?.includes(id))!;
+    [...fila.querySelectorAll('button')].find((b) => b.textContent?.includes('Gestionar'))!.click();
+    fixture.detectChanges();
+  };
+
+  it('«Gestionar» abre la medida con su historial y registra una suspensión que exige el soporte', () => {
+    const { fixture, el, q, escribir } = montar();
+    gestionar(el, fixture, 'EMB-0003');
+    expect(q('emb-nov-form')).not.toBeNull();
+    expect(q('emb-historial')!.textContent).toContain('Sin movimientos');
+    escribir('emb-nov-tipo', 'SUSPENSION', 'change');
+    q<HTMLButtonElement>('emb-nov-guardar')!.click();
+    fixture.detectChanges();
+    expect(q('emb-nov-error-soporte')).not.toBeNull();
+    escribir('emb-nov-soporte', 'Oficio 9');
+    q<HTMLButtonElement>('emb-nov-guardar')!.click();
+    fixture.detectChanges();
+    expect(q('emb-resultado')!.textContent).toContain('Suspensión registrada en la medida EMB-0003');
+    expect(q('emb-historial')!.textContent).toContain('Oficio 9');
+    expect(el.textContent).toContain('Suspendido');
+  });
+
+  it('una medida de alimentos no ofrece el auto de insolvencia y una levantada no admite novedades', () => {
+    const { fixture, el, q } = montar();
+    gestionar(el, fixture, 'EMB-0001');
+    const opciones = [...q('emb-nov-tipo')!.querySelectorAll('option')].map((o) => o.textContent?.trim());
+    expect(opciones).not.toContain('Auto de insolvencia');
+    expect(opciones).toContain('Modificación de cuota o cuenta');
+  });
+
+  it('la modificación pide la nueva cuota y avisa que los campos críticos no se editan', () => {
+    const { fixture, el, q, escribir } = montar();
+    gestionar(el, fixture, 'EMB-0003');
+    escribir('emb-nov-tipo', 'MODIFICACION', 'change');
+    expect(q('emb-nov-valor')).not.toBeNull();
+    expect(el.textContent).toContain('no se editan');
+    escribir('emb-nov-soporte', 'Oficio 10');
+    q<HTMLButtonElement>('emb-nov-guardar')!.click();
+    fixture.detectChanges();
+    expect(q('emb-nov-error-mod')).not.toBeNull();
+    escribir('emb-nov-valor', '300000');
+    q<HTMLButtonElement>('emb-nov-guardar')!.click();
+    fixture.detectChanges();
+    expect(q('emb-historial')!.textContent).toContain('300.000');
+  });
+
+  it('la nueva recepción de una medida en cola la procesa y avisa el efecto', () => {
+    const { fixture, el, q, escribir } = montar();
+    const fila = [...el.querySelectorAll('tbody tr')].find((t) => t.textContent?.includes('EMB-0002'))!;
+    [...fila.querySelectorAll('button')].find((b) => b.textContent?.includes('Gestionar'))!.click();
+    fixture.detectChanges();
+    escribir('emb-nov-tipo', 'RECEPCION_NUEVA', 'change');
+    expect(q('emb-nov-nota-recepcion')).not.toBeNull();
+    escribir('emb-nov-soporte', 'Correo reenviado');
+    q<HTMLButtonElement>('emb-nov-guardar')!.click();
+    fixture.detectChanges();
+    expect(q('emb-resultado')!.textContent).toContain('Nueva recepción de la solicitud registrada');
+    expect(q('emb-historial')!.textContent).toContain('recibida nuevamente');
+  });
 });

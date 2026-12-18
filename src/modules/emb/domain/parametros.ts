@@ -10,3 +10,15 @@ export const SMMLV_POR_ANIO: Readonly<Record<number, number>> = {
 export function smmlvDelAnio(anio: number, tabla: Readonly<Record<number, number>> = SMMLV_POR_ANIO): number | null {
   return tabla[anio] ?? null;
 }
+
+/**
+ * Día del mes después del cual ya no se alcanza el ajuste de nómina del periodo (RULE-EMB-137, «generalmente después del 20»).
+ * Es un parámetro del calendario de nómina que varía con festivos y novedades (RULE-EMB-108): aquí un valor fijo de demo.
+ */
+export const DIA_CORTE_NOMINA = 20;
+
+/** ¿La fecha (AAAA-MM-DD) cae después del corte de nómina de su mes? */
+export function fueraDeCorte(fecha: string, diaCorte = DIA_CORTE_NOMINA): boolean {
+  const dia = Number(fecha.slice(8, 10));
+  return Number.isFinite(dia) && dia > diaCorte;
+}

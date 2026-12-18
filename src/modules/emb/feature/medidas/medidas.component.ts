@@ -14,6 +14,7 @@ import {
   TipoDescuento,
   TipoTercero,
 } from '../../domain/models/medida.model';
+import { BorradorNovedad, ETIQUETA_NOVEDAD, TipoNovedad, CAMPOS_CRITICOS, novedadVacia, novedadesPermitidas, validarNovedad } from '../../domain/novedades';
 import { BorradorMedida, nivelPrelacion, sinDescuentoPorContrato, validarSolicitudTercero } from '../../domain/registro-medida';
 
 const COLOR_ESTADO: Record<EstadoMedida, { fondo: string; texto: string }> = {
@@ -22,6 +23,7 @@ const COLOR_ESTADO: Record<EstadoMedida, { fondo: string; texto: string }> = {
   PENDIENTE_TERCERO: { fondo: '#e0e7ff', texto: '#3730a3' },
   NO_LIQUIDAR: { fondo: '#e3e8ee', texto: '#334155' },
   SUSPENDIDO: { fondo: '#fde2cc', texto: '#9a3412' },
+  SUSPENDIDO_INSOLVENCIA: { fondo: '#fde2cc', texto: '#9a3412' },
   LEVANTADO: { fondo: '#e3e8ee', texto: '#334155' },
   TERMINADO: { fondo: '#e3e8ee', texto: '#334155' },
 };
@@ -50,6 +52,12 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     .emb-acciones { display: flex; gap: 8px; justify-content: flex-end; grid-column: 1 / -1; margin-top: 4px; }
     .emb-fila-acciones { display: flex; gap: 12px; }
     .emb-solicitud { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px dashed #226cb6; border-radius: 12px; background: #f6faff; font-size: 13px; font-weight: 400; }
+    .emb-pie { display: flex; gap: 8px; justify-content: flex-end; }
+    .emb-hist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto; }
+    .emb-hist li { border-left: 3px solid #a8c8e4; padding: 2px 10px; font-size: 13px; }
+    .emb-hist .quien { color: #5e5e5e; font-size: 12px; }
+    .emb-sec { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: #14304f; }
+    .emb-fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .emb-modal-form { display: flex; flex-direction: column; gap: 14px; }
     .emb-modal-form .mal { border-color: #dc2626; background: #fef2f2; }
     .emb-modal-form textarea { border: 1px solid #dee1e4; border-radius: 12px; padding: 8px 12px; font: inherit; resize: vertical; }
@@ -145,9 +153,84 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
           vacio="No hay medidas registradas." (accion)="accionar($event.fila, $event.accion.texto)" />
       </div>
     </div>
+    @if (gestionada(); as g) {
+      <app-modal [titulo]="'Medida ' + g.id" [subtitulo]="g.nombreColaborador + ' · ' + etiquetaTipo[g.tipoDescuento] + ' · ' + etiquetaEstado[g.estado]" [ancho]="640" (cerrar)="cerrarGestion()">
+        <form id="emb-nov-form" class="emb-modal-form" data-testid="emb-nov-form" (submit)="$event.preventDefault(); registrarNovedad()">
+          @if (permitidas().length === 0) {
+            <app-alerta tipo="aviso" data-testid="emb-nov-no-aplica">La medida ya no está vigente: no admite novedades. Si vuelve a llegar, se registra una medida nueva.</app-alerta>
+          } @else {
+            <h4 class="emb-sec">Registrar novedad</h4>
+            <label class="campo"><span>Novedad <span class="req" aria-hidden="true">*</span></span>
+              <select data-testid="emb-nov-tipo" [class.mal]="novIntento() && !!novErrores()['tipo']" [value]="nov().tipo" (change)="ponerNov('tipo', $any($event.target).value)">
+                <option value="">Seleccione…</option>
+                @for (t of permitidas(); track t) { <option [value]="t">{{ etiquetaNovedad[t] }}</option> }
+              </select>
+              @if (novIntento() && novErrores()['tipo']) { <span class="emb-error">{{ novErrores()['tipo'] }}</span> }
+            </label>
+            <div class="emb-fila2">
+              <div class="campo">
+                <app-campo-fecha etiqueta="Fecha de recibido" [requerido]="true" testid="emb-nov-recibido" [value]="nov().fechaRecibido" (valueChange)="ponerNov('fechaRecibido', $event)" />
+                @if (novIntento() && novErrores()['fechaRecibido']) { <span class="emb-error">{{ novErrores()['fechaRecibido'] }}</span> }
+              </div>
+              @if (nov().tipo === 'SUSPENSION' || nov().tipo === 'INSOLVENCIA') {
+                <div class="campo">
+                  <app-campo-fecha etiqueta="Aplica desde" [requerido]="true" testid="emb-nov-aplicacion" [value]="nov().fechaAplicacion" (valueChange)="ponerNov('fechaAplicacion', $event)" />
+                  @if (novIntento() && novErrores()['fechaAplicacion']) { <span class="emb-error">{{ novErrores()['fechaAplicacion'] }}</span> }
+                </div>
+              }
+            </div>
+            <label class="campo"><span>Oficio o auto que lo soporta <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" data-testid="emb-nov-soporte" [class.mal]="novIntento() && !!novErrores()['soporte']" [value]="nov().soporte" (input)="ponerNov('soporte', $any($event.target).value)" />
+              @if (novIntento() && novErrores()['soporte']) { <span class="emb-error" data-testid="emb-nov-error-soporte">{{ novErrores()['soporte'] }}</span> }
+            </label>
+            @if (nov().tipo === 'MODIFICACION') {
+              <div class="emb-fila2">
+                @if (g.formula !== 'QUINTA_PARTE') {
+                  <label class="campo">{{ g.formula === 'PORCENTAJE' ? 'Nuevo porcentaje' : 'Nueva cuota' }}
+                    <input type="number" min="0" data-testid="emb-nov-valor" [class.mal]="novIntento() && !!novErrores()['nuevoValor']" [value]="nov().nuevoValor ?? ''" (input)="ponerNov('nuevoValor', numero($any($event.target).value))" />
+                    @if (novIntento() && novErrores()['nuevoValor']) { <span class="emb-error">{{ novErrores()['nuevoValor'] }}</span> }
+                  </label>
+                }
+                @if (g.cuentaBeneficiario) {
+                  <label class="campo">Nuevo banco
+                    <input type="text" data-testid="emb-nov-banco" [value]="nov().nuevoBanco" (input)="ponerNov('nuevoBanco', $any($event.target).value)" />
+                  </label>
+                  <label class="campo">Nueva cuenta
+                    <input type="text" data-testid="emb-nov-cuenta" [class.mal]="novIntento() && !!novErrores()['nuevaCuenta']" [value]="nov().nuevaCuenta" (input)="ponerNov('nuevaCuenta', $any($event.target).value)" />
+                    @if (novIntento() && novErrores()['nuevaCuenta']) { <span class="emb-error">{{ novErrores()['nuevaCuenta'] }}</span> }
+                  </label>
+                }
+              </div>
+              @if (novIntento() && novErrores()['modificacion']) { <span class="emb-error" data-testid="emb-nov-error-mod">{{ novErrores()['modificacion'] }}</span> }
+              <span class="emb-nota">Los campos críticos ({{ camposCriticos }}) no se editan: si cambian, se registra una medida nueva.</span>
+            }
+            <label class="campo">Observaciones
+              <textarea rows="2" data-testid="emb-nov-obs" [value]="nov().observaciones" (input)="ponerNov('observaciones', $any($event.target).value)"></textarea>
+            </label>
+            @if (nov().tipo === 'RECEPCION_NUEVA') {
+              <span class="emb-nota" data-testid="emb-nov-nota-recepcion">Anota en la bitácora que la solicitud volvió a llegar. Si la medida esperaba en cola y ya no hay corte de nómina ni otra medida descontando, pasa a «Nuevo».</span>
+            }
+            @if (nov().tipo === 'LEVANTAMIENTO' || nov().tipo === 'SUSPENSION' || nov().tipo === 'INSOLVENCIA') {
+              <span class="emb-nota">Detiene el descuento y la siguiente medida en cola pasa a «Nuevo». No se notifica al colaborador (RULE-EMB-022).</span>
+            }
+          }
+          <h4 class="emb-sec">Historial de la medida</h4>
+          <ul class="emb-hist" data-testid="emb-historial">
+            @for (e of historial(); track e.id) {
+              <li><strong>{{ etiquetaAccion(e.accion) }}</strong> — {{ e.detalle }}{{ e.soporte ? ' Soporte: ' + e.soporte + '.' : '' }}
+                <div class="quien">{{ e.fecha.replace('T', ' ') }} · {{ e.usuario }}</div></li>
+            } @empty { <li>Sin movimientos registrados.</li> }
+          </ul>
+        </form>
+        <div modal-pie class="emb-pie">
+          <button type="button" class="sec" data-testid="emb-nov-cerrar" (click)="cerrarGestion()">Cerrar</button>
+          @if (permitidas().length > 0) { <button type="submit" form="emb-nov-form" class="pri" data-testid="emb-nov-guardar">Registrar novedad</button> }
+        </div>
+      </app-modal>
+    }
     @if (solicitando()) {
       <app-modal titulo="Solicitar creación de tercero" subtitulo="Contabilidad lo crea en el maestro; mientras tanto puede radicar la medida." [ancho]="520" (cerrar)="cerrarSolicitud()">
-        <form class="emb-modal-form" data-testid="emb-solicitud-form" (submit)="$event.preventDefault(); confirmarSolicitud()">
+        <form id="emb-solicitud-form" class="emb-modal-form" data-testid="emb-solicitud-form" (submit)="$event.preventDefault(); confirmarSolicitud()">
           <label class="campo"><span>Tipo de tercero <span class="req" aria-hidden="true">*</span></span>
             <select data-testid="emb-sol-tipo" [value]="sol().tipo" (change)="ponerSol('tipo', $any($event.target).value)">
               @for (t of tiposTercero; track t) { <option [value]="t">{{ etiquetaTipoTercero[t] }}</option> }
@@ -164,11 +247,11 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
           <label class="campo">Observaciones
             <textarea rows="2" data-testid="emb-sol-obs" placeholder="Cuenta judicial, ciudad, datos del oficio…" [value]="sol().observaciones" (input)="ponerSol('observaciones', $any($event.target).value)"></textarea>
           </label>
-          <div class="emb-acciones">
-            <button type="button" class="sec" data-testid="emb-sol-cancelar" (click)="cerrarSolicitud()">Cancelar</button>
-            <button type="submit" class="pri" data-testid="emb-sol-confirmar">Usar esta solicitud</button>
-          </div>
         </form>
+        <div modal-pie class="emb-pie">
+          <button type="button" class="sec" data-testid="emb-sol-cancelar" (click)="cerrarSolicitud()">Cancelar</button>
+          <button type="submit" form="emb-solicitud-form" class="pri" data-testid="emb-sol-confirmar">Usar esta solicitud</button>
+        </div>
       </app-modal>
     }
   `,
@@ -180,6 +263,40 @@ export class MedidasComponent {
   readonly formulas: FormulaDescuento[] = ['CUOTA_FIJA', 'PORCENTAJE', 'QUINTA_PARTE'];
   readonly etiquetaTipo = ETIQUETA_TIPO;
   readonly etiquetaFormula = ETIQUETA_FORMULA;
+  readonly etiquetaEstado = ETIQUETA_ESTADO;
+  readonly etiquetaNovedad = ETIQUETA_NOVEDAD;
+  readonly camposCriticos = CAMPOS_CRITICOS.join(', ');
+
+  readonly gestionadaId = signal<string | null>(null);
+  readonly gestionada = computed(() => this.svc.medidas().find((m) => m.id === this.gestionadaId()) ?? null);
+  readonly permitidas = computed<TipoNovedad[]>(() => { const m = this.gestionada(); return m ? novedadesPermitidas(m) : []; });
+  readonly historial = computed(() => { const m = this.gestionada(); return m ? this.svc.bitacoraDe(m.id) : []; });
+  readonly nov = signal<BorradorNovedad>(novedadVacia());
+  readonly novIntento = signal(false);
+  readonly novErrores = computed(() => { const m = this.gestionada(); return m ? validarNovedad(this.nov(), m) : {}; });
+
+  etiquetaAccion(a: string): string {
+    return a === 'REGISTRO' ? 'Registro' : ETIQUETA_NOVEDAD[a as TipoNovedad];
+  }
+
+  ponerNov<K extends keyof BorradorNovedad>(campo: K, valor: BorradorNovedad[K]): void {
+    this.nov.update((x) => ({ ...x, [campo]: valor }));
+  }
+
+  cerrarGestion(): void {
+    this.gestionadaId.set(null);
+  }
+
+  registrarNovedad(): void {
+    const m = this.gestionada();
+    if (!m) return;
+    this.novIntento.set(true);
+    const r = this.svc.registrarNovedad(m.id, this.nov());
+    if (!r.ok) return;
+    this.resultado.set(`${ETIQUETA_NOVEDAD[this.nov().tipo as TipoNovedad]} registrada en la medida ${m.id}.${r.efecto ? ' ' + r.efecto : ''}`);
+    this.nov.set(novedadVacia());
+    this.novIntento.set(false);
+  }
 
   readonly formAbierto = signal(false);
   readonly resultado = signal('');
@@ -265,7 +382,7 @@ export class MedidasComponent {
     { clave: 'limite', titulo: 'Límite', valor: (m) => (m.limite === null ? 'Sin límite' : pesos(m.limite)) },
     { clave: 'estado', titulo: 'Estado', tipo: 'estado', valor: (m) => ETIQUETA_ESTADO[m.estado], chip: (m) => COLOR_ESTADO[m.estado], ordenable: true },
   ];
-  readonly accionDe = (m: Medida) => (m.estado === 'NUEVO' || m.estado === 'EN_COLA' || m.estado === 'PENDIENTE_TERCERO' ? { texto: 'Levantar' } : null);
+  readonly accionDe = () => ({ texto: 'Gestionar' });
 
   private vacio(): BorradorMedida {
     return {
@@ -310,9 +427,11 @@ export class MedidasComponent {
   }
 
   accionar(m: Medida, texto: string): void {
-    if (texto === 'Levantar') {
-      this.svc.levantar(m.id);
-      this.resultado.set(`Medida ${m.id} levantada.`);
+    if (texto === 'Gestionar') {
+      this.nov.set(novedadVacia());
+      this.novIntento.set(false);
+      this.resultado.set('');
+      this.gestionadaId.set(m.id);
     }
   }
 }

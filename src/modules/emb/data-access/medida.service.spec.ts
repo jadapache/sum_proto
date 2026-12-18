@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BorradorMedida } from '../domain/registro-medida';
+import { novedadVacia } from '../domain/novedades';
 import { MedidaService } from './medida.service';
 
 function borrador(p: Partial<BorradorMedida> = {}): BorradorMedida {
@@ -84,5 +85,105 @@ describe('MedidaService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     expect(TestBed.inject(MedidaService).medidas().length).toBe(3);
+  });
+
+  const nov = (o = {}) => ({ ...novedadVacia('2026-12-10'), soporte: 'Oficio 77', ...o });
+
+  it('el levantamiento por novedad deja la medida Levantada, activa la siguiente en cola y anota la bitácora', () => {
+    const r = svc.registrarNovedad('EMB-0001', nov({ tipo: 'LEVANTAMIENTO' }));
+    expect(r.ok).toBe(true);
+    expect(svc.medidas().find((m) => m.id === 'EMB-0001')?.estado).toBe('LEVANTADO');
+    expect(svc.medidas().find((m) => m.id === 'EMB-0002')?.estado).toBe('NUEVO');
+    const b = svc.bitacoraDe('EMB-0001');
+    expect(b[0]).toMatchObject({ accion: 'LEVANTAMIENTO', soporte: 'Oficio 77', usuario: 'Profesional de nómina' });
+  });
+
+  it('la insolvencia deja «Suspendido por insolvencia» y libera la cola; en alimentos se rechaza', () => {
+    expect(svc.registrarNovedad('EMB-0001', nov({ tipo: 'INSOLVENCIA' })).ok).toBe(false);
+    expect(svc.medidas().find((m) => m.id === 'EMB-0001')?.estado).toBe('NUEVO');
+    const r = svc.registrarNovedad('EMB-0003', nov({ tipo: 'INSOLVENCIA', fechaAplicacion: '2026-12-15' }));
+    expect(r.ok && r.medida.estado).toBe('SUSPENDIDO_INSOLVENCIA');
+    expect(svc.bitacoraDe('EMB-0003')[0].detalle).toContain('Aplica desde 2026-12-15');
+  });
+
+  it('la modificación cambia la cuota sin tocar el saldo ni el estado y deja el antes y el después', () => {
+    const antes = svc.medidas().find((m) => m.id === 'EMB-0003')!;
+    const r = svc.registrarNovedad('EMB-0003', nov({ tipo: 'MODIFICACION', nuevoValor: 300_000 }));
+    expect(r.ok).toBe(true);
+    const despues = svc.medidas().find((m) => m.id === 'EMB-0003')!;
+    expect(despues.valor).toBe(300_000);
+    expect(despues.saldo).toBe(antes.saldo);
+    expect(despues.estado).toBe(antes.estado);
+    expect(svc.bitacoraDe('EMB-0003')[0].detalle).toContain('→ $ 300.000');
+  });
+
+  it('sin soporte no se registra la novedad ni se altera nada', () => {
+    const r = svc.registrarNovedad('EMB-0001', nov({ tipo: 'SUSPENSION', soporte: '' }));
+    expect(r.ok).toBe(false);
+    expect(svc.medidas().find((m) => m.id === 'EMB-0001')?.estado).toBe('NUEVO');
+    expect(svc.bitacoraDe('EMB-0001').length).toBe(0);
+  });
+
+  it('una medida levantada ya no admite novedades', () => {
+    svc.registrarNovedad('EMB-0001', nov({ tipo: 'LEVANTAMIENTO' }));
+    expect(svc.registrarNovedad('EMB-0001', nov({ tipo: 'SUSPENSION' })).ok).toBe(false);
+  });
+
+  it('registrar una medida anota «Registro» en la bitácora y todo sobrevive a una recarga', () => {
+    const r = svc.registrar(borrador({ cedula: '1000000003' }));
+    svc.registrarNovedad('EMB-0003', nov({ tipo: 'SUSPENSION', fechaAplicacion: '2026-12-12' }));
+    expect(r.ok && svc.bitacoraDe(r.medida.id)[0].accion).toBe('REGISTRO');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const recargado = TestBed.inject(MedidaService);
+    expect(recargado.bitacora().length).toBe(2);
+    expect(recargado.medidas().find((m) => m.id === 'EMB-0003')?.estado).toBe('SUSPENDIDO');
+    recargado.restablecer();
+    expect(recargado.bitacora().length).toBe(0);
+  });
+
+  it('una medida que llega después del corte de nómina queda En cola aunque no haya otra', () => {
+    const r = svc.registrar(borrador({ cedula: '1000000003', fechaRecepcion: '2026-12-22' }));
+    expect(r.ok && r.medida.estado).toBe('EN_COLA');
+    expect(r.ok && svc.bitacoraDe(r.medida.id)[0].detalle).toContain('después del día 20');
+  });
+
+  it('al recibir de nuevo la solicitud el mes siguiente se procesa: pasa a Nuevo y queda en la bitácora', () => {
+    const r = svc.registrar(borrador({ cedula: '1000000003', fechaRecepcion: '2026-12-22' }));
+    const id = r.ok ? r.medida.id : '';
+    const n = svc.registrarNovedad(id, nov({ tipo: 'RECEPCION_NUEVA', fechaRecibido: '2027-01-08' }));
+    expect(n.ok && n.medida.estado).toBe('NUEVO');
+    expect(n.ok && n.efecto).toContain('Pasa a «Nuevo»');
+    const e = svc.bitacoraDe(id)[0];
+    expect(e).toMatchObject({ accion: 'RECEPCION_NUEVA', soporte: 'Oficio 77' });
+    expect(e.detalle).toContain('recibida nuevamente el 2027-01-08');
+  });
+
+  it('si la solicitud vuelve a llegar otra vez después del corte, sigue En cola', () => {
+    const r = svc.registrar(borrador({ cedula: '1000000003', fechaRecepcion: '2026-12-22' }));
+    const id = r.ok ? r.medida.id : '';
+    const n = svc.registrarNovedad(id, nov({ tipo: 'RECEPCION_NUEVA', fechaRecibido: '2027-01-25' }));
+    expect(n.ok && n.medida.estado).toBe('EN_COLA');
+    expect(svc.bitacoraDe(id)[0].detalle).toContain('fuera del corte');
+  });
+
+  it('si el colaborador tiene otra medida descontando, la recepción nueva la deja En cola', () => {
+    const n = svc.registrarNovedad('EMB-0002', nov({ tipo: 'RECEPCION_NUEVA', fechaRecibido: '2027-01-08' }));
+    expect(n.ok && n.medida.estado).toBe('EN_COLA');
+    expect(svc.bitacoraDe('EMB-0002')[0].detalle).toContain('otra medida descontando');
+  });
+
+  it('la recepción nueva de una medida que ya descuenta queda anotada pero sin efecto', () => {
+    const n = svc.registrarNovedad('EMB-0001', nov({ tipo: 'RECEPCION_NUEVA', fechaRecibido: '2027-01-08' }));
+    expect(n.ok && n.medida.estado).toBe('NUEVO');
+    expect(svc.bitacoraDe('EMB-0001')[0].detalle).toContain('Sin efecto');
+  });
+
+  it('un reenvío al registrar no crea medida nueva pero anota la recepción en la bitácora de la existente', () => {
+    const r = svc.registrar(borrador({ cedula: '1000000001', terceroId: 'T-002', numeroPagare: 'demo-2026-00101', fechaRecepcion: '2027-01-08' }));
+    expect(!r.ok && r.reenvio).toBe(true);
+    expect(!r.ok && r.errores['numeroPagare']).toContain('Se anotó la recepción');
+    const todas = svc.bitacora().filter((e) => e.accion === 'RECEPCION_NUEVA');
+    expect(todas.length).toBe(1);
   });
 });
