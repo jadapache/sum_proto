@@ -14,7 +14,8 @@ module: embargos
 
 | ID | Iniciativa | Capacidades | WI | Estado |
 |---|---|---|---|---|
-| RM-EMB-001 | Andamiaje y registro de medidas (fase 1) | CAP-EMB-01, 02, 03, 06 (parcial), 08 | WI-049 | IN-PROGRESS |
+| RM-EMB-001 | Andamiaje y registro de medidas (fase 1) | CAP-EMB-01, 02, 03, 06 (parcial), 08 | WI-049 | IN-REVIEW |
+| RM-EMB-004 | Motor de liquidación (primer corte): cuota por fórmula, SMMLV por año, topes, prelación, saldos y cierre del periodo | CAP-EMB-10 a 14 (parcial) | WI-050 | IN-PROGRESS |
 
 ## Next
 
@@ -22,7 +23,7 @@ module: embargos
 |---|---|---|---|---|
 | RM-EMB-002 | Novedades sobre la medida: suspensión, modificación, insolvencia; bitácora y bloqueo de campos críticos | CAP-EMB-06, 09 | RM-EMB-001 | Q-EMB-008 |
 | RM-EMB-003 | Notificación al colaborador y revisión de calidad previa a liquidar | CAP-EMB-04, 05 | RM-EMB-001 | — |
-| RM-EMB-004 | Motor de liquidación: base embargable, quinta parte con SMMLV parametrizado por año, topes, concurrencia y saldos | CAP-EMB-10 a 14 | RM-EMB-001 | Q-EMB-034, 038, 039, 054, 095 |
+| RM-EMB-004b | Motor de liquidación (resto): base desde conceptos de nómina, cascada de descuentos voluntarios, prestaciones y liquidación de contrato, recálculo por retención | CAP-EMB-10 a 14 | RM-EMB-004 | Q-EMB-023, 034, 038, 039, 054 |
 | RM-EMB-005 | Prenómina y bandeja consolidada de revisión | CAP-EMB-15, 16 | RM-EMB-004 | Q-EMB-095 |
 | RM-EMB-006 | Archivo plano del Banco Agrario y reportes a entidades | CAP-EMB-07, 17 a 23 | RM-EMB-004 | Q-EMB-097, 049, 091, 093 |
 | RM-EMB-007 | Carga inicial desde el Excel histórico | — | RM-EMB-001 | Q-EMB-056 |
