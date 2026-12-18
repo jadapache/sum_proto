@@ -58,7 +58,8 @@ RULE-EMB-025, 030, 031, 032, 033, 037, 038, 039, 040, 088, 096, 099, 112, 122, 1
 - **Inactividad:** 30 o más días de incapacidad o licencia en el periodo suspenden el descuento de ese periodo sin cambiar el estado de la medida y sin liberar la cola (RULE-EMB-025 y 026).
 - **Pendiente:** lo que el tope impide descontar se informa como «pendiente»; no se acumula al mes siguiente (cómo se recupera está sin definir).
 - **Datos demo:** nómina ficticia de tres colaboradores; el segundo queda justo de neto para mostrar el tope.
+- **Persistencia:** las medidas, las solicitudes de tercero y los periodos cerrados se guardan en `localStorage` (`emb.medidas.v1`, `emb.solicitudes-tercero.v1`, `emb.liquidacion-cierres.v1`), para validar el flujo entre recargas. El «Restablecer datos de demo» del selector de rol (el mismo de Suministros) también borra lo de Embargos y vuelve a la semilla; cada módulo registra su gancho con `alRestablecerDemo` (`@sahi/common`).
 
 ## Verificación
-- Pruebas: motor (21), servicio de liquidación (7) y pantalla (6), además de las de WI-049.
+- Pruebas: motor (21), servicio de liquidación (9) y pantalla (6), más 2 de persistencia en el servicio de medidas, además de las de WI-049.
 - Pendiente: recorrido manual en el navegador (Administración de personal > Procesos > Embargos y Retenciones > Liquidación) y validación de las fórmulas con el funcional contra una liquidación real.

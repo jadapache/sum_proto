@@ -14,6 +14,7 @@ function borrador(p: Partial<BorradorMedida> = {}): BorradorMedida {
 describe('MedidaService', () => {
   let svc: MedidaService;
   beforeEach(() => {
+    localStorage.clear();
     TestBed.configureTestingModule({});
     svc = TestBed.inject(MedidaService);
   });
@@ -65,5 +66,23 @@ describe('MedidaService', () => {
     svc.levantar('EMB-0002');
     expect(svc.medidas().find((x) => x.id === 'EMB-0001')?.estado).toBe('NUEVO');
     expect(svc.medidas().find((x) => x.id === 'EMB-0002')?.estado).toBe('LEVANTADO');
+  });
+
+  it('lo registrado se guarda en localStorage y sobrevive a una recarga', () => {
+    svc.registrar(borrador({ cedula: '1000000003' }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const recargado = TestBed.inject(MedidaService);
+    expect(recargado.medidas().length).toBe(4);
+    expect(recargado.medidas().find((m) => m.id === 'EMB-0004')?.estado).toBe('NUEVO');
+  });
+
+  it('restablecer vuelve a los datos demo y borra lo guardado', () => {
+    svc.registrar(borrador({ cedula: '1000000003' }));
+    svc.restablecer();
+    expect(svc.medidas().length).toBe(3);
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    expect(TestBed.inject(MedidaService).medidas().length).toBe(3);
   });
 });

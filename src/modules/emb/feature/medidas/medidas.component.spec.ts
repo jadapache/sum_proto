@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MedidasComponent } from './medidas.component';
 
 function montar() {
+  localStorage.clear();
   const fixture = TestBed.createComponent(MedidasComponent);
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
