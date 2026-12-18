@@ -29,7 +29,7 @@ interface Celda { clave: string; etiqueta: string; fuera: boolean; hoy: boolean;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="fecha">
-      <label class="fecha__label" [attr.for]="inputId()">{{ etiqueta() }}</label>
+      <label class="fecha__label" [attr.for]="inputId()">{{ etiqueta() }}@if (requerido()) { <span class="fecha__req" aria-hidden="true"> *</span> }</label>
       <div class="fecha__campo">
         <input type="text" class="fecha__input" [id]="inputId()" [attr.data-testid]="testid() || null"
           placeholder="aaaa-mm-dd" maxlength="10" autocomplete="off" inputmode="numeric"
@@ -93,7 +93,8 @@ interface Celda { clave: string; etiqueta: string; fuera: boolean; hoy: boolean;
   styles: `
     :host { display: block; font-family: var(--font-family-primary, 'Poppins', sans-serif); min-width: 0; }
     .fecha { display: flex; flex-direction: column; gap: 4px; }
-    .fecha__label { font-size: 12px; font-weight: 500; color: #24354e; }
+    .fecha__req { color: #dc2626; }
+    .fecha__label { font-size: var(--fs-label, 14px); font-weight: var(--fw-label, 500); color: #24354e; }
     .fecha__campo { position: relative; }
     .fecha__input {
       width: 100%; height: 36px; box-sizing: border-box; padding: 0 56px 0 12px; font: inherit; font-size: 12px; color: #24354e;
@@ -144,6 +145,8 @@ export class CampoFechaComponent {
 
   readonly etiqueta = input('Fecha');
   readonly testid = input('');
+  /** Muestra el asterisco rojo de campo obligatorio junto a la etiqueta. */
+  readonly requerido = input(false);
   /** Fecha ISO `AAAA-MM-DD` o `''`. */
   readonly value = model('');
 

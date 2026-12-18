@@ -9,7 +9,8 @@
       "@sahi/sum": ["./src/modules/sum/index.ts"],
       "@sahi/adm": ["./src/modules/adm/index.ts"],
       "@sahi/apl": ["./src/modules/apl/index.ts"],
-      "@sahi/contr": ["./src/modules/contr/index.ts"]
+      "@sahi/contr": ["./src/modules/contr/index.ts"],
+      "@sahi/emb": ["./src/modules/emb/index.ts"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

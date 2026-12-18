@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
  */
 
 const SRC = join(process.cwd(), 'src');
-const MODULOS = ['sum', 'adm', 'apl', 'contr'] as const;
+const MODULOS = ['sum', 'adm', 'apl', 'contr', 'emb'] as const;
 const LIBS: Record<string, string> = { common: 'libs/common', ui: 'libs/ui-components' };
 
 /** Excepciones declaradas: `origen → destino` (rutas relativas a `src/`, sin `.ts`) y su motivo. */

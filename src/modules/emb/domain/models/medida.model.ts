@@ -1,0 +1,115 @@
+/** Tipo de descuento (bloque 4 del formulario, RULE-EMB-013): define el nivel de prelación. */
+export type TipoDescuento = 'ALIMENTOS' | 'RETENCION' | 'EMBARGO_JUDICIAL';
+
+/** Forma de calcular la cuota: lo que diga el documento (RULE-EMB-123). */
+export type FormulaDescuento = 'CUOTA_FIJA' | 'PORCENTAJE' | 'QUINTA_PARTE';
+
+/** Estados de la medida (RULE-EMB-098). «Vuelve a llegar» no es un estado: es un reenvío sin efecto. */
+export type EstadoMedida =
+  | 'NUEVO'
+  | 'EN_COLA'
+  | 'PENDIENTE_TERCERO'
+  | 'NO_LIQUIDAR'
+  | 'SUSPENDIDO'
+  | 'LEVANTADO'
+  | 'TERMINADO';
+
+export type TipoContrato = 'INDEFINIDO' | 'FIJO' | 'OBRA_LABOR' | 'APRENDIZ' | 'PRACTICANTE';
+
+export const ETIQUETA_CONTRATO: Record<TipoContrato, string> = {
+  INDEFINIDO: 'Término indefinido',
+  FIJO: 'Término fijo',
+  OBRA_LABOR: 'Obra o labor',
+  APRENDIZ: 'Aprendiz',
+  PRACTICANTE: 'Practicante',
+};
+
+export interface Colaborador {
+  cedula: string;
+  nombres: string;
+  apellidos: string;
+  cargo: string;
+  tipoContrato: TipoContrato;
+  activo: boolean;
+  /** Solo cuando el colaborador está retirado. */
+  fechaRetiro?: string;
+}
+
+/** Tercero del maestro: juzgado, entidad o cooperativa a la que se consigna. */
+export interface Tercero {
+  id: string;
+  nit: string;
+  nombre: string;
+}
+
+export type TipoTercero = 'JUZGADO' | 'COOPERATIVA' | 'ENTIDAD';
+
+export const ETIQUETA_TIPO_TERCERO: Record<TipoTercero, string> = {
+  JUZGADO: 'Juzgado',
+  COOPERATIVA: 'Cooperativa o fondo',
+  ENTIDAD: 'Otra entidad',
+};
+
+/** Solicitud a Contabilidad para crear un tercero que no está en el maestro (CAP-EMB-08). */
+export interface SolicitudTercero {
+  nombre: string;
+  nit: string;
+  tipo: TipoTercero;
+  observaciones: string;
+}
+
+/** Datos de la cuenta del beneficiario: solo en embargos por alimentos (RULE-EMB-095). */
+export interface CuentaBeneficiario {
+  banco: string;
+  numeroCuenta: string;
+}
+
+export interface Medida {
+  /** Consecutivo interno e inmutable, cronológico (RULE-EMB-001 y 105). */
+  id: string;
+  /** Código de trazabilidad: fecha y hora de llegada; desempata medidas de igual jerarquía del mismo día. */
+  codigoTrazabilidad: string;
+  cedula: string;
+  nombreColaborador: string;
+  tipoContrato: TipoContrato;
+  /** Null cuando el tercero aún no existe y se solicitó su creación a Contabilidad (CAP-EMB-08). */
+  terceroId: string | null;
+  terceroSolicitado?: string;
+  /** Número de proceso o pagaré: asocia levantamientos y suspensiones a la medida correcta. */
+  numeroPagare: string;
+  tipoDescuento: TipoDescuento;
+  formula: FormulaDescuento;
+  /** Cuota en pesos, o porcentaje (0–100) según la fórmula; no aplica a la quinta parte. */
+  valor: number | null;
+  /** Tope de la medida; null = sin límite. */
+  limite: number | null;
+  saldo: number | null;
+  afectaPrestaciones: boolean;
+  cuentaBeneficiario?: CuentaBeneficiario;
+  estado: EstadoMedida;
+  fechaRecepcion: string;
+  fechaRadicacion: string;
+  observaciones: string;
+}
+
+export const ETIQUETA_TIPO: Record<TipoDescuento, string> = {
+  ALIMENTOS: 'Alimentos',
+  RETENCION: 'Retención salarial',
+  EMBARGO_JUDICIAL: 'Embargo judicial',
+};
+
+export const ETIQUETA_FORMULA: Record<FormulaDescuento, string> = {
+  CUOTA_FIJA: 'Cuota fija',
+  PORCENTAJE: 'Porcentaje',
+  QUINTA_PARTE: 'Quinta parte',
+};
+
+export const ETIQUETA_ESTADO: Record<EstadoMedida, string> = {
+  NUEVO: 'Nuevo',
+  EN_COLA: 'En cola',
+  PENDIENTE_TERCERO: 'Pendiente por tercero',
+  NO_LIQUIDAR: 'No liquidar',
+  SUSPENDIDO: 'Suspendido',
+  LEVANTADO: 'Levantado',
+  TERMINADO: 'Terminado',
+};

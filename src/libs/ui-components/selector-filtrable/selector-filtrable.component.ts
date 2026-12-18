@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 
-export interface OpcionFiltrable { id: number; etiqueta: string; }
+export interface OpcionFiltrable {
+  id: number;
+  etiqueta: string;
+  /** Segunda línea opcional en la lista (cargo, estado…); también participa en el filtrado. */
+  detalle?: string;
+}
 
 const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -18,7 +23,7 @@ const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g,
         <ul class="sf-lista" role="listbox" data-testid="sf-lista" [style.top.px]="pos().top" [style.left.px]="pos().left" [style.width.px]="pos().width">
           @for (o of filtradas(); track o.id; let i = $index) {
             <li role="option" class="sf-op" data-testid="sf-opcion" [class.sf-op--on]="i === activa()" [class.sf-op--sel]="o.id === valor()"
-              (mousedown)="elegir(o, $event)">{{ o.etiqueta }}</li>
+              (mousedown)="elegir(o, $event)">{{ o.etiqueta }}@if (o.detalle) { <small class="sf-det" data-testid="sf-detalle">{{ o.detalle }}</small> }</li>
           } @empty { <li class="sf-vacio" data-testid="sf-vacio">Sin coincidencias</li> }
         </ul>
       }
@@ -34,6 +39,7 @@ const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g,
     .sf-op, .sf-vacio { padding: 8px 10px; border-radius: 8px; font-size: 13px; color: #24354e; }
     .sf-op { cursor: pointer; }
     .sf-op--on { background: #e8f1fb; }
+    .sf-det { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 400; color: #5e5e5e; }
     .sf-op--sel { font-weight: 600; color: #094e95; }
     .sf-vacio { color: #5e5e5e; }
   `
@@ -55,7 +61,7 @@ export class SelectorFiltrableComponent {
   readonly etiquetaActual = computed(() => this.opciones().find((o) => o.id === this.valor())?.etiqueta ?? '');
   readonly filtradas = computed(() => {
     const t = normalizar(this.texto().trim());
-    return t ? this.opciones().filter((o) => t.split(/\s+/).every((p) => normalizar(o.etiqueta).includes(p))) : this.opciones();
+    return t ? this.opciones().filter((o) => t.split(/\s+/).every((p) => normalizar(o.etiqueta + ' ' + (o.detalle ?? '')).includes(p))) : this.opciones();
   });
 
   private ubicar(): void { const r = this.el.nativeElement.getBoundingClientRect(); this.pos.set({ top: r.bottom + 4, left: r.left, width: r.width }); }
