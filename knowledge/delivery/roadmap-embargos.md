@@ -14,7 +14,7 @@ module: embargos
 
 | ID | Iniciativa | Capacidades | WI | Estado |
 |---|---|---|---|---|
-| RM-EMB-001 | Andamiaje y registro de medidas (fase 1) | CAP-EMB-01, 02, 03, 06 (parcial), 08 | WI-049 | IN-REVIEW |
+| RM-EMB-001 | Andamiaje y registro de medidas (fase 1) | CAP-EMB-01, 02, 03, 06 (parcial), 08 | WI-049 | DONE |
 | RM-EMB-004 | Motor de liquidación (primer corte): cuota por fórmula, SMMLV por año, topes, prelación, saldos y cierre del periodo | CAP-EMB-10 a 14 (parcial) | WI-050 | IN-PROGRESS |
 
 ## Next
