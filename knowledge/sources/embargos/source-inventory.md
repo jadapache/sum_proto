@@ -1,7 +1,7 @@
 ---
 type: source-inventory
 module: embargos
-updated_at: 2026-12-16
+updated_at: 2026-12-18
 ---
 
 # Inventario de fuentes — Embargos y Retenciones Salariales
@@ -30,6 +30,7 @@ updated_at: 2026-12-16
 | SRC-017 | Formato de trabajo (.xlsx) | Relación de embargo y notificación | Área funcional (FCV) | PENDIENTE | ANALIZADO 2026-12-17 | `evidence/formatos/manuales/RELACIÓN DE EMBARGO Y NOTIFICACIÓN.xlsx` | media | Formatos de relación y de notificación de embargo (fase 1). **Datos personales** posibles |
 | SRC-018 | Notas informales (.xlsx) | Datos (hoja «Datos curiosos») | Área funcional (FCV) | ANALIZADO 2026-12-17 | PENDIENTE | `evidence/formatos/manuales/DATOS.xlsx` | baja (notas informales; preguntar antes de descartar) | Observaciones sueltas del funcional |
 | SRC-019 | Captura / diagrama (.png) | Flujograma AS-IS de Embargos FCV | Área funcional (FCV) | PENDIENTE | PENDIENTE | `evidence/formatos/manuales/Flujograma_AS_IS_Embargos_FCV.png` | media | Proceso actual de punta a punta |
+| SRC-020 | Documento (.docx) | Respuestas del funcional al cuestionario de preguntas abiertas | Funcional a cargo del módulo (Nómina) | 2026-12-17 | v1 | `docs/embargos/Preguntas_Funcional_Embargos_respondido.docx` (solo local, `docs/` no se versiona) | alta (respuesta escrita del funcional) | Respuestas a 65 filas; resumidas en `product/embargos.md`, sección «Respuestas del funcional (2026-12-17)» |
 
 Tipos: especificación, manual, formato, video, captura, acta, correo, consulta BD, código existente.
 

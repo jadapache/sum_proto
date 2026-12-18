@@ -2,7 +2,7 @@
 type: product
 module: embargos
 project_state: legacy
-updated_at: 2026-12-17
+updated_at: 2026-12-18
 consolidated_from:
   - SRC-001 (mejora M27, fase 1: recepción y notificación al colaborador)
   - SRC-002 (mejora M27, fase 2: liquidación normativa y control de saldos)
@@ -10,6 +10,7 @@ consolidated_from:
   - SRC-016 (instructivo de liquidación: contraste con las tres fases)
   - SRC-006 (macro del archivo plano del Banco Agrario: contraste con la fase 3)
   - SRC-005 (libro de prenómina de septiembre 2026: contraste con la fase 2)
+  - SRC-020 (respuestas escritas del funcional al cuestionario de preguntas abiertas)
 ---
 
 > Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
@@ -292,31 +293,31 @@ Montar la hoja de liquidación copiando la sábana completa (≈ 5.600 colaborad
 
 Las preguntas están numeradas en `business/embargos.md` (Q-EMB-###). Nuevas de esta fase:
 
-- [open] **Q-EMB-007** — ¿Cuál es el catálogo oficial de estados y sus transiciones permitidas? El documento mezcla estados y subestados.
+- [resolved] **Q-EMB-007** — ¿Cuál es el catálogo oficial de estados y sus transiciones permitidas? El documento mezcla estados y subestados.
 - [open] **Q-EMB-008** — «Reactivación de medida suspendida» aparece como tipo de novedad pero no tiene efecto descrito. ¿Qué estado deja y quién la autoriza?
-- [open] **Q-EMB-009** — «Tipo de novedad» del formulario de alta solo lista «Nuevo». ¿Hay otros tipos de alta (p. ej. reenvío)?
-- [open] **Q-EMB-010** — ¿De dónde sale la «fecha límite de corte de prenómina» que se pone en el correo al colaborador? ¿Es un parámetro del calendario de nómina?
-- [open] **Q-EMB-011** — El texto cita el plazo de 3 días del Art. 593 CGP para consignar. ¿El sistema debe alertar su vencimiento? No se pide explícitamente.
-- [open] **Q-EMB-012** — La plantilla del correo al colaborador y el cuerpo de las cartas de respuesta (retirado, fallecido, documentación incompleta): ¿hay textos oficiales?
+- [resolved] **Q-EMB-009** — «Tipo de novedad» del formulario de alta solo lista «Nuevo». ¿Hay otros tipos de alta (p. ej. reenvío)?
+- [resolved] **Q-EMB-010** — ¿De dónde sale la «fecha límite de corte de prenómina» que se pone en el correo al colaborador? ¿Es un parámetro del calendario de nómina?
+- [resolved] **Q-EMB-011** — El texto cita el plazo de 3 días del Art. 593 CGP para consignar. ¿El sistema debe alertar su vencimiento? No se pide explícitamente.
+- [resolved] **Q-EMB-012** — La plantilla del correo al colaborador y el cuerpo de las cartas de respuesta (retirado, fallecido, documentación incompleta): ¿hay textos oficiales?
 - [open] **Q-EMB-013** — Los ejemplos de oficios del documento están sin completar (marcadores `XXXX`). ¿Se pueden aportar para validar los campos?
-- [open] **Q-EMB-014** — ¿El orden por prelación se aplica entre medidas de empresas distintas del grupo, o solo dentro de la empresa pagadora?
+- [resolved] **Q-EMB-014** — ¿El orden por prelación se aplica entre medidas de empresas distintas del grupo, o solo dentro de la empresa pagadora?
 
 Nuevas de la fase 2 (SRC-002):
 
-- [open] **Q-EMB-015** — Paso 2 del cálculo resta las deducciones de ley, y el paso 3 aplica la quinta parte «sobre la base depurada». ¿La base de la quinta parte es antes o después de esas deducciones? Cambia el valor descontado.
-- [open] **Q-EMB-016** — El tiempo mensual de la tarea actual aparece como 2 días/hombre (cómo funciona hoy) y 3,5 días (impacto). ¿Cuál es el dato correcto? (relacionado con Q-EMB-002).
-- [open] **Q-EMB-017** — ¿Cuándo se reactivan los descuentos pausados: al ejecutar el cierre de nómina (§D) o al abrir el siguiente periodo (observación 5)? Son momentos distintos.
-- [open] **Q-EMB-018** — En prestaciones y liquidación de contrato, el valor se descuenta «inmediatamente del saldo» (§E), pero la regla de saldos dice que solo se descuenta en el cierre definitivo (§F.3). ¿Qué prevalece para esos procesos?
-- [open] **Q-EMB-019** — El 50 % neto de prestaciones se menciona para alimentos y cooperativas. ¿Qué pasa con embargos civiles o ejecutivos sobre prestaciones?
-- [open] **Q-EMB-020** — ¿El orden de la cascada de descuentos voluntarios es fijo o configurable por institución? El texto dice «prioridad institucional» pero da ejemplos.
+- [resolved] **Q-EMB-015** — Paso 2 del cálculo resta las deducciones de ley, y el paso 3 aplica la quinta parte «sobre la base depurada». ¿La base de la quinta parte es antes o después de esas deducciones? Cambia el valor descontado.
+- [resolved] **Q-EMB-016** — El tiempo mensual de la tarea actual aparece como 2 días/hombre (cómo funciona hoy) y 3,5 días (impacto). ¿Cuál es el dato correcto? (relacionado con Q-EMB-002).
+- [resolved] **Q-EMB-017** — ¿Cuándo se reactivan los descuentos pausados: al ejecutar el cierre de nómina (§D) o al abrir el siguiente periodo (observación 5)? Son momentos distintos.
+- [resolved] **Q-EMB-018** — En prestaciones y liquidación de contrato, el valor se descuenta «inmediatamente del saldo» (§E), pero la regla de saldos dice que solo se descuenta en el cierre definitivo (§F.3). ¿Qué prevalece para esos procesos?
+- [resolved] **Q-EMB-019** — El 50 % neto de prestaciones se menciona para alimentos y cooperativas. ¿Qué pasa con embargos civiles o ejecutivos sobre prestaciones?
+- [resolved] **Q-EMB-020** — ¿El orden de la cascada de descuentos voluntarios es fijo o configurable por institución? El texto dice «prioridad institucional» pero da ejemplos.
 - [open] **Q-EMB-021** — Estado final por saldo en $0: «Terminado» (§F) o «Terminado Cumplimiento de Límite» (observación 6). ¿Son el mismo? (relacionado con Q-EMB-007).
 - [open] **Q-EMB-022** — Ausentismo parcial (menos de 30 días): el SMMLV se prorratea. ¿Alguna incapacidad por enfermedad común de pocos días cambia el orden de prelación o solo la base?
 - [open] **Q-EMB-023** — ¿La recomendación sobre la base de cálculo del porcentaje (excedente, devengado o devengado menos deducciones) se acepta? Si sí, hay que ampliar el campo «porcentaje» del formulario de la fase 1, que hoy lista solo salario básico, devengado o excedente.
 
 Nuevas de la fase 3 (SRC-003):
 
-- [open] **Q-EMB-024** — El texto da las 17 columnas del `.TXT` pero no el formato físico: separador, longitud o alineación de cada campo, codificación, nombre del archivo y códigos de tipo de identificación (p. ej. «NIT (3)»). ¿Hay especificación del banco o se toma de la macro (SRC-006)?
-- [open] **Q-EMB-025** — La validación exige oficina de origen igual a 30, pero los pagos salen de cuentas de FCV, HIC y Montañas Azules. ¿La oficina de origen es única para todas las empresas o varía por cuenta pagadora?
+- [resolved] **Q-EMB-024** — El texto da las 17 columnas del `.TXT` pero no el formato físico: separador, longitud o alineación de cada campo, codificación, nombre del archivo y códigos de tipo de identificación (p. ej. «NIT (3)»). ¿Hay especificación del banco o se toma de la macro (SRC-006)?
+- [resolved] **Q-EMB-025** — La validación exige oficina de origen igual a 30, pero los pagos salen de cuentas de FCV, HIC y Montañas Azules. ¿La oficina de origen es única para todas las empresas o varía por cuenta pagadora?
 - [open] **Q-EMB-026** — El escenario 1 supone que el módulo de Tesorería de SAHISmart confirma el pago y asocia el comprobante de egreso. ¿Ese módulo existe hoy o es contingencia permanente (escenario 2)?
 - [open] **Q-EMB-027** — ¿Qué plantillas de oficio avaló Jurídico Laboral? ¿Una por motivo (incapacidad, licencia, retiro, inexistencia, insolvencia, en cola)? (relacionado con Q-EMB-012).
 - [open] **Q-EMB-028** — «Canal Depósito Judicial» implica que hay otros canales de pago para embargos judiciales o alimentos. ¿Cuáles y cómo se pagan?
@@ -326,48 +327,48 @@ Nuevas de la fase 3 (SRC-003):
 
 Nuevas del contraste con el instructivo (SRC-016):
 
-- [open] **Q-EMB-032** — «Cupo libranza depurado» = ((salario + bonificación base + bonificación de promoción integral) − 8 %) / 2. La fase 2 no lo menciona. ¿Qué regla de negocio es, a qué medidas aplica y cuándo? Además la fórmula de la hoja repite la bonificación base en el primer término: ¿error de la plantilla?
-- [open] **Q-EMB-033** — El cuadro 4 define la quinta como (base − SMMLV)/5, sin días; los ejemplos y la fase 2 prorratean el SMMLV por días laborados. ¿Se confirma la versión prorrateada (RULE-EMB-057) y qué cuenta exactamente como «día laborado» cuando hay vacaciones de otro periodo?
+- [resolved] **Q-EMB-032** — «Cupo libranza depurado» = ((salario + bonificación base + bonificación de promoción integral) − 8 %) / 2. La fase 2 no lo menciona. ¿Qué regla de negocio es, a qué medidas aplica y cuándo? Además la fórmula de la hoja repite la bonificación base en el primer término: ¿error de la plantilla?
+- [resolved] **Q-EMB-033** — El cuadro 4 define la quinta como (base − SMMLV)/5, sin días; los ejemplos y la fase 2 prorratean el SMMLV por días laborados. ¿Se confirma la versión prorrateada (RULE-EMB-057) y qué cuenta exactamente como «día laborado» cuando hay vacaciones de otro periodo?
 - [open] **Q-EMB-034** — El cuadro 3 dice que el embargo judicial se aplica «siempre y cuando no tenga alimentos o retención salarial», pero el ejemplo 5 aplica retención y embargo juntos. ¿Cuál rige: exclusión o concurrencia bajo el tope?
 - [open] **Q-EMB-035** — Dos retenciones: ¿qué ocurre si llega primero la del 50 % y después una cuota fija? Se asume «En cola», pero no está escrito.
 - [open] **Q-EMB-036** — «Estructura pines» describe un plano distinto del de 17 columnas (código y nombre del juzgado, concepto, proceso, documentos, valor de la operación, comisión, IVA y total a pagar). ¿Cuál está vigente? Además: tipo de embargo es «1 Ejecutivo, 6 Alimentos» (cuadro 6) frente a «1 Depósitos judiciales, 6 Cuotas alimentarias» (fase 1), y el NIT es código 2 en el cuadro 7 frente a «NIT (3)» en la fase 1. Se resuelve con la macro (SRC-006) y Q-EMB-024.
-- [open] **Q-EMB-037** — Para retenciones salariales el instructivo pide banco, número y tipo de cuenta de la entidad; el formulario de la fase 1 solo tiene NIT, tercero y correo. ¿Esos datos viven en el maestro de terceros?
+- [resolved] **Q-EMB-037** — Para retenciones salariales el instructivo pide banco, número y tipo de cuenta de la entidad; el formulario de la fase 1 solo tiene NIT, tercero y correo. ¿Esos datos viven en el maestro de terceros?
 - [open] **Q-EMB-038** — Liquidación de contrato: el Anexo 2 dice aplicar el porcentaje o valor solicitado y «tener en cuenta el saldo que viene», sin mencionar los topes del 50 % o 1 SMMLV; la Parte 2 dice seguir los mismos pasos. ¿Los topes aplican en liquidación de contrato?
 - [open] **Q-EMB-039** — Prestaciones afectadas: el instructivo lista solo prima y cesantías; la fase 1 agrega intereses de cesantías y vacaciones o liquidación final. ¿Cuáles son?
-- [open] **Q-EMB-040** — Los conceptos base incluyen viáticos de alimentación y actividades adicionales, y excluyen auxilio de alimentación y bonificación no salarial. Además el cuadro 8 lista prima de servicios y cesantías como conceptos base. ¿Quién mantiene esa parametrización y se confirma la lista?
+- [resolved] **Q-EMB-040** — Los conceptos base incluyen viáticos de alimentación y actividades adicionales, y excluyen auxilio de alimentación y bonificación no salarial. Además el cuadro 8 lista prima de servicios y cesantías como conceptos base. ¿Quién mantiene esa parametrización y se confirma la lista?
 - [open] **Q-EMB-041** — La plantilla escribe el SMMLV de 2024 y 30 días dentro de las fórmulas. Se parametriza por año (ya está en las observaciones de la fase 1): ¿quién actualiza el valor y desde qué fecha rige?
-- [open] **Q-EMB-042** — La hoja oculta es una versión anterior de la plantilla de liquidación. ¿Se puede descartar o contiene reglas que la hoja vigente ya no tiene?
+- [resolved] **Q-EMB-042** — La hoja oculta es una versión anterior de la plantilla de liquidación. ¿Se puede descartar o contiene reglas que la hoja vigente ya no tiene?
 
 Nuevas del contraste con la macro (SRC-006):
 
-- [open] **Q-EMB-043** — Número del expediente: el banco pide hasta 10 dígitos (primeros o últimos 10 del proceso) y la fase 1 pide 3 (posiciones 19 a 21 del radicado). La macro reserva 10 y la fila de ejemplo del libro usa 3. ¿Cuál se envía realmente y qué acepta el banco?
-- [open] **Q-EMB-044** — Cuenta de ahorros: el banco la define como la del **beneficiario**, solo para cuotas alimentarias (0 en los demás); la fase 1 la define como la cuenta pagadora de la empresa. ¿Quién captura la cuenta del beneficiario y cómo se maneja la orden de pago permanente?
-- [open] **Q-EMB-045** — Valor del depósito: la fase 1 dice entero sin decimales; el banco y la macro usan dos decimales. ¿Los descuentos de nómina pueden traer decimales?
-- [open] **Q-EMB-046** — Cuenta judicial: el banco admite 11 o 12 dígitos; las fases piden 12 exactos y la macro rellena con ceros a la izquierda, lo que alteraría una cuenta de 11 dígitos. ¿Hay cuentas de 11 dígitos entre las que usa la institución?
-- [open] **Q-EMB-047** — Consignante: ¿cada empresa pagadora (FCV, HIC, Montañas Azules) genera su propio archivo con su NIT y razón social? ¿Quién controla el consecutivo de archivo por día? (relacionado con Q-EMB-025).
+- [resolved] **Q-EMB-043** — Número del expediente: el banco pide hasta 10 dígitos (primeros o últimos 10 del proceso) y la fase 1 pide 3 (posiciones 19 a 21 del radicado). La macro reserva 10 y la fila de ejemplo del libro usa 3. ¿Cuál se envía realmente y qué acepta el banco?
+- [resolved] **Q-EMB-044** — Cuenta de ahorros: el banco la define como la del **beneficiario**, solo para cuotas alimentarias (0 en los demás); la fase 1 la define como la cuenta pagadora de la empresa. ¿Quién captura la cuenta del beneficiario y cómo se maneja la orden de pago permanente?
+- [resolved] **Q-EMB-045** — Valor del depósito: la fase 1 dice entero sin decimales; el banco y la macro usan dos decimales. ¿Los descuentos de nómina pueden traer decimales?
+- [resolved] **Q-EMB-046** — Cuenta judicial: el banco admite 11 o 12 dígitos; las fases piden 12 exactos y la macro rellena con ceros a la izquierda, lo que alteraría una cuenta de 11 dígitos. ¿Hay cuentas de 11 dígitos entre las que usa la institución?
+- [resolved] **Q-EMB-047** — Consignante: ¿cada empresa pagadora (FCV, HIC, Montañas Azules) genera su propio archivo con su NIT y razón social? ¿Quién controla el consecutivo de archivo por día? (relacionado con Q-EMB-025).
 - [open] **Q-EMB-048** — Emisión por archivo (PSE) o por PIN: ¿cuál se usa hoy para cada concepto y el PIN sigue vigente para la institución? (cierra Q-EMB-028 y Q-EMB-036).
 - [open] **Q-EMB-049** — El banco admite también entes coactivos (2), cauciones (3), prestaciones laborales (5) y arancel judicial (7). La fase 2 menciona embargos coactivos. ¿Alguno entra en el alcance además de los conceptos 1 y 6?
-- [open] **Q-EMB-050** — Razón social larga: el banco limita apellido y nombre a 20 caracteres cada uno. ¿Cómo se parte una razón social de más de 40 caracteres? La macro corta sin avisar; el semáforo debería avisar.
-- [open] **Q-EMB-051** — Rechazos del banco (errores 30 y 33 y otros): ¿quién los recibe, cómo se devuelven al juzgado y cómo se reprocesa un depósito rechazado?
+- [resolved] **Q-EMB-050** — Razón social larga: el banco limita apellido y nombre a 20 caracteres cada uno. ¿Cómo se parte una razón social de más de 40 caracteres? La macro corta sin avisar; el semáforo debería avisar.
+- [resolved] **Q-EMB-051** — Rechazos del banco (errores 30 y 33 y otros): ¿quién los recibe, cómo se devuelven al juzgado y cómo se reprocesa un depósito rechazado?
 
 Nuevas del contraste con la prenómina (SRC-005):
 
-- [open] **Q-EMB-052** — Hoy el estado de cada medida y el motivo de no descuento se escriben en texto libre («nuevo septiembre-insolvencia», «levantamiento en septiembre», «no se descuenta desde la nómina del mes»…). ¿Cuál es la lista de motivos que debe quedar como catálogo? (relacionado con Q-EMB-007).
+- [resolved] **Q-EMB-052** — Hoy el estado de cada medida y el motivo de no descuento se escriben en texto libre («nuevo septiembre-insolvencia», «levantamiento en septiembre», «no se descuenta desde la nómina del mes»…). ¿Cuál es la lista de motivos que debe quedar como catálogo? (relacionado con Q-EMB-007).
 - [open] **Q-EMB-053** — Paso 9 de la lista de chequeo: «revisar provisiones de embargo del proceso de vacaciones». ¿Qué se revisa y qué provisión de embargo existe?
 - [open] **Q-EMB-054** — Paso 20: «revisar los netos por cambios de retención en la fuente». Si la retención cambia después de calcular el embargo, ¿se recalcula? ¿En qué momento se congela el cálculo? (relacionado con Q-EMB-015).
 - [open] **Q-EMB-055** — En la hoja de terceros, el documento del tercero de un juzgado es su cuenta judicial de 12 dígitos. ¿Así se crea el juzgado en el maestro de terceros de Contabilidad? (relacionado con RULE-EMB-010).
 
 Nuevas del histórico de control (SRC-004) y los formatos (SRC-017):
 
-- [open] **Q-EMB-056** — El histórico no tiene identificador único de medida (se identifica por cédula, entidad y datos de la deuda escritos a mano). ¿Qué identificador debe tener cada medida en el sistema (consecutivo interno, radicado, pagaré)? ¿Cómo se maneja una misma entidad con dos obligaciones del mismo colaborador?
+- [resolved] **Q-EMB-056** — El histórico no tiene identificador único de medida (se identifica por cédula, entidad y datos de la deuda escritos a mano). ¿Qué identificador debe tener cada medida en el sistema (consecutivo interno, radicado, pagaré)? ¿Cómo se maneja una misma entidad con dos obligaciones del mismo colaborador?
 - [open] **Q-EMB-057** — El estado del empleado mezcla situaciones («activo en cola», «activo con modificación de límite», «vuelve a llegar», «no está en ninguna base de datos»). ¿Cuáles son estados del empleado y cuáles de la medida? (relacionado con Q-EMB-007 y Q-EMB-052).
 - [open] **Q-EMB-058** — Las empresas del grupo (FCV, HIC, zona franca, FMA, FCV-Avidanti) se escriben de varias formas. ¿Cuál es la lista oficial y a cuántas bases se consulta un colaborador al buscar una medida?
-- [open] **Q-EMB-059** — La verificación de homónimos (SRC-017) hoy es por atención del auxiliar. ¿Qué datos adicionales a la cédula se usan para distinguir a una persona y quién resuelve la duda?
-- [open] **Q-EMB-060** — Los reportes mensuales por estado (septiembre, agosto a diciembre) son copias del formato. ¿Se siguen necesitando como salida del sistema, para quién y con qué campos?
+- [resolved] **Q-EMB-059** — La verificación de homónimos (SRC-017) hoy es por atención del auxiliar. ¿Qué datos adicionales a la cédula se usan para distinguir a una persona y quién resuelve la duda?
+- [resolved] **Q-EMB-060** — Los reportes mensuales por estado (septiembre, agosto a diciembre) son copias del formato. ¿Se siguen necesitando como salida del sistema, para quién y con qué campos?
 
 Nueva de la lista de chequeo (SRC-018):
 
-- [open] **Q-EMB-061** — La lista de chequeo habla de buscar en «todas las bases de datos ADP» y de «subir los embargos y retenciones» tras cuadrar totales. ¿Qué es ADP, cómo se consulta y a qué sistema o proceso se suben los valores?
+- [resolved] **Q-EMB-061** — La lista de chequeo habla de buscar en «todas las bases de datos ADP» y de «subir los embargos y retenciones» tras cuadrar totales. ¿Qué es ADP, cómo se consulta y a qué sistema o proceso se suben los valores?
 
 # Contraste con las entrevistas (SRC-007 a SRC-014)
 
@@ -394,7 +395,7 @@ Ocho sesiones grabadas (octubre y noviembre de 2026) con las analistas, auxiliar
 | RULE-EMB-089 | Los depósitos judiciales se pagan por el portal del Banco Agrario con recepción PSE y creación masiva de archivo plano; el portal valida el archivo y lo rechaza si una celda es incorrecta o la fecha no es la del día. **Cierra la parte de depósitos judiciales de Q-EMB-048** | ENTREVISTA (ENT-06) |
 | RULE-EMB-090 | En la práctica la cuenta de ahorros del plano va siempre en cero y la oficina de origen es 30 para el pago en línea. **Matiza Q-EMB-044 y Q-EMB-025** | ENTREVISTA (ENT-05, ENT-06) |
 | RULE-EMB-091 | El valor del depósito por juzgado sale del «cubo de embargos» (estado de cuenta mensual por tercero), que suma nómina, vacaciones y liquidación de contrato | ENTREVISTA (ENT-05, ENT-06) |
-| RULE-EMB-092 | **Contradice RULE-EMB-005 y 027:** hoy los practicantes y aprendices **sí** se descuentan y se notifican | ENTREVISTA (ENT-01, ENT-02) |
+| RULE-EMB-092 | **Contradice RULE-EMB-005 y 027:** hoy los practicantes y aprendices **sí** se descuentan y se notifican | ENTREVISTA (ENT-01, ENT-02) — **reemplazada por RULE-EMB-099** |
 | RULE-EMB-093 | Prelación: ENT-07 enuncia una regla de exclusión (la medida posterior de mayor naturaleza desplaza la anterior) y ENT-08 una lectura de concurrencia con consulta reciente al abogado; **las dos sesiones no coinciden** y Q-EMB-034 sigue abierta | ENTREVISTA (ENT-06, ENT-07, ENT-08) |
 
 ## Actualización de preguntas anteriores
@@ -412,36 +413,105 @@ Ocho sesiones grabadas (octubre y noviembre de 2026) con las analistas, auxiliar
 
 ## Preguntas nuevas de las entrevistas
 
-- [open] **Q-EMB-062** — Hoy los practicantes y aprendices se descuentan y se notifican, lo que contradice RULE-EMB-005 y 027. ¿Cuál es la regla vigente?
+- [resolved] **Q-EMB-062** — Hoy los practicantes y aprendices se descuentan y se notifican, lo que contradice RULE-EMB-005 y 027. ¿Cuál es la regla vigente?
 - [open] **Q-EMB-063** — «Paz y salvo», «terminación», «levantamiento» y «suspensión»: ¿son tipos distintos de novedad o variantes del mismo efecto? Y cuando una entidad reenvía una retención ya activa («vuelve a llegar»), ¿es un tipo de novedad propio o traza de la medida existente?
 - [open] **Q-EMB-064** — Cuando el oficio dice «quinta parte» sin valor, ¿qué se digita en la cuota al registrar? Si una cuota fija pedida se reduce por el mínimo legal, ¿la diferencia queda como saldo pendiente o se pierde, y cómo se registra el motivo?
 - [open] **Q-EMB-065** — Para crear una cooperativa o un juzgado como tercero, ¿qué documentos exige Contabilidad y cuánto tarda? Y ¿cuál es la llave oficial del juzgado, si hoy unos están creados con código interno y otros con la cuenta judicial?
 - [open] **Q-EMB-066** — ¿La búsqueda del colaborador debe cubrir de una vez todas las empresas del grupo, para no revisar a mano las bases anteriores?
-- [open] **Q-EMB-067** — ICETEX: ¿define el número de cuotas y el valor, y tiene reglas propias de tope o prelación dentro de las retenciones?
+- [resolved] **Q-EMB-067** — ICETEX: ¿define el número de cuotas y el valor, y tiene reglas propias de tope o prelación dentro de las retenciones?
 - [open] **Q-EMB-068** — ¿Se aprueba un recibido digital y que el correo de notificación quede como PDF adjunto como soporte oficial, sin imprimir, firmar y volver a escanear? ¿Quién lo autoriza (Jurídico Laboral)?
-- [open] **Q-EMB-069** — Cuando la nómina se devuelve y se cierra de nuevo en el mismo mes, ¿cómo debe comportarse el saldo de la medida y cuál es hoy el procedimiento para corregir el de SAHI? ¿Cuántas veces se pasa a prenómina en un mes típico?
-- [open] **Q-EMB-070** — ¿Quién mantiene el cubo de embargos, con qué fecha de corte, de dónde se alimenta y lo reemplazará el módulo nuevo?
+- [resolved] **Q-EMB-069** — Cuando la nómina se devuelve y se cierra de nuevo en el mismo mes, ¿cómo debe comportarse el saldo de la medida y cuál es hoy el procedimiento para corregir el de SAHI? ¿Cuántas veces se pasa a prenómina en un mes típico?
+- [resolved] **Q-EMB-070** — ¿Quién mantiene el cubo de embargos, con qué fecha de corte, de dónde se alimenta y lo reemplazará el módulo nuevo?
 - [open] **Q-EMB-071** — Las medidas sin límite (cuotas alimentarias): ¿se registran sin límite o con límite opcional?
-- [open] **Q-EMB-072** — ¿Una insolvencia suspende todas las medidas del colaborador o solo ejecutivos y libranzas (RULE-EMB-020)? ¿Qué campos son obligatorios?
+- [resolved] **Q-EMB-072** — ¿Una insolvencia suspende todas las medidas del colaborador o solo ejecutivos y libranzas (RULE-EMB-020)? ¿Qué campos son obligatorios?
 - [open] **Q-EMB-073** — Traslado de proceso entre juzgados y «reactivación por omisión de requerimiento»: ¿implican nuevo registro, cambio de cuenta o ambos, quién los autoriza y cambia el identificador de la medida?
-- [open] **Q-EMB-074** — ¿La segunda verificación de las profesionales (comparar lo impreso contra el buzón) debe ser una validación formal del sistema, con aprobación antes de liquidar?
-- [open] **Q-EMB-075** — Al levantar una medida, ¿quién decide retirarla de la relación (el mes siguiente si no hay cola) y debe quedar un estado «terminado» con fecha? Con varias medidas, ¿quién valida que el radicado del levantamiento corresponde a la vigente?
+- [resolved] **Q-EMB-074** — ¿La segunda verificación de las profesionales (comparar lo impreso contra el buzón) debe ser una validación formal del sistema, con aprobación antes de liquidar?
+- [resolved] **Q-EMB-075** — Al levantar una medida, ¿quién decide retirarla de la relación (el mes siguiente si no hay cola) y debe quedar un estado «terminado» con fecha? Con varias medidas, ¿quién valida que el radicado del levantamiento corresponde a la vigente?
 - [open] **Q-EMB-076** — Para órdenes de colaboradores no activos o nunca vinculados, ¿qué debe registrar el sistema y por cuánto tiempo se conserva la evidencia?
-- [open] **Q-EMB-077** — Cuando una medida en cola se activa por levantamiento o fin de saldo, ¿quién decide desde cuándo se descuenta (el mismo mes o el siguiente)?
+- [resolved] **Q-EMB-077** — Cuando una medida en cola se activa por levantamiento o fin de saldo, ¿quién decide desde cuándo se descuenta (el mismo mes o el siguiente)?
 - [open] **Q-EMB-078** — Prelación y concurrencia (ENT-07 frente a ENT-08): si la quinta está ocupada y llega un porcentaje, ¿queda en cola o se rechaza con carta, y a la inversa? ¿El tope del 50 % se mide sobre el devengado o sobre la base embargable? ¿Se ordena por hora de llegada, por consecutivo, y una anterior activa se reordena en el mes en curso o desde el siguiente?
-- [open] **Q-EMB-079** — El estado «activo» del empleado, ¿es el del ERP o se deriva de las novedades del mes (incapacidad, licencia)? ¿Quién lo decide a efectos del embargo?
+- [resolved] **Q-EMB-079** — El estado «activo» del empleado, ¿es el del ERP o se deriva de las novedades del mes (incapacidad, licencia)? ¿Quién lo decide a efectos del embargo?
 - [open] **Q-EMB-080** — Las cartas a entidades, ¿salen siempre con visto bueno de Jurídico Laboral o solo en motivos no estándar? El soporte de pago mensual, ¿va a un solo correo por entidad o a varios?
-- [open] **Q-EMB-081** — ¿El tipo de deudor (deudor o codeudor) condiciona alguna regla de cálculo o es solo informativo?
+- [resolved] **Q-EMB-081** — ¿El tipo de deudor (deudor o codeudor) condiciona alguna regla de cálculo o es solo informativo?
 - [open] **Q-EMB-082** — Cuando una misma medida tiene porcentaje en nómina y cuota fija en primas, ¿cómo se registra el subtipo de descuento?
-- [open] **Q-EMB-083** — ¿Qué tipos de documento de identidad se admiten (cédula de extranjería, PPT, etc.), quién actualiza la lista y coincide con la que acepta el plano del banco?
-- [open] **Q-EMB-084** — La provisión por vacaciones que pasan al mes siguiente: ¿el umbral de unos 10 días es oficial o criterio de las profesionales? Las exclusiones a la cascada (exequias, seguros, membresía, póliza): ¿lista cerrada o configurable, y quién la mantiene?
-- [open] **Q-EMB-085** — ¿El «neto a trabajar» (neto de prenómina menos 50 %) es regla oficial o guía de alerta de la plantilla? Si la retención en la fuente cambia el neto después de subir el embargo, ¿se reabre la liquidación o solo se verifica? ¿Con qué frecuencia ocurre y qué se hizo?
-- [open] **Q-EMB-086** — Hay medidas que liquidan dos personas en paralelo (cuota fija y quinta frente a porcentajes): ¿cómo se evita el cruce en el mismo archivo? Y en la quinta, ¿se resta 1 SMMLV completo o prorrateado por días, y en qué orden se hacen las operaciones?
-- [open] **Q-EMB-087** — ¿Las consultas al abogado laboral (fecha y criterio) deben registrarse como parámetros auditables? En liquidación de contrato, ¿quién decide si entran indemnizaciones y vacaciones a la base y cuándo queda registrado?
+- [resolved] **Q-EMB-083** — ¿Qué tipos de documento de identidad se admiten (cédula de extranjería, PPT, etc.), quién actualiza la lista y coincide con la que acepta el plano del banco?
+- [resolved] **Q-EMB-084** — La provisión por vacaciones que pasan al mes siguiente: ¿el umbral de unos 10 días es oficial o criterio de las profesionales? Las exclusiones a la cascada (exequias, seguros, membresía, póliza): ¿lista cerrada o configurable, y quién la mantiene?
+- [resolved] **Q-EMB-085** — ¿El «neto a trabajar» (neto de prenómina menos 50 %) es regla oficial o guía de alerta de la plantilla? Si la retención en la fuente cambia el neto después de subir el embargo, ¿se reabre la liquidación o solo se verifica? ¿Con qué frecuencia ocurre y qué se hizo?
+- [resolved] **Q-EMB-086** — Hay medidas que liquidan dos personas en paralelo (cuota fija y quinta frente a porcentajes): ¿cómo se evita el cruce en el mismo archivo? Y en la quinta, ¿se resta 1 SMMLV completo o prorrateado por días, y en qué orden se hacen las operaciones?
+- [resolved] **Q-EMB-087** — ¿Las consultas al abogado laboral (fecha y criterio) deben registrarse como parámetros auditables? En liquidación de contrato, ¿quién decide si entran indemnizaciones y vacaciones a la base y cuándo queda registrado?
 - [open] **Q-EMB-088** — ¿Cuál es la lista vigente de conceptos salariales (cuadro 8, desactualizado según el funcional) y quién aprueba un concepto nuevo?
 - [resolved] **Q-EMB-089** — El funcional dictó 1.750.000 como SMMLV 2026 y la plantilla trae 1.750.905. Se parametriza por año (RULE-EMB-088) y el valor 2026 es el de la plantilla (1.750.905).
-- [open] **Q-EMB-090** — Los informes de insolvencia y de levantamientos y el «estado de saldos mensual»: ¿a quién (externo) se entregan, con qué periodicidad y estructura?
+- [resolved] **Q-EMB-090** — Los informes de insolvencia y de levantamientos y el «estado de saldos mensual»: ¿a quién (externo) se entregan, con qué periodicidad y estructura?
 - [open] **Q-EMB-091** — La macro del banco nunca la envió el banco y se hereda de un mes a otro: ¿quién custodia la versión vigente y qué pasa si se daña? Cuando cambia la cuenta judicial de un juzgado, ¿cómo se avisa y desde qué fecha rige? ¿Qué se hace si la cuenta del oficio no aparece en el listado mensual de cuentas activas, y se puede importar ese listado?
-- [open] **Q-EMB-092** — El expediente se toma como «tres dígitos sin el último»: ¿de qué posiciones exactas del radicado salen y depende del despacho? ¿Las cuotas alimentarias con cuenta de ahorros del beneficiario se pagan por este archivo, si hoy va en cero?
+- [resolved] **Q-EMB-092** — El expediente se toma como «tres dígitos sin el último»: ¿de qué posiciones exactas del radicado salen y depende del despacho? ¿Las cuotas alimentarias con cuenta de ahorros del beneficiario se pagan por este archivo, si hoy va en cero?
 - [open] **Q-EMB-093** — La macro no permite eliminar filas: ¿qué se hace con las filas en blanco y el banco las acepta? Si el pago debe adelantarse o aplazarse respecto de la fecha calculada, ¿cómo se maneja, dado que el portal exige la fecha del día? ¿Qué se hace con una medida que reaparece al mes siguiente tras no pagarse?
 - [open] **Q-EMB-094** — ¿Quién tiene usuario en el portal del banco y hay segregación de funciones entre quien carga y quien paga? Prima y cesantías (junio y diciembre): ¿se montan en el mismo archivo mensual o aparte? ¿Cuánto tarda hoy el montaje completo?
+
+# Respuestas del funcional (2026-12-17)
+
+El funcional a cargo respondió por escrito el cuestionario de preguntas abiertas (SRC-020). De las 66 preguntas enviadas, respondió 65 filas: unas completas, otras con partes que quedaron «sin respuesta» o «pendiente». Esta sección registra lo que dijo; lo que no dijo sigue abierto.
+
+Etiqueta nueva: `RESPUESTA` = lo dijo por escrito el funcional a cargo en respuesta a una pregunta concreta. Pesa más que `ENTREVISTA` (dicho de viva voz en una sesión) y menos que `DOCUMENTADO` firmado, salvo cuando la pregunta nació justamente de una contradicción entre fuentes: ahí la respuesta decide y la regla anterior se marca como reemplazada.
+
+## Reglas confirmadas o nuevas
+
+| ID | Regla | Evidencia |
+|---|---|---|
+| RULE-EMB-094 | Número de expediente para el archivo del banco: son los 5 dígitos que siguen al año del radicado. El radicado se compone de identificador de despacho (12 dígitos), año (4), número de expediente (5) y 2 dígitos que cuentan las solicitudes expedidas para el proceso | `RESPUESTA` (cierra Q-EMB-043 y 092; la suma de 23 dígitos es `INFERIDO`) |
+| RULE-EMB-095 | En un embargo por alimentos el formulario debe habilitar la captura de los datos de la cuenta del beneficiario; el archivo plano los toma de ahí | `RESPUESTA` (cierra Q-EMB-044) |
+| RULE-EMB-096 | La quinta parte se calcula **antes** de descontar salud, pensión, fondo de solidaridad pensional y retención en la fuente (no se restan primero). Coincide con la plantilla actual y no con lo que planteaba la fase 2 | `RESPUESTA` (cierra Q-EMB-015) |
+| RULE-EMB-097 | Un descuento pausado se reactiva al ejecutar el cierre de la nómina | `RESPUESTA` (cierra Q-EMB-017) |
+| RULE-EMB-098 | Estados de la medida: «Nuevo» (primera solicitud del trabajador), «En cola» (ya tiene otra y la nueva espera por prelación), «Terminado» (se completó el límite), «Levantado» o «Suspendido» (por levantamiento, suspensión, modificación o insolvencia; da paso a la medida en cola), «Pendiente por tercero» (transitorio mientras Contabilidad crea el juzgado o la cooperativa; luego pasa a Nuevo o En cola) y «No liquidar» (trabajador inactivo por licencia de maternidad o incapacidad). «Vuelve a llegar» no es un estado: es el reenvío del mismo pagaré o radicado y no genera nada nuevo | `RESPUESTA` (cierra Q-EMB-007, 021, 029) |
+| RULE-EMB-099 | **Reemplaza a RULE-EMB-092 y es coherente con RULE-EMB-005 y 027:** a practicantes y aprendices no se les realiza descuento. El funcional lo dio como la regla | `RESPUESTA` (cierra Q-EMB-062; ver Q-EMB-096) |
+| RULE-EMB-100 | Tesorería confirma que el banco acepta el archivo de ancho fijo de 200 caracteres tal como lo genera la macro | `RESPUESTA` (cierra Q-EMB-024) |
+| RULE-EMB-101 | Volumen de referencia (enero a septiembre): en promedio 106 medidas liquidadas al mes y 25 solicitudes nuevas al mes. La tarea mensual consume 3,5 días del profesional de nómina y 2,5 del auxiliar | `RESPUESTA` (cierra Q-EMB-002 y 016; las unidades en días son `INFERIDO`) |
+| RULE-EMB-102 | Alcance: todo el personal de la Fundación como empresa pagadora. La prelación aplica solo dentro de la empresa pagadora: un trabajador pertenece a una sola empresa del grupo y no recibe medidas dirigidas a otra | `RESPUESTA` (cierra Q-EMB-003 y 014) |
+| RULE-EMB-103 | El «cubo» lo maneja el área de Datos: un Excel con tablas dinámicas alimentado con el histórico de SAHI/ADP. SAHI/ADP es el software de gestión humana de nómina; una vez cuadrados los totales se suben los descuentos del mes en Procesos > Administración > Novedades Generales | `RESPUESTA` (cierra Q-EMB-070 y 061) |
+| RULE-EMB-104 | No se entregan informes de insolvencia, de levantamiento ni de estado de saldos. Sí sale un informe a Jurídico Laboral, que informa a las entidades que no se descontó por licencia de maternidad o incapacidad por enfermedad general, o por existir una medida de mayor jerarquía. Campos: nombre, cédula, tipo de descuento omitido y motivo; si la causa es una medida de mayor jerarquía, el límite de esa medida y lo descontado a la fecha | `RESPUESTA` (cierra Q-EMB-090 y 060) |
+| RULE-EMB-105 | Identificación de la medida: consecutivo interno más un código único de trazabilidad con fecha y hora de llegada; si el mismo día llegan dos de igual jerarquía, ese código define el orden. El número de pagaré asocia un levantamiento o una suspensión a la medida correcta | `RESPUESTA` (cierra Q-EMB-056) |
+| RULE-EMB-106 | Novedades: el reenvío («vuelve a llegar») es un registro nuevo sin efecto; el paz y salvo no tiene validez y no se hace nada; el levantamiento y la suspensión detienen automáticamente el descuento y dan paso a la medida en cola | `RESPUESTA` (cierra Q-EMB-009) |
+| RULE-EMB-107 | La reactivación de una medida suspendida no debería existir: si vuelve a llegar, se crea una línea nueva. En un traslado del proceso entre juzgados solo cambian los datos del juzgado y el descuento sigue. Quedó sin respuesta quién autoriza y qué es «reactivación por omisión de requerimiento» | `RESPUESTA` (cierra Q-EMB-008 en parte) |
+| RULE-EMB-108 | La fecha límite de corte de la prenómina es un parámetro del calendario de nómina; varía con los festivos y las novedades (en diciembre se adelanta) | `RESPUESTA` (cierra Q-EMB-010) |
+| RULE-EMB-109 | No se requiere alerta de vencimiento del plazo de 3 días (art. 593 del Código General del Proceso) | `RESPUESTA` (cierra Q-EMB-011) |
+| RULE-EMB-110 | Ya hay plantillas, muy sencillas, para el correo al colaborador y para las cartas de respuesta. Las cartas de respuesta siempre llevan visto bueno de Jurídico Laboral | `RESPUESTA` (cierra Q-EMB-012) |
+| RULE-EMB-111 | Banco, número y tipo de cuenta de la entidad deben vivir en el maestro de terceros, predeterminados para solo seleccionarlos y no digitarlos por oficio. Contabilidad crea el tercero (juzgado o cooperativa) a solicitud por correo | `RESPUESTA` (cierra Q-EMB-037; Q-EMB-055 sigue abierta en la llave y los requisitos) |
+| RULE-EMB-112 | Catálogo de motivos para no descontar: (1) levantamiento o suspensión; (2) la medida se quedó sin saldo por alcanzar el límite; (3) el trabajador lleva 30 días de inactividad (incapacidad por enfermedad general o licencia de maternidad); (4) existe otra medida de mayor jerarquía | `RESPUESTA` (cierra Q-EMB-052) |
+| RULE-EMB-113 | El ICETEX se trata como una cooperativa; define de forma independiente el número de cuotas y el valor | `RESPUESTA` (cierra Q-EMB-067) |
+| RULE-EMB-114 | La insolvencia suspende un proceso ejecutivo o una libranza solo si indica expresamente que ese descuento no se hará. Campos obligatorios: fecha de recibido y fecha desde la cual se aplica el no descuento | `RESPUESTA` (cierra Q-EMB-072) |
+| RULE-EMB-115 | Doble verificación formal: la auxiliar registra en SAHI lo recibido y la profesional de nómina valida que sea correcto y da paso a la prenómina y la liquidación | `RESPUESTA` (cierra Q-EMB-074) |
+| RULE-EMB-116 | Levantamiento: decide la profesional de nómina, que valida que no haya otra medida en cola (si no la hay, se retira de la plantilla; si la hay, se activa). La profesional verifica que corresponde a la medida vigente cruzando el número de pagaré. En el módulo no se elimina nada: la medida queda como histórico en estado «Terminado», con el último mes descontado, y el paso se hace automáticamente al cerrar la nómina cuando se identifica el último saldo. Con varias medidas se termina una y se activa la siguiente si alcanza el saldo. La medida en cola pasa a activa en el mismo mes en que llega el levantamiento | `RESPUESTA` (cierra Q-EMB-075 y 077) |
+| RULE-EMB-117 | Orden sobre alguien no activo o nunca vinculado: se deja un histórico informativo con estado de persona liquidada o nunca vinculada. El PDF recibido hoy va a una carpeta compartida en red. Sin respuesta: por cuánto tiempo se conserva la evidencia | `RESPUESTA` (cierra Q-EMB-076 en parte) |
+| RULE-EMB-118 | «Activo» es que el trabajador está vinculado, independientemente de que esté incapacitado o en licencia | `RESPUESTA` (cierra Q-EMB-079) |
+| RULE-EMB-119 | Homónimos: solo la cédula determina si es trabajador; además se valida que los nombres coincidan y, si hay diferencias, la auxiliar de nómina valida directamente con la entidad. Se notifica al trabajador por correo institucional; si no es él, se comunica con la entidad. No hay otra validación en el sistema | `RESPUESTA` (cierra Q-EMB-059) |
+| RULE-EMB-120 | El tipo de deudor (deudor o codeudor) es un dato informativo. Los tipos de documento de identidad son los registrados en SAHI y aceptados por los bancos | `RESPUESTA` (cierra Q-EMB-081 y 083) |
+| RULE-EMB-121 | El «cupo de libranza depurado» es solo una ayuda para estudiar el cubo; no se usa en los cálculos y no es regla de embargo | `RESPUESTA` (cierra Q-EMB-032) |
+| RULE-EMB-122 | Prorrateo por días: día laborado es el que el trabajador realmente trabajó o estuvo en vacaciones; incapacidades, licencias y accidentes de trabajo no cuentan. Si las vacaciones cruzan de periodo solo cuentan los días de cada mes, con el valor pagado por esos días para la base (ejemplo: 10 días desde el 25 de diciembre = 5 en diciembre y 5 en enero). Orden: base − mínimo (calculado según los días) ÷ 5. No hay umbral fijo para los días que pasan al mes siguiente: dependen de cada trabajador (de 1 a 20) | `RESPUESTA` (cierra Q-EMB-033 y 084) |
+| RULE-EMB-123 | El tope y la forma de descuento se determinan según lo que diga el documento: puede ser cuota fija o un porcentaje distinto al 50 %. Debe quedar parametrizable como en los embargos: quinta, valor fijo o porcentaje | `RESPUESTA` (cierra Q-EMB-019) |
+| RULE-EMB-124 | Las prestaciones afectadas son prima, cesantías y vacaciones. Hoy el control de medidas con porcentaje en nómina y cuota fija en prestaciones se lleva en Excel; se quiere elegir si el documento afecta prima o cesantías y que el sistema calcule según lo que el documento determine (cuota o porcentaje). Liquidación de contrato: no siempre son 30 días (de 1 a 30); indemnizaciones y vacaciones las determina el documento. Sin respuesta: intereses de cesantías y los topes en liquidación de contrato | `RESPUESTA` (cierra Q-EMB-039 y 038 en parte) |
+| RULE-EMB-125 | La lista de conceptos que forman la base se desactualiza porque cada concepto nuevo lo crea Sistemas a solicitud del profesional de nómina, que indica sus características, incluido si es base para retenciones y embargos. En el módulo la pertenencia a la base debe ser un atributo del concepto, no una lista aparte | `RESPUESTA` (cierra Q-EMB-040; la última frase es `PROPUESTO`) |
+| RULE-EMB-126 | Los descuentos voluntarios que se pausan y las exclusiones no embargables deben ser listas configurables: hoy no existen como lista automática y en cualquier momento puede iniciar un descuento no embargable que habría que agregar | `RESPUESTA` (cierra Q-EMB-020) |
+| RULE-EMB-127 | Cuando el oficio dice «quinta parte» sin valor, hoy se ingresa cualquier valor, opcional mientras no se tenga el dato. Si una cuota fija pedida se reduce por el mínimo legal, la diferencia queda pendiente. Sin respuesta: cómo se registra el motivo | `RESPUESTA` (cierra Q-EMB-064 en parte) |
+| RULE-EMB-128 | Si la retención en la fuente cambia el neto después de calcular el embargo, se valida y, si el cálculo afecta el neto, se disminuye el descuento respetando siempre el mínimo vital o legal del trabajador. Falta confirmar qué se disminuye (la retención o el embargo) | `RESPUESTA` (Q-EMB-054 sigue abierta) |
+| RULE-EMB-129 | En un mes típico la nómina pasa a prenómina hasta 3 veces. Hoy, cada vez que se devuelve, SAHI vuelve a descontar la cuota registrada. En el módulo nuevo el saldo solo se descuenta al cerrar la nómina, cuando ya se identificó que el descuento se hará | `RESPUESTA` (cierra Q-EMB-069; ver Q-EMB-095) |
+| RULE-EMB-130 | El «neto a trabajar» (neto de prenómina menos 50 %) es una alerta para verificar que se respete el 50 % del devengado o el salario mínimo, no un cálculo oficial | `RESPUESTA` (cierra Q-EMB-085) |
+| RULE-EMB-131 | Cuando un trabajador tiene dos tipos de descuento, hoy la profesional usa una plantilla con los descuentos discriminados, busca con BUSCARV cuántas líneas tiene la persona y resalta cédulas duplicadas para ver el doble descuento; luego escribe a mano el valor por entidad | `RESPUESTA` (cierra Q-EMB-086; es AS-IS) |
+| RULE-EMB-132 | Las consultas a los abogados laborales se hacen por correo; no se piden como parámetros auditables dentro del módulo. La hoja oculta del instructivo se puede descartar | `RESPUESTA` (cierra Q-EMB-087 y 042) |
+| RULE-EMB-133 | Archivo del banco: la oficina de origen es la misma para todos (de ahí surge el pago); no se controla consecutivo (el archivo se genera una vez al mes y se pasa a Tesorería); los descuentos van en número entero; no existen cuentas de 11 dígitos; los errores se ven de inmediato en Tesorería y la profesional de nómina hace los ajustes para que el pago sea exitoso | `RESPUESTA` (cierra Q-EMB-025, 047, 045, 046 y 051) |
+| RULE-EMB-134 | Los depósitos judiciales se pagan con la macro y PSE; paga Tesorería. Tesorería descarga el comprobante y lo envía por correo a nómina, que lo remite a las entidades. Hoy el sistema descarga un archivo por proceso, pero al pagar se puede elegir unirlos o sacarlos por separado | `RESPUESTA` (cierra Q-EMB-049, 026 y 031 en parte) |
+| RULE-EMB-135 | La macro del banco se usa desde mediados de 2026. La versión vigente se verifica en el portal del Banco Agrario; si la plantilla está desactualizada, habrá rechazo. La cuenta judicial de cada juzgado se verifica todos los meses contra un PDF de listados. El banco acepta las filas en blanco (la macro no deja eliminarlas); el portal exige la fecha del día; un pago por adelantado puede hacerse unificado con un PIN entrando al Banco Agrario | `RESPUESTA` (cierra Q-EMB-091 y 093 en parte) |
+
+## Actualización de preguntas anteriores
+
+- **Cerradas por esta respuesta:** Q-EMB-002, 003, 007, 009, 010, 011, 012, 014, 015, 016, 017, 018, 019, 020, 024, 025, 032, 033, 037, 040, 042, 043, 044, 045, 046, 047, 051, 052, 056, 059, 060, 061, 062, 067, 069, 070, 072, 074, 075, 077, 079, 081, 083, 084, 085, 086, 087, 090 y 092 (esta última, por la respuesta de la 043).
+- **Cerradas en parte** (queda un resto abierto): Q-EMB-008, 026, 031, 038, 039, 049, 054, 055, 064, 068, 076, 091 y 093.
+- **Sin respuesta:** Q-EMB-023, 034 y 094.
+- **Q-EMB-018:** el funcional dijo que en prestaciones y liquidación de contrato el descuento se hace «de inmediato» para detectar errores antes del cierre. Esto parece contradecir RULE-EMB-129 (el saldo solo baja al cerrar la nómina); se pregunta en Q-EMB-095.
+- **Q-EMB-071:** el funcional respondió que hoy las medidas sin límite se registran con un límite opcional de 100 millones de pesos y que «queda a decisión» cuál opción es mejor. Es una decisión de diseño del líder del proyecto, no de negocio; sigue abierta hasta que se tome.
+- **Q-EMB-050:** el funcional no sabe cómo se ha diligenciado y no se ha presentado el caso; se deja sin regla hasta que ocurra.
+- **Q-EMB-068:** pendiente por validar: primero hace falta un repositorio de documentos y los equipos del área no permiten manejar ni editar PDF.
+
+## Preguntas nuevas de las respuestas
+
+- [open] **Q-EMB-095** — ¿El saldo de una medida baja solo cuando se cierra la nómina o también al calcular en la prenómina? En prestaciones y liquidación de contrato se dijo que el descuento es «de inmediato», y en el reproceso de la prenómina que solo se descuenta al cerrar.
+- [open] **Q-EMB-096** — Ya se sabe que a practicantes y aprendices no se les descuenta. Las sesiones decían que hoy sí se les aplica: ¿qué se hace con las medidas de practicantes o aprendices que están activas hoy?
+- [open] **Q-EMB-097** — Hoy se envían al banco 3 dígitos del radicado (sin el último) y el banco los ha aceptado; la regla nueva dice que el expediente son los 5 dígitos siguientes al año. ¿Se confirma que el banco acepta el cambio y desde qué mes se aplica?
