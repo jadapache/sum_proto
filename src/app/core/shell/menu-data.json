@@ -5653,6 +5653,21 @@
                 "children": []
               },
               {
+                "id": "mnu_adp_proc_atpe_embr",
+                "name": "Embargos y Retenciones",
+                "orden": "",
+                "url": "",
+                "children": [
+                  {
+                    "id": "mnu_adp_proc_atpe_embr_medi",
+                    "name": "Medidas",
+                    "orden": "",
+                    "url": "",
+                    "children": []
+                  }
+                ]
+              },
+              {
                 "id": "mnu_adp_proc_atpe_vaca",
                 "name": "Vacaciones",
                 "orden": "",

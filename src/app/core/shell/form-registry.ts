@@ -4,6 +4,7 @@ import { APL_MOD_FORMS } from '@sahi/apl';
 import { CON_MOD_FORMS } from '@sahi/contr';
 import { ADM_MOD_FORMS } from '@sahi/adm';
 import { SUM_MOD_FORMS } from '@sahi/sum';
+import { EMB_MOD_FORMS } from '@sahi/emb';
 
 export interface FormDefinition {
   id: string;
@@ -25,7 +26,8 @@ export const APP_FORMS: Record<string, FormDefinition> = {
   ...CON_MOD_FORMS,
   ...APL_MOD_FORMS,
   ...ADM_MOD_FORMS,
-  ...SUM_MOD_FORMS
+  ...SUM_MOD_FORMS,
+  ...EMB_MOD_FORMS
 };
 
 /** Pantalla registrada para una opción del menú, o null si la opción aún no tiene componente. */

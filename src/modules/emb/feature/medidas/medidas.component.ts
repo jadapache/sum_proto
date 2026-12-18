@@ -1,0 +1,318 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { AlertaComponent, CampoFechaComponent, ColumnaGrilla, GrillaComponent, ModalComponent, OpcionFiltrable, PageHeaderComponent, SelectorFiltrableComponent } from '@sahi/ui';
+import { MedidaService } from '../../data-access/medida.service';
+import {
+  ETIQUETA_ESTADO,
+  ETIQUETA_FORMULA,
+  ETIQUETA_TIPO,
+  EstadoMedida,
+  ETIQUETA_CONTRATO,
+  ETIQUETA_TIPO_TERCERO,
+  FormulaDescuento,
+  Medida,
+  SolicitudTercero,
+  TipoDescuento,
+  TipoTercero,
+} from '../../domain/models/medida.model';
+import { BorradorMedida, nivelPrelacion, sinDescuentoPorContrato, validarSolicitudTercero } from '../../domain/registro-medida';
+
+const COLOR_ESTADO: Record<EstadoMedida, { fondo: string; texto: string }> = {
+  NUEVO: { fondo: '#d4edda', texto: '#166534' },
+  EN_COLA: { fondo: '#fff3cd', texto: '#854d0e' },
+  PENDIENTE_TERCERO: { fondo: '#e0e7ff', texto: '#3730a3' },
+  NO_LIQUIDAR: { fondo: '#e3e8ee', texto: '#334155' },
+  SUSPENDIDO: { fondo: '#fde2cc', texto: '#9a3412' },
+  LEVANTADO: { fondo: '#e3e8ee', texto: '#334155' },
+  TERMINADO: { fondo: '#e3e8ee', texto: '#334155' },
+};
+
+const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
+
+/**
+ * Medidas de embargo y retención (WI-049, fase 1): bandeja de medidas y formulario de registro con validaciones,
+ * prelación y cola. Los cálculos de liquidación (fase 2) y el archivo del banco (fase 3) no están en este corte.
+ */
+@Component({
+  selector: 'app-emb-medidas',
+  standalone: true,
+  imports: [PageHeaderComponent, AlertaComponent, CampoFechaComponent, GrillaComponent, ModalComponent, SelectorFiltrableComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['../../../../libs/ui-styles/pantalla.css'],
+  styles: `
+    :host .content-body { display: flex; flex-direction: column; gap: 16px; }
+    .emb-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; background: #fff; border: 1px solid #dee1e4; border-radius: 20px; padding: 20px; }
+    .emb-form .campo > input, .emb-form .campo > select { width: 100%; }
+    .emb-form .ancho { grid-column: 1 / -1; }
+    .emb-form .mal { border-color: #dc2626; background: #fef2f2; }
+    .req { color: #dc2626; }
+    .emb-error { color: #b91c1c; font-size: 12px; font-weight: 400; }
+    .emb-nota { color: #5e5e5e; font-size: 12px; font-weight: 400; display: flex; align-items: center; gap: 6px; }
+    .emb-acciones { display: flex; gap: 8px; justify-content: flex-end; grid-column: 1 / -1; margin-top: 4px; }
+    .emb-fila-acciones { display: flex; gap: 12px; }
+    .emb-solicitud { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px dashed #226cb6; border-radius: 12px; background: #f6faff; font-size: 13px; font-weight: 400; }
+    .emb-modal-form { display: flex; flex-direction: column; gap: 14px; }
+    .emb-modal-form .mal { border-color: #dc2626; background: #fef2f2; }
+    .emb-modal-form textarea { border: 1px solid #dee1e4; border-radius: 12px; padding: 8px 12px; font: inherit; resize: vertical; }
+  `,
+  template: `
+    <div class="page-container">
+      <app-page-header titulo="Embargos y retenciones" [migas]="['Administración de personal', 'Procesos']">
+        <button type="button" class="pri" data-testid="emb-nueva" (click)="abrirForm()">Registrar medida</button>
+      </app-page-header>
+      <div class="content-body">
+        @if (resultado()) { <app-alerta tipo="ok" data-testid="emb-resultado">{{ resultado() }}</app-alerta> }
+        @if (formAbierto()) {
+          <form class="emb-form" data-testid="emb-form" (submit)="$event.preventDefault(); guardar()">
+            <div class="campo" data-testid="emb-colaborador-campo">
+              <span>Colaborador <span class="req" aria-hidden="true">*</span></span>
+              <app-selector-filtrable data-testid="emb-cedula" placeholder="Escriba la identificación o el nombre…" [opciones]="opcionesColaborador()"
+                [valor]="valorColaborador()" [invalido]="mal('cedula')" (seleccionar)="elegirColaborador($event)" />
+              @if (colaborador(); as c) {
+                @if (sinDescuento()) { <span class="emb-error" data-testid="emb-aviso-contrato">A practicantes y aprendices no se les realiza descuento.</span> }
+              }
+              @if (mal('cedula')) { <span class="emb-error">{{ errores()['cedula'] }}</span> }
+            </div>
+            <div class="campo" data-testid="emb-tercero-campo">
+              <span>Entidad o juzgado <span class="req" aria-hidden="true">*</span></span>
+              @if (b().solicitudTercero; as st) {
+                <div class="emb-solicitud" data-testid="emb-solicitud-activa">
+                  <div><strong>{{ st.nombre }}</strong> · {{ etiquetaTipoTercero[st.tipo] }}{{ st.nit ? ' · NIT ' + st.nit : '' }}</div>
+                  <div class="emb-nota">Se solicitará su creación a Contabilidad; la medida queda «Pendiente por tercero».</div>
+                  <div class="emb-fila-acciones">
+                    <button type="button" class="link" data-testid="emb-solicitud-editar" (click)="abrirSolicitud()">Editar solicitud</button>
+                    <button type="button" class="link" data-testid="emb-solicitud-quitar" (click)="quitarSolicitud()">Quitar</button>
+                  </div>
+                </div>
+              } @else {
+                <app-selector-filtrable data-testid="emb-tercero" placeholder="Escriba el nombre o el NIT…" [opciones]="opcionesTercero()"
+                  [valor]="valorTercero()" [invalido]="mal('tercero')" (seleccionar)="elegirTercero($event)" />
+                <span class="emb-nota">¿No aparece? <button type="button" class="link" data-testid="emb-solicitar-tercero" (click)="abrirSolicitud()">Solicitar creación de tercero</button></span>
+              }
+              @if (mal('tercero')) { <span class="emb-error">{{ errores()['tercero'] }}</span> }
+            </div>
+            <label class="campo"><span>Número de proceso o pagaré <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" data-testid="emb-pagare" [class.mal]="mal('numeroPagare')" [value]="b().numeroPagare" (input)="poner('numeroPagare', $any($event.target).value)" />
+              @if (mal('numeroPagare')) { <span class="emb-error" data-testid="emb-error-pagare">{{ errores()['numeroPagare'] }}</span> }
+            </label>
+            <label class="campo"><span>Tipo de descuento <span class="req" aria-hidden="true">*</span></span>
+              <select data-testid="emb-tipo" [class.mal]="mal('tipoDescuento')" [value]="b().tipoDescuento" (change)="poner('tipoDescuento', $any($event.target).value)">
+                <option value="">Seleccione…</option>
+                @for (t of tipos; track t) { <option [value]="t">{{ etiquetaTipo[t] }}</option> }
+              </select>
+              @if (b().tipoDescuento) { <span class="emb-nota">Prelación nivel {{ nivel() }}</span> }
+              @if (mal('tipoDescuento')) { <span class="emb-error">{{ errores()['tipoDescuento'] }}</span> }
+            </label>
+            <label class="campo"><span>Cómo se calcula <span class="req" aria-hidden="true">*</span></span>
+              <select data-testid="emb-formula" [class.mal]="mal('formula')" [value]="b().formula" (change)="poner('formula', $any($event.target).value)">
+                <option value="">Seleccione…</option>
+                @for (f of formulas; track f) { <option [value]="f">{{ etiquetaFormula[f] }}</option> }
+              </select>
+              @if (mal('formula')) { <span class="emb-error">{{ errores()['formula'] }}</span> }
+            </label>
+            @if (b().formula && b().formula !== 'QUINTA_PARTE') {
+              <label class="campo"><span>{{ b().formula === 'PORCENTAJE' ? 'Porcentaje' : 'Valor de la cuota' }} <span class="req" aria-hidden="true">*</span></span>
+                <input type="number" min="0" data-testid="emb-valor" [class.mal]="mal('valor')" [value]="b().valor ?? ''" (input)="poner('valor', numero($any($event.target).value))" />
+                @if (mal('valor')) { <span class="emb-error">{{ errores()['valor'] }}</span> }
+              </label>
+            }
+            <label class="campo">Límite de la medida
+              <input type="number" min="0" data-testid="emb-limite" [disabled]="b().sinLimite" [class.mal]="mal('limite')" [value]="b().limite ?? ''" (input)="poner('limite', numero($any($event.target).value))" />
+              <span class="emb-nota">Total que ordena el oficio; el saldo baja con cada descuento.</span>
+              <span class="emb-nota"><input type="checkbox" data-testid="emb-sin-limite" [checked]="b().sinLimite" (change)="poner('sinLimite', $any($event.target).checked)" /> Sin límite</span>
+              @if (mal('limite')) { <span class="emb-error">{{ errores()['limite'] }}</span> }
+            </label>
+            <div class="campo">
+              <app-campo-fecha etiqueta="Fecha de recepción real" [requerido]="true" testid="emb-recepcion" [value]="b().fechaRecepcion" (valueChange)="poner('fechaRecepcion', $event)" />
+              @if (mal('fechaRecepcion')) { <span class="emb-error">{{ errores()['fechaRecepcion'] }}</span> }
+            </div>
+            @if (b().tipoDescuento === 'ALIMENTOS') {
+              <label class="campo"><span>Banco del beneficiario <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" data-testid="emb-banco" [class.mal]="mal('banco')" [value]="b().bancoBeneficiario" (input)="poner('bancoBeneficiario', $any($event.target).value)" />
+                @if (mal('banco')) { <span class="emb-error">{{ errores()['banco'] }}</span> }
+              </label>
+              <label class="campo"><span>Cuenta del beneficiario <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" data-testid="emb-cuenta" [class.mal]="mal('cuenta')" [value]="b().cuentaBeneficiario" (input)="poner('cuentaBeneficiario', $any($event.target).value)" />
+                @if (mal('cuenta')) { <span class="emb-error">{{ errores()['cuenta'] }}</span> }
+              </label>
+            }
+            <div class="emb-acciones">
+              <button type="button" class="sec" data-testid="emb-cancelar" (click)="cerrarForm()">Cancelar</button>
+              <button type="submit" class="pri" data-testid="emb-guardar">Guardar medida</button>
+            </div>
+          </form>
+        }
+        <app-grilla titulo="Medidas" [columnas]="columnas" [filas]="filas()" [idDe]="idDe" [accionDe]="accionDe"
+          vacio="No hay medidas registradas." (accion)="accionar($event.fila, $event.accion.texto)" />
+      </div>
+    </div>
+    @if (solicitando()) {
+      <app-modal titulo="Solicitar creación de tercero" subtitulo="Contabilidad lo crea en el maestro; mientras tanto puede radicar la medida." [ancho]="520" (cerrar)="cerrarSolicitud()">
+        <form class="emb-modal-form" data-testid="emb-solicitud-form" (submit)="$event.preventDefault(); confirmarSolicitud()">
+          <label class="campo"><span>Tipo de tercero <span class="req" aria-hidden="true">*</span></span>
+            <select data-testid="emb-sol-tipo" [value]="sol().tipo" (change)="ponerSol('tipo', $any($event.target).value)">
+              @for (t of tiposTercero; track t) { <option [value]="t">{{ etiquetaTipoTercero[t] }}</option> }
+            </select>
+          </label>
+          <label class="campo"><span>Nombre <span class="req" aria-hidden="true">*</span></span>
+            <input type="text" data-testid="emb-sol-nombre" [class.mal]="solIntento() && !!solErrores()['nombre']" [value]="sol().nombre" (input)="ponerSol('nombre', $any($event.target).value)" />
+            @if (solIntento() && solErrores()['nombre']) { <span class="emb-error" data-testid="emb-sol-error-nombre">{{ solErrores()['nombre'] }}</span> }
+          </label>
+          <label class="campo">NIT
+            <input type="text" data-testid="emb-sol-nit" placeholder="Ej. 800123456-7" [class.mal]="solIntento() && !!solErrores()['nit']" [value]="sol().nit" (input)="ponerSol('nit', $any($event.target).value)" />
+            @if (solIntento() && solErrores()['nit']) { <span class="emb-error">{{ solErrores()['nit'] }}</span> }
+          </label>
+          <label class="campo">Observaciones
+            <textarea rows="2" data-testid="emb-sol-obs" placeholder="Cuenta judicial, ciudad, datos del oficio…" [value]="sol().observaciones" (input)="ponerSol('observaciones', $any($event.target).value)"></textarea>
+          </label>
+          <div class="emb-acciones">
+            <button type="button" class="sec" data-testid="emb-sol-cancelar" (click)="cerrarSolicitud()">Cancelar</button>
+            <button type="submit" class="pri" data-testid="emb-sol-confirmar">Usar esta solicitud</button>
+          </div>
+        </form>
+      </app-modal>
+    }
+  `,
+})
+export class MedidasComponent {
+  readonly svc = inject(MedidaService);
+
+  readonly tipos: TipoDescuento[] = ['ALIMENTOS', 'RETENCION', 'EMBARGO_JUDICIAL'];
+  readonly formulas: FormulaDescuento[] = ['CUOTA_FIJA', 'PORCENTAJE', 'QUINTA_PARTE'];
+  readonly etiquetaTipo = ETIQUETA_TIPO;
+  readonly etiquetaFormula = ETIQUETA_FORMULA;
+
+  readonly formAbierto = signal(false);
+  readonly resultado = signal('');
+  readonly intento = signal(false);
+  readonly errores = signal<Record<string, string>>({});
+  readonly b = signal<BorradorMedida>(this.vacio());
+
+  readonly etiquetaContrato = ETIQUETA_CONTRATO;
+
+  /** El selector trabaja con ids numéricos: la posición (desde 1) del colaborador en la base principal. */
+  readonly opcionesColaborador = computed<OpcionFiltrable[]>(() =>
+    this.svc.colaboradores().map((c, i) => ({ id: i + 1, etiqueta: `${c.cedula} · ${c.nombres} ${c.apellidos}`,
+      detalle: `${c.cargo} · ${ETIQUETA_CONTRATO[c.tipoContrato]} · ${c.activo ? 'Activo' : 'Retirado el ' + c.fechaRetiro}` })));
+  readonly valorColaborador = computed(() => {
+    const i = this.svc.colaboradores().findIndex((c) => c.cedula === this.b().cedula);
+    return i < 0 ? null : i + 1;
+  });
+
+  elegirColaborador(id: number | null): void {
+    this.poner('cedula', id === null ? '' : this.svc.colaboradores()[id - 1]?.cedula ?? '');
+  }
+
+  readonly tiposTercero: TipoTercero[] = ['JUZGADO', 'COOPERATIVA', 'ENTIDAD'];
+  readonly etiquetaTipoTercero = ETIQUETA_TIPO_TERCERO;
+  readonly solicitando = signal(false);
+  readonly solIntento = signal(false);
+  readonly sol = signal<SolicitudTercero>(this.solicitudVacia());
+  readonly solErrores = computed(() => validarSolicitudTercero(this.sol(), this.svc.terceros()));
+
+  /** El selector trabaja con ids numéricos: la posición (desde 1) del tercero en el maestro. */
+  readonly opcionesTercero = computed<OpcionFiltrable[]>(() =>
+    this.svc.terceros().map((t, i) => ({ id: i + 1, etiqueta: `${t.nombre} · NIT ${t.nit}` })));
+  readonly valorTercero = computed(() => {
+    const i = this.svc.terceros().findIndex((t) => t.id === this.b().terceroId);
+    return i < 0 ? null : i + 1;
+  });
+
+  private solicitudVacia(): SolicitudTercero {
+    return { nombre: '', nit: '', tipo: 'JUZGADO', observaciones: '' };
+  }
+
+  elegirTercero(id: number | null): void {
+    this.poner('terceroId', id === null ? null : this.svc.terceros()[id - 1]?.id ?? null);
+  }
+
+  abrirSolicitud(): void {
+    this.sol.set(this.b().solicitudTercero ?? this.solicitudVacia());
+    this.solIntento.set(false);
+    this.solicitando.set(true);
+  }
+
+  cerrarSolicitud(): void {
+    this.solicitando.set(false);
+  }
+
+  ponerSol<K extends keyof SolicitudTercero>(campo: K, valor: SolicitudTercero[K]): void {
+    this.sol.update((x) => ({ ...x, [campo]: valor }));
+  }
+
+  confirmarSolicitud(): void {
+    this.solIntento.set(true);
+    if (Object.keys(this.solErrores()).length > 0) return;
+    const s = this.sol();
+    this.b.update((x) => ({ ...x, terceroId: null, solicitudTercero: { ...s, nombre: s.nombre.trim(), nit: s.nit.trim(), observaciones: s.observaciones.trim() } }));
+    this.solicitando.set(false);
+  }
+
+  quitarSolicitud(): void {
+    this.poner('solicitudTercero', null);
+  }
+
+  readonly colaborador = computed(() => this.svc.buscarColaborador(this.b().cedula));
+  readonly sinDescuento = computed(() => { const c = this.colaborador(); return !!c && sinDescuentoPorContrato(c.tipoContrato); });
+  readonly nivel = computed(() => { const t = this.b().tipoDescuento; return t ? nivelPrelacion(t) : 0; });
+
+  readonly filas = computed(() => [...this.svc.medidas()].sort((a, b) => b.id.localeCompare(a.id)));
+  readonly idDe = (m: Medida) => m.id;
+  readonly columnas: ColumnaGrilla<Medida>[] = [
+    { clave: 'id', titulo: 'Consecutivo', valor: (m) => m.id, ordenable: true },
+    { clave: 'colaborador', titulo: 'Colaborador', valor: (m) => `${m.nombreColaborador} (${m.cedula})`, ordenable: true },
+    { clave: 'tipo', titulo: 'Tipo', valor: (m) => ETIQUETA_TIPO[m.tipoDescuento], ordenable: true },
+    { clave: 'formula', titulo: 'Cálculo', valor: (m) => m.formula === 'PORCENTAJE' ? `${m.valor} %` : m.formula === 'CUOTA_FIJA' ? pesos(m.valor ?? 0) : 'Quinta parte' },
+    { clave: 'limite', titulo: 'Límite', valor: (m) => (m.limite === null ? 'Sin límite' : pesos(m.limite)) },
+    { clave: 'estado', titulo: 'Estado', tipo: 'estado', valor: (m) => ETIQUETA_ESTADO[m.estado], chip: (m) => COLOR_ESTADO[m.estado], ordenable: true },
+  ];
+  readonly accionDe = (m: Medida) => (m.estado === 'NUEVO' || m.estado === 'EN_COLA' || m.estado === 'PENDIENTE_TERCERO' ? { texto: 'Levantar' } : null);
+
+  private vacio(): BorradorMedida {
+    return {
+      cedula: '', terceroId: null, solicitudTercero: null, numeroPagare: '', tipoDescuento: '', formula: '', valor: null,
+      limite: null, sinLimite: true, fechaRecepcion: new Date().toISOString().slice(0, 10), bancoBeneficiario: '', cuentaBeneficiario: '',
+    };
+  }
+
+  mal(campo: string): boolean {
+    return this.intento() && !!this.errores()[campo];
+  }
+
+  numero(v: string): number | null {
+    return v === '' ? null : Number(v);
+  }
+
+  poner<K extends keyof BorradorMedida>(campo: K, valor: BorradorMedida[K]): void {
+    this.b.update((x) => ({ ...x, [campo]: valor }));
+  }
+
+  abrirForm(): void {
+    this.b.set(this.vacio());
+    this.errores.set({});
+    this.intento.set(false);
+    this.resultado.set('');
+    this.formAbierto.set(true);
+  }
+
+  cerrarForm(): void {
+    this.formAbierto.set(false);
+  }
+
+  guardar(): void {
+    this.intento.set(true);
+    const r = this.svc.registrar(this.b());
+    if (!r.ok) {
+      this.errores.set(r.errores);
+      return;
+    }
+    this.formAbierto.set(false);
+    this.resultado.set(`Medida ${r.medida.id} registrada en estado «${ETIQUETA_ESTADO[r.medida.estado]}».`);
+  }
+
+  accionar(m: Medida, texto: string): void {
+    if (texto === 'Levantar') {
+      this.svc.levantar(m.id);
+      this.resultado.set(`Medida ${m.id} levantada.`);
+    }
+  }
+}
