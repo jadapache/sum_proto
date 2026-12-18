@@ -14,6 +14,7 @@ import {
   TipoDescuento,
   TipoTercero,
 } from '../../domain/models/medida.model';
+import { ETIQUETA_TRAMITE, criteriosRevision, tramiteDe } from '../../domain/notificacion';
 import { BorradorNovedad, ETIQUETA_NOVEDAD, TipoNovedad, CAMPOS_CRITICOS, novedadVacia, novedadesPermitidas, validarNovedad } from '../../domain/novedades';
 import { BorradorMedida, nivelPrelacion, sinDescuentoPorContrato, validarSolicitudTercero } from '../../domain/registro-medida';
 
@@ -53,6 +54,20 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     .emb-fila-acciones { display: flex; gap: 12px; }
     .emb-solicitud { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px dashed #226cb6; border-radius: 12px; background: #f6faff; font-size: 13px; font-weight: 400; }
     .emb-pie { display: flex; gap: 8px; justify-content: flex-end; }
+    .emb-tramite { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid #dee1e4; border-radius: 12px; background: #f9fafb; font-size: 13px; }
+    .emb-tramite .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .emb-tramite .ok { color: #166534; font-weight: 600; }
+    .emb-tramite .pend { color: #854d0e; font-weight: 600; }
+    .emb-criterio { display: flex; align-items: flex-start; gap: 8px; font-weight: 400; }
+    .emb-cab { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+    .emb-correo { font-size: 13px; background: #fff; border: 1px solid #dee1e4; border-radius: 12px; padding: 12px 16px; max-height: 300px; overflow-y: auto; }
+    .emb-correo p { margin: 0 0 10px; }
+    .emb-correo .legal { font-size: 11px; color: #5e5e5e; }
+    .emb-tabla-correo { overflow-x: auto; margin: 0 0 12px; }
+    .emb-tabla-correo table { border-collapse: collapse; font-size: 11px; min-width: 900px; }
+    .emb-tabla-correo th, .emb-tabla-correo td { border: 1px solid #b8c2cc; padding: 4px 6px; text-align: left; vertical-align: top; }
+    .emb-tabla-correo th { background: #eef3f8; font-weight: 600; }
+    .emb-adjunto { font-size: 13px; padding: 6px 10px; border: 1px dashed #a8c8e4; border-radius: 8px; background: #f6faff; }
     .emb-hist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto; }
     .emb-hist li { border-left: 3px solid #a8c8e4; padding: 2px 10px; font-size: 13px; }
     .emb-hist .quien { color: #5e5e5e; font-size: 12px; }
@@ -156,6 +171,27 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     @if (gestionada(); as g) {
       <app-modal [titulo]="'Medida ' + g.id" [subtitulo]="g.nombreColaborador + ' · ' + etiquetaTipo[g.tipoDescuento] + ' · ' + etiquetaEstado[g.estado]" [ancho]="640" (cerrar)="cerrarGestion()">
         <form id="emb-nov-form" class="emb-modal-form" data-testid="emb-nov-form" (submit)="$event.preventDefault(); registrarNovedad()">
+          <h4 class="emb-sec">Notificación y revisión de calidad</h4>
+          <div class="emb-tramite" data-testid="emb-tramite">
+            <div class="fila">
+              @if (g.notificacion; as n) {
+                <span data-testid="emb-notificada"><span class="ok">Notificada</span> el {{ n.fecha.replace('T', ' ') }} a {{ n.correo }}</span>
+              } @else {
+                <span><span class="pend">Sin notificar</span> al colaborador</span>
+                @if (puedeNotificar()) { <button type="button" class="sec" data-testid="emb-notificar" (click)="abrirCorreo()">Previsualizar y notificar</button> }
+              }
+            </div>
+            @if (g.revision; as r) {
+              <div data-testid="emb-revisada"><span class="ok">Revisión aprobada</span> el {{ r.fecha.replace('T', ' ') }} por {{ r.usuario }}. Lista para liquidar.</div>
+            } @else if (g.notificacion && permitidas().length > 0) {
+              <div><span class="pend">Revisión de calidad pendiente</span>: la medida no se liquida hasta aprobarla.</div>
+              @for (c of criterios(); track c) {
+                <label class="emb-criterio"><input type="checkbox" data-testid="emb-criterio" [checked]="confirmados().includes(c)" (change)="alternarCriterio(c)" /> {{ c }}</label>
+              }
+              @if (errorTramite()) { <span class="emb-error" data-testid="emb-error-tramite">{{ errorTramite() }}</span> }
+              <div class="fila"><span></span><button type="button" class="pri" data-testid="emb-aprobar-revision" (click)="aprobarRevision()">Aprobar revisión</button></div>
+            }
+          </div>
           @if (permitidas().length === 0) {
             <app-alerta tipo="aviso" data-testid="emb-nov-no-aplica">La medida ya no está vigente: no admite novedades. Si vuelve a llegar, se registra una medida nueva.</app-alerta>
           } @else {
@@ -228,6 +264,34 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
         </div>
       </app-modal>
     }
+    @if (correo(); as c) {
+      <app-modal titulo="Notificar al colaborador" subtitulo="Vista previa del correo antes de enviarlo" [ancho]="720" (cerrar)="cerrarCorreo()">
+        <div class="emb-modal-form" data-testid="emb-correo">
+          <div class="emb-cab">
+            <div><strong>Para:</strong> {{ c.para }}</div>
+            <div><strong>CC:</strong> {{ c.cc.join(', ') }}</div>
+            <div><strong>Asunto:</strong> {{ c.asunto }}</div>
+          </div>
+          <div class="emb-correo">
+            @for (p of c.apertura; track p) { <p>{{ p }}</p> }
+            <div class="emb-tabla-correo">
+              <table>
+                <thead><tr>@for (h of c.encabezados; track h) { <th>{{ h }}</th> }</tr></thead>
+                <tbody><tr data-testid="emb-correo-fila">@for (v of c.fila; track $index) { <td>{{ v }}</td> }</tr></tbody>
+              </table>
+            </div>
+            @for (p of c.cierre; track p) { <p>{{ p }}</p> }
+            <p class="legal">{{ c.avisoLegal }}</p>
+          </div>
+          <div class="emb-adjunto" data-testid="emb-correo-adjunto">Adjunto: {{ c.adjunto }}</div>
+          @if (errorTramite()) { <app-alerta tipo="error" data-testid="emb-error-correo">{{ errorTramite() }}</app-alerta> }
+        </div>
+        <div modal-pie class="emb-pie">
+          <button type="button" class="sec" data-testid="emb-correo-cancelar" (click)="cerrarCorreo()">Cancelar</button>
+          <button type="button" class="pri" data-testid="emb-correo-enviar" (click)="enviarCorreo()">Enviar notificación</button>
+        </div>
+      </app-modal>
+    }
     @if (solicitando()) {
       <app-modal titulo="Solicitar creación de tercero" subtitulo="Contabilidad lo crea en el maestro; mientras tanto puede radicar la medida." [ancho]="520" (cerrar)="cerrarSolicitud()">
         <form id="emb-solicitud-form" class="emb-modal-form" data-testid="emb-solicitud-form" (submit)="$event.preventDefault(); confirmarSolicitud()">
@@ -276,7 +340,56 @@ export class MedidasComponent {
   readonly novErrores = computed(() => { const m = this.gestionada(); return m ? validarNovedad(this.nov(), m) : {}; });
 
   etiquetaAccion(a: string): string {
-    return a === 'REGISTRO' ? 'Registro' : ETIQUETA_NOVEDAD[a as TipoNovedad];
+    if (a === 'REGISTRO') return 'Registro';
+    if (a === 'NOTIFICACION') return 'Notificación';
+    if (a === 'REVISION') return 'Revisión de calidad';
+    return ETIQUETA_NOVEDAD[a as TipoNovedad];
+  }
+
+  readonly puedeNotificar = computed(() => { const m = this.gestionada(); return !!m && this.permitidas().length > 0 && !m.notificacion; });
+  readonly criterios = computed(() => { const m = this.gestionada(); return m ? criteriosRevision(m) : []; });
+  readonly confirmados = signal<string[]>([]);
+  readonly errorTramite = signal('');
+  readonly correoAbierto = signal(false);
+  readonly correo = computed(() => { const m = this.gestionada(); return m && this.correoAbierto() ? this.svc.correoDe(m.id) : null; });
+
+  abrirCorreo(): void {
+    this.errorTramite.set('');
+    this.correoAbierto.set(true);
+  }
+
+  cerrarCorreo(): void {
+    this.correoAbierto.set(false);
+  }
+
+  enviarCorreo(): void {
+    const m = this.gestionada();
+    if (!m) return;
+    const r = this.svc.notificar(m.id);
+    if (!r.ok) {
+      this.errorTramite.set(r.error);
+      return;
+    }
+    this.correoAbierto.set(false);
+    this.errorTramite.set('');
+    this.resultado.set(`Notificación enviada al colaborador de la medida ${m.id}.`);
+  }
+
+  alternarCriterio(c: string): void {
+    this.confirmados.update((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]));
+  }
+
+  aprobarRevision(): void {
+    const m = this.gestionada();
+    if (!m) return;
+    const r = this.svc.aprobarRevision(m.id, this.confirmados());
+    if (!r.ok) {
+      this.errorTramite.set(r.error);
+      return;
+    }
+    this.errorTramite.set('');
+    this.confirmados.set([]);
+    this.resultado.set(`Revisión de la medida ${m.id} aprobada: queda lista para liquidar.`);
   }
 
   ponerNov<K extends keyof BorradorNovedad>(campo: K, valor: BorradorNovedad[K]): void {
@@ -380,6 +493,7 @@ export class MedidasComponent {
     { clave: 'tipo', titulo: 'Tipo', valor: (m) => ETIQUETA_TIPO[m.tipoDescuento], ordenable: true },
     { clave: 'formula', titulo: 'Cálculo', valor: (m) => m.formula === 'PORCENTAJE' ? `${m.valor} %` : m.formula === 'CUOTA_FIJA' ? pesos(m.valor ?? 0) : 'Quinta parte' },
     { clave: 'limite', titulo: 'Límite', valor: (m) => (m.limite === null ? 'Sin límite' : pesos(m.limite)) },
+    { clave: 'tramite', titulo: 'Trámite', valor: (m) => ETIQUETA_TRAMITE[tramiteDe(m)] },
     { clave: 'estado', titulo: 'Estado', tipo: 'estado', valor: (m) => ETIQUETA_ESTADO[m.estado], chip: (m) => COLOR_ESTADO[m.estado], ordenable: true },
   ];
   readonly accionDe = () => ({ texto: 'Gestionar' });
@@ -431,6 +545,9 @@ export class MedidasComponent {
       this.nov.set(novedadVacia());
       this.novIntento.set(false);
       this.resultado.set('');
+      this.confirmados.set([]);
+      this.errorTramite.set('');
+      this.correoAbierto.set(false);
       this.gestionadaId.set(m.id);
     }
   }

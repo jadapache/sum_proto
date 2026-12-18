@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BorradorMedida } from '../domain/registro-medida';
 import { novedadVacia } from '../domain/novedades';
+import { criteriosRevision } from '../domain/notificacion';
 import { MedidaService } from './medida.service';
 
 function borrador(p: Partial<BorradorMedida> = {}): BorradorMedida {
@@ -185,5 +186,33 @@ describe('MedidaService', () => {
     expect(!r.ok && r.errores['numeroPagare']).toContain('Se anotó la recepción');
     const todas = svc.bitacora().filter((e) => e.accion === 'RECEPCION_NUEVA');
     expect(todas.length).toBe(1);
+  });
+
+  it('notificar guarda el correo como soporte, anota la bitácora y no se repite', () => {
+    const r = svc.registrar(borrador({ cedula: '1000000003' }));
+    const id = r.ok ? r.medida.id : '';
+    expect(svc.correoDe(id)?.para).toBe('colaborador.tres@ejemplo.test');
+    const n = svc.notificar(id);
+    expect(n.ok && n.medida.notificacion?.correo).toBe('colaborador.tres@ejemplo.test');
+    expect(svc.bitacoraDe(id)[0]).toMatchObject({ accion: 'NOTIFICACION' });
+    expect(svc.notificar(id)).toMatchObject({ ok: false });
+  });
+
+  it('la revisión exige la notificación y todos los puntos; al aprobarla la medida queda lista para liquidar', () => {
+    const r = svc.registrar(borrador({ cedula: '1000000003' }));
+    const id = r.ok ? r.medida.id : '';
+    const m = r.ok ? r.medida : null!;
+    expect(svc.aprobarRevision(id, criteriosRevision(m)).ok).toBe(false);
+    svc.notificar(id);
+    expect(svc.aprobarRevision(id, []).ok).toBe(false);
+    const a = svc.aprobarRevision(id, criteriosRevision(m), 'Todo conforme');
+    expect(a.ok && a.medida.revision?.observaciones).toBe('Todo conforme');
+    expect(svc.bitacoraDe(id)[0].accion).toBe('REVISION');
+  });
+
+  it('una medida levantada no se notifica y las novedades no notifican al colaborador', () => {
+    svc.registrarNovedad('EMB-0002', { ...novedadVacia('2026-12-10'), tipo: 'SUSPENSION', soporte: 'Oficio' });
+    expect(svc.notificar('EMB-0002')).toMatchObject({ ok: false });
+    expect(svc.bitacora().some((e) => e.accion === 'NOTIFICACION')).toBe(false);
   });
 });

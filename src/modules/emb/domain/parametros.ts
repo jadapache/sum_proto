@@ -22,3 +22,9 @@ export function fueraDeCorte(fecha: string, diaCorte = DIA_CORTE_NOMINA): boolea
   const dia = Number(fecha.slice(8, 10));
   return Number.isFinite(dia) && dia > diaCorte;
 }
+
+/** Días, contados desde el envío, que tiene el colaborador para allegar la orden de levantamiento (en el correo actual: 3 días). */
+export const DIAS_PLAZO_LEVANTAMIENTO = 3;
+
+/** Equipo de nómina que va en copia de la notificación: parámetro de demo, con una dirección ficticia. */
+export const COPIA_NOTIFICACION: readonly string[] = ['equipo.nomina@ejemplo.test'];

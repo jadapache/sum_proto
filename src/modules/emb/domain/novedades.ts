@@ -51,7 +51,7 @@ export interface EntradaBitacora {
   fecha: string;
   /** Rol de quien lo hizo (el prototipo no tiene autenticación). */
   usuario: string;
-  accion: 'REGISTRO' | TipoNovedad;
+  accion: 'REGISTRO' | 'NOTIFICACION' | 'REVISION' | TipoNovedad;
   detalle: string;
   soporte?: string;
 }

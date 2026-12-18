@@ -32,6 +32,10 @@ export interface Colaborador {
   cargo: string;
   tipoContrato: TipoContrato;
   activo: boolean;
+  /** Empresa a la que está vinculado (aparece en la notificación). */
+  empresa?: string;
+  /** Correo institucional, al que se envía la notificación de la medida. */
+  correo?: string;
   /** Solo cuando el colaborador está retirado. */
   fechaRetiro?: string;
 }
@@ -65,6 +69,22 @@ export interface CuentaBeneficiario {
   numeroCuenta: string;
 }
 
+/** Notificación enviada al colaborador desde el sistema (RULE-EMB-016). */
+export interface NotificacionMedida {
+  fecha: string;
+  usuario: string;
+  correo: string;
+  asunto: string;
+  cuerpo: string;
+}
+
+/** Revisión de calidad aprobada por la profesional de nómina antes de liquidar (CAP-EMB-05). */
+export interface RevisionMedida {
+  fecha: string;
+  usuario: string;
+  observaciones: string;
+}
+
 export interface Medida {
   /** Consecutivo interno e inmutable, cronológico (RULE-EMB-001 y 105). */
   id: string;
@@ -91,6 +111,8 @@ export interface Medida {
   fechaRecepcion: string;
   fechaRadicacion: string;
   observaciones: string;
+  notificacion?: NotificacionMedida;
+  revision?: RevisionMedida;
 }
 
 export const ETIQUETA_TIPO: Record<TipoDescuento, string> = {

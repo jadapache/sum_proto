@@ -207,4 +207,53 @@ describe('MedidasComponent', () => {
     expect(q('emb-resultado')!.textContent).toContain('Nueva recepción de la solicitud registrada');
     expect(q('emb-historial')!.textContent).toContain('recibida nuevamente');
   });
+
+  it('la medida notificada pide la revisión de calidad: exige todos los puntos y al aprobarla queda lista para liquidar', () => {
+    const { fixture, el, q } = montar();
+    const gest = (id: string) => {
+      const fila = [...el.querySelectorAll('tbody tr')].find((t) => t.textContent?.includes(id))!;
+      [...fila.querySelectorAll('button')].find((b) => b.textContent?.includes('Gestionar'))!.click();
+      fixture.detectChanges();
+    };
+    gest('EMB-0002');
+    expect(q('emb-notificada')).not.toBeNull();
+    expect(q('emb-aprobar-revision')).not.toBeNull();
+    q<HTMLButtonElement>('emb-aprobar-revision')!.click();
+    fixture.detectChanges();
+    expect(q('emb-error-tramite')!.textContent).toContain('Confirme todos los puntos');
+    for (const c of el.querySelectorAll<HTMLInputElement>('[data-testid="emb-criterio"]')) { c.checked = true; c.dispatchEvent(new Event('change')); }
+    fixture.detectChanges();
+    q<HTMLButtonElement>('emb-aprobar-revision')!.click();
+    fixture.detectChanges();
+    expect(q('emb-revisada')).not.toBeNull();
+    expect(q('emb-resultado')!.textContent).toContain('queda lista para liquidar');
+  });
+});
+
+describe('MedidasComponent — notificación', () => {
+  it('una medida sin notificar muestra la vista previa del correo y al enviarla pasa a notificada', () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(MedidasComponent);
+    const svc = fixture.componentInstance.svc;
+    const r = svc.registrar({ cedula: '1000000003', terceroId: 'T-001', solicitudTercero: null, numeroPagare: 'DEMO-N-1', tipoDescuento: 'EMBARGO_JUDICIAL', formula: 'CUOTA_FIJA', valor: 100000, limite: 1000000, sinLimite: false, fechaRecepcion: '2026-12-01', bancoBeneficiario: '', cuentaBeneficiario: '' });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const q = <T extends HTMLElement>(id: string) => el.querySelector<T>(`[data-testid="${id}"]`);
+    const id = r.ok ? r.medida.id : '';
+    const fila = [...el.querySelectorAll('tbody tr')].find((t) => t.textContent?.includes(id))!;
+    expect(fila.textContent).toContain('Sin notificar');
+    [...fila.querySelectorAll('button')].find((b) => b.textContent?.includes('Gestionar'))!.click();
+    fixture.detectChanges();
+    q<HTMLButtonElement>('emb-notificar')!.click();
+    fixture.detectChanges();
+    expect(q('emb-correo')!.textContent).toContain('colaborador.tres@ejemplo.test');
+    expect(q('emb-correo')!.textContent).toContain('NOTIFICACIÓN DE EMBARGO Y/O RETENCIÓN SALARIAL NOMINA');
+    expect(q('emb-correo-fila')!.querySelectorAll('td').length).toBe(11);
+    expect(q('emb-correo-adjunto')!.textContent).toContain('EMBARGO JUDICIAL-COLABORADOR DEMO TRES');
+    q<HTMLButtonElement>('emb-correo-enviar')!.click();
+    fixture.detectChanges();
+    expect(q('emb-notificada')).not.toBeNull();
+    expect(q('emb-correo')).toBeNull();
+    expect(q('emb-historial')!.textContent).toContain('Notificación');
+  });
 });
