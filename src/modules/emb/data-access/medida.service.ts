@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { Colaborador, ETIQUETA_ESTADO, Medida, SolicitudTercero, Tercero } from '../domain/models/medida.model';
+import { ContextoCarga, ResultadoCarga, prepararCarga } from '../domain/carga-inicial';
 import { construirCorreo, validarNotificacion, validarRevision } from '../domain/notificacion';
 import { fueraDeCorte, DIA_CORTE_NOMINA } from '../domain/parametros';
 import { BorradorNovedad, EntradaBitacora, aplicarModificacion, validarNovedad } from '../domain/novedades';
@@ -105,6 +106,21 @@ export class MedidaService {
     this.guardar([...medidas, nueva]);
     this.anotar(nueva.id, 'REGISTRO', `Medida radicada en estado «${ETIQUETA_ESTADO[nueva.estado]}».${nueva.estado === 'EN_COLA' && fueraDeCorte(b.fechaRecepcion) ? ` Llegó después del día ${DIA_CORTE_NOMINA}: queda en cola hasta que la solicitud se reciba de nuevo.` : ''}`, undefined, ahora);
     return { ok: true, medida: nueva };
+  }
+
+  /** Valida el archivo de carga inicial contra la base principal, el maestro de terceros y las medidas existentes. No guarda nada. */
+  previsualizarCarga(filas: string[][], ahora = new Date()): ResultadoCarga {
+    const ctx: ContextoCarga = { colaboradores: this.colaboradores(), terceros: this.terceros(), existentes: this._medidas() };
+    return prepararCarga(filas, ctx, ahora);
+  }
+
+  /** Carga las medidas ya validadas: quedan en la bitácora como cargadas desde el histórico. Devuelve cuántas cargó. */
+  confirmarCarga(carga: ResultadoCarga, ahora = new Date()): number {
+    const nuevas = carga.medidas.filter((m) => !this._medidas().some((x) => x.id === m.id));
+    if (nuevas.length === 0) return 0;
+    this.guardar([...this._medidas(), ...nuevas]);
+    for (const m of nuevas) this.anotar(m.id, 'REGISTRO', `Medida cargada desde el histórico (carga inicial) en estado «${ETIQUETA_ESTADO[m.estado]}».`, undefined, ahora);
+    return nuevas.length;
   }
 
   /** Vuelve a los datos demo y borra lo guardado en el navegador. */

@@ -14,6 +14,8 @@ import {
   TipoDescuento,
   TipoTercero,
 } from '../../domain/models/medida.model';
+import { abrirXlsx } from '@sahi/common';
+import { HOJA_HISTORICO, ResultadoCarga } from '../../domain/carga-inicial';
 import { ETIQUETA_TRAMITE, criteriosRevision, tramiteDe } from '../../domain/notificacion';
 import { BorradorNovedad, ETIQUETA_NOVEDAD, TipoNovedad, CAMPOS_CRITICOS, novedadVacia, novedadesPermitidas, validarNovedad } from '../../domain/novedades';
 import { BorradorMedida, nivelPrelacion, sinDescuentoPorContrato, validarSolicitudTercero } from '../../domain/registro-medida';
@@ -53,6 +55,34 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     .emb-acciones { display: flex; gap: 8px; justify-content: flex-end; grid-column: 1 / -1; margin-top: 4px; }
     .emb-fila-acciones { display: flex; gap: 12px; }
     .emb-solicitud { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px dashed #226cb6; border-radius: 12px; background: #f6faff; font-size: 13px; font-weight: 400; }
+    .emb-carga-tabla { border-collapse: collapse; font-size: 12px; width: 100%; }
+    .emb-carga-tabla th, .emb-carga-tabla td { border-bottom: 1px solid #e3e8ee; padding: 4px 6px; text-align: left; }
+    .emb-botones { display: flex; gap: 8px; align-items: center; }
+    .emb-zona { border: 2px dashed #b9c6d4; border-radius: 14px; background: #f8fafc; padding: 18px 16px; display: flex; align-items: center; gap: 16px; transition: border-color .15s, background .15s; }
+    .emb-zona.arrastrando { border-color: #226cb6; background: #eaf2fb; }
+    .emb-zona-icono { width: 44px; height: 44px; border-radius: 12px; background: #e3eefa; color: #226cb6; display: grid; place-items: center; flex: none; }
+    .emb-zona-texto { flex: 1; min-width: 0; }
+    .emb-zona-texto strong { display: block; font-size: 14px; }
+    .emb-zona-texto span { font-size: 12px; color: #4b5563; }
+    .emb-zona-archivo { font-size: 12px; color: #1e7a3c; font-weight: 600; margin-top: 4px; word-break: break-all; }
+    .emb-dt-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .emb-dt-filtros { display: flex; gap: 6px; }
+    .emb-dt-filtros button { border: 1px solid #dee1e4; background: #fff; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+    .emb-dt-filtros button.on { background: #226cb6; border-color: #226cb6; color: #fff; }
+    .emb-dt-caja { border: 1px solid #e3e8ee; border-radius: 12px; overflow: auto; max-height: 240px; }
+    .emb-dt { border-collapse: collapse; width: 100%; font-size: 12px; }
+    .emb-dt th { position: sticky; top: 0; background: #f3f6f9; text-align: left; padding: 8px 10px; font-weight: 600; white-space: nowrap; border-bottom: 1px solid #e3e8ee; }
+    .emb-dt td { padding: 6px 10px; border-bottom: 1px solid #eef1f4; vertical-align: top; white-space: nowrap; }
+    .emb-dt td.ent { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+    .emb-dt td.det { min-width: 260px; white-space: normal; color: #4b5563; }
+    .emb-chip { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .emb-chip.ok { background: #e6f4ea; color: #1e7a3c; }
+    .emb-chip.mal { background: #fde8e8; color: #b42318; }
+    .emb-chip.av { background: #fff4d6; color: #8a5a00; }
+    .emb-dt-pie { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #4b5563; }
+    .emb-dt-pie button { border: 1px solid #dee1e4; background: #fff; border-radius: 8px; padding: 2px 10px; font: inherit; cursor: pointer; }
+    .emb-dt-pie button:disabled { opacity: .4; cursor: default; }
+    .emb-lista-carga { margin: 0; padding-left: 18px; font-size: 12px; max-height: 140px; overflow-y: auto; }
     .emb-pie { display: flex; gap: 8px; justify-content: flex-end; }
     .emb-tramite { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid #dee1e4; border-radius: 12px; background: #f9fafb; font-size: 13px; }
     .emb-tramite .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -80,7 +110,10 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
   template: `
     <div class="page-container">
       <app-page-header titulo="Embargos y retenciones" [migas]="['Administración de personal', 'Procesos']">
-        <button type="button" class="pri" data-testid="emb-nueva" (click)="abrirForm()">Registrar medida</button>
+        <div class="emb-botones">
+          <button type="button" class="sec" data-testid="emb-cargar" (click)="abrirCarga()">Cargar histórico</button>
+          <button type="button" class="pri" data-testid="emb-nueva" (click)="abrirForm()">Registrar medida</button>
+        </div>
       </app-page-header>
       <div class="content-body">
         @if (resultado()) { <app-alerta tipo="ok" data-testid="emb-resultado">{{ resultado() }}</app-alerta> }
@@ -264,6 +297,72 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
         </div>
       </app-modal>
     }
+    @if (cargaAbierta()) {
+      <app-modal titulo="Cargar medidas desde el histórico" subtitulo="Seleccione el libro de Excel del histórico; se lee la hoja EMBARGOS y se valida antes de cargar." [ancho]="1040" (cerrar)="cerrarCarga()">
+        <div class="emb-modal-form" data-testid="emb-carga">
+          <div class="emb-zona" [class.arrastrando]="arrastrando()" data-testid="emb-zona" (dragover)="arrastrar($event, true)" (dragleave)="arrastrar($event, false)" (drop)="soltar($event)">
+            <div class="emb-zona-icono" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>
+            </div>
+            <div class="emb-zona-texto">
+              <strong>Archivo de origen</strong>
+              <span>Arrastre aquí el libro de Excel del histórico o selecciónelo. Se lee la hoja {{ hoja }}; los registros mensuales de una medida se consolidan en el último.</span>
+              @if (nombreArchivo()) { <div class="emb-zona-archivo" data-testid="emb-carga-nombre">{{ nombreArchivo() }}</div> }
+            </div>
+            <input #archivo type="file" hidden accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-testid="emb-carga-archivo" (change)="leerArchivo($event)" />
+            <button type="button" class="sec" data-testid="emb-carga-elegir" (click)="archivo.click()">{{ nombreArchivo() ? 'Cambiar archivo' : 'Seleccionar archivo XLSX' }}</button>
+          </div>
+          @if (leyendo()) { <div class="emb-nota">Leyendo el archivo…</div> }
+          @if (carga(); as r) {
+            @if (r.errorArchivo) {
+              <app-alerta tipo="error" data-testid="emb-carga-error">{{ r.errorArchivo }}</app-alerta>
+            } @else {
+              <app-alerta [tipo]="r.errores.length ? 'aviso' : 'ok'" data-testid="emb-carga-resumen">
+                {{ r.medidas.length }} de {{ r.totalFilas }} medidas válidas ({{ r.filasLeidas }} registros mensuales){{ r.errores.length ? ' · ' + r.errores.length + ' rechazadas' : '' }}{{ r.avisos.length ? ' · ' + r.avisos.length + ' avisos' : '' }}.
+              </app-alerta>
+              @if (r.notas.length) {
+                <ul class="emb-lista-carga" data-testid="emb-carga-notas">@for (n of r.notas; track n) { <li>{{ n }}</li> }</ul>
+              }
+              <div class="emb-dt-barra">
+                <div class="emb-dt-filtros" data-testid="emb-carga-filtros">
+                  <button type="button" [class.on]="filtroCarga() === 'todas'" (click)="filtrar('todas')">Todas ({{ r.registros.length }})</button>
+                  <button type="button" [class.on]="filtroCarga() === 'validas'" (click)="filtrar('validas')">Válidas ({{ r.medidas.length }})</button>
+                  <button type="button" [class.on]="filtroCarga() === 'rechazadas'" (click)="filtrar('rechazadas')">Rechazadas ({{ r.errores.length }})</button>
+                </div>
+              </div>
+              <div class="emb-dt-caja">
+                <table class="emb-dt" data-testid="emb-carga-tabla">
+                  <thead><tr><th>Fila</th><th>Cédula</th><th>Entidad</th><th>Tipo</th><th>Cálculo</th><th>Límite</th><th>Recepción</th><th>Validación</th><th>Detalle</th></tr></thead>
+                  <tbody>
+                    @for (g of paginaCarga(); track g.fila) {
+                      <tr data-testid="emb-carga-fila">
+                        <td>{{ g.fila }}</td><td>{{ g.cedula }}</td><td class="ent" [title]="g.entidad">{{ g.entidad }}</td><td>{{ g.tipo || '—' }}</td><td>{{ g.calculo || '—' }}</td><td>{{ g.limite || '—' }}</td><td>{{ g.fecha }}</td>
+                        <td>@if (g.resultado === 'RECHAZADA') { <span class="emb-chip mal">Rechazada</span> } @else if (g.detalle) { <span class="emb-chip av">Con aviso</span> } @else { <span class="emb-chip ok">Válida ✓</span> }</td>
+                        <td class="det">{{ g.detalle }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="9">No hay registros para este filtro.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <div class="emb-dt-pie">
+                <span>Mostrando {{ desdeCarga() }}–{{ hastaCarga() }} de {{ registrosCarga().length }}</span>
+                <span>
+                  <button type="button" data-testid="emb-carga-ant" [disabled]="pagCarga() === 0" (click)="pagCarga.set(pagCarga() - 1)">‹</button>
+                  Página {{ pagCarga() + 1 }} de {{ totalPagCarga() }}
+                  <button type="button" data-testid="emb-carga-sig" [disabled]="pagCarga() + 1 >= totalPagCarga()" (click)="pagCarga.set(pagCarga() + 1)">›</button>
+                </span>
+              </div>
+            }
+          }
+        </div>
+        <div modal-pie class="emb-pie">
+          <button type="button" class="sec" data-testid="emb-carga-cancelar" (click)="cerrarCarga()">Cancelar</button>
+          <button type="button" class="pri" data-testid="emb-carga-confirmar" [disabled]="!(carga()?.medidas?.length)" (click)="confirmarCarga()">Cargar {{ carga()?.medidas?.length ?? 0 }} medidas</button>
+        </div>
+      </app-modal>
+    }
     @if (correo(); as c) {
       <app-modal titulo="Notificar al colaborador" subtitulo="Vista previa del correo antes de enviarlo" [ancho]="720" (cerrar)="cerrarCorreo()">
         <div class="emb-modal-form" data-testid="emb-correo">
@@ -328,6 +427,93 @@ export class MedidasComponent {
   readonly etiquetaTipo = ETIQUETA_TIPO;
   readonly etiquetaFormula = ETIQUETA_FORMULA;
   readonly etiquetaEstado = ETIQUETA_ESTADO;
+  readonly pesos = pesos;
+  readonly hoja = HOJA_HISTORICO;
+
+  readonly cargaAbierta = signal(false);
+  readonly leyendo = signal(false);
+  readonly arrastrando = signal(false);
+  readonly nombreArchivo = signal('');
+  readonly carga = signal<ResultadoCarga | null>(null);
+  readonly filtroCarga = signal<'todas' | 'validas' | 'rechazadas'>('todas');
+  readonly pagCarga = signal(0);
+  readonly TAM_PAG_CARGA = 10;
+  readonly registrosCarga = computed(() => {
+    const r = this.carga();
+    const f = this.filtroCarga();
+    return (r?.registros ?? []).filter((g) => f === 'todas' || (f === 'validas') === (g.resultado === 'VALIDA'));
+  });
+  readonly totalPagCarga = computed(() => Math.max(1, Math.ceil(this.registrosCarga().length / this.TAM_PAG_CARGA)));
+  readonly paginaCarga = computed(() => this.registrosCarga().slice(this.pagCarga() * this.TAM_PAG_CARGA, (this.pagCarga() + 1) * this.TAM_PAG_CARGA));
+  readonly desdeCarga = computed(() => (this.registrosCarga().length === 0 ? 0 : this.pagCarga() * this.TAM_PAG_CARGA + 1));
+  readonly hastaCarga = computed(() => Math.min(this.registrosCarga().length, (this.pagCarga() + 1) * this.TAM_PAG_CARGA));
+
+  filtrar(f: 'todas' | 'validas' | 'rechazadas'): void {
+    this.filtroCarga.set(f);
+    this.pagCarga.set(0);
+  }
+
+  abrirCarga(): void {
+    this.carga.set(null);
+    this.nombreArchivo.set('');
+    this.resultado.set('');
+    this.cargaAbierta.set(true);
+  }
+
+  cerrarCarga(): void {
+    this.cargaAbierta.set(false);
+  }
+
+  arrastrar(e: DragEvent, dentro: boolean): void {
+    e.preventDefault();
+    this.arrastrando.set(dentro);
+  }
+
+  async soltar(e: DragEvent): Promise<void> {
+    e.preventDefault();
+    this.arrastrando.set(false);
+    const archivo = e.dataTransfer?.files?.[0];
+    if (archivo) await this.leerLibro(archivo);
+  }
+
+  async leerArchivo(e: Event): Promise<void> {
+    const input = e.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (archivo) await this.leerLibro(archivo);
+    input.value = ''; // permite volver a elegir el mismo archivo
+  }
+
+  private async leerLibro(archivo: File): Promise<void> {
+    this.nombreArchivo.set(archivo.name);
+    this.leyendo.set(true);
+    this.carga.set(null);
+    try {
+      const libro = await abrirXlsx(await archivo.arrayBuffer());
+      const hoja = await libro.hoja(HOJA_HISTORICO);
+      if (hoja) this.aplicarHoja(hoja.filas);
+      else this.carga.set({ errorArchivo: `El libro no tiene la hoja ${HOJA_HISTORICO}. Hojas encontradas: ${libro.nombres.join(', ')}.`, medidas: [], errores: [], avisos: [], registros: [], notas: [], totalFilas: 0, filasLeidas: 0 });
+    } catch (err) {
+      this.carga.set({ errorArchivo: err instanceof Error ? err.message : 'No se pudo leer el archivo.', medidas: [], errores: [], avisos: [], registros: [], notas: [], totalFilas: 0, filasLeidas: 0 });
+    } finally {
+      this.leyendo.set(false);
+    }
+  }
+
+  /** Valida las filas de la hoja del histórico; no guarda nada hasta confirmar. */
+  aplicarHoja(filas: string[][]): void {
+    this.filtroCarga.set('todas');
+    this.pagCarga.set(0);
+    this.carga.set(this.svc.previsualizarCarga(filas));
+  }
+
+  confirmarCarga(): void {
+    const r = this.carga();
+    if (!r || r.medidas.length === 0) return;
+    const n = this.svc.confirmarCarga(r);
+    this.cargaAbierta.set(false);
+    this.resultado.set(`${n} medidas cargadas desde el histórico${r.errores.length ? `; ${r.errores.length} filas rechazadas quedaron sin cargar` : ''}.`);
+  }
+
   readonly etiquetaNovedad = ETIQUETA_NOVEDAD;
   readonly camposCriticos = CAMPOS_CRITICOS.join(', ');
 
