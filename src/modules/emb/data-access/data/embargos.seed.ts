@@ -9,8 +9,8 @@ export const COLABORADORES_DEMO: Colaborador[] = [
 ];
 
 export const TERCEROS_DEMO: Tercero[] = [
-  { id: 'T-001', nit: '800000001-1', nombre: 'Juzgado Demo 1 Civil Municipal' },
-  { id: 'T-002', nit: '800000002-2', nombre: 'Juzgado Demo 2 de Familia' },
+  { id: 'T-001', nit: '800000001-1', nombre: 'Juzgado Demo 1 Civil Municipal', cuentaJudicial: '100000000001', oficinaDestino: '1001' },
+  { id: 'T-002', nit: '800000002-2', nombre: 'Juzgado Demo 2 de Familia', cuentaJudicial: '100000000002', oficinaDestino: '1002' },
   { id: 'T-003', nit: '800000003-3', nombre: 'Cooperativa Demo' },
 ];
 
@@ -23,6 +23,7 @@ export const MEDIDAS_DEMO: Medida[] = [
     tipoContrato: 'INDEFINIDO', terceroId: 'T-002', numeroPagare: 'DEMO-2026-00101', tipoDescuento: 'ALIMENTOS', formula: 'PORCENTAJE',
     valor: 30, limite: null, saldo: null, afectaPrestaciones: true,
     cuentaBeneficiario: { banco: 'Banco Demo', numeroCuenta: '1234567890' }, estado: 'NUEVO',
+    datosBanco: { radicado: '11001400300120260001200', demandanteTipoId: 'CC', demandanteId: '2000000001', demandanteApellidos: 'Demandante Demo', demandanteNombres: 'Beneficiaria Uno' },
     fechaRecepcion: '2026-11-03', fechaRadicacion: '2026-11-03T09:15:00', observaciones: '',
     notificacion: notificada('2026-11-03T11:00:00', 'colaborador.uno@ejemplo.test'), revision: revisada('2026-11-04T08:30:00'),
   },
@@ -32,6 +33,7 @@ export const MEDIDAS_DEMO: Medida[] = [
     valor: null, limite: 8000000, saldo: 8000000, afectaPrestaciones: false, estado: 'EN_COLA',
     fechaRecepcion: '2026-11-10', fechaRadicacion: '2026-11-10T14:40:00', observaciones: 'Espera por la medida de alimentos.',
     notificacion: notificada('2026-11-10T16:00:00', 'colaborador.uno@ejemplo.test'),
+    datosBanco: { radicado: '11001400300120260002100', demandanteTipoId: 'NIT', demandanteId: '900000111', demandanteApellidos: 'Acreedor Demo', demandanteNombres: 'Sociedad Ejemplo' },
   },
   {
     id: 'EMB-0003', codigoTrazabilidad: '2026-11-18T10:05:00', cedula: '1000000002', nombreColaborador: 'Colaborador Demo Dos',

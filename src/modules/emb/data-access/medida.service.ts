@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '@sahi/common';
-import { Colaborador, ETIQUETA_ESTADO, Medida, SolicitudTercero, Tercero } from '../domain/models/medida.model';
+import { Colaborador, DatosBanco, ETIQUETA_ESTADO, Medida, SolicitudTercero, Tercero } from '../domain/models/medida.model';
 import { ContextoCarga, ResultadoCarga, prepararCarga } from '../domain/carga-inicial';
 import { construirCorreo, validarNotificacion, validarRevision } from '../domain/notificacion';
 import { fueraDeCorte, DIA_CORTE_NOMINA } from '../domain/parametros';
@@ -106,6 +106,12 @@ export class MedidaService {
     this.guardar([...medidas, nueva]);
     this.anotar(nueva.id, 'REGISTRO', `Medida radicada en estado «${ETIQUETA_ESTADO[nueva.estado]}».${nueva.estado === 'EN_COLA' && fueraDeCorte(b.fechaRecepcion) ? ` Llegó después del día ${DIA_CORTE_NOMINA}: queda en cola hasta que la solicitud se reciba de nuevo.` : ''}`, undefined, ahora);
     return { ok: true, medida: nueva };
+  }
+
+  /** Guarda los datos que pide el archivo del Banco Agrario (radicado y demandante). Queda en la bitácora. */
+  guardarDatosBanco(medidaId: string, datos: DatosBanco, ahora = new Date()): void {
+    this.guardar(this._medidas().map((m) => (m.id === medidaId ? { ...m, datosBanco: datos } : m)));
+    this.anotar(medidaId, 'MODIFICACION', 'Datos para el archivo del Banco Agrario actualizados (radicado y demandante).', undefined, ahora);
   }
 
   /** Valida el archivo de carga inicial contra la base principal, el maestro de terceros y las medidas existentes. No guarda nada. */

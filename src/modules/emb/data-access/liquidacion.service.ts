@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { EntradaNomina, LineaLiquidacion, liquidarColaborador } from '../domain/liquidacion';
 import { smmlvDelAnio } from '../domain/parametros';
+import { construirPlano, ResultadoPlano } from '../domain/plano-banco';
 import { AprobacionPrenomina, FilaPrenomina, consolidarPrenomina, firmaPrenomina, inactividadesDelPeriodo } from '../domain/prenomina';
 import { MedidaService } from './medida.service';
 import { NOMINA_DEMO, PERIODO_DEMO } from './data/nomina.seed';
@@ -64,6 +65,11 @@ export class LiquidacionService {
   readonly puedeAprobar = computed(() => !this.cerrado() && this.smmlv() !== null && this.lineas().length > 0 && this.bloqueadas() === 0 && !this.aprobada());
   readonly totalDescuento = computed(() => this.lineas().reduce((t, l) => t + l.descuento, 0));
   readonly totalPendiente = computed(() => this.lineas().reduce((t, l) => t + l.pendiente, 0));
+
+  /** Archivo plano del Banco Agrario con lo que se descuenta en el periodo, y su semáforo de errores (CAP-EMB-17 y 18). La fecha de cargue es la del día, como exige el portal. */
+  generarPlano(fecha = new Date(), consecutivo = 1): ResultadoPlano {
+    return construirPlano(this.lineas(), this.medidasSvc.medidas(), this.medidasSvc.colaboradores(), this.medidasSvc.terceros(), fecha, consecutivo);
+  }
 
   /** Aprueba la prenómina del periodo (punto de control antes del cierre). Devuelve false si hay filas bloqueadas o ya está aprobada. */
   aprobar(ahora = new Date()): boolean {
