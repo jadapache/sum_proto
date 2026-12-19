@@ -19,6 +19,7 @@ module: embargos
 | RM-EMB-003 | Notificación al colaborador y revisión de calidad previa a liquidar | CAP-EMB-04, 05 | WI-052 | IN-PROGRESS |
 | RM-EMB-007 | Carga inicial de medidas vigentes desde el histórico (libro Excel del histórico, validado) | — | WI-053 | IN-PROGRESS |
 | RM-EMB-005 | Prenómina y bandeja consolidada de revisión: aprobación antes del cierre e informe de inactividades (Q-EMB-095 sigue abierta; se mantiene que el saldo baja solo al cerrar) | CAP-EMB-15, 16 | WI-054 | IN-PROGRESS |
+| RM-EMB-006 | Archivo plano del Banco Agrario (primer corte): estructura de 200 caracteres, semáforo de errores que bloquea y datos del banco por medida; el radicado sale de 23 dígitos (Q-EMB-097 sigue abierta) | CAP-EMB-07 (parcial), 17, 18 | WI-055 | IN-PROGRESS |
 | RM-EMB-004 | Motor de liquidación (primer corte): cuota por fórmula, SMMLV por año, topes, prelación, saldos y cierre del periodo | CAP-EMB-10 a 14 (parcial) | WI-050 | IN-PROGRESS |
 
 ## Next
@@ -26,7 +27,7 @@ module: embargos
 | ID | Iniciativa | Capacidades | Depende de | Bloquea |
 |---|---|---|---|---|
 | RM-EMB-004b | Motor de liquidación (resto): base desde conceptos de nómina, cascada de descuentos voluntarios, prestaciones y liquidación de contrato, recálculo por retención | CAP-EMB-10 a 14 | RM-EMB-004 | Q-EMB-023, 034, 038, 039, 054 |
-| RM-EMB-006 | Archivo plano del Banco Agrario y reportes a entidades | CAP-EMB-07, 17 a 23 | RM-EMB-004 | Q-EMB-097, 049, 091, 093 |
+| RM-EMB-006b | Reportes a entidades: retenciones por tercero, envío de comprobantes, reactivación de pausados, medidas no aplicadas y comprobantes al expediente | CAP-EMB-19 a 23 | RM-EMB-006 | Q-EMB-049, 091, 093 |
 
 ## Riesgos y decisiones abiertas
 - La convivencia de medidas (Q-EMB-034) condiciona el motor de liquidación; sin esa respuesta se mantiene «toda concurrencia espera en cola».
