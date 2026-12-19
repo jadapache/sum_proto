@@ -37,6 +37,8 @@ describe('LiquidacionService', () => {
   });
 
   it('cerrar baja los saldos una sola vez y congela las líneas del periodo', () => {
+    expect(liq.cerrar()).toBe(false); // sin aprobar la prenómina no se cierra
+    expect(liq.aprobar()).toBe(true);
     expect(liq.cerrar()).toBe(true);
     expect(medidas.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000 - 149_095);
     expect(liq.cerrado()).toBe(true);
@@ -67,6 +69,7 @@ describe('LiquidacionService', () => {
   });
 
   it('el periodo cerrado y los saldos sobreviven a una recarga y no se puede cerrar otra vez', () => {
+    liq.aprobar();
     liq.cerrar();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
@@ -78,9 +81,50 @@ describe('LiquidacionService', () => {
   });
 
   it('restablecer reabre el periodo y devuelve los saldos demo', () => {
+    liq.aprobar();
     liq.cerrar();
     liq.restablecer();
     expect(liq.cerrado()).toBe(false);
     expect(TestBed.inject(MedidaService).medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000);
+  });
+
+  it('la bandeja consolida por colaborador y marca lo que hay que revisar', () => {
+    const filas = liq.prenomina();
+    expect(filas.length).toBeGreaterThan(0);
+    expect(filas.reduce((t, f) => t + f.descuento, 0)).toBe(liq.totalDescuento());
+    expect(filas.some((f) => f.estado === 'REVISAR')).toBe(true); // hay una medida limitada por tope
+    expect(new Set(filas.map((f) => f.cedula)).size).toBe(filas.length);
+  });
+
+  it('aprobar guarda quién y cuánto, vale solo para ese cálculo y se pierde si el cálculo cambia', () => {
+    expect(liq.aprobada()).toBe(false);
+    expect(liq.aprobar(new Date('2026-12-18T10:00:00Z'))).toBe(true);
+    expect(liq.aprobada()).toBe(true);
+    expect(liq.aprobacion()).toMatchObject({ usuario: 'Profesional de nómina', total: liq.totalDescuento() });
+    expect(liq.aprobar()).toBe(false); // ya aprobada
+    medidas.suspender('EMB-0003'); // cambia el cálculo
+    expect(liq.aprobada()).toBe(false);
+    expect(liq.aprobacionDesactualizada()).toBe(true);
+    expect(liq.cerrar()).toBe(false);
+    expect(liq.aprobar()).toBe(true);
+  });
+
+  it('una medida sin revisión de calidad bloquea la aprobación', () => {
+    const sinRevision = medidas.medidas().map((m) => (m.id === 'EMB-0003' ? { ...m, revision: undefined } : m));
+    localStorage.setItem('emb.medidas.v1', JSON.stringify(sinRevision));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const liq2 = TestBed.inject(LiquidacionService);
+    expect(liq2.bloqueadas()).toBe(1);
+    expect(liq2.prenomina().find((f) => f.estado === 'BLOQUEADA')?.observaciones.join(' ')).toContain('revisión de calidad');
+    expect(liq2.puedeAprobar()).toBe(false);
+    expect(liq2.aprobar()).toBe(false);
+  });
+
+  it('la aprobación sobrevive a una recarga', () => {
+    liq.aprobar();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    expect(TestBed.inject(LiquidacionService).aprobada()).toBe(true);
   });
 });
