@@ -48,7 +48,7 @@ Notificación al colaborador (CAP-EMB-04), revisión de calidad (CAP-EMB-05), bi
 - **Reenvío:** el mismo pagaré del mismo colaborador y tercero no crea medida nueva (RULE-EMB-098 y 106). El registro lo rechaza con un mensaje; es una lectura `PROPUESTA` de «vuelve a llegar no genera nada nuevo».
 - **Concurrencia:** toda medida sobre un colaborador con otra vigente espera en cola. Si conviven mientras no superen el 50 % está abierto en Q-EMB-034.
 - **Practicantes y aprendices:** la pantalla solo avisa (RULE-EMB-099); qué hacer con las medidas ya activas está abierto en Q-EMB-096.
-- **Límite:** «sin límite» por defecto; el límite opcional de 100 millones está pendiente de decisión (Q-EMB-071).
+- **Límite:** «sin límite» por defecto; decidido por el líder: sin límite y sin tope de 100 millones (Q-EMB-071).
 - **SMMLV:** no entra en este corte; cuando entre será una constante parametrizada por año (RULE-EMB-088).
 
 ## Verificación

@@ -1,7 +1,7 @@
 ---
 type: source-inventory
 module: embargos
-updated_at: 2026-12-18
+updated_at: 2026-12-21
 ---
 
 # Inventario de fuentes — Embargos y Retenciones Salariales
@@ -31,6 +31,8 @@ updated_at: 2026-12-18
 | SRC-018 | Notas informales (.xlsx) | Datos (hoja «Datos curiosos») | Área funcional (FCV) | ANALIZADO 2026-12-17 | PENDIENTE | `evidence/formatos/manuales/DATOS.xlsx` | baja (notas informales; preguntar antes de descartar) | Observaciones sueltas del funcional |
 | SRC-019 | Captura / diagrama (.png) | Flujograma AS-IS de Embargos FCV | Área funcional (FCV) | PENDIENTE | PENDIENTE | `evidence/formatos/manuales/Flujograma_AS_IS_Embargos_FCV.png` | media | Proceso actual de punta a punta |
 | SRC-020 | Documento (.docx) | Respuestas del funcional al cuestionario de preguntas abiertas | Funcional a cargo del módulo (Nómina) | 2026-12-17 | v1 | `docs/embargos/Preguntas_Funcional_Embargos_respondido.docx` (solo local, `docs/` no se versiona) | alta (respuesta escrita del funcional) | Respuestas a 65 filas; resumidas en `product/embargos.md`, sección «Respuestas del funcional (2026-12-17)» |
+| SRC-021 | Documento (.docx) | Segunda ronda de respuestas del funcional (19 preguntas; transcripción automática del video 2026-12-18) | Funcional a cargo del módulo (Nómina) | 2026-12-18 | v1 | `docs/embargos/Preguntas_Funcional_Embargos_segunda_ronda_Respondido.docx` (solo local) | media (transcripción automática; lo resaltado en rojo o amarillo sigue pendiente) | Resumida en `product/embargos.md`, sección «Respuestas del funcional (rondas 2 y 3)» |
+| SRC-022 | Documento (.docx) | Respuestas escritas a las preguntas bloqueantes de RM-EMB-004b (6 preguntas) | Funcional a cargo del módulo (Nómina) | 2026-12-21 | v1 | `docs/embargos/Preguntas_RM-EMB-004b_Funcional_Respondido.docx` (solo local) | alta (respuesta escrita; prevalece sobre SRC-021 donde difieren, por decisión del líder) | Idem |
 
 Tipos: especificación, manual, formato, video, captura, acta, correo, consulta BD, código existente.
 

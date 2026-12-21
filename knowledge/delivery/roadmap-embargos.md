@@ -32,4 +32,4 @@ module: embargos
 
 ## Riesgos y decisiones abiertas
 - La convivencia de medidas (Q-EMB-034) condiciona el motor de liquidación; sin esa respuesta se mantiene «toda concurrencia espera en cola».
-- Decisión de diseño del líder: límite de las medidas sin tope (Q-EMB-071).
+- Q-EMB-071 decidida por el líder: las medidas sin tope se registran sin límite.
