@@ -3,7 +3,7 @@ type: feat
 id: WI-056
 title: 'Embargos: reportes a entidades, comprobantes de pago y oficios de respuesta'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-006b
 domains:
@@ -24,7 +24,7 @@ source_title: Avanzar lo que se pueda de los cortes pendientes
 
 # Embargos: reportes a entidades
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance
 - **Nueva pantalla «Reportes a entidades»** en el menú de Embargos y Retenciones. Todo se habilita al **cerrar la liquidación** del periodo; mientras esté abierta, avisa.
