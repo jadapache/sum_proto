@@ -28,7 +28,7 @@ Fuente: normograma entregado por el funcional (SRC-023) y los textos oficiales d
 
 ## Textos verificados (SRC-024)
 
-Se leyeron los artículos en el texto oficial. El 2026-12-21 se entregaron el Código Civil, la Ley 1098, la Ley 79 de 1988, la Ley 1116 y el texto completo de la Ley 1564 (CGP). **Sigue sin soporte la Ley 2213 de 2022.**
+Se leyeron los artículos en el texto oficial. El 2026-12-21 se entregaron el Código Civil, la Ley 1098, la Ley 79 de 1988, la Ley 1116 y el texto completo de la Ley 1564 (CGP). El mismo día se entregó también la Ley 2213 de 2022: con ella el normograma queda completo.
 
 | Artículo | Contenido verificado |
 |---|---|
@@ -40,6 +40,8 @@ Se leyeron los artículos en el texto oficial. El 2026-12-21 se entregaron el C�
 | Ley 1098 de 2006, art. 134 | Los créditos por alimentos de niños, niñas y adolescentes tienen prelación sobre todos los demás |
 | Ley 79 de 1988, arts. 142 a 144 | Quien pague salarios debe deducir y retener lo que los trabajadores deban a la cooperativa, con su consentimiento previo, y entregarlo simultáneamente con el pago; si no, responde solidariamente. Las deducciones a favor de cooperativas tienen prelación sobre cualquier otro descuento civil, **salvo las judiciales por alimentos** |
 | Ley 1116 de 2006, art. 2 | El régimen de insolvencia empresarial excluye a las personas naturales no comerciantes (para ellas rige el régimen de insolvencia del CGP) |
+| Ley 2213 de 2022, art. 2 | Las actuaciones judiciales usan medios tecnológicos y no requieren firmas manuscritas ni digitales, presentaciones personales ni formalidades presenciales o físicas que no sean estrictamente necesarias |
+| Ley 2213 de 2022, art. 11 | Los oficios y comunicaciones para cumplir órdenes judiciales se remiten por mensaje de datos a cualquier entidad pública, privada o particular; **se presumen auténticos** y no pueden desconocerse si provienen del correo electrónico oficial de la autoridad judicial |
 | CST 149 | El empleador no puede deducir, retener ni compensar nada del salario sin orden escrita del trabajador para cada caso o sin mandamiento judicial. Aunque exista orden del trabajador, **no se puede retener sin mandamiento judicial si se afecta el salario mínimo** o la parte declarada inembargable. Los descuentos autorizados que se ajusten a la ley deben hacerse a tiempo; si no, el empleador responde por los perjuicios |
 | CST 154 | No es embargable el salario mínimo legal o convencional |
 | CST 155 | El excedente del salario mínimo solo es embargable en una quinta parte |
@@ -61,10 +63,10 @@ Se leyeron los artículos en el texto oficial. El 2026-12-21 se entregaron el C�
 | Liquidación de contrato **sin topes** | No hay norma que lo respalde; el art. 344 limita al 50 % las prestaciones | La respuesta del funcional (`RULE-EMB-140`) y la decisión del líder (2026-12-21) son contrarias a este artículo. Se registra como `Q-EMB-098` para validación de Jurídico Laboral |
 | Cuota no descontada por tope queda como nota | CST 149 (responsabilidad del empleador por descuentos que se ajusten a la ley) | Respaldo para dejar constancia del motivo |
 | Libranzas fuera del módulo | Ley 1527 art. 3 | Las libranzas no son embargos; se rechazan en la carga inicial |
+| Recibido digital del oficio y correo de notificación guardado como PDF, sin imprimir, firmar ni escanear | Ley 2213 arts. 2 y 11 | Respaldo normativo para `Q-EMB-068`: el oficio recibido por correo oficial del juzgado se presume auténtico y no exige firma ni medio físico. La autorización interna y el repositorio siguen pendientes |
 
 ## Preguntas abiertas que salen de la normativa
 
 - **Q-EMB-098** — La liquidación de contrato se definió «sin topes» (`RULE-EMB-140`), pero el art. 344 del CST limita al 50 % de la prestación los descuentos por alimentos y cooperativas, y declara inembargables las prestaciones frente a otros acreedores. ¿Se mantiene «sin topes» o se aplica el 50 % de las prestaciones? ¿Un embargo judicial que no sea de alimentos ni de cooperativa puede afectar prestaciones? Dirigida a Jurídico Laboral.
 - **Q-EMB-099** — El art. 22 de la Ley 1527 mide el 50 % incluyendo los descuentos de ley, mientras la respuesta del funcional mide la base embargable sin auxilios, incapacidades ni licencia de maternidad (`RULE-EMB-138`). ¿Cuál rige para cooperativas y fondos? Dirigida a Jurídico Laboral.
-- **Carga pendiente:** Ley 2213 de 2022.
 - **Sin verificar aún:** el Título IV del CGP (insolvencia de persona natural, arts. 531 y ss.) se entregó completo pero no se resumió; se hará cuando se construya la novedad de insolvencia.
