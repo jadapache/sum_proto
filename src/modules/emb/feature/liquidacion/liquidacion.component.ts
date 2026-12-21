@@ -4,6 +4,7 @@ import { LiquidacionService } from '../../data-access/liquidacion.service';
 import { MedidaService } from '../../data-access/medida.service';
 import { ETIQUETA_MOTIVO, LineaLiquidacion, MotivoNoDescuento } from '../../domain/liquidacion';
 import { ETIQUETA_TIPO, Medida } from '../../domain/models/medida.model';
+import { ETIQUETA_REVISION, FilaPrenomina } from '../../domain/prenomina';
 
 const MOTIVO_CORTO: Record<MotivoNoDescuento, string> = {
   SIN_SALDO: 'Sin saldo',
@@ -33,18 +34,28 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     .liq-dato strong { font-size: 16px; color: #14304f; font-weight: 600; }
     .liq-sec { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: #14304f; }
     .liq-nota { color: #5e5e5e; font-size: 12px; }
+    .liq-botones { display: flex; gap: 8px; align-items: center; }
     .liq-pie { display: flex; gap: 8px; justify-content: flex-end; }
   `,
   template: `
     <div class="page-container">
       <app-page-header titulo="Liquidación de embargos" [migas]="['Administración de personal', 'Procesos', 'Embargos y retenciones']">
-        <button type="button" class="pri" data-testid="liq-cerrar" [disabled]="!puedeCerrar()" (click)="confirmando.set(true)">Aprobar y cerrar liquidación</button>
+        <div class="liq-botones">
+          <button type="button" class="sec" data-testid="liq-aprobar" [disabled]="!liq.puedeAprobar()" (click)="aprobar()">{{ liq.aprobada() ? 'Prenómina aprobada ✓' : 'Aprobar prenómina' }}</button>
+          <button type="button" class="pri" data-testid="liq-cerrar" [disabled]="!puedeCerrar()" (click)="confirmando.set(true)">Cerrar liquidación</button>
+        </div>
       </app-page-header>
       <div class="content-body">
         @if (liq.smmlv() === null) {
           <app-alerta tipo="error" data-testid="liq-sin-smmlv">No hay SMMLV parametrizado para {{ liq.anio() }}. Agréguelo a los parámetros del año antes de liquidar.</app-alerta>
         }
         @if (resultado()) { <app-alerta tipo="ok" data-testid="liq-resultado">{{ resultado() }}</app-alerta> }
+        @if (liq.aprobacionDesactualizada()) {
+          <app-alerta tipo="aviso" data-testid="liq-desactualizada">El cálculo cambió después de aprobar la prenómina. Revise y apruebe de nuevo antes de cerrar.</app-alerta>
+        }
+        @if (liq.bloqueadas() > 0) {
+          <app-alerta tipo="error" data-testid="liq-bloqueadas">Hay {{ liq.bloqueadas() }} colaborador(es) con medidas sin revisión de calidad. Resuélvalo en la bandeja de medidas antes de aprobar.</app-alerta>
+        }
         @if (liq.sinNomina().length > 0) {
           <app-alerta tipo="aviso" data-testid="liq-sin-nomina">Hay {{ liq.sinNomina().length }} colaborador(es) con medida activa sin datos de nómina del periodo; no se liquidan.</app-alerta>
         }
@@ -54,7 +65,13 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
           <div class="liq-dato">Total a descontar<strong data-testid="liq-total">{{ pesos(liq.totalDescuento()) }}</strong></div>
           <div class="liq-dato">Pendiente por tope<strong data-testid="liq-pendiente">{{ pesos(liq.totalPendiente()) }}</strong></div>
           <div class="liq-dato">Estado<strong>{{ liq.cerrado() ? 'Cerrada' : 'Abierta (simulación)' }}</strong></div>
+          <div class="liq-dato">Prenómina<strong data-testid="liq-estado-aprobacion">{{ estadoAprobacion() }}</strong></div>
         </div>
+        <app-grilla titulo="Revisión por colaborador" data-testid="liq-prenomina" [columnas]="columnasPrenomina" [filas]="liq.prenomina()" [idDe]="idColaborador" [conAccionColumna]="false"
+          vacio="No hay colaboradores con medidas para revisar." />
+        @if (liq.inactividades().length > 0) {
+          <app-alerta tipo="aviso" data-testid="liq-inactividades">Inactividades temporales por embargos: {{ inactividadesTexto() }}.</app-alerta>
+        }
         <app-grilla titulo="Liquidación por medida" [columnas]="columnas" [filas]="liq.lineas()" [idDe]="idDe" [accionDe]="accionDe"
           vacio="No hay medidas activas para liquidar en el periodo." (abrir)="ver($event)" (accion)="ver($event.fila)" />
       </div>
@@ -95,11 +112,11 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
       </app-modal>
     }
     @if (confirmando()) {
-      <app-modal titulo="Aprobar y cerrar la liquidación" [ancho]="520" (cerrar)="confirmando.set(false)">
+      <app-modal titulo="Cerrar la liquidación" [ancho]="520" (cerrar)="confirmando.set(false)">
         <p data-testid="liq-confirmacion">Se descontarán {{ pesos(liq.totalDescuento()) }} y los saldos de las medidas bajarán de forma definitiva. Después de cerrar, el periodo {{ liq.periodo() }} no se puede liquidar otra vez.</p>
         <div modal-pie>
           <button type="button" class="sec" data-testid="liq-cancelar" (click)="confirmando.set(false)">Cancelar</button>
-          <button type="button" class="pri" data-testid="liq-confirmar" (click)="cerrar()">Aprobar y cerrar</button>
+          <button type="button" class="pri" data-testid="liq-confirmar" (click)="cerrar()">Cerrar liquidación</button>
         </div>
       </app-modal>
     }
@@ -114,8 +131,32 @@ export class LiquidacionComponent {
   readonly detalle = signal<LineaLiquidacion | null>(null);
   readonly etiquetaMotivo = ETIQUETA_MOTIVO;
   readonly resultado = signal('');
-  readonly puedeCerrar = computed(() => !this.liq.cerrado() && this.liq.smmlv() !== null && this.liq.lineas().length > 0);
+  readonly puedeCerrar = computed(() => !this.liq.cerrado() && this.liq.smmlv() !== null && this.liq.lineas().length > 0 && this.liq.aprobada());
 
+  readonly aprobar = () => {
+    if (this.liq.aprobar()) this.resultado.set('Prenómina aprobada. Ya puede cerrar la liquidación.');
+  };
+  readonly estadoAprobacion = computed(() => {
+    const a = this.liq.aprobacion();
+    if (this.liq.cerrado()) return 'Aprobada y cerrada';
+    if (this.liq.aprobada()) return `Aprobada por ${a!.usuario}`;
+    return a ? 'Aprobación desactualizada' : 'Pendiente de aprobación';
+  });
+  readonly inactividadesTexto = computed(() => this.liq.inactividades().map((l) => `${this.medida(l)?.nombreColaborador ?? l.cedula} (${l.medidaId})`).join(', '));
+  readonly idColaborador = (f: FilaPrenomina) => f.cedula;
+  readonly columnasPrenomina: ColumnaGrilla<FilaPrenomina>[] = [
+    { clave: 'colaborador', titulo: 'Colaborador', valor: (f) => f.nombre, ordenable: true },
+    { clave: 'medidas', titulo: 'Medidas', valor: (f) => String(f.medidas) },
+    { clave: 'cuota', titulo: 'Cuota calculada', valor: (f) => pesos(f.cuota), orden: (f) => f.cuota },
+    { clave: 'descuento', titulo: 'A descontar', valor: (f) => pesos(f.descuento), orden: (f) => f.descuento, ordenable: true },
+    { clave: 'pendiente', titulo: 'Pendiente', valor: (f) => pesos(f.pendiente), orden: (f) => f.pendiente },
+    { clave: 'neto', titulo: 'Neto resultante', valor: (f) => pesos(f.netoFinal), orden: (f) => f.netoFinal },
+    {
+      clave: 'revision', titulo: 'Revisión', tipo: 'estado', valor: (f) => ETIQUETA_REVISION[f.estado],
+      chip: (f) => (f.estado === 'BLOQUEADA' ? { fondo: '#fde8e8', texto: '#b42318' } : f.estado === 'REVISAR' ? { fondo: '#fff3cd', texto: '#854d0e' } : { fondo: '#d4edda', texto: '#166534' }),
+    },
+    { clave: 'observaciones', titulo: 'Observaciones', valor: (f) => f.observaciones.join(' · ') || '—' },
+  ];
   readonly idDe = (l: LineaLiquidacion) => l.medidaId;
   readonly accionDe = () => ({ texto: 'Ver cálculo' });
   readonly medida = (l: LineaLiquidacion): Medida | undefined => this.medidas.medidas().find((m) => m.id === l.medidaId);

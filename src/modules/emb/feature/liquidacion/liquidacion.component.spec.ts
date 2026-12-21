@@ -30,6 +30,8 @@ describe('LiquidacionComponent', () => {
 
   it('cerrar pide confirmación y, al confirmar, deja el periodo cerrado y bloquea otro cierre', () => {
     const { fixture, q } = montar();
+    q<HTMLButtonElement>('liq-aprobar')!.click();
+    fixture.detectChanges();
     q<HTMLButtonElement>('liq-cerrar')!.click();
     fixture.detectChanges();
     expect(q('liq-confirmacion')!.textContent).toContain('no se puede liquidar otra vez');
@@ -69,11 +71,33 @@ describe('LiquidacionComponent', () => {
 
   it('cancelar la confirmación no cierra nada', () => {
     const { fixture, q } = montar();
+    q<HTMLButtonElement>('liq-aprobar')!.click();
+    fixture.detectChanges();
     q<HTMLButtonElement>('liq-cerrar')!.click();
     fixture.detectChanges();
     q<HTMLButtonElement>('liq-cancelar')!.click();
     fixture.detectChanges();
     expect(q('liq-confirmacion')).toBeNull();
     expect(q<HTMLButtonElement>('liq-cerrar')!.disabled).toBe(false);
+  });
+
+  it('no se puede cerrar sin aprobar la prenómina; al aprobar se habilita el cierre', () => {
+    const { fixture, q } = montar();
+    expect(q('liq-estado-aprobacion')!.textContent).toContain('Pendiente');
+    expect(q<HTMLButtonElement>('liq-cerrar')!.disabled).toBe(true);
+    q<HTMLButtonElement>('liq-aprobar')!.click();
+    fixture.detectChanges();
+    expect(q('liq-resultado')!.textContent).toContain('Prenómina aprobada');
+    expect(q('liq-estado-aprobacion')!.textContent).toContain('Aprobada por');
+    expect(q<HTMLButtonElement>('liq-aprobar')!.disabled).toBe(true);
+    expect(q<HTMLButtonElement>('liq-cerrar')!.disabled).toBe(false);
+  });
+
+  it('la bandeja por colaborador muestra el descuento y las observaciones', () => {
+    const { q } = montar();
+    const t = q('liq-prenomina')!.textContent!;
+    expect(t).toContain('Revisión por colaborador');
+    expect(t).toContain('Revisar');
+    expect(t).toContain('tope de protección');
   });
 });
