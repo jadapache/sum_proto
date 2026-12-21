@@ -10,8 +10,6 @@ export interface EntradaNomina {
   devengado: number;
   /** Neto a pagar antes de aplicar embargos y retenciones. */
   neto: number;
-  /** Neto del salario: devengado menos las deducciones de ley (salud y pensión). Sobre él se mide el 50 % de las retenciones de cooperativas (RULE-EMB-152); si falta, se usa el neto. */
-  netoLey?: number;
   /** Días laborados en el periodo (trabajados o en vacaciones; no cuentan incapacidades ni licencias), de 0 a 30. */
   diasLaborados: number;
   /** Días del periodo en incapacidad por enfermedad general o licencia de maternidad. */
@@ -125,7 +123,8 @@ export function liquidarColaborador(medidas: readonly Medida[], nomina: EntradaN
     const cuota = cuotaCalculada(m, nomina.baseEmbargable, nomina.diasLaborados, smmlv);
     const minimo = netoMinimo(m.tipoDescuento, nomina.devengado, smmlv);
     // El 50 % se mide sobre la base embargable (RULE-EMB-138): lo descontado en total no la puede pasar.
-    const referencia50 = m.tipoDescuento === 'RETENCION' ? (nomina.netoLey ?? nomina.neto) : nomina.baseEmbargable;
+    // Retenciones de cooperativas: el 50 % se mide sobre el neto del salario, ya sin salud ni pensión (Q-EMB-099).
+    const referencia50 = m.tipoDescuento === 'RETENCION' ? nomina.neto : nomina.baseEmbargable;
     const topeBase = Math.max(0, referencia50 / 2 - lineas.reduce((t, l) => t + l.descuento, 0));
     const capacidad = Math.max(0, Math.min(neto - minimo, topeBase));
     const traza: TrazaLiquidacion = {
