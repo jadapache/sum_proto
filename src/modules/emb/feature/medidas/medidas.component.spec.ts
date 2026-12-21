@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MedidasComponent } from './medidas.component';
 
 function montar() {
@@ -37,6 +37,7 @@ function montar() {
 }
 
 describe('MedidasComponent', () => {
+  afterEach(() => vi.useRealTimers());
   it('muestra las medidas demo en la bandeja', () => {
     const { el } = montar();
     expect(el.textContent).toContain('EMB-0001');
@@ -54,6 +55,8 @@ describe('MedidasComponent', () => {
   });
 
   it('registra una medida de alimentos pidiendo la cuenta del beneficiario y la deja Nuevo', () => {
+    // El corte es el día 20: se fija una fecha anterior para que la prueba no dependa del día real.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 2, 10) });
     const { fixture, el, q, escribir, elegirTercero, elegirColaborador } = montar();
     q('emb-nueva')!.click();
     fixture.detectChanges();

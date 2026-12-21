@@ -49,6 +49,8 @@ export interface Tercero {
   cuentaJudicial?: string;
   /** Oficina de destino de 4 dígitos, de la lista de cuentas judiciales activas que publica el banco (RULE-EMB-075). */
   oficinaDestino?: string;
+  /** Correo de la entidad al que se envían la relación de retenciones y los oficios. */
+  correo?: string;
 }
 
 /** Tipos de identificación que acepta el archivo del banco. */

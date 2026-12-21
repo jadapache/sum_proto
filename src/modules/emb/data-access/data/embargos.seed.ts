@@ -9,9 +9,9 @@ export const COLABORADORES_DEMO: Colaborador[] = [
 ];
 
 export const TERCEROS_DEMO: Tercero[] = [
-  { id: 'T-001', nit: '800000001-1', nombre: 'Juzgado Demo 1 Civil Municipal', cuentaJudicial: '100000000001', oficinaDestino: '1001' },
-  { id: 'T-002', nit: '800000002-2', nombre: 'Juzgado Demo 2 de Familia', cuentaJudicial: '100000000002', oficinaDestino: '1002' },
-  { id: 'T-003', nit: '800000003-3', nombre: 'Cooperativa Demo' },
+  { id: 'T-001', nit: '800000001-1', nombre: 'Juzgado Demo 1 Civil Municipal', cuentaJudicial: '100000000001', oficinaDestino: '1001', correo: 'juzgado.uno@ejemplo.test' },
+  { id: 'T-002', nit: '800000002-2', nombre: 'Juzgado Demo 2 de Familia', cuentaJudicial: '100000000002', oficinaDestino: '1002', correo: 'juzgado.dos@ejemplo.test' },
+  { id: 'T-003', nit: '800000003-3', nombre: 'Cooperativa Demo', correo: 'cartera@cooperativa.ejemplo.test' },
 ];
 
 const notificada = (fecha: string, correo: string) => ({ fecha, usuario: 'Profesional de nómina', correo, asunto: 'Notificación de medida', cuerpo: 'Notificación enviada (demo).' });
