@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { LiquidacionService } from '../../data-access/liquidacion.service';
 import { MedidaService } from '../../data-access/medida.service';
 import { LiquidacionComponent } from './liquidacion.component';
 
@@ -9,7 +10,13 @@ function montar() {
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
   const q = <T extends HTMLElement>(id: string) => el.querySelector<T>(`[data-testid="${id}"]`);
-  return { fixture, el, q };
+  /** Abre la revisión del colaborador de la fila indicada de la bandeja. */
+  const revisar = (i = 0) => {
+    const botones = [...q('liq-prenomina')!.querySelectorAll<HTMLElement>('button')].filter((b) => b.textContent?.trim() === 'Revisar');
+    botones[i].click();
+    fixture.detectChanges();
+  };
+  return { fixture, el, q, revisar };
 }
 
 describe('LiquidacionComponent', () => {
@@ -29,18 +36,22 @@ describe('LiquidacionComponent', () => {
     expect(el.textContent).toContain('Limitado por tope');
   });
 
-  it('cerrar pide confirmación y, al confirmar, deja el periodo cerrado y bloquea otro cierre', () => {
-    const { fixture, q } = montar();
+  it('cerrar a un colaborador pide confirmación, lo cierra y no cierra al otro', () => {
+    const { fixture, q, revisar } = montar();
+    revisar(0);
     q<HTMLButtonElement>('liq-aprobar')!.click();
     fixture.detectChanges();
     q<HTMLButtonElement>('liq-cerrar')!.click();
     fixture.detectChanges();
-    expect(q('liq-confirmacion')!.textContent).toContain('no se puede liquidar otra vez');
+    expect(q('liq-confirmacion')!.textContent).toContain('no se puede liquidar otra vez este colaborador');
     q<HTMLButtonElement>('liq-confirmar')!.click();
     fixture.detectChanges();
-    expect(q('liq-resultado')!.textContent).toContain('cerrada');
-    expect(q<HTMLButtonElement>('liq-cerrar')!.disabled).toBe(true);
-    expect(q('liq-resumen')!.textContent).toContain('Cerrada');
+    expect(q('liq-resultado')!.textContent).toContain('cerrado');
+    expect(q('liq-rev')).toBeNull();
+    expect(q('liq-resumen')!.textContent).toContain('1 de 2 colaboradores cerrados');
+    expect(q('liq-prenomina')!.textContent).toContain('Cerrado');
+    revisar(1);
+    expect(q<HTMLButtonElement>('liq-cerrar')!.disabled).toBe(true); // el otro sigue sin aprobar
   });
 
   it('«Ver cálculo» abre el paso a paso de la medida con la regla, el tope y el resultado', () => {
@@ -71,7 +82,8 @@ describe('LiquidacionComponent', () => {
   });
 
   it('cancelar la confirmación no cierra nada', () => {
-    const { fixture, q } = montar();
+    const { fixture, q, revisar } = montar();
+    revisar(0);
     q<HTMLButtonElement>('liq-aprobar')!.click();
     fixture.detectChanges();
     q<HTMLButtonElement>('liq-cerrar')!.click();
@@ -82,14 +94,15 @@ describe('LiquidacionComponent', () => {
     expect(q<HTMLButtonElement>('liq-cerrar')!.disabled).toBe(false);
   });
 
-  it('no se puede cerrar sin aprobar la prenómina; al aprobar se habilita el cierre', () => {
-    const { fixture, q } = montar();
-    expect(q('liq-estado-aprobacion')!.textContent).toContain('Pendiente');
+  it('no se puede cerrar sin aprobar al colaborador; al aprobarlo se habilita su cierre', () => {
+    const { fixture, q, revisar } = montar();
+    expect(q('liq-estado-aprobacion')!.textContent).toContain('Sin aprobar');
+    revisar(0);
     expect(q<HTMLButtonElement>('liq-cerrar')!.disabled).toBe(true);
     q<HTMLButtonElement>('liq-aprobar')!.click();
     fixture.detectChanges();
-    expect(q('liq-resultado')!.textContent).toContain('Prenómina aprobada');
-    expect(q('liq-estado-aprobacion')!.textContent).toContain('Aprobada por');
+    expect(q('liq-resultado')!.textContent).toContain('aprobada');
+    expect(q('liq-estado-aprobacion')!.textContent).toContain('1 de 2 aprobados');
     expect(q<HTMLButtonElement>('liq-aprobar')!.disabled).toBe(true);
     expect(q<HTMLButtonElement>('liq-cerrar')!.disabled).toBe(false);
   });
@@ -102,16 +115,18 @@ describe('LiquidacionComponent', () => {
     expect(t).toContain('tope de protección');
   });
 
-  it('el archivo del banco pasa el semáforo con los datos demo y solo se descarga al cerrar', () => {
+  it('el archivo del banco pasa el semáforo con los datos demo y solo se descarga cuando todos los colaboradores están cerrados', () => {
     const { fixture, q } = montar();
     expect(q('liq-semaforo-ok')!.textContent).toContain('Validación correcta');
     expect(q('liq-banco')!.textContent).toContain('1 registros');
     expect(q<HTMLButtonElement>('liq-descargar-plano')!.disabled).toBe(true);
-    q<HTMLButtonElement>('liq-aprobar')!.click();
+    const liq = fixture.debugElement.injector.get(LiquidacionService);
+    const [primero, ...resto] = liq.cedulas();
+    liq.aprobar(primero);
+    liq.cerrar(primero);
     fixture.detectChanges();
-    q<HTMLButtonElement>('liq-cerrar')!.click();
-    fixture.detectChanges();
-    q<HTMLButtonElement>('liq-confirmar')!.click();
+    expect(q<HTMLButtonElement>('liq-descargar-plano')!.disabled).toBe(true); // falta un colaborador
+    for (const c of resto) { liq.aprobar(c); liq.cerrar(c); }
     fixture.detectChanges();
     expect(q<HTMLButtonElement>('liq-descargar-plano')!.disabled).toBe(false);
   });

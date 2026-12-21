@@ -37,6 +37,8 @@ source_title: Construir el resto del motor de liquidación con las respuestas de
 - **Cascada de voluntarios:** tras las medidas se aplican por orden mientras el neto no baje del mínimo; el primero que no cabe y los siguientes se pausan.
 - **Plano del banco:** el expediente se envía sin ceros a la izquierda (RULE-EMB-146).
 
+- **Aprobación y cierre por colaborador** (corrige WI-054): se aprueba y se cierra a cada colaborador desde su fila de la bandeja; el periodo queda cerrado cuando lo están todos. Las medidas de un mismo colaborador sí van juntas porque se influyen por la prelación y los topes. El archivo del banco y los reportes a entidades se habilitan con el periodo completo cerrado.
+
 ## Supuestos (provisionales, por confirmar)
 - En prestaciones (no en liquidación de contrato) el tope es el 50 % del valor de la prestación.
 - La quinta parte sobre una prestación es la quinta parte de su valor.

@@ -9,7 +9,7 @@ function montar(medidasGuardadas?: unknown, cerrado = false) {
   if (medidasGuardadas) localStorage.setItem('emb.medidas.v1', JSON.stringify(medidasGuardadas));
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({});
-  if (cerrado) { const liq = TestBed.inject(LiquidacionService); liq.aprobar(); liq.cerrar(); }
+  if (cerrado) { const liq = TestBed.inject(LiquidacionService); for (const c of liq.cedulas()) { liq.aprobar(c); liq.cerrar(c); } }
   const fixture = TestBed.createComponent(ReportesComponent);
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;

@@ -12,7 +12,7 @@ function iniciar(medidasGuardadas?: unknown) {
   TestBed.configureTestingModule({});
   return { rep: TestBed.inject(ReportesService), liq: TestBed.inject(LiquidacionService), medidas: TestBed.inject(MedidaService) };
 }
-const cerrar = (liq: LiquidacionService) => { liq.aprobar(); liq.cerrar(); };
+const cerrar = (liq: LiquidacionService) => { for (const c of liq.cedulas()) { liq.aprobar(c); liq.cerrar(c); } };
 
 describe('ReportesService', () => {
   let rep: ReportesService;
