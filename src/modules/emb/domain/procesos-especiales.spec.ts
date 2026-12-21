@@ -87,7 +87,7 @@ describe('recálculo por retención en la fuente (RULE-EMB-142)', () => {
 describe('el 50 % se mide sobre la base embargable (RULE-EMB-138)', () => {
   it('el total descontado no pasa de la mitad de la base aunque el neto sea mayor', async () => {
     const { liquidarColaborador } = await import('./liquidacion');
-    const l = liquidarColaborador([medida({ valor: 2_000_000 })], nomina({ baseEmbargable: 2_000_000, devengado: 3_000_000, neto: 3_000_000 }), SMMLV);
+    const l = liquidarColaborador([medida({ valor: 2_000_000, tipoDescuento: 'EMBARGO_JUDICIAL' })], nomina({ baseEmbargable: 2_000_000, devengado: 3_000_000, neto: 3_000_000 }), SMMLV);
     expect(l[0].descuento).toBe(1_000_000);
   });
 });

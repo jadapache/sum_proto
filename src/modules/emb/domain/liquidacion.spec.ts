@@ -26,6 +26,14 @@ describe('SMMLV parametrizado (RULE-EMB-088)', () => {
   });
 });
 
+describe('50 % de cooperativas sobre el neto del salario (RULE-EMB-152)', () => {
+  it('la retención de cooperativa se mide sobre el neto de ley y no sobre la base embargable', () => {
+    const m = medida({ tipoDescuento: 'RETENCION', formula: 'CUOTA_FIJA', valor: 1_600_000 });
+    const l = liquidarColaborador([m], nomina({ baseEmbargable: 3_000_000, devengado: 3_000_000, neto: 3_000_000, netoLey: 2_400_000 }), SMMLV);
+    expect(l[0].descuento).toBe(1_200_000);
+  });
+});
+
 describe('cuota por fórmula', () => {
   it('cuota fija es el valor de la orden', () => {
     expect(cuotaCalculada(medida({ formula: 'CUOTA_FIJA', valor: 250_000 }), 3_000_000, 30, SMMLV)).toBe(250_000);

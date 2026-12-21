@@ -30,6 +30,7 @@ source_title: Construir el resto del motor de liquidación con las respuestas de
 - **Tope del 50 %** sobre la base embargable (sin auxilios, incapacidades ni licencia de maternidad): el total descontado no la pasa (RULE-EMB-138).
 - **Prestaciones:** una medida solo afecta las prestaciones que su solicitud nombra (prima, cesantías, intereses, vacaciones), elegidas por medida (RULE-EMB-141). Campo nuevo `Medida.prestaciones`.
 - **Liquidación de contrato:** sin tope propio y sin indemnizaciones; se descuenta lo que se pueda de las prestaciones (RULE-EMB-140).
+- **50 % de cooperativas sobre el neto del salario** (descontados salud y pensión): campo `netoLey` en la entrada de nómina (RULE-EMB-152).
 - **Prestaciones solo para alimentos y retenciones de cooperativas:** un embargo judicial ordinario no las afecta (CST 344; RULE-EMB-150).
 - **Saldo entre procesos:** el saldo baja solo al cerrar cada proceso; lo que otros procesos del periodo reservan se descuenta del saldo disponible (RULE-EMB-143).
 - **Recálculo por retención:** si sube la retención en la fuente, baja el embargo o la retención salarial (RULE-EMB-142).
