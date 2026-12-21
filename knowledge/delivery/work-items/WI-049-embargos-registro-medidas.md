@@ -3,7 +3,7 @@ type: feat
 id: WI-049
 title: 'Embargos: andamiaje del módulo y registro de medidas (fase 1)'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-001
 domains:
@@ -27,7 +27,7 @@ source_title: Empezar a desarrollar Embargos con el conocimiento levantado
 
 # Embargos: andamiaje del módulo y registro de medidas
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance
 - **Módulo `src/modules/emb`** con las capas `domain`, `data-access` y `feature` de `sum`, alias `@sahi/emb`, dominio `emb` en `.kaddo/config.yml` y regla de arquitectura (sin importar otros módulos).
@@ -53,4 +53,4 @@ Notificación al colaborador (CAP-EMB-04), revisión de calidad (CAP-EMB-05), bi
 
 ## Verificación
 - Pruebas: dominio (15), servicio (7) y pantalla (7); suite completa (551 pruebas) y `ng build` en verde.
-- Pendiente: recorrido manual en el navegador por quien valide (abrir Administración de personal > Procesos > Embargos y Retenciones > Medidas).
+- Fusionado a `integration/embargos` (PR #57). Flujo validado manualmente.

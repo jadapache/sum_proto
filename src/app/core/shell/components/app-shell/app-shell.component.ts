@@ -11,7 +11,7 @@ import {
 import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { getForm, tieneFormulario, FormDefinition } from '../../form-registry';
-import { MENU_MODULES } from '../../menu-data';
+import { MENU_MODULES, MODULOS_VISIBLES } from '../../menu-data';
 import { MenuModule, MenuItem, menuVisible } from '../../models/menu.model';
 import { InicioViewComponent } from '../inicio-view.component';
 import { FormHostComponent } from '../form-host/form-host.component';
@@ -31,6 +31,22 @@ export interface SearchResultItem {
   deshabilitado?: boolean;
 }
 
+/**
+ * Solo se muestran los módulos avanzados del prototipo (Suministros y Administración de Personal). En Personal se
+ * ocultan además las opciones que aún no tienen pantalla, y los grupos que quedan vacíos.
+ */
+function menuDelPrototipo(modulos: MenuModule[]): MenuModule[] {
+  const conPantalla = (items: MenuItem[]): MenuItem[] =>
+    items.flatMap((i) => {
+      if (!i.children?.length) return tieneFormulario(i.id) ? [i] : [];
+      const hijos = conPantalla(i.children);
+      return hijos.length ? [{ ...i, children: hijos }] : [];
+    });
+  return modulos
+    .filter((m) => MODULOS_VISIBLES.includes(m.code))
+    .map((m) => (m.code === 'adp' ? { ...m, items: conPantalla(m.items) } : m));
+}
+
 @Component({
   selector: 'app-shell',
   standalone: true,
@@ -46,8 +62,8 @@ export class AppShellComponent implements OnInit {
   readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   /** Menú con el atajo de cada opción (los atajos se declaran en los registros de cada módulo). */
-  readonly allModules: MenuModule[] = this.atajos.decorarMenu(MENU_MODULES);
-  readonly selectedModuleCode = signal<string>('adm');
+  readonly allModules: MenuModule[] = this.atajos.decorarMenu(menuDelPrototipo(MENU_MODULES));
+  readonly selectedModuleCode = signal<string>('sum');
   readonly sidebarCollapsed = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
   readonly isSearchOpen = signal<boolean>(false);

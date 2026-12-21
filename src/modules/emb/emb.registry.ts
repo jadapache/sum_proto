@@ -1,3 +1,4 @@
+import { alRestablecerDemo } from '@sahi/common';
 import { FormDefinition } from '../../app/core/shell/form-registry';
 
 /**
@@ -12,4 +13,17 @@ export const EMB_MOD_FORMS: Record<string, FormDefinition> = {
     width: 1100,
     height: 640,
   },
+  mnu_adp_proc_atpe_embr_liqu: {
+    id: 'mnu_adp_proc_atpe_embr_liqu',
+    title: 'Liquidación de embargos',
+    loadComponent: () => import('./feature/liquidacion/liquidacion.component').then((m) => m.LiquidacionComponent),
+    width: 1100,
+    height: 640,
+  },
 };
+
+/** «Restablecer datos de demo»: borra lo guardado de Embargos y vuelve a la semilla (los servicios se cargan al vuelo). */
+alRestablecerDemo(async (injector) => {
+  const { LiquidacionService } = await import('./data-access/liquidacion.service');
+  injector.get(LiquidacionService).restablecer();
+});

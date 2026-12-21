@@ -1,5 +1,5 @@
-import { Injectable, inject } from '@angular/core';
-import { escribirJson, leerJson } from '@sahi/common';
+import { Injectable, Injector, inject } from '@angular/core';
+import { ejecutarRestablecimientosDemo, escribirJson, leerJson } from '@sahi/common';
 import { casosDemo, SECUENCIA_DEMO } from '../data/casos-demo.mock';
 import { AprobacionFlujoService } from './aprobacion-flujo.service';
 import { AprobacionService } from './aprobacion.service';
@@ -42,6 +42,7 @@ export class DemoService {
   private readonly envios = inject(EnvioOcService);
   private readonly recepciones = inject(RecepcionService);
   private readonly revision = inject(RevisionService);
+  private readonly injector = inject(Injector);
 
   /** Deja el prototipo vacío (sin requerimientos); las pruebas parten de aquí. */
   async restablecer(): Promise<void> {
@@ -62,6 +63,7 @@ export class DemoService {
     this.recepciones.restablecer();
     this.revision.restablecer();
     await this.expediente.restablecer();
+    await ejecutarRestablecimientosDemo(this.injector); // otros módulos (p. ej. Embargos)
   }
 
   /** «Restablecer datos de demo» del selector de rol: limpia y carga los casos de los tableros. */
