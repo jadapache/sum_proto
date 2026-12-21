@@ -20,10 +20,19 @@ export const EMB_MOD_FORMS: Record<string, FormDefinition> = {
     width: 1100,
     height: 640,
   },
+  mnu_adp_proc_atpe_embr_repo: {
+    id: 'mnu_adp_proc_atpe_embr_repo',
+    title: 'Reportes a entidades',
+    loadComponent: () => import('./feature/reportes/reportes.component').then((m) => m.ReportesComponent),
+    width: 1100,
+    height: 640,
+  },
 };
 
 /** «Restablecer datos de demo»: borra lo guardado de Embargos y vuelve a la semilla (los servicios se cargan al vuelo). */
 alRestablecerDemo(async (injector) => {
   const { LiquidacionService } = await import('./data-access/liquidacion.service');
   injector.get(LiquidacionService).restablecer();
+  const { ReportesService } = await import('./data-access/reportes.service');
+  injector.get(ReportesService).restablecer();
 });

@@ -5671,6 +5671,13 @@
                     "orden": "",
                     "url": "",
                     "children": []
+                  },
+                  {
+                    "id": "mnu_adp_proc_atpe_embr_repo",
+                    "name": "Reportes a entidades",
+                    "orden": "",
+                    "url": "",
+                    "children": []
                   }
                 ]
               },

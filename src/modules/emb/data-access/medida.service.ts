@@ -108,6 +108,11 @@ export class MedidaService {
     return { ok: true, medida: nueva };
   }
 
+  /** Deja constancia en el expediente (bitácora) de la medida: comprobantes, envíos y oficios de respuesta. */
+  anotarExpediente(medidaId: string, detalle: string, soporte?: string, ahora = new Date()): void {
+    this.anotar(medidaId, 'MODIFICACION', detalle, soporte, ahora);
+  }
+
   /** Guarda los datos que pide el archivo del Banco Agrario (radicado y demandante). Queda en la bitácora. */
   guardarDatosBanco(medidaId: string, datos: DatosBanco, ahora = new Date()): void {
     this.guardar(this._medidas().map((m) => (m.id === medidaId ? { ...m, datosBanco: datos } : m)));
