@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { MedidaService } from '../../data-access/medida.service';
 import { LiquidacionComponent } from './liquidacion.component';
 
 function montar() {
@@ -99,5 +100,29 @@ describe('LiquidacionComponent', () => {
     expect(t).toContain('Revisión por colaborador');
     expect(t).toContain('Revisar');
     expect(t).toContain('tope de protección');
+  });
+
+  it('el archivo del banco pasa el semáforo con los datos demo y solo se descarga al cerrar', () => {
+    const { fixture, q } = montar();
+    expect(q('liq-semaforo-ok')!.textContent).toContain('Validación correcta');
+    expect(q('liq-banco')!.textContent).toContain('1 registros');
+    expect(q<HTMLButtonElement>('liq-descargar-plano')!.disabled).toBe(true);
+    q<HTMLButtonElement>('liq-aprobar')!.click();
+    fixture.detectChanges();
+    q<HTMLButtonElement>('liq-cerrar')!.click();
+    fixture.detectChanges();
+    q<HTMLButtonElement>('liq-confirmar')!.click();
+    fixture.detectChanges();
+    expect(q<HTMLButtonElement>('liq-descargar-plano')!.disabled).toBe(false);
+  });
+
+  it('si falta un dato del banco, el semáforo lo señala y no deja descargar', () => {
+    localStorage.clear();
+    const { fixture, q } = montar();
+    const svc = fixture.debugElement.injector.get(MedidaService);
+    svc.guardarDatosBanco('EMB-0001', { radicado: '123', demandanteTipoId: 'CC', demandanteId: '1', demandanteApellidos: 'A', demandanteNombres: 'B' });
+    fixture.detectChanges();
+    expect(q('liq-semaforo')!.textContent).toContain('no se puede generar');
+    expect(q('liq-semaforo-lista')!.textContent).toContain('Radicado');
   });
 });

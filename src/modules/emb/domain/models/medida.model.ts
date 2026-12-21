@@ -45,6 +45,23 @@ export interface Tercero {
   id: string;
   nit: string;
   nombre: string;
+  /** Cuenta judicial del despacho en el Banco Agrario (11 o 12 dígitos); vive en el maestro y no se digita por oficio (RULE-EMB-111). */
+  cuentaJudicial?: string;
+  /** Oficina de destino de 4 dígitos, de la lista de cuentas judiciales activas que publica el banco (RULE-EMB-075). */
+  oficinaDestino?: string;
+}
+
+/** Tipos de identificación que acepta el archivo del banco. */
+export type TipoIdBanco = 'CC' | 'CE' | 'NIT' | 'TI' | 'PASAPORTE';
+
+/** Datos de la medida que exige el archivo plano del Banco Agrario (embargos judiciales y alimentos). */
+export interface DatosBanco {
+  /** Radicado del proceso: 23 dígitos (despacho 12 + año 4 + expediente 5 + 2 de solicitudes; RULE-EMB-094). */
+  radicado: string;
+  demandanteTipoId: TipoIdBanco;
+  demandanteId: string;
+  demandanteApellidos: string;
+  demandanteNombres: string;
 }
 
 export type TipoTercero = 'JUZGADO' | 'COOPERATIVA' | 'ENTIDAD';
@@ -113,6 +130,8 @@ export interface Medida {
   observaciones: string;
   notificacion?: NotificacionMedida;
   revision?: RevisionMedida;
+  /** Se captura al registrar o gestionar la medida; la usa el archivo del Banco Agrario. */
+  datosBanco?: DatosBanco;
 }
 
 export const ETIQUETA_TIPO: Record<TipoDescuento, string> = {

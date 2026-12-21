@@ -8,10 +8,12 @@ import {
   EstadoMedida,
   ETIQUETA_CONTRATO,
   ETIQUETA_TIPO_TERCERO,
+  DatosBanco,
   FormulaDescuento,
   Medida,
   SolicitudTercero,
   TipoDescuento,
+  TipoIdBanco,
   TipoTercero,
 } from '../../domain/models/medida.model';
 import { abrirXlsx } from '@sahi/common';
@@ -57,6 +59,8 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     .emb-solicitud { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px dashed #226cb6; border-radius: 12px; background: #f6faff; font-size: 13px; font-weight: 400; }
     .emb-carga-tabla { border-collapse: collapse; font-size: 12px; width: 100%; }
     .emb-carga-tabla th, .emb-carga-tabla td { border-bottom: 1px solid #e3e8ee; padding: 4px 6px; text-align: left; }
+    .emb-banco { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+    .emb-banco-pie { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .emb-botones { display: flex; gap: 8px; align-items: center; }
     .emb-zona { border: 2px dashed #b9c6d4; border-radius: 14px; background: #f8fafc; padding: 18px 16px; display: flex; align-items: center; gap: 16px; transition: border-color .15s, background .15s; }
     .emb-zona.arrastrando { border-color: #226cb6; background: #eaf2fb; }
@@ -282,6 +286,24 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
             @if (nov().tipo === 'LEVANTAMIENTO' || nov().tipo === 'SUSPENSION' || nov().tipo === 'INSOLVENCIA') {
               <span class="emb-nota">Detiene el descuento y la siguiente medida en cola pasa a «Nuevo». No se notifica al colaborador (RULE-EMB-022).</span>
             }
+          }
+          @if (g.tipoDescuento !== 'RETENCION') {
+            <h4 class="emb-sec">Datos para el archivo del Banco Agrario</h4>
+            <div class="emb-banco" data-testid="emb-banco">
+              <label class="campo">Radicado (23 dígitos)<input type="text" data-testid="emb-bco-radicado" maxlength="23" [value]="banco(g).radicado" (input)="ponerBanco('radicado', $any($event.target).value)" /></label>
+              <label class="campo">Tipo de id del demandante
+                <select data-testid="emb-bco-tipo" [value]="banco(g).demandanteTipoId" (change)="ponerBanco('demandanteTipoId', $any($event.target).value)">
+                  @for (t of tiposIdBanco; track t) { <option [value]="t" [selected]="t === banco(g).demandanteTipoId">{{ t }}</option> }
+                </select>
+              </label>
+              <label class="campo">Identificación del demandante<input type="text" data-testid="emb-bco-id" [value]="banco(g).demandanteId" (input)="ponerBanco('demandanteId', $any($event.target).value)" /></label>
+              <label class="campo">Apellidos del demandante<input type="text" data-testid="emb-bco-apellidos" [value]="banco(g).demandanteApellidos" (input)="ponerBanco('demandanteApellidos', $any($event.target).value)" /></label>
+              <label class="campo">Nombres del demandante<input type="text" data-testid="emb-bco-nombres" [value]="banco(g).demandanteNombres" (input)="ponerBanco('demandanteNombres', $any($event.target).value)" /></label>
+              <div class="emb-banco-pie">
+                <span class="emb-nota">La cuenta judicial y la oficina de destino salen del maestro de terceros. El archivo se valida al liquidar.</span>
+                <button type="button" class="sec" data-testid="emb-bco-guardar" [disabled]="!bancoEditado()" (click)="guardarBanco(g)">Guardar datos del banco</button>
+              </div>
+            </div>
           }
           <h4 class="emb-sec">Historial de la medida</h4>
           <ul class="emb-hist" data-testid="emb-historial">
@@ -582,7 +604,25 @@ export class MedidasComponent {
     this.nov.update((x) => ({ ...x, [campo]: valor }));
   }
 
+  readonly tiposIdBanco: TipoIdBanco[] = ['CC', 'CE', 'NIT', 'TI', 'PASAPORTE'];
+  private readonly bancoEdit = signal<DatosBanco | null>(null);
+  readonly bancoEditado = computed(() => this.bancoEdit() !== null);
+  banco(m: Medida): DatosBanco {
+    return this.bancoEdit() ?? m.datosBanco ?? { radicado: '', demandanteTipoId: 'CC', demandanteId: '', demandanteApellidos: '', demandanteNombres: '' };
+  }
+  ponerBanco<K extends keyof DatosBanco>(campo: K, valor: DatosBanco[K]): void {
+    const m = this.gestionada();
+    if (m) this.bancoEdit.set({ ...this.banco(m), [campo]: valor });
+  }
+  guardarBanco(m: Medida): void {
+    const d = this.bancoEdit();
+    if (!d) return;
+    this.svc.guardarDatosBanco(m.id, { ...d, radicado: d.radicado.trim(), demandanteId: d.demandanteId.trim() });
+    this.bancoEdit.set(null);
+  }
+
   cerrarGestion(): void {
+    this.bancoEdit.set(null);
     this.gestionadaId.set(null);
   }
 

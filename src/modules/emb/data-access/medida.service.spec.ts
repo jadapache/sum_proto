@@ -232,4 +232,13 @@ describe('MedidaService', () => {
     TestBed.configureTestingModule({});
     expect(TestBed.inject(MedidaService).medidas().length).toBe(4);
   });
+
+  it('guarda los datos del banco, los deja en la bitácora y sobreviven a una recarga', () => {
+    svc.guardarDatosBanco('EMB-0001', { radicado: '11001400300120260009900', demandanteTipoId: 'CC', demandanteId: '55', demandanteApellidos: 'Uno', demandanteNombres: 'Dos' });
+    expect(svc.medidas().find((m) => m.id === 'EMB-0001')?.datosBanco?.radicado).toBe('11001400300120260009900');
+    expect(svc.bitacoraDe('EMB-0001')[0].detalle).toContain('Banco Agrario');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    expect(TestBed.inject(MedidaService).medidas().find((m) => m.id === 'EMB-0001')?.datosBanco?.demandanteId).toBe('55');
+  });
 });

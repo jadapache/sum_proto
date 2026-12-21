@@ -4,6 +4,7 @@ import { LiquidacionService } from '../../data-access/liquidacion.service';
 import { MedidaService } from '../../data-access/medida.service';
 import { ETIQUETA_MOTIVO, LineaLiquidacion, MotivoNoDescuento } from '../../domain/liquidacion';
 import { ETIQUETA_TIPO, Medida } from '../../domain/models/medida.model';
+import { RegistroPlano } from '../../domain/plano-banco';
 import { ETIQUETA_REVISION, FilaPrenomina } from '../../domain/prenomina';
 
 const MOTIVO_CORTO: Record<MotivoNoDescuento, string> = {
@@ -34,6 +35,10 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     .liq-dato strong { font-size: 16px; color: #14304f; font-weight: 600; }
     .liq-sec { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: #14304f; }
     .liq-nota { color: #5e5e5e; font-size: 12px; }
+    .liq-banco { background: #fff; border: 1px solid #dee1e4; border-radius: 20px; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .liq-banco h3 { margin: 0; font-size: 15px; color: #14304f; }
+    .liq-banco-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .liq-semaforo { margin: 0; padding-left: 18px; font-size: 12px; }
     .liq-botones { display: flex; gap: 8px; align-items: center; }
     .liq-pie { display: flex; gap: 8px; justify-content: flex-end; }
   `,
@@ -72,6 +77,26 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
         @if (liq.inactividades().length > 0) {
           <app-alerta tipo="aviso" data-testid="liq-inactividades">Inactividades temporales por embargos: {{ inactividadesTexto() }}.</app-alerta>
         }
+        <section class="liq-banco" data-testid="liq-banco">
+          <div class="liq-banco-top">
+            <div>
+              <h3>Archivo del Banco Agrario</h3>
+              <span class="liq-nota">Depósitos judiciales y cuotas alimentarias del periodo ({{ plano().registros.length }} registros · {{ pesos(plano().total) }}). Las retenciones a entidades van aparte.</span>
+            </div>
+            <button type="button" class="sec" data-testid="liq-descargar-plano" [disabled]="!puedeDescargarPlano()" (click)="descargarPlano()">Descargar .txt</button>
+          </div>
+          @if (plano().errores.length > 0) {
+            <app-alerta tipo="error" data-testid="liq-semaforo">El archivo no se puede generar: {{ plano().errores.length }} error(es) por corregir.</app-alerta>
+            <ul class="liq-semaforo" data-testid="liq-semaforo-lista">
+              @for (e of plano().errores; track e.medidaId + e.campo) { <li><strong>{{ e.medidaId }}</strong> · {{ e.colaborador }} — {{ e.campo }}: {{ e.mensaje }}</li> }
+            </ul>
+          } @else if (plano().registros.length === 0) {
+            <span class="liq-nota">No hay depósitos judiciales ni cuotas alimentarias por descontar en el periodo.</span>
+          } @else {
+            <app-alerta tipo="ok" data-testid="liq-semaforo-ok">Validación correcta: {{ plano().nombreArchivo }}{{ liq.cerrado() ? '' : ' (se habilita al cerrar la liquidación)' }}.</app-alerta>
+            <app-grilla titulo="Vista del archivo" [columnas]="columnasPlano" [filas]="plano().registros" [idDe]="idRegistro" [conAccionColumna]="false" />
+          }
+        </section>
         <app-grilla titulo="Liquidación por medida" [columnas]="columnas" [filas]="liq.lineas()" [idDe]="idDe" [accionDe]="accionDe"
           vacio="No hay medidas activas para liquidar en el periodo." (abrir)="ver($event)" (accion)="ver($event.fila)" />
       </div>
@@ -143,6 +168,28 @@ export class LiquidacionComponent {
     return a ? 'Aprobación desactualizada' : 'Pendiente de aprobación';
   });
   readonly inactividadesTexto = computed(() => this.liq.inactividades().map((l) => `${this.medida(l)?.nombreColaborador ?? l.cedula} (${l.medidaId})`).join(', '));
+  readonly plano = computed(() => this.liq.generarPlano());
+  readonly puedeDescargarPlano = computed(() => this.liq.cerrado() && this.plano().errores.length === 0 && this.plano().txt !== '');
+  readonly idRegistro = (r: RegistroPlano) => String(r.consecutivo);
+  readonly columnasPlano: ColumnaGrilla<RegistroPlano>[] = [
+    { clave: 'n', titulo: 'N.º', valor: (r) => String(r.consecutivo) },
+    { clave: 'colaborador', titulo: 'Demandado', valor: (r) => r.colaborador },
+    { clave: 'juzgado', titulo: 'Juzgado', valor: (r) => r.juzgado },
+    { clave: 'concepto', titulo: 'Concepto', valor: (r) => (r.concepto === '6' ? '6 · Alimentos' : '1 · Depósito judicial') },
+    { clave: 'expediente', titulo: 'Expediente', valor: (r) => r.expediente },
+    { clave: 'cuenta', titulo: 'Cuenta judicial', valor: (r) => r.cuentaJudicial },
+    { clave: 'valor', titulo: 'Valor', valor: (r) => pesos(r.valor), orden: (r) => r.valor },
+  ];
+  descargarPlano(): void {
+    const p = this.plano();
+    if (!this.puedeDescargarPlano()) return;
+    const url = URL.createObjectURL(new Blob([p.txt], { type: 'text/plain;charset=windows-1252' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = p.nombreArchivo;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
   readonly idColaborador = (f: FilaPrenomina) => f.cedula;
   readonly columnasPrenomina: ColumnaGrilla<FilaPrenomina>[] = [
     { clave: 'colaborador', titulo: 'Colaborador', valor: (f) => f.nombre, ordenable: true },

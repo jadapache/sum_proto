@@ -28,3 +28,13 @@ export const DIAS_PLAZO_LEVANTAMIENTO = 3;
 
 /** Equipo de nómina que va en copia de la notificación: parámetro de demo, con una dirección ficticia. */
 export const COPIA_NOTIFICACION: readonly string[] = ['equipo.nomina@ejemplo.test'];
+
+/**
+ * Parámetros del archivo plano del Banco Agrario (WI-055). Los códigos de tipo de identificación y los datos del consignante
+ * son supuestos de demo hasta confirmarlos con Tesorería: la macro los toma del «número entre paréntesis» de una lista.
+ */
+export const CODIGO_TIPO_ID_BANCO: Readonly<Record<'CC' | 'CE' | 'NIT' | 'TI' | 'PASAPORTE', string>> = { CC: '1', CE: '2', NIT: '3', TI: '4', PASAPORTE: '5' };
+/** Pago en línea (PSE): la oficina de origen es siempre 30 (RULE-EMB-072). */
+export const OFICINA_ORIGEN_BANCO = '30';
+/** Quien consigna (el pagador). Datos ficticios de demo. */
+export const CONSIGNANTE_DEMO = { tipoId: 'NIT' as const, identificacion: '900000000', apellidos: 'FUNDACION DEMO', nombres: 'EMBARGOS' };

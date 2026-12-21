@@ -305,3 +305,35 @@ describe('MedidasComponent — carga inicial', () => {
     expect(q<HTMLButtonElement>('emb-carga-confirmar')!.disabled).toBe(true);
   });
 });
+
+describe('MedidasComponent — datos del Banco Agrario', () => {
+  it('permite capturar el radicado y el demandante de una medida judicial y los guarda', () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(MedidasComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const q = <T extends HTMLElement>(id: string) => el.querySelector<T>(`[data-testid="${id}"]`);
+    fixture.componentInstance.gestionadaId.set('EMB-0001');
+    fixture.detectChanges();
+    expect(q('emb-banco')).not.toBeNull();
+    expect(q<HTMLInputElement>('emb-bco-radicado')!.value).toBe('11001400300120260001200');
+    expect(q<HTMLButtonElement>('emb-bco-guardar')!.disabled).toBe(true);
+    const r = q<HTMLInputElement>('emb-bco-radicado')!;
+    r.value = '11001400300120260005500';
+    r.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(q<HTMLButtonElement>('emb-bco-guardar')!.disabled).toBe(false);
+    q<HTMLButtonElement>('emb-bco-guardar')!.click();
+    fixture.detectChanges();
+    expect(q<HTMLInputElement>('emb-bco-radicado')!.value).toBe('11001400300120260005500');
+  });
+
+  it('una retención no pide datos del banco', () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(MedidasComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.gestionadaId.set('EMB-0003');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="emb-banco"]')).toBeNull();
+  });
+});
