@@ -550,3 +550,9 @@ Fuentes: SRC-021 (transcripción del video de 2026-12-18) y SRC-022 (respuesta e
 
 - [answered] **Q-EMB-098** — La liquidación de contrato se definió «sin topes» (RULE-EMB-140), pero el art. 344 del CST limita al 50 % de la prestación lo que se descuenta por alimentos y cooperativas, y declara inembargables las prestaciones frente a otros acreedores. ¿Se mantiene «sin topes»? Ver business/embargos-normativa.md.
 - [answered] **Q-EMB-099** — El art. 22 de la Ley 1527 mide el 50 % incluidos los descuentos de ley; la respuesta del funcional mide la base embargable sin auxilios, incapacidades ni licencia de maternidad (RULE-EMB-138). ¿Cuál rige para cooperativas y fondos?
+- [open] **Q-EMB-100** — Embargos judiciales ordinarios: el CST 155 solo permite una quinta parte del excedente del salario mínimo, pero las reglas del módulo los llevan hasta el 50 %. Ver business/embargos-normativa.md.
+- [open] **Q-EMB-101** — Base del porcentaje de alimentos: la Ley 1098 art. 130 dice «luego de las deducciones de ley»; el módulo calcula antes de salud y pensión.
+- [open] **Q-EMB-102** — Cooperativas y fondos: ¿se confirma el neto después de salud y pensión frente a «incluido los descuentos de ley» (Ley 1527 art. 22)?
+- [open] **Q-EMB-103** — ¿Qué entidades cuentan como «cooperativas legalmente autorizadas» para afectar prestaciones (ICETEX, fondos, libranzas)?
+- [open] **Q-EMB-104** — Vacaciones y salario pendiente de la liquidación de contrato: ¿los afectan los embargos judiciales ordinarios?
+- [open] **Q-EMB-105** — Insolvencia: ¿se suspenden las libranzas?, ¿la reactivación llega solo por oficio del juez?, ¿los alimentos de hijos menores se siguen descontando en la liquidación patrimonial?

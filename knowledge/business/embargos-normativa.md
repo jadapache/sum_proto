@@ -65,8 +65,36 @@ Se leyeron los artículos en el texto oficial. El 2026-12-21 se entregaron el C�
 | Libranzas fuera del módulo | Ley 1527 art. 3 | Las libranzas no son embargos; se rechazan en la carga inicial |
 | Recibido digital del oficio y correo de notificación guardado como PDF, sin imprimir, firmar ni escanear | Ley 2213 arts. 2 y 11 | Respaldo normativo para `Q-EMB-068`: el oficio recibido por correo oficial del juzgado se presume auténtico y no exige firma ni medio físico. La autorización interna y el repositorio siguen pendientes |
 
+## Insolvencia de persona natural no comerciante (CGP, Título IV, arts. 531 a 576)
+
+| Artículo | Contenido verificado | Contraste con el módulo |
+|---|---|---|
+| 531 y 532 | El procedimiento (negociación de deudas, convalidación de acuerdo privado y liquidación patrimonial) solo aplica a personas naturales no comerciantes; los controlantes de sociedades o miembros de un grupo de empresas quedan en la Ley 1116 | Coincide con el alcance: los colaboradores son personas naturales no comerciantes |
+| 545 num. 1 | Desde que se **acepta** la solicitud no pueden iniciarse procesos ejecutivos ni de jurisdicción coactiva contra el deudor, y **se suspenden** los que están en curso | Respalda `RULE-EMB-020`: «Suspendido por Insolvencia» para ejecutivos y cobros coactivos |
+| 546 | Se exceptúan los **procesos ejecutivos alimentarios** en curso: continúan, sin suspenderse ni levantarse las medidas cautelares | Coincide con «respetando excepciones como alimentos» (`RULE-EMB-020`) |
+| 548 | El conciliador comunica la aceptación a los acreedores y **oficia a los jueces**; el juez reconoce la suspensión y deja sin efecto lo actuado después de la aceptación | La orden llega al empleador por el juzgado, no directamente del conciliador; justifica exigir el oficio |
+| 549 | Los gastos de subsistencia del deudor y de las personas a su cargo y las obligaciones que debe seguir pagando durante el procedimiento se pagan de preferencia | Respalda mantener las obligaciones que no se suspenden |
+| 555 | Celebrado el acuerdo de pago, los procesos de ejecución siguen suspendidos hasta que se verifique su cumplimiento o incumplimiento | La suspensión dura hasta esa verificación, no solo «hasta el acuerdo» |
+| 558 | Verificado el cumplimiento, el conciliador certifica y comunica a los jueces para que **den por terminados** los procesos ejecutivos | La terminación llega por oficio del juez: es el momento del levantamiento definitivo |
+| 559 y 561 | Si no se celebra el acuerdo, se anula o se incumple, se abre la **liquidación patrimonial** | La suspensión pasa a la liquidación, no se reactiva el descuento |
+| 565 num. 1, 3 y 7 | Abierta la liquidación: los procesos ejecutivos se remiten al juez de la liquidación, **incluso los de alimentos**; sin embargo, las obligaciones alimentarias de **hijos menores** pueden pagarse en cualquier momento y tienen prelación sobre las demás | Matiza `RULE-EMB-020`: en liquidación patrimonial el descuento por alimentos de menores sigue siendo posible; lo decide el juez |
+| 571 num. 1 | Al adjudicar, los saldos insolutos pasan a obligaciones naturales, **salvo los saldos por alimentos** | Los saldos de alimentos no se extinguen |
+
+**Lectura frente a `RULE-EMB-020` y `114`:** la regla del módulo es coherente con la norma en lo esencial (se suspenden los ejecutivos y el cobro coactivo; no los alimentos). Dos puntos no están en el Código: que las **libranzas** se suspendan por insolvencia (el art. 545 habla de procesos, y una libranza es un descuento autorizado) y que la suspensión dependa de que el oficio diga expresamente que no se descuente (`RULE-EMB-114`), que es práctica del negocio. Se registran como `Q-EMB-105`.
+
 ## Preguntas abiertas que salen de la normativa
 
 - **Q-EMB-098 (respondida 2026-12-21)** — Respuesta del funcional: la liquidación de contrato no tiene un tope propio, solo se deduce lo que se puede de las prestaciones, y por el art. 344 solo las cooperativas podrían afectarlas (`RULE-EMB-140` y `150`). Pregunta original: la liquidación de contrato se definió «sin topes», pero el art. 344 del CST limita al 50 % de la prestación los descuentos por alimentos y cooperativas, y declara inembargables las prestaciones frente a otros acreedores. ¿Se mantiene «sin topes» o se aplica el 50 % de las prestaciones? ¿Un embargo judicial que no sea de alimentos ni de cooperativa puede afectar prestaciones? Dirigida a Jurídico Laboral.
 - **Q-EMB-099 (respondida 2026-12-21)** — El art. 22 de la Ley 1527 mide el 50 % incluyendo los descuentos de ley, mientras la respuesta del funcional mide la base embargable sin auxilios, incapacidades ni licencia de maternidad (`RULE-EMB-138`). ¿Cuál rige para cooperativas y fondos? Respuesta: se mide sobre el **neto del salario**, es decir, descontadas las deducciones de ley por salud y pensión (se anota en `RULE-EMB-138`).
-- **Sin verificar aún:** el Título IV del CGP (insolvencia de persona natural, arts. 531 y ss.) se entregó completo pero no se resumió; se hará cuando se construya la novedad de insolvencia.
+- **Verificado el 2026-12-21:** el Título IV del CGP (insolvencia de persona natural), resumido arriba.
+
+## Preguntas para Jurídico Laboral (2026-12-21)
+
+Salen de comparar las reglas del módulo con el normograma. Hasta que se respondan, el motor no se ajusta.
+
+- **Q-EMB-100** — CST 155: un embargo judicial ordinario (no alimentos ni cooperativa) solo alcanza **una quinta parte del excedente** del salario mínimo. Las reglas `RULE-EMB-030`, `058` y `082` dejan el neto en el 50 % del devengado, y el motor permite un embargo judicial del 40 % o dos que sumen 50 %. ¿Cuál rige para embargos judiciales ordinarios?
+- **Q-EMB-101** — Ley 1098 art. 130: los alimentos se descuentan «luego de las deducciones de ley». Las reglas `RULE-EMB-096` y `138` calculan sobre la base embargable antes de salud y pensión. ¿Sobre cuál se calcula el porcentaje de alimentos?
+- **Q-EMB-102** — Ley 1527 art. 22 mide el 50 % de cooperativas y fondos «incluido los descuentos de ley»; la respuesta del funcional lo mide sobre el neto después de salud y pensión (`Q-EMB-099`). ¿Se confirma el neto?
+- **Q-EMB-103** — El motor trata todo tipo «retención salarial» como cooperativa para afectar prestaciones (CST 156 y 344), incluidos el ICETEX (`RULE-EMB-113`), fondos y libranzas. ¿Qué entidades cuentan como «cooperativas legalmente autorizadas»?
+- **Q-EMB-104** — Las vacaciones y el salario pendiente en la liquidación de contrato son salario, no prestaciones sociales. ¿Pueden afectarlos los embargos judiciales ordinarios (con la quinta parte) y no solo alimentos y cooperativas?
+- **Q-EMB-105** — Insolvencia de persona natural (CGP 545 a 565): ¿se suspenden también las libranzas? ¿La reactivación llega solo por oficio del juez (cumplimiento: terminación; fracaso: liquidación patrimonial)? ¿En liquidación patrimonial se siguen descontando los alimentos de hijos menores?
