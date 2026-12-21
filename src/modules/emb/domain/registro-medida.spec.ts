@@ -52,6 +52,8 @@ describe('estado inicial (RULE-EMB-098)', () => {
   });
   it('Nuevo si es la única', () => {
     expect(estadoInicial(true, [])).toBe('NUEVO');
+    expect(estadoInicial(true, [], true)).toBe('EN_COLA');
+    expect(estadoInicial(false, [], true)).toBe('PENDIENTE_TERCERO');
   });
 });
 

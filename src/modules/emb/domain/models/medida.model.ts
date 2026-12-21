@@ -11,6 +11,7 @@ export type EstadoMedida =
   | 'PENDIENTE_TERCERO'
   | 'NO_LIQUIDAR'
   | 'SUSPENDIDO'
+  | 'SUSPENDIDO_INSOLVENCIA'
   | 'LEVANTADO'
   | 'TERMINADO';
 
@@ -110,6 +111,7 @@ export const ETIQUETA_ESTADO: Record<EstadoMedida, string> = {
   PENDIENTE_TERCERO: 'Pendiente por tercero',
   NO_LIQUIDAR: 'No liquidar',
   SUSPENDIDO: 'Suspendido',
+  SUSPENDIDO_INSOLVENCIA: 'Suspendido por insolvencia',
   LEVANTADO: 'Levantado',
   TERMINADO: 'Terminado',
 };

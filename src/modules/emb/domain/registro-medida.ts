@@ -29,9 +29,10 @@ export function sinDescuentoPorContrato(tipo: TipoContrato): boolean {
  * «En cola» si el colaborador ya tiene otra medida vigente; «Nuevo» en los demás casos.
  * Si conviven o se excluyen cuando no superan el 50 % queda pendiente (Q-EMB-034): por ahora toda concurrencia espera en cola.
  */
-export function estadoInicial(terceroExiste: boolean, vigentesDelColaborador: readonly Medida[]): EstadoMedida {
+export function estadoInicial(terceroExiste: boolean, vigentesDelColaborador: readonly Medida[], fueraDeCorte = false): EstadoMedida {
   if (!terceroExiste) return 'PENDIENTE_TERCERO';
-  return vigentesDelColaborador.length > 0 ? 'EN_COLA' : 'NUEVO';
+  // Si ya no alcanza el cierre de nómina del mes, también espera en cola hasta que la solicitud se reciba de nuevo (RULE-EMB-137).
+  return vigentesDelColaborador.length > 0 || fueraDeCorte ? 'EN_COLA' : 'NUEVO';
 }
 
 /** La medida en cola que sigue: la de mayor jerarquía y, entre iguales, la más antigua (RULE-EMB-106 y 116). */

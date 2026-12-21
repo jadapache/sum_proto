@@ -1,6 +1,8 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '@sahi/common';
-import { Colaborador, Medida, SolicitudTercero, Tercero } from '../domain/models/medida.model';
+import { Colaborador, ETIQUETA_ESTADO, Medida, SolicitudTercero, Tercero } from '../domain/models/medida.model';
+import { fueraDeCorte, DIA_CORTE_NOMINA } from '../domain/parametros';
+import { BorradorNovedad, EntradaBitacora, aplicarModificacion, validarNovedad } from '../domain/novedades';
 import {
   BorradorMedida,
   esReenvio,
@@ -12,7 +14,12 @@ import {
 import { COLABORADORES_DEMO, MEDIDAS_DEMO, TERCEROS_DEMO } from './data/embargos.seed';
 
 const CLAVE_MEDIDAS = 'emb.medidas.v1';
+const CLAVE_BITACORA = 'emb.bitacora.v1';
+/** Quien registra en el prototipo (no hay autenticación): se guarda el rol, no una persona. */
+const USUARIO_DEMO = 'Profesional de nómina';
 const CLAVE_SOLICITUDES_TERCERO = 'emb.solicitudes-tercero.v1';
+
+export type ResultadoNovedad = { ok: true; medida: Medida; efecto?: string } | { ok: false; errores: Record<string, string> };
 
 export type ResultadoRegistro =
   | { ok: true; medida: Medida }
@@ -29,6 +36,21 @@ export class MedidaService {
   private readonly _solicitudesTercero = signal<readonly SolicitudTercero[]>(leerJson<SolicitudTercero[]>(CLAVE_SOLICITUDES_TERCERO, []));
   readonly solicitudesTercero = this._solicitudesTercero.asReadonly();
 
+  /** Bitácora de cambios: cada registro y cada novedad dejan fecha, rol, detalle y soporte (CAP-EMB-09). */
+  private readonly _bitacora = signal<readonly EntradaBitacora[]>(leerJson<EntradaBitacora[]>(CLAVE_BITACORA, []));
+  readonly bitacora = this._bitacora.asReadonly();
+
+  bitacoraDe(medidaId: string): EntradaBitacora[] {
+    return this._bitacora().filter((e) => e.medidaId === medidaId).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id));
+  }
+
+  private anotar(medidaId: string, accion: EntradaBitacora['accion'], detalle: string, soporte?: string, ahora = new Date()): void {
+    const n = this._bitacora().length + 1;
+    const entrada: EntradaBitacora = { id: `BIT-${String(n).padStart(5, '0')}`, medidaId, fecha: ahora.toISOString().slice(0, 19), usuario: USUARIO_DEMO, accion, detalle, soporte };
+    this._bitacora.update((b) => [...b, entrada]);
+    escribirJson(CLAVE_BITACORA, this._bitacora());
+  }
+
   readonly vigentes = computed(() => this._medidas().filter(estaVigente));
 
   buscarColaborador(cedula: string): Colaborador | null {
@@ -40,8 +62,11 @@ export class MedidaService {
     const errores = validarBorrador(b, colaborador !== null);
     if (Object.keys(errores).length > 0 || !colaborador || !b.tipoDescuento || !b.formula) return { ok: false, errores };
     const medidas = this._medidas();
-    if (esReenvio(medidas, colaborador.cedula, b.terceroId, b.numeroPagare)) {
-      return { ok: false, reenvio: true, errores: { numeroPagare: 'Ya existe una medida con ese pagaré para el colaborador y la entidad: es un reenvío y no genera una medida nueva.' } };
+    const existente = medidas.find((m) => m.cedula === colaborador.cedula && m.terceroId === b.terceroId && esReenvio([m], m.cedula, b.terceroId, b.numeroPagare));
+    if (existente) {
+      // Es la misma solicitud que vuelve a llegar: no crea medida nueva, pero la recepción queda en la bitácora y, si esperaba en cola, se procesa.
+      const efecto = this.procesarRecepcion(existente.id, b.fechaRecepcion, undefined, ahora);
+      return { ok: false, reenvio: true, errores: { numeroPagare: `Ya existe la medida ${existente.id} con ese pagaré: no se crea una nueva. Se anotó la recepción en su bitácora. ${efecto}` } };
     }
     const delColaborador = medidas.filter((m) => m.cedula === colaborador.cedula && estaVigente(m));
     const limite = b.sinLimite ? null : b.limite;
@@ -64,7 +89,7 @@ export class MedidaService {
       cuentaBeneficiario: b.tipoDescuento === 'ALIMENTOS'
         ? { banco: b.bancoBeneficiario.trim(), numeroCuenta: b.cuentaBeneficiario.trim() }
         : undefined,
-      estado: estadoInicial(b.terceroId !== null, delColaborador),
+      estado: estadoInicial(b.terceroId !== null, delColaborador, fueraDeCorte(b.fechaRecepcion)),
       fechaRecepcion: b.fechaRecepcion,
       fechaRadicacion: radicacion,
       observaciones: '',
@@ -75,6 +100,7 @@ export class MedidaService {
       escribirJson(CLAVE_SOLICITUDES_TERCERO, this._solicitudesTercero());
     }
     this.guardar([...medidas, nueva]);
+    this.anotar(nueva.id, 'REGISTRO', `Medida radicada en estado «${ETIQUETA_ESTADO[nueva.estado]}».${nueva.estado === 'EN_COLA' && fueraDeCorte(b.fechaRecepcion) ? ` Llegó después del día ${DIA_CORTE_NOMINA}: queda en cola hasta que la solicitud se reciba de nuevo.` : ''}`, undefined, ahora);
     return { ok: true, medida: nueva };
   }
 
@@ -82,6 +108,8 @@ export class MedidaService {
   restablecer(): void {
     borrarClave(CLAVE_MEDIDAS);
     borrarClave(CLAVE_SOLICITUDES_TERCERO);
+    borrarClave(CLAVE_BITACORA);
+    this._bitacora.set([]);
     this._medidas.set(MEDIDAS_DEMO);
     this._solicitudesTercero.set([]);
   }
@@ -89,6 +117,58 @@ export class MedidaService {
   private guardar(medidas: readonly Medida[]): void {
     this._medidas.set(medidas);
     escribirJson(CLAVE_MEDIDAS, medidas);
+  }
+
+  /**
+   * Registra una novedad sobre una medida vigente (RULE-EMB-018 a 021, 106, 114): levantamiento, suspensión e insolvencia
+   * detienen el descuento y pasan la siguiente de la cola; la modificación cambia cuota o cuenta. Todas dejan bitácora.
+   */
+  registrarNovedad(medidaId: string, b: BorradorNovedad, ahora = new Date()): ResultadoNovedad {
+    const medida = this._medidas().find((m) => m.id === medidaId);
+    if (!medida) return { ok: false, errores: { medida: 'No existe la medida.' } };
+    const errores = validarNovedad(b, medida);
+    if (Object.keys(errores).length > 0 || !b.tipo) return { ok: false, errores };
+    const soporte = b.soporte.trim();
+    if (b.tipo === 'RECEPCION_NUEVA') {
+      const efecto = this.procesarRecepcion(medidaId, b.fechaRecibido, soporte, ahora, b.observaciones.trim());
+      return { ok: true, medida: this._medidas().find((m) => m.id === medidaId)!, efecto };
+    }
+    const obs = b.observaciones.trim() ? ` ${b.observaciones.trim()}` : '';
+    if (b.tipo === 'MODIFICACION') {
+      const { medida: nueva, detalle } = aplicarModificacion(medida, b);
+      this.guardar(this._medidas().map((m) => (m.id === medidaId ? nueva : m)));
+      this.anotar(medidaId, 'MODIFICACION', detalle + obs, soporte, ahora);
+      return { ok: true, medida: nueva };
+    }
+    const estado = b.tipo === 'LEVANTAMIENTO' ? 'LEVANTADO' : b.tipo === 'SUSPENSION' ? 'SUSPENDIDO' : 'SUSPENDIDO_INSOLVENCIA';
+    this.cerrar(medidaId, estado);
+    const desde = b.tipo === 'LEVANTAMIENTO' ? '' : ` Aplica desde ${b.fechaAplicacion}.`;
+    this.anotar(medidaId, b.tipo, `Recibido el ${b.fechaRecibido}.${desde}${obs}`, soporte, ahora);
+    return { ok: true, medida: this._medidas().find((m) => m.id === medidaId)! };
+  }
+
+  /**
+   * La solicitud volvió a llegar (RULE-EMB-137): se anota en la bitácora y, si la medida esperaba en cola, se procesa: pasa a «Nuevo»
+   * cuando ya alcanza el corte de nómina, el colaborador no tiene otra medida descontando y es la primera de la cola. Devuelve el efecto.
+   */
+  private procesarRecepcion(medidaId: string, fechaRecibido: string, soporte: string | undefined, ahora: Date, obs = ''): string {
+    const medidas = this._medidas();
+    const m = medidas.find((x) => x.id === medidaId)!;
+    let efecto: string;
+    if (m.estado !== 'EN_COLA') {
+      efecto = 'Sin efecto sobre el descuento (RULE-EMB-106).';
+    } else if (fueraDeCorte(fechaRecibido)) {
+      efecto = `Sigue «En cola»: llegó después del día ${DIA_CORTE_NOMINA}, fuera del corte de nómina.`;
+    } else if (medidas.some((x) => x.cedula === m.cedula && x.id !== m.id && x.estado === 'NUEVO')) {
+      efecto = 'Sigue «En cola»: el colaborador tiene otra medida descontando.';
+    } else if (siguienteEnCola(medidas, m.cedula)?.id !== m.id) {
+      efecto = 'Sigue «En cola»: hay otra medida de mayor prelación esperando antes.';
+    } else {
+      this.guardar(medidas.map((x) => (x.id === m.id ? { ...x, estado: 'NUEVO' as const } : x)));
+      efecto = 'Pasa a «Nuevo»: se procesa en la nómina del mes.';
+    }
+    this.anotar(medidaId, 'RECEPCION_NUEVA', `Solicitud recibida nuevamente el ${fechaRecibido}. ${efecto}${obs ? ' ' + obs : ''}`, soporte, ahora);
+    return efecto;
   }
 
   /** Levantamiento: detiene el descuento y activa la siguiente medida en cola del colaborador (RULE-EMB-106 y 116). */
@@ -120,7 +200,7 @@ export class MedidaService {
     this.guardar(medidas);
   }
 
-  private cerrar(id: string, estado: 'LEVANTADO' | 'SUSPENDIDO'): void {
+  private cerrar(id: string, estado: 'LEVANTADO' | 'SUSPENDIDO' | 'SUSPENDIDO_INSOLVENCIA'): void {
     const medidas = this._medidas();
     const objetivo = medidas.find((m) => m.id === id);
     if (!objetivo || !estaVigente(objetivo)) return;
