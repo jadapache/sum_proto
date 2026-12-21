@@ -4,3 +4,4 @@ export * from './storage/restablecer-demo';
 export * from './storage/safe-storage';
 export * from './utils/dom';
 export * from './utils/formato';
+export * from './utils/leer-xlsx';

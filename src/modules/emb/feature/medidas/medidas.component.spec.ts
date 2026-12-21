@@ -257,3 +257,51 @@ describe('MedidasComponent — notificación', () => {
     expect(q('emb-historial')!.textContent).toContain('Notificación');
   });
 });
+
+const hojaCarga = (...extra: string[][]): string[][] => {
+  const enc = ['ESTADO EMPLEADO', 'CÉDULA', 'NOMBRE COOPERATIVA O JUZGADO', 'LÍMITE DE LA MEDIDA', 'TIPO DE DESCUENTO', 'TIPO', 'DATOS DE LA DEUDA', 'FECHA DE RECEPCIÓN DE DOCUMENTO'];
+  return [enc, ['ACTIVO', '1000000003', 'Juzgado Demo 1 Civil Municipal', '3000000', 'EMBARGO JUDICIAL', '0.5', 'Proceso 2026-00045', '2026-10-05'], ...extra];
+};
+
+describe('MedidasComponent — carga inicial', () => {
+  const abrir = () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(MedidasComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const q = <T extends HTMLElement>(id: string) => el.querySelector<T>(`[data-testid="${id}"]`);
+    q<HTMLButtonElement>('emb-cargar')!.click();
+    fixture.detectChanges();
+    return { fixture, el, q };
+  };
+
+  it('valida la hoja, muestra lo que se cargaría y las rechazadas, y carga las válidas', () => {
+    const { fixture, el, q } = abrir();
+    expect(q('emb-carga')).not.toBeNull();
+    expect(q<HTMLInputElement>('emb-carga-archivo')!.accept).toContain('.xlsx');
+    expect(q('emb-zona')!.textContent).toContain('Seleccionar archivo XLSX');
+    expect(q<HTMLButtonElement>('emb-carga-confirmar')!.disabled).toBe(true);
+    fixture.componentInstance.aplicarHoja(hojaCarga(['ACTIVO', '9999999999', 'Juzgado Demo 1 Civil Municipal', '3000000', 'EMBARGO JUDICIAL', '0.5', 'Proceso 2026-00046', '2026-10-05']));
+    fixture.detectChanges();
+    expect(q('emb-carga-resumen')!.textContent).toContain('1 de 2 medidas válidas');
+    expect(el.querySelectorAll('[data-testid="emb-carga-fila"]').length).toBe(2);
+    expect(q('emb-carga-tabla')!.textContent).toContain('Válida');
+    expect(q('emb-carga-tabla')!.textContent).toContain('colaborador no existe');
+    q<HTMLButtonElement>('emb-carga-filtros')!.querySelectorAll('button')[2].click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('[data-testid="emb-carga-fila"]').length).toBe(1);
+    q<HTMLButtonElement>('emb-carga-confirmar')!.click();
+    fixture.detectChanges();
+    expect(q('emb-carga')).toBeNull();
+    expect(q('emb-resultado')!.textContent).toContain('1 medidas cargadas');
+    expect(el.textContent).toContain('EMB-0004');
+  });
+
+  it('una hoja sin el encabezado del histórico muestra el error y no habilita la carga', () => {
+    const { fixture, q } = abrir();
+    fixture.componentInstance.aplicarHoja([['cedula', 'nit'], ['1', '2']]);
+    fixture.detectChanges();
+    expect(q('emb-carga-error')!.textContent).toContain('encabezado');
+    expect(q<HTMLButtonElement>('emb-carga-confirmar')!.disabled).toBe(true);
+  });
+});

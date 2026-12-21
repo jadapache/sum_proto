@@ -215,4 +215,21 @@ describe('MedidaService', () => {
     expect(svc.notificar('EMB-0002')).toMatchObject({ ok: false });
     expect(svc.bitacora().some((e) => e.accion === 'NOTIFICACION')).toBe(false);
   });
+
+  it('la carga inicial agrega las medidas válidas, las deja en la bitácora y sobrevive a una recarga', () => {
+    const filas = [['ESTADO EMPLEADO', 'CÉDULA', 'NOMBRE COOPERATIVA O JUZGADO', 'LÍMITE DE LA MEDIDA', 'TIPO DE DESCUENTO', 'TIPO', 'DATOS DE LA DEUDA', 'FECHA DE RECEPCIÓN DE DOCUMENTO'],
+      ['ACTIVO', '1000000003', 'Juzgado Demo 1 Civil Municipal', '3000000', 'EMBARGO JUDICIAL', '0.5', 'Proceso 2026-00045', '2026-10-05'],
+      ['ACTIVO', '9999999999', 'Juzgado Demo 1 Civil Municipal', '3000000', 'EMBARGO JUDICIAL', '0.5', 'Proceso 2026-00046', '2026-10-05']];
+    const previa = svc.previsualizarCarga(filas);
+    expect(previa.medidas.length).toBe(1);
+    expect(previa.errores.length).toBe(1);
+    expect(svc.medidas().length).toBe(3); // la validación no guarda nada
+    expect(svc.confirmarCarga(previa)).toBe(1);
+    expect(svc.confirmarCarga(previa)).toBe(0); // no se carga dos veces
+    expect(svc.medidas().length).toBe(4);
+    expect(svc.bitacoraDe('EMB-0004')[0].detalle).toContain('carga inicial');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    expect(TestBed.inject(MedidaService).medidas().length).toBe(4);
+  });
 });
