@@ -32,7 +32,11 @@ export interface LineaProceso {
 const entero = (n: number) => Math.ceil(n - 1e-9) + 0;
 
 /** ¿La medida alcanza este proceso? Las prestaciones exigen que la solicitud las nombre; la liquidación de contrato las alcanza todas. */
-export const afectaProceso = (m: Medida, p: ProcesoEspecial): boolean => p === 'LIQUIDACION_CONTRATO' || (m.prestaciones ?? []).includes(p);
+export const afectaProceso = (m: Medida, p: ProcesoEspecial): boolean =>
+  puedeAfectarPrestaciones(m) && (p === 'LIQUIDACION_CONTRATO' || (m.prestaciones ?? []).includes(p));
+
+/** Las prestaciones son inembargables salvo para alimentos y cooperativas (CST 344, Ley 1098 art. 130; RULE-EMB-150): un embargo judicial ordinario no las toca. */
+export const puedeAfectarPrestaciones = (m: Medida): boolean => m.tipoDescuento === 'ALIMENTOS' || m.tipoDescuento === 'RETENCION';
 
 /**
  * Descuento sobre prestaciones y liquidación de contrato. En liquidación de contrato no se aplican topes (RULE-EMB-140);

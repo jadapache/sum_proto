@@ -8,7 +8,7 @@ const SMMLV = 1_800_000;
 function medida(p: Partial<Medida>): Medida {
   return {
     id: 'EMB-0001', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1', nombreColaborador: 'Colaborador Demo',
-    tipoContrato: 'INDEFINIDO', terceroId: 'T1', numeroPagare: 'P-1', tipoDescuento: 'EMBARGO_JUDICIAL', formula: 'CUOTA_FIJA',
+    tipoContrato: 'INDEFINIDO', terceroId: 'T1', numeroPagare: 'P-1', tipoDescuento: 'RETENCION', formula: 'CUOTA_FIJA',
     valor: 300_000, limite: null, saldo: null, afectaPrestaciones: false, estado: 'NUEVO', fechaRecepcion: '2026-12-01',
     fechaRadicacion: '2026-12-01T08:00:00', observaciones: '', ...p,
   };
@@ -57,9 +57,23 @@ describe('prestaciones y liquidación de contrato (RULE-EMB-140 y 141)', () => {
   });
 });
 
+describe('prestaciones inembargables salvo alimentos y cooperativas (CST 344)', () => {
+  it('un embargo judicial ordinario no afecta prestaciones ni liquidación de contrato', () => {
+    const m = medida({ tipoDescuento: 'EMBARGO_JUDICIAL', prestaciones: ['PRIMA'] });
+    expect(afectaProceso(m, 'PRIMA')).toBe(false);
+    const [l] = liquidarProceso([m], { cedula: '1', proceso: 'LIQUIDACION_CONTRATO', valorDisponible: 2_000_000 });
+    expect(l.descuento).toBe(0);
+    expect(l.motivo).toBe('NO_NOMBRA_PRESTACION');
+  });
+  it('alimentos y retenciones de cooperativas sí pueden afectarlas', () => {
+    expect(afectaProceso(medida({ tipoDescuento: 'ALIMENTOS', prestaciones: ['PRIMA'] }), 'PRIMA')).toBe(true);
+    expect(afectaProceso(medida({ tipoDescuento: 'RETENCION', prestaciones: ['PRIMA'] }), 'PRIMA')).toBe(true);
+  });
+});
+
 describe('recálculo por retención en la fuente (RULE-EMB-142)', () => {
   it('si la retención sube, baja el embargo y no la retención', () => {
-    const m = medida({ valor: 1_400_000 });
+    const m = medida({ valor: 1_400_000, tipoDescuento: 'EMBARGO_JUDICIAL' });
     const r = recalcularPorRetencion([m], nomina({ neto: 3_000_000 }), SMMLV, 0, 600_000);
     expect(r.lineas[0].descuento).toBe(900_000);
     expect(r.reduccion).toBe(500_000);

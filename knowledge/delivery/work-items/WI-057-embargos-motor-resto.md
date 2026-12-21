@@ -29,7 +29,8 @@ source_title: Construir el resto del motor de liquidación con las respuestas de
 ## Alcance (capa de dominio, con pruebas)
 - **Tope del 50 %** sobre la base embargable (sin auxilios, incapacidades ni licencia de maternidad): el total descontado no la pasa (RULE-EMB-138).
 - **Prestaciones:** una medida solo afecta las prestaciones que su solicitud nombra (prima, cesantías, intereses, vacaciones), elegidas por medida (RULE-EMB-141). Campo nuevo `Medida.prestaciones`.
-- **Liquidación de contrato:** sin topes y sin indemnizaciones; se descuenta hasta el valor disponible (RULE-EMB-140).
+- **Liquidación de contrato:** sin tope propio y sin indemnizaciones; se descuenta lo que se pueda de las prestaciones (RULE-EMB-140).
+- **Prestaciones solo para alimentos y retenciones de cooperativas:** un embargo judicial ordinario no las afecta (CST 344; RULE-EMB-150).
 - **Saldo entre procesos:** el saldo baja solo al cerrar cada proceso; lo que otros procesos del periodo reservan se descuenta del saldo disponible (RULE-EMB-143).
 - **Recálculo por retención:** si sube la retención en la fuente, baja el embargo o la retención salarial (RULE-EMB-142).
 - **Cascada de voluntarios:** tras las medidas se aplican por orden mientras el neto no baje del mínimo; el primero que no cabe y los siguientes se pausan.
@@ -40,6 +41,8 @@ source_title: Construir el resto del motor de liquidación con las respuestas de
 - La quinta parte sobre una prestación es la quinta parte de su valor.
 - El control entre procesos usa «reservado» por medida (Q-EMB-095 abierta).
 - El orden de la cascada de voluntarios lo define un número de orden por descuento; la prelación real entre voluntarios no está documentada.
+
+- Parametrizar los conceptos de la base gravable y el SMMLV desde configuración (RULE-EMB-151): el SMMLV ya es una constante por año; los conceptos de la base aún no.
 
 ## Fuera de este corte
 - Pantallas para el cálculo de prestaciones, liquidación de contrato y cascada: el motor está listo y probado, falta conectarlo a nómina y a la interfaz.
