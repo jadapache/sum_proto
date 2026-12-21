@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { Colaborador, ETIQUETA_ESTADO, Medida, SolicitudTercero, Tercero } from '../domain/models/medida.model';
+import { construirCorreo, validarNotificacion, validarRevision } from '../domain/notificacion';
 import { fueraDeCorte, DIA_CORTE_NOMINA } from '../domain/parametros';
 import { BorradorNovedad, EntradaBitacora, aplicarModificacion, validarNovedad } from '../domain/novedades';
 import {
@@ -18,6 +19,8 @@ const CLAVE_BITACORA = 'emb.bitacora.v1';
 /** Quien registra en el prototipo (no hay autenticación): se guarda el rol, no una persona. */
 const USUARIO_DEMO = 'Profesional de nómina';
 const CLAVE_SOLICITUDES_TERCERO = 'emb.solicitudes-tercero.v1';
+
+export type ResultadoTramite = { ok: true; medida: Medida } | { ok: false; error: string };
 
 export type ResultadoNovedad = { ok: true; medida: Medida; efecto?: string } | { ok: false; errores: Record<string, string> };
 
@@ -145,6 +148,41 @@ export class MedidaService {
     const desde = b.tipo === 'LEVANTAMIENTO' ? '' : ` Aplica desde ${b.fechaAplicacion}.`;
     this.anotar(medidaId, b.tipo, `Recibido el ${b.fechaRecibido}.${desde}${obs}`, soporte, ahora);
     return { ok: true, medida: this._medidas().find((m) => m.id === medidaId)! };
+  }
+
+  /** Texto del correo para la vista previa, o null si la medida o el colaborador no existen. */
+  correoDe(medidaId: string, envio = new Date()) {
+    const m = this._medidas().find((x) => x.id === medidaId);
+    const c = m ? this.buscarColaborador(m.cedula) : null;
+    if (!m || !c) return null;
+    const entidad = this.terceros().find((t) => t.id === m.terceroId)?.nombre ?? m.terceroSolicitado ?? 'la entidad';
+    return construirCorreo(m, c, entidad, envio);
+  }
+
+  /** Envía la notificación al colaborador (simulada): guarda fecha, hora, usuario y el texto como soporte (RULE-EMB-016). */
+  notificar(medidaId: string, ahora = new Date()): ResultadoTramite {
+    const m = this._medidas().find((x) => x.id === medidaId);
+    if (!m) return { ok: false, error: 'No existe la medida.' };
+    const error = validarNotificacion(m, this.buscarColaborador(m.cedula));
+    const correo = this.correoDe(medidaId, ahora);
+    if (error || !correo) return { ok: false, error: error ?? 'No se pudo preparar el correo.' };
+    const fecha = ahora.toISOString().slice(0, 19);
+    const nueva: Medida = { ...m, notificacion: { fecha, usuario: USUARIO_DEMO, correo: correo.para, asunto: correo.asunto, cuerpo: correo.cuerpo } };
+    this.guardar(this._medidas().map((x) => (x.id === medidaId ? nueva : x)));
+    this.anotar(medidaId, 'NOTIFICACION', `Notificación enviada a ${correo.para}.`, correo.asunto, ahora);
+    return { ok: true, medida: nueva };
+  }
+
+  /** La profesional de nómina aprueba la revisión de calidad: desde ahora la medida entra a la liquidación (CAP-EMB-05). */
+  aprobarRevision(medidaId: string, confirmados: readonly string[], observaciones = '', ahora = new Date()): ResultadoTramite {
+    const m = this._medidas().find((x) => x.id === medidaId);
+    if (!m) return { ok: false, error: 'No existe la medida.' };
+    const error = validarRevision(m, confirmados);
+    if (error) return { ok: false, error };
+    const nueva: Medida = { ...m, revision: { fecha: ahora.toISOString().slice(0, 19), usuario: USUARIO_DEMO, observaciones: observaciones.trim() } };
+    this.guardar(this._medidas().map((x) => (x.id === medidaId ? nueva : x)));
+    this.anotar(medidaId, 'REVISION', 'Revisión de calidad aprobada: la medida queda lista para liquidar.' + (observaciones.trim() ? ' ' + observaciones.trim() : ''), undefined, ahora);
+    return { ok: true, medida: nueva };
   }
 
   /**

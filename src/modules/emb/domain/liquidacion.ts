@@ -22,7 +22,8 @@ export type MotivoNoDescuento =
   | 'INACTIVIDAD_30_DIAS'
   | 'MAYOR_JERARQUIA'
   | 'SIN_DESCUENTO_CONTRATO'
-  | 'MINIMO_VITAL';
+  | 'MINIMO_VITAL'
+  | 'SIN_REVISION';
 
 export const ETIQUETA_MOTIVO: Record<MotivoNoDescuento, string> = {
   SIN_SALDO: 'La medida no tiene saldo',
@@ -30,6 +31,7 @@ export const ETIQUETA_MOTIVO: Record<MotivoNoDescuento, string> = {
   MAYOR_JERARQUIA: 'Otra medida de mayor jerarquía agota el tope',
   SIN_DESCUENTO_CONTRATO: 'Practicante o aprendiz: no se descuenta',
   MINIMO_VITAL: 'El neto ya está en el mínimo que se protege',
+  SIN_REVISION: 'Pendiente de la revisión de calidad previa a liquidar',
 };
 
 /** Paso a paso del cálculo de una línea, para que quien aprueba pueda verificarla (bandeja de revisión, CAP-EMB-15). */
@@ -102,10 +104,20 @@ function lineaCero(m: Medida, cuota: number, motivo: MotivoNoDescuento, traza: T
  * del saldo ni dejar el neto por debajo del mínimo protegido (RULE-EMB-032, 033, 037). Solo se liquidan las medidas «Nuevo»;
  * las que están en cola esperan. El cálculo es una simulación: el saldo solo baja en el cierre definitivo (RULE-EMB-039).
  */
-export function liquidarColaborador(medidas: readonly Medida[], nomina: EntradaNomina, smmlv: number): LineaLiquidacion[] {
-  const activas = medidas.filter((m) => m.cedula === nomina.cedula && m.estado === 'NUEVO').sort(compararPrelacion);
+export function liquidarColaborador(medidas: readonly Medida[], nomina: EntradaNomina, smmlv: number, exigirRevision = false): LineaLiquidacion[] {
+  const nuevas = medidas.filter((m) => m.cedula === nomina.cedula && m.estado === 'NUEVO').sort(compararPrelacion);
+  // Sin la revisión de calidad aprobada (CAP-EMB-05) la medida no se liquida ni consume el tope de las demás.
+  const activas = exigirRevision ? nuevas.filter((m) => m.revision) : nuevas;
   const lineas: LineaLiquidacion[] = [];
   let neto = nomina.neto;
+
+  for (const m of nuevas.filter((x) => !activas.includes(x))) {
+    const traza: TrazaLiquidacion = {
+      baseEmbargable: nomina.baseEmbargable, devengado: nomina.devengado, diasLaborados: nomina.diasLaborados, smmlv, netoAntes: neto,
+      netoMinimo: netoMinimo(m.tipoDescuento, nomina.devengado, smmlv), capacidad: 0, saldoAntes: m.saldo, prelacion: nivelPrelacion(m.tipoDescuento), turno: 0,
+    };
+    lineas.push(lineaCero(m, cuotaCalculada(m, nomina.baseEmbargable, nomina.diasLaborados, smmlv), 'SIN_REVISION', traza));
+  }
 
   for (const [i, m] of activas.entries()) {
     const cuota = cuotaCalculada(m, nomina.baseEmbargable, nomina.diasLaborados, smmlv);

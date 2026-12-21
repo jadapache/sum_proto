@@ -136,6 +136,19 @@ describe('liquidación de un colaborador', () => {
     expect(lineas[1].traza).toMatchObject({ turno: 2, prelacion: 3, netoAntes: 2_100_000, capacidad: 600_000 });
   });
 
+  it('al exigir la revisión, la medida sin revisar no descuenta ni consume el tope de las demás', () => {
+    const revision = { fecha: 'f', usuario: 'u', observaciones: '' };
+    const lineas = liquidarColaborador([
+      medida({ id: 'A', tipoDescuento: 'ALIMENTOS', formula: 'PORCENTAJE', valor: 30 }),
+      medida({ id: 'J', tipoDescuento: 'EMBARGO_JUDICIAL', revision }),
+    ], nomina(), SMMLV, true);
+    const a = lineas.find((l) => l.medidaId === 'A')!;
+    const j = lineas.find((l) => l.medidaId === 'J')!;
+    expect(a).toMatchObject({ descuento: 0, motivo: 'SIN_REVISION' });
+    expect(j.descuento).toBeGreaterThan(0);
+    expect(j.traza.turno).toBe(1);
+  });
+
   it('no liquida medidas de otro colaborador', () => {
     expect(liquidarColaborador([medida({ cedula: '2' })], nomina(), SMMLV)).toEqual([]);
   });

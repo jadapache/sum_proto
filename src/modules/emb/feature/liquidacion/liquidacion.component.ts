@@ -11,6 +11,7 @@ const MOTIVO_CORTO: Record<MotivoNoDescuento, string> = {
   MAYOR_JERARQUIA: 'Mayor jerarquía',
   SIN_DESCUENTO_CONTRATO: 'Practicante o aprendiz',
   MINIMO_VITAL: 'Mínimo protegido',
+  SIN_REVISION: 'Sin revisión',
 };
 
 const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');

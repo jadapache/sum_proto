@@ -39,7 +39,7 @@ export class LiquidacionService {
     const smmlv = this.smmlv();
     if (smmlv === null) return [];
     const medidas = this.medidasSvc.medidas();
-    return this.nomina().flatMap((n) => liquidarColaborador(medidas, n, smmlv));
+    return this.nomina().flatMap((n) => liquidarColaborador(medidas, n, smmlv, true));
   });
 
   readonly totalDescuento = computed(() => this.lineas().reduce((t, l) => t + l.descuento, 0));
