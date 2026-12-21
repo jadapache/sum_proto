@@ -545,3 +545,6 @@ Fuentes: SRC-021 (transcripción del video de 2026-12-18) y SRC-022 (respuesta e
 - **Cerradas en parte:** Q-EMB-039 (queda el caso de vacaciones), 054 (queda cuándo se congela el cálculo), 095 (queda el control entre procesos), 097 (queda desde qué mes), 008 (queda quién autoriza), 031.
 - **Sin respuesta por falta de aclaración con Nómina:** Q-EMB-008, 039, 054 (congelación), 076; resaltadas en rojo por la funcional: Q-EMB-068 y 026.
 - **Abiertas para tercera ronda:** Q-EMB-095 (control entre procesos), 055, 049, 094, 097.
+
+- [open] **Q-EMB-098** — La liquidación de contrato se definió «sin topes» (RULE-EMB-140), pero el art. 344 del CST limita al 50 % de la prestación lo que se descuenta por alimentos y cooperativas, y declara inembargables las prestaciones frente a otros acreedores. ¿Se mantiene «sin topes»? Ver business/embargos-normativa.md.
+- [open] **Q-EMB-099** — El art. 22 de la Ley 1527 mide el 50 % incluidos los descuentos de ley; la respuesta del funcional mide la base embargable sin auxilios, incapacidades ni licencia de maternidad (RULE-EMB-138). ¿Cuál rige para cooperativas y fondos?

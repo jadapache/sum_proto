@@ -6,6 +6,7 @@ updated_at: 2026-12-16
 consolidated_from:
   - SRC-015 (documento complementario de levantamiento funcional y técnico)
   - SRC-019 (flujograma AS-IS)
+  - SRC-023 y SRC-024 (normograma y textos oficiales: ver business/embargos-normativa.md)
 ---
 
 > Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
