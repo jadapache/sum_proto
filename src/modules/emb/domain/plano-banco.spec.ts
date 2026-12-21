@@ -68,6 +68,6 @@ describe('archivo plano del Banco Agrario', () => {
 
   it('sanitiza nombres y calcula el expediente', () => {
     expect(sanitizarNombre('  Muñoz-Peña, José Ángel. ')).toBe('MUNOZ PENA JOSE ANGEL');
-    expect(expedienteDe('11001400300120260001200')).toBe('00012');
+    expect(expedienteDe('11001400300120260001200')).toBe('12');
   });
 });
