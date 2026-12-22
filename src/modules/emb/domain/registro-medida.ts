@@ -1,7 +1,7 @@
-import { EstadoMedida, FormulaDescuento, Medida, SolicitudTercero, Tercero, TipoContrato, TipoDescuento } from './models/medida.model';
+import { DatosBanco, DocumentoMedida, EstadoMedida, FormulaDescuento, Medida, SolicitudTercero, Tercero, TipoContrato, TipoDescuento } from './models/medida.model';
 
 /** Estados en los que la medida sigue viva para efectos de prelación y de concurrencia. */
-const VIGENTES: readonly EstadoMedida[] = ['NUEVO', 'EN_COLA', 'PENDIENTE_TERCERO', 'NO_LIQUIDAR'];
+const VIGENTES: readonly EstadoMedida[] = ['EN_REVISION', 'NUEVO', 'EN_COLA', 'PENDIENTE_TERCERO', 'NO_LIQUIDAR'];
 
 export function estaVigente(m: Medida): boolean {
   return VIGENTES.includes(m.estado);
@@ -16,7 +16,7 @@ export function nivelPrelacion(tipo: TipoDescuento): 1 | 2 | 3 {
 export function compararPrelacion(a: Medida, b: Medida): number {
   const porNivel = nivelPrelacion(a.tipoDescuento) - nivelPrelacion(b.tipoDescuento);
   if (porNivel !== 0) return porNivel;
-  return a.codigoTrazabilidad.localeCompare(b.codigoTrazabilidad) || a.id.localeCompare(b.id);
+  return a.codigoTrazabilidad.localeCompare(b.codigoTrazabilidad) || Number(a.id) - Number(b.id);
 }
 
 /** A practicantes y aprendices no se les realiza descuento (RULE-EMB-099). */
@@ -60,7 +60,13 @@ export interface BorradorMedida {
   fechaRecepcion: string;
   bancoBeneficiario: string;
   cuentaBeneficiario: string;
+  /** Embargo judicial y alimentos: datos que exige el archivo del Banco Agrario. */
+  datosBanco: DatosBanco;
+  /** PDF del documento recibido (simulado). */
+  documento: DocumentoMedida | null;
 }
+
+export const DATOS_BANCO_VACIOS: DatosBanco = { radicado: '', demandanteTipoId: 'CC', demandanteId: '', demandanteApellidos: '', demandanteNombres: '' };
 
 /** Errores de validación del registro por campo; vacío = válido. Mensajes listos para mostrar. */
 export function validarBorrador(b: BorradorMedida, colaboradorExiste: boolean): Record<string, string> {
@@ -80,6 +86,14 @@ export function validarBorrador(b: BorradorMedida, colaboradorExiste: boolean): 
   if (b.tipoDescuento === 'ALIMENTOS') {
     if (!b.bancoBeneficiario.trim()) e['banco'] = 'En alimentos se requiere el banco del beneficiario.';
     if (!/^\d{4,20}$/.test(b.cuentaBeneficiario.trim())) e['cuenta'] = 'En alimentos se requiere el número de cuenta del beneficiario (solo dígitos).';
+  }
+  if (!b.documento) e['documento'] = 'Adjunte el PDF del documento recibido.';
+  if (b.tipoDescuento === 'EMBARGO_JUDICIAL' || b.tipoDescuento === 'ALIMENTOS') {
+    const d = b.datosBanco;
+    if (!/^\d{23}$/.test(d.radicado.trim())) e['radicado'] = 'El radicado del proceso lleva 23 dígitos.';
+    if (!d.demandanteId.trim()) e['demandanteId'] = 'Indique la identificación del demandante.';
+    if (!d.demandanteApellidos.trim()) e['demandanteApellidos'] = 'Indique los apellidos del demandante.';
+    if (!d.demandanteNombres.trim()) e['demandanteNombres'] = 'Indique los nombres del demandante.';
   }
   return e;
 }

@@ -31,7 +31,7 @@ export const ETIQUETA_MOTIVO: Record<MotivoNoDescuento, string> = {
   MAYOR_JERARQUIA: 'Otra medida de mayor jerarquía agota el tope',
   SIN_DESCUENTO_CONTRATO: 'Practicante o aprendiz: no se descuenta',
   MINIMO_VITAL: 'El neto ya está en el mínimo que se protege',
-  SIN_REVISION: 'Pendiente de la revisión de calidad previa a liquidar',
+  SIN_REVISION: 'Medidas sin revisar',
 };
 
 /** Paso a paso del cálculo de una línea, para que quien aprueba pueda verificarla (bandeja de revisión, CAP-EMB-15). */

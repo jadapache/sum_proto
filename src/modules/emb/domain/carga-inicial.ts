@@ -258,7 +258,7 @@ export function prepararCarga(filas: string[][], ctx: ContextoCarga, ahora = new
     if (!colaborador.activo) avisos.push({ fila, mensaje: 'El colaborador está retirado y la medida se carga vigente; revise si debe levantarse.' });
     if (veces > 1) avisos.push({ fila, mensaje: `Se consolidaron ${veces} registros mensuales; se tomó el último.` });
     consecutivo++;
-    const id = `EMB-${String(consecutivo).padStart(4, '0')}`;
+    const id = String(consecutivo);
     filaDe.set(id, fila);
     medidas.push({
       id,

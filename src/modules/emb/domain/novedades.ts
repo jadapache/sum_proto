@@ -38,10 +38,12 @@ export interface BorradorNovedad {
   /** Modificación de la cuenta del beneficiario (alimentos). */
   nuevoBanco: string;
   nuevaCuenta: string;
+  /** Nombre del PDF del oficio o auto adjunto (el binario vive en el almacén de documentos). */
+  documento: string;
 }
 
 export function novedadVacia(hoy = new Date().toISOString().slice(0, 10)): BorradorNovedad {
-  return { tipo: '', fechaRecibido: hoy, fechaAplicacion: hoy, soporte: '', observaciones: '', nuevoValor: null, nuevoBanco: '', nuevaCuenta: '' };
+  return { tipo: '', fechaRecibido: hoy, fechaAplicacion: hoy, soporte: '', observaciones: '', nuevoValor: null, nuevoBanco: '', nuevaCuenta: '', documento: '' };
 }
 
 export interface EntradaBitacora {

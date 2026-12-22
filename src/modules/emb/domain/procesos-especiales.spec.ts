@@ -7,7 +7,7 @@ const SMMLV = 1_800_000;
 
 function medida(p: Partial<Medida>): Medida {
   return {
-    id: 'EMB-0001', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1', nombreColaborador: 'Colaborador Demo',
+    id: '1', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1', nombreColaborador: 'Colaborador Demo',
     tipoContrato: 'INDEFINIDO', terceroId: 'T1', numeroPagare: 'P-1', tipoDescuento: 'RETENCION', formula: 'CUOTA_FIJA',
     valor: 300_000, limite: null, saldo: null, afectaPrestaciones: false, estado: 'NUEVO', fechaRecepcion: '2026-12-01',
     fechaRadicacion: '2026-12-01T08:00:00', observaciones: '', ...p,
@@ -15,7 +15,7 @@ function medida(p: Partial<Medida>): Medida {
 }
 const nomina = (p: Partial<EntradaNomina> = {}): EntradaNomina => ({ cedula: '1', baseEmbargable: 3_000_000, devengado: 3_000_000, neto: 3_000_000, diasLaborados: 30, diasInactividad: 0, ...p });
 
-describe('prestaciones y liquidación de contrato (RULE-EMB-140 y 141)', () => {
+describe('prestaciones y liquidación de contrato (RULE-140 y 141)', () => {
   it('una prestación solo se descuenta si la solicitud la nombra', () => {
     const m = medida({ prestaciones: ['PRIMA'] });
     expect(afectaProceso(m, 'PRIMA')).toBe(true);
@@ -71,7 +71,7 @@ describe('prestaciones inembargables salvo alimentos y cooperativas (CST 344)', 
   });
 });
 
-describe('recálculo por retención en la fuente (RULE-EMB-142)', () => {
+describe('recálculo por retención en la fuente (RULE-142)', () => {
   it('si la retención sube, baja el embargo y no la retención', () => {
     const m = medida({ valor: 1_400_000, tipoDescuento: 'EMBARGO_JUDICIAL' });
     const r = recalcularPorRetencion([m], nomina({ neto: 3_000_000 }), SMMLV, 0, 600_000);
@@ -84,7 +84,7 @@ describe('recálculo por retención en la fuente (RULE-EMB-142)', () => {
   });
 });
 
-describe('el 50 % se mide sobre la base embargable (RULE-EMB-138)', () => {
+describe('el 50 % se mide sobre la base embargable (RULE-138)', () => {
   it('el total descontado no pasa de la mitad de la base aunque el neto sea mayor', async () => {
     const { liquidarColaborador } = await import('./liquidacion');
     const l = liquidarColaborador([medida({ valor: 2_000_000, tipoDescuento: 'EMBARGO_JUDICIAL' })], nomina({ baseEmbargable: 2_000_000, devengado: 3_000_000, neto: 3_000_000 }), SMMLV);
@@ -92,7 +92,7 @@ describe('el 50 % se mide sobre la base embargable (RULE-EMB-138)', () => {
   });
 });
 
-describe('cascada de descuentos voluntarios (CAP-EMB-13)', () => {
+describe('cascada de descuentos voluntarios (CAP-13)', () => {
   const v = (id: string, valor: number, orden: number) => ({ id, concepto: id, valor, orden });
   it('aplica por orden mientras el neto no baje del mínimo y pausa el resto', () => {
     const r = cascadaVoluntarios([v('B', 300_000, 2), v('A', 400_000, 1), v('C', 200_000, 3)], 1_000_000, 400_000);

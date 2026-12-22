@@ -48,32 +48,27 @@ describe('ReportesComponent', () => {
     expect(q('rep-comprobante-ok')!.textContent).toContain('TR-5501');
   });
 
-  it('los depósitos judiciales y de alimentos reciben su comprobante por medida', () => {
-    const { fixture, el, q } = montar(undefined, true);
-    expect(el.textContent).toContain('Depósitos judiciales y cuotas alimentarias');
-    fixture.componentInstance.sel.set({ tipo: 'deposito', id: 'EMB-0001' });
-    fixture.detectChanges();
-    const campo = q<HTMLInputElement>('rep-referencia')!;
-    campo.value = 'TJ-77';
-    campo.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    q<HTMLButtonElement>('rep-adjuntar')!.click();
-    fixture.detectChanges();
-    expect(q('rep-comprobante-ok')!.textContent).toContain('TJ-77');
+  it('solo muestra las retenciones por entidad: los embargos judiciales y los alimentos los paga el banco con el archivo plano', () => {
+    const { el } = montar(undefined, true);
+    expect(el.textContent).toContain('Retenciones por entidad');
+    expect(el.textContent).not.toContain('Depósitos judiciales');
+    expect(el.textContent).not.toContain('Medidas no aplicadas');
   });
 
-  it('el oficio de una medida no aplicada trae el motivo y necesita visto bueno para enviarse', () => {
-    const sinSaldo = MEDIDAS_DEMO.map((m) => (m.id === 'EMB-0001' ? { ...m, limite: 100, saldo: 0 } : m));
-    const { fixture, q } = montar(sinSaldo, true);
-    fixture.componentInstance.sel.set({ tipo: 'oficio', id: 'EMB-0001' });
+  it('filtra por entidad, colaborador o medida sin importar tildes', () => {
+    const { fixture, q } = montar(undefined, true);
+    const c = fixture.componentInstance;
+    const total = c.relaciones().length;
+    expect(total).toBeGreaterThan(0);
+    c.fq.set('cooperativa');
+    expect(c.relaciones().length).toBeGreaterThan(0);
+    c.fq.set('zzz-no-existe');
     fixture.detectChanges();
-    expect(q('rep-oficio-texto')!.textContent).toContain('la medida no tiene saldo');
-    expect(q<HTMLButtonElement>('rep-enviar-oficio')!.disabled).toBe(true);
-    q<HTMLButtonElement>('rep-visto')!.click();
-    fixture.detectChanges();
-    expect(q('rep-visto-ok')).not.toBeNull();
-    q<HTMLButtonElement>('rep-enviar-oficio')!.click();
-    fixture.detectChanges();
-    expect(q('rep-oficio-enviado')!.textContent).toContain('juzgado.dos@ejemplo.test');
+    expect(c.relaciones().length).toBe(0);
+    expect(q('barra-filtros')).not.toBeNull();
+    c.limpiarFiltros();
+    expect(c.relaciones().length).toBe(total);
+    c.fenvio.set('ENVIADA');
+    expect(c.relaciones().length).toBe(0);
   });
 });

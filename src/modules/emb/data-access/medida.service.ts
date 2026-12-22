@@ -1,5 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { borrarClave, escribirJson, leerJson } from '@sahi/common';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { NOMBRE_ROL_NOMINA, ROL_ADMIN_SISTEMA, ROL_AUXILIAR_NOMINA, ROL_PROFESIONAL_NOMINA, RolDemoService, borrarClave, escribirJson, leerJson } from '@sahi/common';
 import { Colaborador, DatosBanco, ETIQUETA_ESTADO, Medida, SolicitudTercero, Tercero } from '../domain/models/medida.model';
 import { ContextoCarga, ResultadoCarga, prepararCarga } from '../domain/carga-inicial';
 import { construirCorreo, validarNotificacion, validarRevision } from '../domain/notificacion';
@@ -17,8 +17,11 @@ import { COLABORADORES_DEMO, MEDIDAS_DEMO, TERCEROS_DEMO } from './data/embargos
 
 const CLAVE_MEDIDAS = 'emb.medidas.v1';
 const CLAVE_BITACORA = 'emb.bitacora.v1';
-/** Quien registra en el prototipo (no hay autenticación): se guarda el rol, no una persona. */
-const USUARIO_DEMO = 'Profesional de nómina';
+/** Quien actúa en el prototipo (no hay autenticación): se guarda el rol simulado, no una persona. */
+const SIN_ROL = 'Sin rol de nómina';
+
+/** Clave del PDF del documento recibido en el almacén de documentos. */
+export const claveDocumento = (medidaId: string) => `emb-doc-${medidaId}`;
 const CLAVE_SOLICITUDES_TERCERO = 'emb.solicitudes-tercero.v1';
 
 export type ResultadoTramite = { ok: true; medida: Medida } | { ok: false; error: string };
@@ -32,6 +35,14 @@ export type ResultadoRegistro =
 /** Medidas de embargo y retención (fase 1, WI-049). Semilla demo con persistencia en localStorage, como el resto del prototipo. */
 @Injectable({ providedIn: 'root' })
 export class MedidaService {
+  private readonly rol = inject(RolDemoService);
+  /** Nombre del rol simulado que actúa (queda en la bitácora). */
+  readonly nombreRol = computed(() => NOMBRE_ROL_NOMINA[this.rol.usuario()] ?? SIN_ROL);
+  readonly esAuxiliar = computed(() => this.rol.usuario() === ROL_AUXILIAR_NOMINA);
+  /** Único rol que ve el «Cargue inicial». */
+  readonly esAdministrador = computed(() => this.rol.usuario() === ROL_ADMIN_SISTEMA);
+  readonly esProfesional = computed(() => this.rol.usuario() === ROL_PROFESIONAL_NOMINA);
+
   private readonly _medidas = signal<readonly Medida[]>(leerJson<Medida[]>(CLAVE_MEDIDAS, MEDIDAS_DEMO));
   readonly medidas = this._medidas.asReadonly();
   readonly terceros = signal<readonly Tercero[]>(TERCEROS_DEMO).asReadonly();
@@ -50,7 +61,7 @@ export class MedidaService {
 
   private anotar(medidaId: string, accion: EntradaBitacora['accion'], detalle: string, soporte?: string, ahora = new Date()): void {
     const n = this._bitacora().length + 1;
-    const entrada: EntradaBitacora = { id: `BIT-${String(n).padStart(5, '0')}`, medidaId, fecha: ahora.toISOString().slice(0, 19), usuario: USUARIO_DEMO, accion, detalle, soporte };
+    const entrada: EntradaBitacora = { id: `BIT-${String(n).padStart(5, '0')}`, medidaId, fecha: ahora.toISOString().slice(0, 19), usuario: this.nombreRol(), accion, detalle, soporte };
     this._bitacora.update((b) => [...b, entrada]);
     escribirJson(CLAVE_BITACORA, this._bitacora());
   }
@@ -61,7 +72,9 @@ export class MedidaService {
     return this.colaboradores().find((c) => c.cedula === cedula.trim()) ?? null;
   }
 
+  /** Solo el Auxiliar Jr. Nómina registra medidas; nacen «En revisión» y se notifican al colaborador de forma automática. */
   registrar(b: BorradorMedida, ahora = new Date()): ResultadoRegistro {
+    if (!this.esAuxiliar()) return { ok: false, errores: { rol: 'No tiene permisos suficientes para el registro de medidas.' } };
     const colaborador = this.buscarColaborador(b.cedula);
     const errores = validarBorrador(b, colaborador !== null);
     if (Object.keys(errores).length > 0 || !colaborador || !b.tipoDescuento || !b.formula) return { ok: false, errores };
@@ -72,11 +85,10 @@ export class MedidaService {
       const efecto = this.procesarRecepcion(existente.id, b.fechaRecepcion, undefined, ahora);
       return { ok: false, reenvio: true, errores: { numeroPagare: `Ya existe la medida ${existente.id} con ese pagaré: no se crea una nueva. Se anotó la recepción en su bitácora. ${efecto}` } };
     }
-    const delColaborador = medidas.filter((m) => m.cedula === colaborador.cedula && estaVigente(m));
     const limite = b.sinLimite ? null : b.limite;
     const radicacion = ahora.toISOString().slice(0, 19);
     const nueva: Medida = {
-      id: `EMB-${String(medidas.length + 1).padStart(4, '0')}`,
+      id: String(medidas.reduce((mx, m) => Math.max(mx, Number(m.id) || 0), 0) + 1),
       codigoTrazabilidad: radicacion,
       cedula: colaborador.cedula,
       nombreColaborador: `${colaborador.nombres} ${colaborador.apellidos}`,
@@ -93,7 +105,9 @@ export class MedidaService {
       cuentaBeneficiario: b.tipoDescuento === 'ALIMENTOS'
         ? { banco: b.bancoBeneficiario.trim(), numeroCuenta: b.cuentaBeneficiario.trim() }
         : undefined,
-      estado: estadoInicial(b.terceroId !== null, delColaborador, fueraDeCorte(b.fechaRecepcion)),
+      estado: 'EN_REVISION',
+      documento: b.documento ?? undefined,
+      datosBanco: b.tipoDescuento === 'EMBARGO_JUDICIAL' || b.tipoDescuento === 'ALIMENTOS' ? { ...b.datosBanco, radicado: b.datosBanco.radicado.trim() } : undefined,
       fechaRecepcion: b.fechaRecepcion,
       fechaRadicacion: radicacion,
       observaciones: '',
@@ -104,8 +118,11 @@ export class MedidaService {
       escribirJson(CLAVE_SOLICITUDES_TERCERO, this._solicitudesTercero());
     }
     this.guardar([...medidas, nueva]);
-    this.anotar(nueva.id, 'REGISTRO', `Medida radicada en estado «${ETIQUETA_ESTADO[nueva.estado]}».${nueva.estado === 'EN_COLA' && fueraDeCorte(b.fechaRecepcion) ? ` Llegó después del día ${DIA_CORTE_NOMINA}: queda en cola hasta que la solicitud se reciba de nuevo.` : ''}`, undefined, ahora);
-    return { ok: true, medida: nueva };
+    this.anotar(nueva.id, 'REGISTRO', `Medida radicada en estado «${ETIQUETA_ESTADO[nueva.estado]}»${b.documento ? ` con el documento ${b.documento.nombre}` : ''}. Queda pendiente de la aprobación de la Prof. Nómina.`, undefined, ahora);
+    // La notificación al colaborador sale sola al radicar; si no hay correo registrado queda constancia y no frena el registro.
+    const envio = this.notificar(nueva.id, ahora);
+    if (!envio.ok) this.anotar(nueva.id, 'NOTIFICACION', `No se pudo notificar al colaborador: ${envio.error}`, undefined, ahora);
+    return { ok: true, medida: this._medidas().find((x) => x.id === nueva.id) ?? nueva };
   }
 
   /** Deja constancia en el expediente (bitácora) de la medida: comprobantes, envíos y oficios de respuesta. */
@@ -163,7 +180,7 @@ export class MedidaService {
       const efecto = this.procesarRecepcion(medidaId, b.fechaRecibido, soporte, ahora, b.observaciones.trim());
       return { ok: true, medida: this._medidas().find((m) => m.id === medidaId)!, efecto };
     }
-    const obs = b.observaciones.trim() ? ` ${b.observaciones.trim()}` : '';
+    const obs = (b.observaciones.trim() ? ` ${b.observaciones.trim()}` : '') + (b.documento ? ` Documento: ${b.documento}.` : '');
     if (b.tipo === 'MODIFICACION') {
       const { medida: nueva, detalle } = aplicarModificacion(medida, b);
       this.guardar(this._medidas().map((m) => (m.id === medidaId ? nueva : m)));
@@ -194,21 +211,28 @@ export class MedidaService {
     const correo = this.correoDe(medidaId, ahora);
     if (error || !correo) return { ok: false, error: error ?? 'No se pudo preparar el correo.' };
     const fecha = ahora.toISOString().slice(0, 19);
-    const nueva: Medida = { ...m, notificacion: { fecha, usuario: USUARIO_DEMO, correo: correo.para, asunto: correo.asunto, cuerpo: correo.cuerpo } };
+    const nueva: Medida = { ...m, notificacion: { fecha, usuario: this.nombreRol(), correo: correo.para, asunto: correo.asunto, cuerpo: correo.cuerpo } };
     this.guardar(this._medidas().map((x) => (x.id === medidaId ? nueva : x)));
     this.anotar(medidaId, 'NOTIFICACION', `Notificación enviada a ${correo.para}.`, correo.asunto, ahora);
     return { ok: true, medida: nueva };
   }
 
-  /** La profesional de nómina aprueba la revisión de calidad: desde ahora la medida entra a la liquidación (CAP-EMB-05). */
+  /**
+   * La Prof. Nómina aprueba la medida (único nivel de aprobación, CAP-EMB-05): sale de «En revisión» y toma su estado según la
+   * prelación, la cola y el corte de nómina; desde ahora entra a la liquidación.
+   */
   aprobarRevision(medidaId: string, confirmados: readonly string[], observaciones = '', ahora = new Date()): ResultadoTramite {
+    if (!this.esProfesional()) return { ok: false, error: 'No tiene permisos suficientes para aprobar la medida.' };
     const m = this._medidas().find((x) => x.id === medidaId);
     if (!m) return { ok: false, error: 'No existe la medida.' };
     const error = validarRevision(m, confirmados);
     if (error) return { ok: false, error };
-    const nueva: Medida = { ...m, revision: { fecha: ahora.toISOString().slice(0, 19), usuario: USUARIO_DEMO, observaciones: observaciones.trim() } };
+    const otras = this._medidas().filter((x) => x.cedula === m.cedula && x.id !== m.id && estaVigente(x) && x.estado !== 'EN_REVISION');
+    const estado = m.estado === 'EN_REVISION' ? estadoInicial(m.terceroId !== null, otras, fueraDeCorte(m.fechaRecepcion)) : m.estado;
+    const nueva: Medida = { ...m, estado, revision: { fecha: ahora.toISOString().slice(0, 19), usuario: this.nombreRol(), observaciones: observaciones.trim() } };
     this.guardar(this._medidas().map((x) => (x.id === medidaId ? nueva : x)));
-    this.anotar(medidaId, 'REVISION', 'Revisión de calidad aprobada: la medida queda lista para liquidar.' + (observaciones.trim() ? ' ' + observaciones.trim() : ''), undefined, ahora);
+    const cola = estado === 'EN_COLA' && fueraDeCorte(m.fechaRecepcion) ? ` Llegó después del día ${DIA_CORTE_NOMINA}: espera en cola hasta que la solicitud se reciba de nuevo.` : '';
+    this.anotar(medidaId, 'REVISION', `Medida aprobada por la Prof. Nómina: pasa a «${ETIQUETA_ESTADO[estado]}» y queda lista para liquidar.${cola}` + (observaciones.trim() ? ' ' + observaciones.trim() : ''), undefined, ahora);
     return { ok: true, medida: nueva };
   }
 

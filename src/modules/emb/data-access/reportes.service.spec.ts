@@ -23,7 +23,7 @@ describe('ReportesService', () => {
   it('antes de cerrar la liquidación no se envía ni se adjunta nada', () => {
     expect(rep.relaciones()).toHaveLength(1);
     expect(rep.enviarRelacion('T-003')).toBe(false);
-    expect(rep.registrarComprobante('T-003', ['EMB-0003'], 'TR-1')).toBe(false);
+    expect(rep.registrarComprobante('T-003', ['3'], 'TR-1')).toBe(false);
   });
 
   it('al cerrar, envía la relación una sola vez y deja constancia en el expediente de cada medida', () => {
@@ -31,15 +31,15 @@ describe('ReportesService', () => {
     expect(rep.enviarRelacion('T-003')).toBe(true);
     expect(rep.envio('T-003')?.referencia).toBe('cartera@cooperativa.ejemplo.test');
     expect(rep.enviarRelacion('T-003')).toBe(false);
-    expect(medidas.bitacoraDe('EMB-0003')[0].detalle).toContain('Relación de retenciones');
+    expect(medidas.bitacoraDe('3')[0].detalle).toContain('Relación de retenciones');
   });
 
   it('adjunta el comprobante al expediente y exige una referencia', () => {
     cerrar(liq);
-    expect(rep.registrarComprobante('T-003', ['EMB-0003'], '   ')).toBe(false);
-    expect(rep.registrarComprobante('T-003', ['EMB-0003'], 'TR-9981')).toBe(true);
+    expect(rep.registrarComprobante('T-003', ['3'], '   ')).toBe(false);
+    expect(rep.registrarComprobante('T-003', ['3'], 'TR-9981')).toBe(true);
     expect(rep.comprobante('T-003')?.referencia).toBe('TR-9981');
-    expect(medidas.bitacoraDe('EMB-0003')[0].detalle).toContain('TR-9981');
+    expect(medidas.bitacoraDe('3')[0].detalle).toContain('TR-9981');
   });
 
   it('lo enviado y adjuntado sobrevive a una recarga y se borra al restablecer', () => {
@@ -54,20 +54,20 @@ describe('ReportesService', () => {
   });
 
   it('el oficio de una medida no aplicada exige visto bueno de Jurídico antes de enviarse', () => {
-    const sinSaldo = MEDIDAS_DEMO.map((m) => (m.id === 'EMB-0001' ? { ...m, limite: 100, saldo: 0 } : m));
+    const sinSaldo = MEDIDAS_DEMO.map((m) => (m.id === '1' ? { ...m, limite: 100, saldo: 0 } : m));
     ({ rep, liq } = iniciar(sinSaldo));
-    expect(rep.noAplicadas().map((n) => n.medidaId)).toEqual(['EMB-0001']);
+    expect(rep.noAplicadas().map((n) => n.medidaId)).toEqual(['1']);
     cerrar(liq);
-    expect(rep.enviarOficio('EMB-0001')).toBe(false); // sin visto bueno
-    expect(rep.darVistoBueno('EMB-0001')).toBe(true);
-    expect(rep.darVistoBueno('EMB-0001')).toBe(false);
-    expect(rep.enviarOficio('EMB-0001')).toBe(true);
-    expect(rep.enviarOficio('EMB-0001')).toBe(false);
-    expect(rep.oficioEnviado('EMB-0001')?.referencia).toBe('juzgado.dos@ejemplo.test');
+    expect(rep.enviarOficio('1')).toBe(false); // sin visto bueno
+    expect(rep.darVistoBueno('1')).toBe(true);
+    expect(rep.darVistoBueno('1')).toBe(false);
+    expect(rep.enviarOficio('1')).toBe(true);
+    expect(rep.enviarOficio('1')).toBe(false);
+    expect(rep.oficioEnviado('1')?.referencia).toBe('juzgado.dos@ejemplo.test');
   });
 
   it('un visto bueno solo se da a una medida que aparece como no aplicada', () => {
     cerrar(liq);
-    expect(rep.darVistoBueno('EMB-0003')).toBe(false);
+    expect(rep.darVistoBueno('3')).toBe(false);
   });
 });

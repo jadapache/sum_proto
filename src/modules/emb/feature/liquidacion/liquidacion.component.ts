@@ -13,7 +13,7 @@ const MOTIVO_CORTO: Record<MotivoNoDescuento, string> = {
   MAYOR_JERARQUIA: 'Mayor jerarquía',
   SIN_DESCUENTO_CONTRATO: 'Practicante o aprendiz',
   MINIMO_VITAL: 'Mínimo protegido',
-  SIN_REVISION: 'Sin revisión',
+  SIN_REVISION: 'Medidas sin revisar',
 };
 
 const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
@@ -56,7 +56,7 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
           <app-alerta tipo="aviso" data-testid="liq-desactualizada">El cálculo de {{ liq.desactualizadas() }} colaborador(es) cambió después de aprobarlo. Revíselo y apruébelo de nuevo antes de cerrar.</app-alerta>
         }
         @if (liq.bloqueadas() > 0) {
-          <app-alerta tipo="error" data-testid="liq-bloqueadas">Hay {{ liq.bloqueadas() }} colaborador(es) con medidas sin revisión de calidad. Resuélvalo en la bandeja de medidas antes de aprobar.</app-alerta>
+          <app-alerta tipo="error" data-testid="liq-bloqueadas">Hay {{ liq.bloqueadas() }} colaborador(es) con medidas sin revisar. Resuélvalo en la bandeja de medidas antes de aprobar.</app-alerta>
         }
         @if (liq.sinNomina().length > 0) {
           <app-alerta tipo="aviso" data-testid="liq-sin-nomina">Hay {{ liq.sinNomina().length }} colaborador(es) con medida activa sin datos de nómina del periodo; no se liquidan.</app-alerta>
@@ -146,7 +146,7 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
           </table>
           <p class="liq-nota">Neto resultante: {{ pesos(r.netoFinal) }}. Total a descontar: {{ pesos(liq.totalDescuentoDe(r.cedula)) }}.</p>
           @if (liq.bloqueadaDe(r.cedula)) {
-            <app-alerta tipo="error" data-testid="liq-rev-bloqueada">Tiene medidas sin revisión de calidad. Resuélvalo en la bandeja de medidas antes de aprobar.</app-alerta>
+            <app-alerta tipo="error" data-testid="liq-rev-bloqueada">Medidas sin revisar. Resuélvalo en la bandeja de medidas antes de aprobar.</app-alerta>
           }
           @if (liq.desactualizadaDe(r.cedula)) {
             <app-alerta tipo="aviso" data-testid="liq-rev-desactualizada">El cálculo cambió después de aprobar. Apruebe de nuevo antes de cerrar.</app-alerta>

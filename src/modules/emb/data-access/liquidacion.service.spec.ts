@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ROL_AUXILIAR_NOMINA, ROL_PROFESIONAL_NOMINA, RolDemoService } from '@sahi/common';
+import { criteriosRevision } from '../domain/notificacion';
 import { LiquidacionService } from './liquidacion.service';
 import { MedidaService } from './medida.service';
 
@@ -20,7 +22,7 @@ describe('LiquidacionService', () => {
 
   it('liquida solo las medidas Nuevo y deja la de cola sin descuento', () => {
     const ids = liq.lineas().map((l) => l.medidaId);
-    expect(ids).toEqual(['EMB-0001', 'EMB-0003']);
+    expect(ids).toEqual(['1', '3']);
   });
 
   it('alimentos al 30 % de la base y retención limitada por el neto mínimo protegido', () => {
@@ -33,7 +35,7 @@ describe('LiquidacionService', () => {
 
   it('simular no cambia los saldos', () => {
     liq.lineas();
-    expect(medidas.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000);
+    expect(medidas.medidas().find((m) => m.id === '3')?.saldo).toBe(2_500_000);
   });
 
   it('aprobar y cerrar son por colaborador: cerrar a uno no toca al otro', () => {
@@ -42,12 +44,12 @@ describe('LiquidacionService', () => {
     expect(liq.aprobar(b)).toBe(true);
     expect(liq.aprobadaDe(a)).toBe(false);
     expect(liq.cerrar(b)).toBe(true);
-    expect(medidas.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000 - 149_095);
+    expect(medidas.medidas().find((m) => m.id === '3')?.saldo).toBe(2_500_000 - 149_095);
     expect(liq.cerradaDe(b)).toBe(true);
     expect(liq.cerradaDe(a)).toBe(false);
     expect(liq.cerrado()).toBe(false); // falta el otro colaborador
     expect(liq.cerrar(b)).toBe(false); // una sola vez
-    expect(medidas.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000 - 149_095);
+    expect(medidas.medidas().find((m) => m.id === '3')?.saldo).toBe(2_500_000 - 149_095);
   });
 
   it('el periodo queda cerrado cuando se cierra el último colaborador y congela las líneas', () => {
@@ -58,24 +60,27 @@ describe('LiquidacionService', () => {
   });
 
   it('al agotar el saldo la medida termina y se activa la siguiente en cola', () => {
-    // EMB-0001 (alimentos) no tiene límite: se agota la de retención de otro colaborador y la cola de Demo Uno no cambia.
-    medidas.aplicarDescuentos([{ medidaId: 'EMB-0003', descuento: 2_500_000 }]);
-    expect(medidas.medidas().find((m) => m.id === 'EMB-0003')).toMatchObject({ estado: 'TERMINADO', saldo: 0 });
-    expect(medidas.medidas().find((m) => m.id === 'EMB-0002')?.estado).toBe('EN_COLA');
+    // 1 (alimentos) no tiene límite: se agota la de retención de otro colaborador y la cola de Demo Uno no cambia.
+    medidas.aplicarDescuentos([{ medidaId: '3', descuento: 2_500_000 }]);
+    expect(medidas.medidas().find((m) => m.id === '3')).toMatchObject({ estado: 'TERMINADO', saldo: 0 });
+    expect(medidas.medidas().find((m) => m.id === '2')?.estado).toBe('EN_COLA');
   });
 
   it('cuando termina la medida activa de un colaborador, pasa a Nuevo la siguiente en cola', () => {
-    medidas.registrar({
-      cedula: '1000000003', terceroId: 'T-001', solicitudTercero: null, numeroPagare: 'DEMO-LIQ-1', tipoDescuento: 'EMBARGO_JUDICIAL',
-      formula: 'CUOTA_FIJA', valor: 100_000, limite: 300_000, sinLimite: false, fechaRecepcion: '2026-12-01', bancoBeneficiario: '', cuentaBeneficiario: '',
-    });
-    medidas.registrar({
-      cedula: '1000000003', terceroId: 'T-001', solicitudTercero: null, numeroPagare: 'DEMO-LIQ-2', tipoDescuento: 'EMBARGO_JUDICIAL',
-      formula: 'CUOTA_FIJA', valor: 50_000, limite: 200_000, sinLimite: false, fechaRecepcion: '2026-12-01', bancoBeneficiario: '', cuentaBeneficiario: '',
-    });
-    medidas.aplicarDescuentos([{ medidaId: 'EMB-0004', descuento: 300_000 }]);
-    expect(medidas.medidas().find((m) => m.id === 'EMB-0004')?.estado).toBe('TERMINADO');
-    expect(medidas.medidas().find((m) => m.id === 'EMB-0005')?.estado).toBe('NUEVO');
+    const base = {
+      cedula: '1000000003', terceroId: 'T-001', solicitudTercero: null, tipoDescuento: 'EMBARGO_JUDICIAL' as const, formula: 'CUOTA_FIJA' as const, sinLimite: false,
+      fechaRecepcion: '2026-12-01', bancoBeneficiario: '', cuentaBeneficiario: '', documento: { nombre: 'oficio.pdf', tamano: 1 },
+      datosBanco: { radicado: '11001400300120260009900', demandanteTipoId: 'CC' as const, demandanteId: '55', demandanteApellidos: 'Uno', demandanteNombres: 'Dos' },
+    };
+    const rol = TestBed.inject(RolDemoService);
+    rol.fijar(ROL_AUXILIAR_NOMINA);
+    medidas.registrar({ ...base, numeroPagare: 'DEMO-LIQ-1', valor: 100_000, limite: 300_000 });
+    medidas.registrar({ ...base, numeroPagare: 'DEMO-LIQ-2', valor: 50_000, limite: 200_000 });
+    rol.fijar(ROL_PROFESIONAL_NOMINA);
+    for (const id of ['6', '7']) medidas.aprobarRevision(id, criteriosRevision(medidas.medidas().find((m) => m.id === id)!));
+    medidas.aplicarDescuentos([{ medidaId: '6', descuento: 300_000 }]);
+    expect(medidas.medidas().find((m) => m.id === '6')?.estado).toBe('TERMINADO');
+    expect(medidas.medidas().find((m) => m.id === '7')?.estado).toBe('NUEVO');
   });
 
   it('el cierre de un colaborador y los saldos sobreviven a una recarga y no se puede cerrar otra vez', () => {
@@ -88,7 +93,7 @@ describe('LiquidacionService', () => {
     const medidas2 = TestBed.inject(MedidaService);
     expect(liq2.cerradaDe(b)).toBe(true);
     expect(liq2.cerrar(b)).toBe(false);
-    expect(medidas2.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000 - 149_095);
+    expect(medidas2.medidas().find((m) => m.id === '3')?.saldo).toBe(2_500_000 - 149_095);
   });
 
   it('restablecer reabre el periodo y devuelve los saldos demo', () => {
@@ -96,7 +101,7 @@ describe('LiquidacionService', () => {
     liq.restablecer();
     expect(liq.cerrado()).toBe(false);
     expect(liq.totalCerradas()).toBe(0);
-    expect(TestBed.inject(MedidaService).medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000);
+    expect(TestBed.inject(MedidaService).medidas().find((m) => m.id === '3')?.saldo).toBe(2_500_000);
   });
 
   it('la bandeja consolida por colaborador y marca lo que hay que revisar', () => {
@@ -115,20 +120,20 @@ describe('LiquidacionService', () => {
     expect(liq.aprobadaDe(a)).toBe(false);
     expect(liq.aprobacionDe(b)).toMatchObject({ usuario: 'Profesional de nómina', total: liq.totalDescuentoDe(b) });
     expect(liq.aprobar(b)).toBe(false); // ya aprobado
-    medidas.suspender('EMB-0003'); // cambia el cálculo de ese colaborador
+    medidas.suspender('3'); // cambia el cálculo de ese colaborador
     expect(liq.aprobadaDe(b)).toBe(false);
     expect(liq.desactualizadaDe(b)).toBe(true);
     expect(liq.cerrar(b)).toBe(false);
   });
 
   it('una medida sin revisión de calidad bloquea la aprobación', () => {
-    const sinRevision = medidas.medidas().map((m) => (m.id === 'EMB-0003' ? { ...m, revision: undefined } : m));
+    const sinRevision = medidas.medidas().map((m) => (m.id === '3' ? { ...m, revision: undefined } : m));
     localStorage.setItem('emb.medidas.v1', JSON.stringify(sinRevision));
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     const liq2 = TestBed.inject(LiquidacionService);
     expect(liq2.bloqueadas()).toBe(1);
-    expect(liq2.prenomina().find((f) => f.estado === 'BLOQUEADA')?.observaciones.join(' ')).toContain('revisión de calidad');
+    expect(liq2.prenomina().find((f) => f.estado === 'BLOQUEADA')?.observaciones.join(' ')).toContain('sin revisar');
     const bloqueado = liq2.cedulas().find((c) => liq2.bloqueadaDe(c))!;
     expect(liq2.puedeAprobarA(bloqueado)).toBe(false);
     expect(liq2.aprobar(bloqueado)).toBe(false);
