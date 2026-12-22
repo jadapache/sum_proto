@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { RolDemoService } from '@sahi/common';
 import { UsuarioService } from '../../../data-access/services/usuario.service';
 import { SelectorRolComponent } from './selector-rol.component';
 
@@ -65,5 +66,23 @@ describe('SelectorRolComponent (TASK-006, combobox WI-014)', () => {
     f.detectChanges();
     expect(el.querySelector('[role="listbox"]')).toBeNull();
     expect(TestBed.inject(UsuarioService).actor()).toBe('ACT-01');
+  });
+
+  it('filtra los roles por texto y, en Administración de Personal, lista solo los de Nómina', () => {
+    const { f, el } = montar();
+    const filtro = el.querySelector('[data-testid="rol-filtro"]') as HTMLInputElement;
+    filtro.value = 'jefe';
+    filtro.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    expect([...el.querySelectorAll('[data-testid="rol-opcion"]')].every((o) => (o.textContent ?? '').toLowerCase().includes('jefe'))).toBe(true);
+    filtro.value = 'zzz';
+    filtro.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="rol-vacio"]')).not.toBeNull();
+    TestBed.inject(RolDemoService).fijarModulo('adp');
+    filtro.value = '';
+    filtro.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    expect([...el.querySelectorAll('[data-testid="rol-opcion"] .rol__nombre')].map((o) => o.textContent?.trim())).toEqual(['Auxiliar Jr. Nómina', 'Prof. Nómina', 'Jefe de Nómina']);
   });
 });

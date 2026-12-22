@@ -21,6 +21,8 @@ export interface UsuarioMock {
   usuario: string; nombre: string; actor: ActorId; ubicacionId: number | null;
   /** Solo aparece en el modal de asignación (ejemplo del flujo), no en el selector de rol. */
   soloAsignacion?: boolean;
+  /** Módulo del shell en el que se ofrece el rol (por defecto `sum`). */
+  modulo?: string;
 }
 
 export const UBICACIONES: Ubicacion[] = [
@@ -137,7 +139,12 @@ export const USUARIOS: UsuarioMock[] = [
   { usuario: 'especialista', nombre: 'Especialista', actor: 'ACT-12', ubicacionId: null },
   { usuario: 'jefe', nombre: 'Jefe del Servicio', actor: 'ACT-13', ubicacionId: 1 },
   { usuario: 'jefecompras', nombre: 'Jefe de Compras', actor: 'ACT-15', ubicacionId: null },
-  { usuario: 'tablas', nombre: 'Tablas Básicas', actor: 'ACT-16', ubicacionId: null }
+  { usuario: 'tablas', nombre: 'Tablas Básicas', actor: 'ACT-16', ubicacionId: null },
+  // Embargos (demo): quien registra la medida y quien la revisa y aprueba.
+  { usuario: 'auxnomina', nombre: 'Auxiliar Jr. Nómina', actor: 'ACT-17', ubicacionId: null, modulo: 'adp' },
+  { usuario: 'pronomina', nombre: 'Prof. Nómina', actor: 'ACT-18', ubicacionId: null, modulo: 'adp' },
+  // Único rol que ve el «Cargue inicial» (Jefe de Nómina) de medidas.
+  { usuario: 'adminsistema', nombre: 'Jefe de Nómina', actor: 'ACT-19', ubicacionId: null, modulo: 'adp' }
 ];
 
 /** RULE-004 + WI-030: cadena de tres firmas en este orden: Especialista, Jefe del Servicio y Gerencia. */
