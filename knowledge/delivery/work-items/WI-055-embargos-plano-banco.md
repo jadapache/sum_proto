@@ -3,7 +3,7 @@ type: feat
 id: WI-055
 title: 'Embargos: archivo plano del Banco Agrario con semáforo de errores'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-006
 domains:
@@ -25,7 +25,7 @@ source_title: Avanzar lo que se pueda de los cortes pendientes
 
 # Embargos: archivo plano del Banco Agrario
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance
 - **Archivo** (CAP-EMB-17): cabecera (total de registros y consignante) y una línea por depósito, de 200 caracteres, con cada campo en la posición que documenta `tech/embargos.md` (consecutivo, fecha de cargue, oficinas, concepto, expediente, cuentas, valor con dos decimales, demandante y demandado, radicado). Nombre `GD` + fecha + consignante + consecutivo.

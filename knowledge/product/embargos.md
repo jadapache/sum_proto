@@ -11,6 +11,8 @@ consolidated_from:
   - SRC-006 (macro del archivo plano del Banco Agrario: contraste con la fase 3)
   - SRC-005 (libro de prenómina de septiembre 2026: contraste con la fase 2)
   - SRC-020 (respuestas escritas del funcional al cuestionario de preguntas abiertas)
+  - SRC-021 (segunda ronda de respuestas del funcional, video 2026-12-18)
+  - SRC-022 (respuestas del funcional a las preguntas bloqueantes de RM-EMB-004b, 2026-12-21)
 ---
 
 > Idioma del proyecto: **español**. Escribe este conocimiento en español. Mantén en inglés el código, los nombres de archivo, los comandos y las claves de configuración.
@@ -312,7 +314,7 @@ Nuevas de la fase 2 (SRC-002):
 - [resolved] **Q-EMB-020** — ¿El orden de la cascada de descuentos voluntarios es fijo o configurable por institución? El texto dice «prioridad institucional» pero da ejemplos.
 - [open] **Q-EMB-021** — Estado final por saldo en $0: «Terminado» (§F) o «Terminado Cumplimiento de Límite» (observación 6). ¿Son el mismo? (relacionado con Q-EMB-007).
 - [open] **Q-EMB-022** — Ausentismo parcial (menos de 30 días): el SMMLV se prorratea. ¿Alguna incapacidad por enfermedad común de pocos días cambia el orden de prelación o solo la base?
-- [open] **Q-EMB-023** — ¿La recomendación sobre la base de cálculo del porcentaje (excedente, devengado o devengado menos deducciones) se acepta? Si sí, hay que ampliar el campo «porcentaje» del formulario de la fase 1, que hoy lista solo salario básico, devengado o excedente.
+- [answered] **Q-EMB-023** — ¿La recomendación sobre la base de cálculo del porcentaje (excedente, devengado o devengado menos deducciones) se acepta? Si sí, hay que ampliar el campo «porcentaje» del formulario de la fase 1, que hoy lista solo salario básico, devengado o excedente.
 
 Nuevas de la fase 3 (SRC-003):
 
@@ -329,11 +331,11 @@ Nuevas del contraste con el instructivo (SRC-016):
 
 - [resolved] **Q-EMB-032** — «Cupo libranza depurado» = ((salario + bonificación base + bonificación de promoción integral) − 8 %) / 2. La fase 2 no lo menciona. ¿Qué regla de negocio es, a qué medidas aplica y cuándo? Además la fórmula de la hoja repite la bonificación base en el primer término: ¿error de la plantilla?
 - [resolved] **Q-EMB-033** — El cuadro 4 define la quinta como (base − SMMLV)/5, sin días; los ejemplos y la fase 2 prorratean el SMMLV por días laborados. ¿Se confirma la versión prorrateada (RULE-EMB-057) y qué cuenta exactamente como «día laborado» cuando hay vacaciones de otro periodo?
-- [open] **Q-EMB-034** — El cuadro 3 dice que el embargo judicial se aplica «siempre y cuando no tenga alimentos o retención salarial», pero el ejemplo 5 aplica retención y embargo juntos. ¿Cuál rige: exclusión o concurrencia bajo el tope?
+- [answered] **Q-EMB-034** — El cuadro 3 dice que el embargo judicial se aplica «siempre y cuando no tenga alimentos o retención salarial», pero el ejemplo 5 aplica retención y embargo juntos. ¿Cuál rige: exclusión o concurrencia bajo el tope?
 - [open] **Q-EMB-035** — Dos retenciones: ¿qué ocurre si llega primero la del 50 % y después una cuota fija? Se asume «En cola», pero no está escrito.
 - [open] **Q-EMB-036** — «Estructura pines» describe un plano distinto del de 17 columnas (código y nombre del juzgado, concepto, proceso, documentos, valor de la operación, comisión, IVA y total a pagar). ¿Cuál está vigente? Además: tipo de embargo es «1 Ejecutivo, 6 Alimentos» (cuadro 6) frente a «1 Depósitos judiciales, 6 Cuotas alimentarias» (fase 1), y el NIT es código 2 en el cuadro 7 frente a «NIT (3)» en la fase 1. Se resuelve con la macro (SRC-006) y Q-EMB-024.
 - [resolved] **Q-EMB-037** — Para retenciones salariales el instructivo pide banco, número y tipo de cuenta de la entidad; el formulario de la fase 1 solo tiene NIT, tercero y correo. ¿Esos datos viven en el maestro de terceros?
-- [open] **Q-EMB-038** — Liquidación de contrato: el Anexo 2 dice aplicar el porcentaje o valor solicitado y «tener en cuenta el saldo que viene», sin mencionar los topes del 50 % o 1 SMMLV; la Parte 2 dice seguir los mismos pasos. ¿Los topes aplican en liquidación de contrato?
+- [answered] **Q-EMB-038** — Liquidación de contrato: el Anexo 2 dice aplicar el porcentaje o valor solicitado y «tener en cuenta el saldo que viene», sin mencionar los topes del 50 % o 1 SMMLV; la Parte 2 dice seguir los mismos pasos. ¿Los topes aplican en liquidación de contrato?
 - [open] **Q-EMB-039** — Prestaciones afectadas: el instructivo lista solo prima y cesantías; la fase 1 agrega intereses de cesantías y vacaciones o liquidación final. ¿Cuáles son?
 - [resolved] **Q-EMB-040** — Los conceptos base incluyen viáticos de alimentación y actividades adicionales, y excluyen auxilio de alimentación y bonificación no salarial. Además el cuadro 8 lista prima de servicios y cesantías como conceptos base. ¿Quién mantiene esa parametrización y se confirma la lista?
 - [open] **Q-EMB-041** — La plantilla escribe el SMMLV de 2024 y 30 días dentro de las fórmulas. Se parametriza por año (ya está en las observaciones de la fase 1): ¿quién actualiza el valor y desde qué fecha rige?
@@ -415,14 +417,14 @@ Ocho sesiones grabadas (octubre y noviembre de 2026) con las analistas, auxiliar
 
 - [resolved] **Q-EMB-062** — Hoy los practicantes y aprendices se descuentan y se notifican, lo que contradice RULE-EMB-005 y 027. ¿Cuál es la regla vigente?
 - [open] **Q-EMB-063** — «Paz y salvo», «terminación», «levantamiento» y «suspensión»: ¿son tipos distintos de novedad o variantes del mismo efecto? Y cuando una entidad reenvía una retención ya activa («vuelve a llegar»), ¿es un tipo de novedad propio o traza de la medida existente?
-- [open] **Q-EMB-064** — Cuando el oficio dice «quinta parte» sin valor, ¿qué se digita en la cuota al registrar? Si una cuota fija pedida se reduce por el mínimo legal, ¿la diferencia queda como saldo pendiente o se pierde, y cómo se registra el motivo?
+- [answered] **Q-EMB-064** — Cuando el oficio dice «quinta parte» sin valor, ¿qué se digita en la cuota al registrar? Si una cuota fija pedida se reduce por el mínimo legal, ¿la diferencia queda como saldo pendiente o se pierde, y cómo se registra el motivo?
 - [open] **Q-EMB-065** — Para crear una cooperativa o un juzgado como tercero, ¿qué documentos exige Contabilidad y cuánto tarda? Y ¿cuál es la llave oficial del juzgado, si hoy unos están creados con código interno y otros con la cuenta judicial?
 - [open] **Q-EMB-066** — ¿La búsqueda del colaborador debe cubrir de una vez todas las empresas del grupo, para no revisar a mano las bases anteriores?
 - [resolved] **Q-EMB-067** — ICETEX: ¿define el número de cuotas y el valor, y tiene reglas propias de tope o prelación dentro de las retenciones?
 - [open] **Q-EMB-068** — ¿Se aprueba un recibido digital y que el correo de notificación quede como PDF adjunto como soporte oficial, sin imprimir, firmar y volver a escanear? ¿Quién lo autoriza (Jurídico Laboral)?
 - [resolved] **Q-EMB-069** — Cuando la nómina se devuelve y se cierra de nuevo en el mismo mes, ¿cómo debe comportarse el saldo de la medida y cuál es hoy el procedimiento para corregir el de SAHI? ¿Cuántas veces se pasa a prenómina en un mes típico?
 - [resolved] **Q-EMB-070** — ¿Quién mantiene el cubo de embargos, con qué fecha de corte, de dónde se alimenta y lo reemplazará el módulo nuevo?
-- [open] **Q-EMB-071** — Las medidas sin límite (cuotas alimentarias): ¿se registran sin límite o con límite opcional?
+- [answered] **Q-EMB-071** — Las medidas sin límite (cuotas alimentarias): ¿se registran sin límite o con límite opcional? **Decisión del líder (2026-12-21): sin límite; sin tope de 100 millones ni cierre automático por saldo; solo lo cierra un levantamiento.**
 - [resolved] **Q-EMB-072** — ¿Una insolvencia suspende todas las medidas del colaborador o solo ejecutivos y libranzas (RULE-EMB-020)? ¿Qué campos son obligatorios?
 - [open] **Q-EMB-073** — Traslado de proceso entre juzgados y «reactivación por omisión de requerimiento»: ¿implican nuevo registro, cambio de cuenta o ambos, quién los autoriza y cambia el identificador de la medida?
 - [resolved] **Q-EMB-074** — ¿La segunda verificación de las profesionales (comparar lo impreso contra el buzón) debe ser una validación formal del sistema, con aprobación antes de liquidar?
@@ -442,9 +444,9 @@ Ocho sesiones grabadas (octubre y noviembre de 2026) con las analistas, auxiliar
 - [open] **Q-EMB-088** — ¿Cuál es la lista vigente de conceptos salariales (cuadro 8, desactualizado según el funcional) y quién aprueba un concepto nuevo?
 - [resolved] **Q-EMB-089** — El funcional dictó 1.750.000 como SMMLV 2026 y la plantilla trae 1.750.905. Se parametriza por año (RULE-EMB-088) y el valor 2026 es el de la plantilla (1.750.905).
 - [resolved] **Q-EMB-090** — Los informes de insolvencia y de levantamientos y el «estado de saldos mensual»: ¿a quién (externo) se entregan, con qué periodicidad y estructura?
-- [open] **Q-EMB-091** — La macro del banco nunca la envió el banco y se hereda de un mes a otro: ¿quién custodia la versión vigente y qué pasa si se daña? Cuando cambia la cuenta judicial de un juzgado, ¿cómo se avisa y desde qué fecha rige? ¿Qué se hace si la cuenta del oficio no aparece en el listado mensual de cuentas activas, y se puede importar ese listado?
+- [answered] **Q-EMB-091** — La macro del banco nunca la envió el banco y se hereda de un mes a otro: ¿quién custodia la versión vigente y qué pasa si se daña? Cuando cambia la cuenta judicial de un juzgado, ¿cómo se avisa y desde qué fecha rige? ¿Qué se hace si la cuenta del oficio no aparece en el listado mensual de cuentas activas, y se puede importar ese listado?
 - [resolved] **Q-EMB-092** — El expediente se toma como «tres dígitos sin el último»: ¿de qué posiciones exactas del radicado salen y depende del despacho? ¿Las cuotas alimentarias con cuenta de ahorros del beneficiario se pagan por este archivo, si hoy va en cero?
-- [open] **Q-EMB-093** — La macro no permite eliminar filas: ¿qué se hace con las filas en blanco y el banco las acepta? Si el pago debe adelantarse o aplazarse respecto de la fecha calculada, ¿cómo se maneja, dado que el portal exige la fecha del día? ¿Qué se hace con una medida que reaparece al mes siguiente tras no pagarse?
+- [answered] **Q-EMB-093** — La macro no permite eliminar filas: ¿qué se hace con las filas en blanco y el banco las acepta? Si el pago debe adelantarse o aplazarse respecto de la fecha calculada, ¿cómo se maneja, dado que el portal exige la fecha del día? ¿Qué se hace con una medida que reaparece al mes siguiente tras no pagarse?
 - [open] **Q-EMB-094** — ¿Quién tiene usuario en el portal del banco y hay segregación de funciones entre quien carga y quien paga? Prima y cesantías (junio y diciembre): ¿se montan en el mismo archivo mensual o aparte? ¿Cuánto tarda hoy el montaje completo?
 
 # Respuestas del funcional (2026-12-17)
@@ -517,3 +519,40 @@ Etiqueta nueva: `RESPUESTA` = lo dijo por escrito el funcional a cargo en respue
 - [open] **Q-EMB-095** — ¿El saldo de una medida baja solo cuando se cierra la nómina o también al calcular en la prenómina? En prestaciones y liquidación de contrato se dijo que el descuento es «de inmediato», y en el reproceso de la prenómina que solo se descuenta al cerrar.
 - [open] **Q-EMB-096** — Ya se sabe que a practicantes y aprendices no se les descuenta. Las sesiones decían que hoy sí se les aplica: ¿qué se hace con las medidas de practicantes o aprendices que están activas hoy?
 - [open] **Q-EMB-097** — Hoy se envían al banco 3 dígitos del radicado (sin el último) y el banco los ha aceptado; la regla nueva dice que el expediente son los 5 dígitos siguientes al año. ¿Se confirma que el banco acepta el cambio y desde qué mes se aplica?
+
+## Respuestas del funcional (rondas 2 y 3)
+
+Fuentes: SRC-021 (transcripción del video de 2026-12-18) y SRC-022 (respuesta escrita de 2026-12-21). Donde difieren, el líder decidió el 2026-12-21 que **prevalece la respuesta escrita (SRC-022)**.
+
+| ID | Regla | Evidencia |
+|---|---|---|
+| RULE-EMB-138 | **Base embargable:** el porcentaje de alimentos y el 50 % se calculan sobre la base embargable (excepto en cooperativas y fondos, donde el 50 % se mide sobre el neto del salario, es decir, descontadas salud y pensión: Q-EMB-099), que **no incluye auxilios, incapacidades ni licencia de maternidad**. Cierra Q-EMB-023 y la parte de base de Q-EMB-034. SRC-021 decía «devengado»; se descarta | `RESPUESTA` (decisión del líder) |
+| RULE-EMB-139 | **Prelación:** 1) alimentos, 2) retenciones salariales, 3) embargos judiciales. Las medidas conviven mientras no superen el 50 % embargable. Solo se descuenta un embargo judicial por quinta parte. Una retención salarial del 30 % más un embargo judicial no se descuentan juntos. Las solicitudes que llegan después **quedan en cola hasta que haya cupo o tengan prelación para ser procesadas**. Cierra Q-EMB-034 | `RESPUESTA` |
+| RULE-EMB-140 | **Liquidación de contrato:** no tiene un tope propio; simplemente se deduce lo que se puede deducir de las prestaciones (aclaración del funcional, 2026-12-21, que corrige la lectura «sin topes»). No se tocan las indemnizaciones. Está sujeta a la regla de prestaciones (RULE-EMB-150) | `RESPUESTA` |
+| RULE-EMB-141 | **Prestaciones sociales:** se descuentan solo si la solicitud las nombra (prima, cesantías, intereses de cesantías); las vacaciones exigen que la solicitud sea clara. La elección debe poder hacerse por medida, porque hay entidades que piden una sola prestación (Q-EMB-039). Queda pendiente confirmar el caso de vacaciones no nombradas con claridad | `RESPUESTA` (SRC-022) |
+| RULE-EMB-142 | **Retención en la fuente:** salud, pensión, fondo de solidaridad y retención en la fuente no se cambian; lo que se disminuye es el valor de la retención salarial o del embargo judicial (Q-EMB-054). Sigue abierto cuándo se congela el cálculo y con qué frecuencia ocurre | `RESPUESTA` |
+| RULE-EMB-143 | **Saldo:** baja solo al cerrar los procesos; la prenómina solo verifica. Hoy se descuenta en cada paso por prenómina (tres o cuatro veces); es el error que se quiere evitar. Queda abierto cómo garantizar el límite cuando una medida se descuenta en varios procesos del mismo mes (Q-EMB-095) | `RESPUESTA` |
+| RULE-EMB-144 | **Practicantes y aprendices:** no se les descuenta. Si llega un documento, se deja constancia de que llegó, sin descontar (Q-EMB-062) | `RESPUESTA` (SRC-021) |
+| RULE-EMB-145 | **Cuotas no descontadas por topes:** hoy no queda registro; en el sistema nuevo debe quedar la nota de que no se descontó el valor y el motivo (Q-EMB-064) | `RESPUESTA` (SRC-021) |
+| RULE-EMB-146 | **Expediente para el banco:** el radicado se compone de datos del juzgado y la entidad, 4 dígitos de año y 5 del expediente; **los ceros a la izquierda no se envían** (Q-EMB-097). Falta confirmar desde qué mes aplica | `RESPUESTA` (SRC-021) |
+| RULE-EMB-147 | **Reactivación:** cuando una medida suspendida vuelve a llegar, la entidad reenvía la notificación y se crea una línea nueva (hoy en Excel). Queda abierto quién la autoriza (Q-EMB-008) | `RESPUESTA` (SRC-021) |
+| RULE-EMB-148 | **Cuenta judicial ausente del listado:** se solicita su creación a Contabilidad (Q-EMB-091). Las filas en blanco de la macro se dejan hasta que llegue un nuevo descuento; un pago urgente se hace con PIN en el portal, pagado en físico (Q-EMB-093). Cada proceso se descarga por separado o unido, por el profesional de nómina (Q-EMB-031) | `RESPUESTA` (SRC-021) |
+| RULE-EMB-150 | **Prestaciones inembargables salvo alimentos y cooperativas:** de acuerdo con el art. 344 del CST, solo las retenciones de cooperativas (y los alimentos, por la Ley 1098 art. 130, confirmado por el líder el 2026-12-21) pueden afectar prestaciones y liquidación de contrato; un embargo judicial ordinario no las toca (Q-EMB-098). Tope del 50 % de la prestación en el supuesto provisional del motor | `RESPUESTA` + `DOCUMENTADO` (CST 344) |
+| RULE-EMB-151 | **Parametrización:** todos los conceptos que se devengan o componen la base gravable deben ser parametrizables, para modificarlos si cambia la normativa; igual que el SMMLV (RULE-EMB-088) | `RESPUESTA` (2026-12-21) |
+| RULE-EMB-149 | **Medidas sin límite:** se registran sin límite, sin tope de 100 millones y sin cierre automático por saldo; solo las termina un levantamiento (Q-EMB-071) | `RESPUESTA` (decisión del líder, 2026-12-21) |
+
+### Estado de las preguntas tras estas rondas
+
+- **Cerradas:** Q-EMB-023, 034, 038, 062, 064, 071, 091, 093.
+- **Cerradas en parte:** Q-EMB-039 (queda el caso de vacaciones), 054 (queda cuándo se congela el cálculo), 095 (queda el control entre procesos), 097 (queda desde qué mes), 008 (queda quién autoriza), 031.
+- **Sin respuesta por falta de aclaración con Nómina:** Q-EMB-008, 039, 054 (congelación), 076; resaltadas en rojo por la funcional: Q-EMB-068 y 026.
+- **Abiertas para tercera ronda:** Q-EMB-095 (control entre procesos), 055, 049, 094, 097.
+
+- [answered] **Q-EMB-098** — La liquidación de contrato se definió «sin topes» (RULE-EMB-140), pero el art. 344 del CST limita al 50 % de la prestación lo que se descuenta por alimentos y cooperativas, y declara inembargables las prestaciones frente a otros acreedores. ¿Se mantiene «sin topes»? Ver business/embargos-normativa.md.
+- [answered] **Q-EMB-099** — El art. 22 de la Ley 1527 mide el 50 % incluidos los descuentos de ley; la respuesta del funcional mide la base embargable sin auxilios, incapacidades ni licencia de maternidad (RULE-EMB-138). ¿Cuál rige para cooperativas y fondos?
+- [open] **Q-EMB-100** — Embargos judiciales ordinarios: el CST 155 solo permite una quinta parte del excedente del salario mínimo, pero las reglas del módulo los llevan hasta el 50 %. Ver business/embargos-normativa.md.
+- [open] **Q-EMB-101** — Base del porcentaje de alimentos: la Ley 1098 art. 130 dice «luego de las deducciones de ley»; el módulo calcula antes de salud y pensión.
+- [open] **Q-EMB-102** — Cooperativas y fondos: ¿se confirma el neto después de salud y pensión frente a «incluido los descuentos de ley» (Ley 1527 art. 22)?
+- [open] **Q-EMB-103** — ¿Qué entidades cuentan como «cooperativas legalmente autorizadas» para afectar prestaciones (ICETEX, fondos, libranzas)?
+- [open] **Q-EMB-104** — Vacaciones y salario pendiente de la liquidación de contrato: ¿los afectan los embargos judiciales ordinarios?
+- [open] **Q-EMB-105** — Insolvencia: ¿se suspenden las libranzas?, ¿la reactivación llega solo por oficio del juez?, ¿los alimentos de hijos menores se siguen descontando en la liquidación patrimonial?

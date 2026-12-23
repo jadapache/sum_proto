@@ -3,7 +3,7 @@ type: feat
 id: WI-053
 title: 'Embargos: carga inicial de medidas vigentes desde el histórico'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-007
 domains:
@@ -25,7 +25,7 @@ source_title: Seguir con los cortes sin preguntas abiertas
 
 # Embargos: carga inicial desde el histórico
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance
 - **Botón «Cargar histórico»** en la bandeja de medidas: se selecciona el libro de Excel (.xlsx) «EMBARGOS, DESCUENTOS Y LEVANTAMIENTOS»; se lee la hoja `EMBARGOS` (decisión del líder: la carga es en Excel, no en CSV) y se valida al instante. Se ve cuántas medidas son válidas, las rechazadas con su motivo, los avisos, las notas y lo que se cargaría. «Cargar N medidas» las agrega; nada se guarda antes.

@@ -122,7 +122,11 @@ export function liquidarColaborador(medidas: readonly Medida[], nomina: EntradaN
   for (const [i, m] of activas.entries()) {
     const cuota = cuotaCalculada(m, nomina.baseEmbargable, nomina.diasLaborados, smmlv);
     const minimo = netoMinimo(m.tipoDescuento, nomina.devengado, smmlv);
-    const capacidad = Math.max(0, neto - minimo);
+    // El 50 % se mide sobre la base embargable (RULE-EMB-138): lo descontado en total no la puede pasar.
+    // Retenciones de cooperativas: el 50 % se mide sobre el neto del salario, ya sin salud ni pensión (Q-EMB-099).
+    const referencia50 = m.tipoDescuento === 'RETENCION' ? nomina.neto : nomina.baseEmbargable;
+    const topeBase = Math.max(0, referencia50 / 2 - lineas.reduce((t, l) => t + l.descuento, 0));
+    const capacidad = Math.max(0, Math.min(neto - minimo, topeBase));
     const traza: TrazaLiquidacion = {
       baseEmbargable: nomina.baseEmbargable, devengado: nomina.devengado, diasLaborados: nomina.diasLaborados, smmlv,
       netoAntes: neto, netoMinimo: minimo, capacidad, saldoAntes: m.saldo, prelacion: nivelPrelacion(m.tipoDescuento), turno: i + 1,

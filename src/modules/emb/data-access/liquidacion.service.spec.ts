@@ -36,14 +36,24 @@ describe('LiquidacionService', () => {
     expect(medidas.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000);
   });
 
-  it('cerrar baja los saldos una sola vez y congela las líneas del periodo', () => {
-    expect(liq.cerrar()).toBe(false); // sin aprobar la prenómina no se cierra
-    expect(liq.aprobar()).toBe(true);
-    expect(liq.cerrar()).toBe(true);
+  it('aprobar y cerrar son por colaborador: cerrar a uno no toca al otro', () => {
+    const [a, b] = liq.cedulas();
+    expect(liq.cerrar(b)).toBe(false); // sin aprobar no se cierra
+    expect(liq.aprobar(b)).toBe(true);
+    expect(liq.aprobadaDe(a)).toBe(false);
+    expect(liq.cerrar(b)).toBe(true);
     expect(medidas.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000 - 149_095);
+    expect(liq.cerradaDe(b)).toBe(true);
+    expect(liq.cerradaDe(a)).toBe(false);
+    expect(liq.cerrado()).toBe(false); // falta el otro colaborador
+    expect(liq.cerrar(b)).toBe(false); // una sola vez
+    expect(medidas.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000 - 149_095);
+  });
+
+  it('el periodo queda cerrado cuando se cierra el último colaborador y congela las líneas', () => {
+    for (const c of liq.cedulas()) { liq.aprobar(c); liq.cerrar(c); }
     expect(liq.cerrado()).toBe(true);
-    expect(liq.cerrar()).toBe(false);
-    expect(medidas.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000 - 149_095);
+    expect(liq.totalCerradas()).toBe(liq.cedulas().length);
     expect(liq.lineas().map((l) => l.descuento)).toEqual([960_000, 149_095]);
   });
 
@@ -68,23 +78,24 @@ describe('LiquidacionService', () => {
     expect(medidas.medidas().find((m) => m.id === 'EMB-0005')?.estado).toBe('NUEVO');
   });
 
-  it('el periodo cerrado y los saldos sobreviven a una recarga y no se puede cerrar otra vez', () => {
-    liq.aprobar();
-    liq.cerrar();
+  it('el cierre de un colaborador y los saldos sobreviven a una recarga y no se puede cerrar otra vez', () => {
+    const [, b] = liq.cedulas();
+    liq.aprobar(b);
+    liq.cerrar(b);
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     const liq2 = TestBed.inject(LiquidacionService);
     const medidas2 = TestBed.inject(MedidaService);
-    expect(liq2.cerrado()).toBe(true);
-    expect(liq2.cerrar()).toBe(false);
+    expect(liq2.cerradaDe(b)).toBe(true);
+    expect(liq2.cerrar(b)).toBe(false);
     expect(medidas2.medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000 - 149_095);
   });
 
   it('restablecer reabre el periodo y devuelve los saldos demo', () => {
-    liq.aprobar();
-    liq.cerrar();
+    for (const c of liq.cedulas()) { liq.aprobar(c); liq.cerrar(c); }
     liq.restablecer();
     expect(liq.cerrado()).toBe(false);
+    expect(liq.totalCerradas()).toBe(0);
     expect(TestBed.inject(MedidaService).medidas().find((m) => m.id === 'EMB-0003')?.saldo).toBe(2_500_000);
   });
 
@@ -96,17 +107,18 @@ describe('LiquidacionService', () => {
     expect(new Set(filas.map((f) => f.cedula)).size).toBe(filas.length);
   });
 
-  it('aprobar guarda quién y cuánto, vale solo para ese cálculo y se pierde si el cálculo cambia', () => {
-    expect(liq.aprobada()).toBe(false);
-    expect(liq.aprobar(new Date('2026-12-18T10:00:00Z'))).toBe(true);
-    expect(liq.aprobada()).toBe(true);
-    expect(liq.aprobacion()).toMatchObject({ usuario: 'Profesional de nómina', total: liq.totalDescuento() });
-    expect(liq.aprobar()).toBe(false); // ya aprobada
-    medidas.suspender('EMB-0003'); // cambia el cálculo
-    expect(liq.aprobada()).toBe(false);
-    expect(liq.aprobacionDesactualizada()).toBe(true);
-    expect(liq.cerrar()).toBe(false);
-    expect(liq.aprobar()).toBe(true);
+  it('aprobar guarda quién y cuánto, vale solo para el cálculo del colaborador y se pierde si cambia', () => {
+    const [a, b] = liq.cedulas();
+    expect(liq.aprobadaDe(b)).toBe(false);
+    expect(liq.aprobar(b, new Date('2026-12-18T10:00:00Z'))).toBe(true);
+    expect(liq.aprobadaDe(b)).toBe(true);
+    expect(liq.aprobadaDe(a)).toBe(false);
+    expect(liq.aprobacionDe(b)).toMatchObject({ usuario: 'Profesional de nómina', total: liq.totalDescuentoDe(b) });
+    expect(liq.aprobar(b)).toBe(false); // ya aprobado
+    medidas.suspender('EMB-0003'); // cambia el cálculo de ese colaborador
+    expect(liq.aprobadaDe(b)).toBe(false);
+    expect(liq.desactualizadaDe(b)).toBe(true);
+    expect(liq.cerrar(b)).toBe(false);
   });
 
   it('una medida sin revisión de calidad bloquea la aprobación', () => {
@@ -117,14 +129,18 @@ describe('LiquidacionService', () => {
     const liq2 = TestBed.inject(LiquidacionService);
     expect(liq2.bloqueadas()).toBe(1);
     expect(liq2.prenomina().find((f) => f.estado === 'BLOQUEADA')?.observaciones.join(' ')).toContain('revisión de calidad');
-    expect(liq2.puedeAprobar()).toBe(false);
-    expect(liq2.aprobar()).toBe(false);
+    const bloqueado = liq2.cedulas().find((c) => liq2.bloqueadaDe(c))!;
+    expect(liq2.puedeAprobarA(bloqueado)).toBe(false);
+    expect(liq2.aprobar(bloqueado)).toBe(false);
+    const libre = liq2.cedulas().find((c) => !liq2.bloqueadaDe(c))!;
+    expect(liq2.aprobar(libre)).toBe(true); // el bloqueo de uno no frena al otro
   });
 
   it('la aprobación sobrevive a una recarga', () => {
-    liq.aprobar();
+    const [, b] = liq.cedulas();
+    liq.aprobar(b);
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
-    expect(TestBed.inject(LiquidacionService).aprobada()).toBe(true);
+    expect(TestBed.inject(LiquidacionService).aprobadaDe(b)).toBe(true);
   });
 });

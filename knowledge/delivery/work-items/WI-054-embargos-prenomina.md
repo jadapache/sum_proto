@@ -3,7 +3,7 @@ type: feat
 id: WI-054
 title: 'Embargos: prenómina, bandeja consolidada de revisión y aprobación antes del cierre'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-005
 domains:
@@ -25,7 +25,7 @@ source_title: Avanzar lo que se pueda de los cortes pendientes
 
 # Embargos: prenómina y bandeja de revisión
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance
 - **Bandeja «Revisión por colaborador»** en la pantalla de liquidación (CAP-EMB-15): una fila por colaborador con número de medidas, cuota calculada, valor a descontar, pendiente por tope, neto resultante tras todas sus medidas, estado de revisión y observaciones. Estados: **Lista** (sin novedad), **Revisar** (limitada por tope, no se descuenta por algún motivo o con alerta) y **Bloqueada** (tiene medidas sin revisión de calidad).

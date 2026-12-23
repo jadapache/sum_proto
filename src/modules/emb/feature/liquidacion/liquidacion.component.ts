@@ -41,22 +41,19 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     .liq-semaforo { margin: 0; padding-left: 18px; font-size: 12px; }
     .liq-botones { display: flex; gap: 8px; align-items: center; }
     .liq-pie { display: flex; gap: 8px; justify-content: flex-end; }
+    .liq-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .liq-tabla th, .liq-tabla td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #dee1e4; }
   `,
   template: `
     <div class="page-container">
-      <app-page-header titulo="Liquidación de embargos" [migas]="['Administración de personal', 'Procesos', 'Embargos y retenciones']">
-        <div class="liq-botones">
-          <button type="button" class="sec" data-testid="liq-aprobar" [disabled]="!liq.puedeAprobar()" (click)="aprobar()">{{ liq.aprobada() ? 'Prenómina aprobada ✓' : 'Aprobar prenómina' }}</button>
-          <button type="button" class="pri" data-testid="liq-cerrar" [disabled]="!puedeCerrar()" (click)="confirmando.set(true)">Cerrar liquidación</button>
-        </div>
-      </app-page-header>
+      <app-page-header titulo="Liquidación de embargos" [migas]="['Administración de personal', 'Procesos', 'Embargos y retenciones']" />
       <div class="content-body">
         @if (liq.smmlv() === null) {
           <app-alerta tipo="error" data-testid="liq-sin-smmlv">No hay SMMLV parametrizado para {{ liq.anio() }}. Agréguelo a los parámetros del año antes de liquidar.</app-alerta>
         }
         @if (resultado()) { <app-alerta tipo="ok" data-testid="liq-resultado">{{ resultado() }}</app-alerta> }
-        @if (liq.aprobacionDesactualizada()) {
-          <app-alerta tipo="aviso" data-testid="liq-desactualizada">El cálculo cambió después de aprobar la prenómina. Revise y apruebe de nuevo antes de cerrar.</app-alerta>
+        @if (liq.desactualizadas() > 0) {
+          <app-alerta tipo="aviso" data-testid="liq-desactualizada">El cálculo de {{ liq.desactualizadas() }} colaborador(es) cambió después de aprobarlo. Revíselo y apruébelo de nuevo antes de cerrar.</app-alerta>
         }
         @if (liq.bloqueadas() > 0) {
           <app-alerta tipo="error" data-testid="liq-bloqueadas">Hay {{ liq.bloqueadas() }} colaborador(es) con medidas sin revisión de calidad. Resuélvalo en la bandeja de medidas antes de aprobar.</app-alerta>
@@ -69,11 +66,11 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
           <div class="liq-dato">SMMLV {{ liq.anio() }}<strong>{{ liq.smmlv() === null ? 'Sin parametrizar' : pesos(liq.smmlv()!) }}</strong></div>
           <div class="liq-dato">Total a descontar<strong data-testid="liq-total">{{ pesos(liq.totalDescuento()) }}</strong></div>
           <div class="liq-dato">Pendiente por tope<strong data-testid="liq-pendiente">{{ pesos(liq.totalPendiente()) }}</strong></div>
-          <div class="liq-dato">Estado<strong>{{ liq.cerrado() ? 'Cerrada' : 'Abierta (simulación)' }}</strong></div>
-          <div class="liq-dato">Prenómina<strong data-testid="liq-estado-aprobacion">{{ estadoAprobacion() }}</strong></div>
+          <div class="liq-dato">Estado<strong>{{ liq.cerrado() ? 'Cerrada' : 'Abierta · ' + liq.totalCerradas() + ' de ' + liq.cedulas().length + ' colaboradores cerrados' }}</strong></div>
+          <div class="liq-dato">Prenómina<strong data-testid="liq-estado-aprobacion">{{ liq.totalAprobadas() + liq.totalCerradas() === 0 ? 'Sin aprobar' : liq.totalAprobadas() + ' de ' + liq.cedulas().length + ' aprobados' }}</strong></div>
         </div>
-        <app-grilla titulo="Revisión por colaborador" data-testid="liq-prenomina" [columnas]="columnasPrenomina" [filas]="liq.prenomina()" [idDe]="idColaborador" [conAccionColumna]="false"
-          vacio="No hay colaboradores con medidas para revisar." />
+        <app-grilla titulo="Revisión por colaborador" data-testid="liq-prenomina" [columnas]="columnasPrenomina" [filas]="liq.prenomina()" [idDe]="idColaborador" [accionDe]="accionColaborador"
+          vacio="No hay colaboradores con medidas para revisar." (abrir)="revisar($event)" (accion)="revisar($event.fila)" />
         @if (liq.inactividades().length > 0) {
           <app-alerta tipo="aviso" data-testid="liq-inactividades">Inactividades temporales por embargos: {{ inactividadesTexto() }}.</app-alerta>
         }
@@ -93,7 +90,7 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
           } @else if (plano().registros.length === 0) {
             <span class="liq-nota">No hay depósitos judiciales ni cuotas alimentarias por descontar en el periodo.</span>
           } @else {
-            <app-alerta tipo="ok" data-testid="liq-semaforo-ok">Validación correcta: {{ plano().nombreArchivo }}{{ liq.cerrado() ? '' : ' (se habilita al cerrar la liquidación)' }}.</app-alerta>
+            <app-alerta tipo="ok" data-testid="liq-semaforo-ok">Validación correcta: {{ plano().nombreArchivo }}{{ liq.cerrado() ? '' : ' (se habilita cuando todos los colaboradores estén cerrados)' }}.</app-alerta>
             <app-grilla titulo="Vista del archivo" [columnas]="columnasPlano" [filas]="plano().registros" [idDe]="idRegistro" [conAccionColumna]="false" />
           }
         </section>
@@ -136,12 +133,37 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
         <div modal-pie><button type="button" class="pri" data-testid="liq-detalle-cerrar" (click)="detalle.set(null)">Cerrar</button></div>
       </app-modal>
     }
-    @if (confirmando()) {
-      <app-modal titulo="Cerrar la liquidación" [ancho]="520" (cerrar)="confirmando.set(false)">
-        <p data-testid="liq-confirmacion">Se descontarán {{ pesos(liq.totalDescuento()) }} y los saldos de las medidas bajarán de forma definitiva. Después de cerrar, el periodo {{ liq.periodo() }} no se puede liquidar otra vez.</p>
+    @if (revisada(); as r) {
+      <app-modal [titulo]="'Revisión de ' + r.nombre" [subtitulo]="'Cédula ' + r.cedula + ' · ' + estadoColaborador(r.cedula)" [ancho]="720" (cerrar)="cerrarRevision()">
+        <div data-testid="liq-rev">
+          <table class="liq-tabla">
+            <thead><tr><th>Medida</th><th>Cuota</th><th>A descontar</th><th>Pendiente</th><th>Observación</th></tr></thead>
+            <tbody>
+              @for (l of liq.lineasDe(r.cedula); track l.medidaId) {
+                <tr><td>{{ l.medidaId }}</td><td>{{ pesos(l.cuota) }}</td><td>{{ pesos(l.descuento) }}</td><td>{{ pesos(l.pendiente) }}</td><td>{{ observacion(l) }}</td></tr>
+              }
+            </tbody>
+          </table>
+          <p class="liq-nota">Neto resultante: {{ pesos(r.netoFinal) }}. Total a descontar: {{ pesos(liq.totalDescuentoDe(r.cedula)) }}.</p>
+          @if (liq.bloqueadaDe(r.cedula)) {
+            <app-alerta tipo="error" data-testid="liq-rev-bloqueada">Tiene medidas sin revisión de calidad. Resuélvalo en la bandeja de medidas antes de aprobar.</app-alerta>
+          }
+          @if (liq.desactualizadaDe(r.cedula)) {
+            <app-alerta tipo="aviso" data-testid="liq-rev-desactualizada">El cálculo cambió después de aprobar. Apruebe de nuevo antes de cerrar.</app-alerta>
+          }
+          @if (confirmando()) {
+            <app-alerta tipo="aviso"><span data-testid="liq-confirmacion">Se descontarán {{ pesos(liq.totalDescuentoDe(r.cedula)) }} a {{ r.nombre }} y los saldos de sus medidas bajarán de forma definitiva. Después de cerrar, no se puede liquidar otra vez este colaborador en el periodo {{ liq.periodo() }}.</span></app-alerta>
+          }
+        </div>
         <div modal-pie>
-          <button type="button" class="sec" data-testid="liq-cancelar" (click)="confirmando.set(false)">Cancelar</button>
-          <button type="button" class="pri" data-testid="liq-confirmar" (click)="cerrar()">Cerrar liquidación</button>
+          @if (confirmando()) {
+            <button type="button" class="sec" data-testid="liq-cancelar" (click)="confirmando.set(false)">Cancelar</button>
+            <button type="button" class="pri" data-testid="liq-confirmar" (click)="cerrar(r.cedula)">Cerrar a este colaborador</button>
+          } @else {
+            <button type="button" class="sec" data-testid="liq-rev-cerrar" (click)="cerrarRevision()">Cerrar ventana</button>
+            <button type="button" class="sec" data-testid="liq-aprobar" [disabled]="!liq.puedeAprobarA(r.cedula)" (click)="aprobar(r.cedula)">{{ liq.aprobadaDe(r.cedula) || liq.cerradaDe(r.cedula) ? 'Aprobado ✓' : 'Aprobar' }}</button>
+            <button type="button" class="pri" data-testid="liq-cerrar" [disabled]="!liq.puedeCerrarA(r.cedula)" (click)="confirmando.set(true)">{{ liq.cerradaDe(r.cedula) ? 'Cerrado ✓' : 'Cerrar liquidación' }}</button>
+          }
         </div>
       </app-modal>
     }
@@ -156,17 +178,28 @@ export class LiquidacionComponent {
   readonly detalle = signal<LineaLiquidacion | null>(null);
   readonly etiquetaMotivo = ETIQUETA_MOTIVO;
   readonly resultado = signal('');
-  readonly puedeCerrar = computed(() => !this.liq.cerrado() && this.liq.smmlv() !== null && this.liq.lineas().length > 0 && this.liq.aprobada());
+  /** Colaborador cuya revisión está abierta (cédula). */
+  readonly revisando = signal<string | null>(null);
+  readonly revisada = computed(() => this.liq.prenomina().find((f) => f.cedula === this.revisando()) ?? null);
+  readonly accionColaborador = () => ({ texto: 'Revisar' });
 
-  readonly aprobar = () => {
-    if (this.liq.aprobar()) this.resultado.set('Prenómina aprobada. Ya puede cerrar la liquidación.');
+  revisar(f: FilaPrenomina): void {
+    this.confirmando.set(false);
+    this.revisando.set(f.cedula);
+  }
+  cerrarRevision(): void {
+    this.confirmando.set(false);
+    this.revisando.set(null);
+  }
+  readonly aprobar = (cedula: string) => {
+    if (this.liq.aprobar(cedula)) this.resultado.set('Prenómina del colaborador aprobada. Ya puede cerrarlo.');
   };
-  readonly estadoAprobacion = computed(() => {
-    const a = this.liq.aprobacion();
-    if (this.liq.cerrado()) return 'Aprobada y cerrada';
-    if (this.liq.aprobada()) return `Aprobada por ${a!.usuario}`;
-    return a ? 'Aprobación desactualizada' : 'Pendiente de aprobación';
-  });
+  estadoColaborador(cedula: string): string {
+    if (this.liq.cerradaDe(cedula)) return 'Aprobado y cerrado';
+    if (this.liq.aprobadaDe(cedula)) return 'Aprobado, pendiente de cierre';
+    if (this.liq.desactualizadaDe(cedula)) return 'Aprobación desactualizada';
+    return this.liq.bloqueadaDe(cedula) ? 'Bloqueado' : 'Pendiente de aprobación';
+  }
   readonly inactividadesTexto = computed(() => this.liq.inactividades().map((l) => `${this.medida(l)?.nombreColaborador ?? l.cedula} (${l.medidaId})`).join(', '));
   readonly plano = computed(() => this.liq.generarPlano());
   readonly puedeDescargarPlano = computed(() => this.liq.cerrado() && this.plano().errores.length === 0 && this.plano().txt !== '');
@@ -201,6 +234,10 @@ export class LiquidacionComponent {
     {
       clave: 'revision', titulo: 'Revisión', tipo: 'estado', valor: (f) => ETIQUETA_REVISION[f.estado],
       chip: (f) => (f.estado === 'BLOQUEADA' ? { fondo: '#fde8e8', texto: '#b42318' } : f.estado === 'REVISAR' ? { fondo: '#fff3cd', texto: '#854d0e' } : { fondo: '#d4edda', texto: '#166534' }),
+    },
+    {
+      clave: 'aprobacion', titulo: 'Aprobación', tipo: 'estado', valor: (f) => (this.liq.cerradaDe(f.cedula) ? 'Cerrado' : this.liq.aprobadaDe(f.cedula) ? 'Aprobado' : this.liq.desactualizadaDe(f.cedula) ? 'Desactualizada' : 'Pendiente'),
+      chip: (f) => (this.liq.cerradaDe(f.cedula) ? { fondo: '#d4edda', texto: '#166534' } : this.liq.aprobadaDe(f.cedula) ? { fondo: '#dbeafe', texto: '#1e40af' } : { fondo: '#fff3cd', texto: '#854d0e' }),
     },
     { clave: 'observaciones', titulo: 'Observaciones', valor: (f) => f.observaciones.join(' · ') || '—' },
   ];
@@ -241,16 +278,20 @@ export class LiquidacionComponent {
   ];
 
   /** Texto corto para la celda: el motivo si no se descuenta; si no, la alerta más relevante. */
-  private observacion(l: LineaLiquidacion): string {
+  observacion(l: LineaLiquidacion): string {
     if (l.motivo) return MOTIVO_CORTO[l.motivo];
     if (l.pendiente > 0) return 'Limitado por tope';
     if (l.saldoProyectado === 0) return 'Último descuento';
     return l.alertas.length > 0 ? 'Revisar' : 'Sin novedad';
   }
 
-  cerrar(): void {
-    const total = this.liq.totalDescuento();
+  cerrar(cedula: string): void {
+    const total = this.liq.totalDescuentoDe(cedula);
+    const nombre = this.revisada()?.nombre ?? cedula;
     this.confirmando.set(false);
-    if (this.liq.cerrar()) this.resultado.set(`Liquidación ${this.liq.periodo()} cerrada: ${pesos(total)} descontados y saldos actualizados.`);
+    if (this.liq.cerrar(cedula)) {
+      this.resultado.set(`${nombre} cerrado: ${pesos(total)} descontados y saldos actualizados.${this.liq.cerrado() ? ' El periodo ' + this.liq.periodo() + ' quedó cerrado.' : ''}`);
+      this.revisando.set(null);
+    }
   }
 }

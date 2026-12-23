@@ -3,7 +3,7 @@ type: feat
 id: WI-051
 title: 'Embargos: novedades sobre la medida, bitácora y bloqueo de campos críticos'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-002
 domains:
@@ -24,7 +24,7 @@ source_title: Seguir con RM-EMB-002 y los cortes sin preguntas abiertas
 
 # Embargos: novedades sobre la medida
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance
 - **Acción «Gestionar»** en cada fila de la bandeja: abre la medida con el formulario de novedad y su historial.

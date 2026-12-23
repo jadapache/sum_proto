@@ -3,7 +3,7 @@ type: feat
 id: WI-052
 title: 'Embargos: notificación al colaborador y revisión de calidad previa a liquidar'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-003
 domains:
@@ -25,7 +25,7 @@ source_title: Seguir con los cortes sin preguntas abiertas
 
 # Embargos: notificación y revisión de calidad
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance
 - **Notificación** (CAP-EMB-04, RULE-EMB-016 y 110): desde «Gestionar», «Previsualizar y notificar» muestra el correo y «Enviar notificación» lo guarda con fecha, hora, usuario y el texto como soporte. Una vez por medida. El envío es simulado: el prototipo no manda correos.

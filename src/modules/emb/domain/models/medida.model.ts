@@ -104,7 +104,12 @@ export interface RevisionMedida {
   observaciones: string;
 }
 
+/** Prestaciones que la solicitud nombra expresamente (RULE-EMB-141); se elige por medida. */
+export type PrestacionMedida = 'PRIMA' | 'CESANTIAS' | 'INTERESES_CESANTIAS' | 'VACACIONES';
+
 export interface Medida {
+  /** Prestaciones afectadas por esta medida; vacío o ausente = solo nómina. */
+  prestaciones?: PrestacionMedida[];
   /** Consecutivo interno e inmutable, cronológico (RULE-EMB-001 y 105). */
   id: string;
   /** Código de trazabilidad: fecha y hora de llegada; desempata medidas de igual jerarquía del mismo día. */

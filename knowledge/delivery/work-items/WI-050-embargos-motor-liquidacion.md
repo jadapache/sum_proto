@@ -3,7 +3,7 @@ type: feat
 id: WI-050
 title: 'Embargos: motor de liquidación y cierre del periodo (fase 2)'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-004
 domains:
@@ -26,7 +26,7 @@ source_title: Seguir con el motor de liquidación
 
 # Embargos: motor de liquidación y cierre del periodo
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance
 - **SMMLV como constante parametrizada por año** (`parametros.ts`, RULE-EMB-088): si el año no está parametrizado, el motor no liquida y la pantalla lo avisa.

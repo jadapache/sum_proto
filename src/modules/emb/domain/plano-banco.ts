@@ -52,8 +52,8 @@ export const CONCEPTO_BANCO = { EMBARGO_JUDICIAL: '1', ALIMENTOS: '6' } as const
 export const sanitizarNombre = (s: string): string =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** Los 5 dígitos que siguen al año en el radicado de 23 dígitos (RULE-EMB-094; la regla se confirma con el banco en Q-EMB-097). */
-export const expedienteDe = (radicado: string): string => radicado.slice(16, 21);
+/** Los 5 dígitos que siguen al año en el radicado de 23 dígitos, sin ceros a la izquierda (RULE-EMB-094 y 146; falta confirmar desde qué mes con el banco, Q-EMB-097). */
+export const expedienteDe = (radicado: string): string => radicado.slice(16, 21).replace(/^0+(?=\d)/, '');
 
 const soloDigitos = (s: string) => /^\d+$/.test(s);
 const izq = (s: string, n: number) => s.padStart(n, '0');
