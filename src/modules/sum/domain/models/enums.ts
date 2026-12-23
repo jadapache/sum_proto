@@ -40,7 +40,10 @@ export const ACTORES = [
   'ACT-12',
   'ACT-13',
   'ACT-15',
-  'ACT-16'
+  'ACT-16',
+  'ACT-17',
+  'ACT-18',
+  'ACT-19'
 ] as const;
 export type ActorId = (typeof ACTORES)[number];
 /** Lado de Compras que opera la cotización y la OC: el Auxiliar de Compras (WI-030; el Jefe de Compras asigna). */
@@ -56,7 +59,10 @@ export const ACTOR_NOMBRE: Record<ActorId, string> = {
   'ACT-12': 'Especialista',
   'ACT-13': 'Jefe del Servicio',
   'ACT-15': 'Jefe de Compras',
-  'ACT-16': 'Tablas Básicas'
+  'ACT-16': 'Tablas Básicas',
+  'ACT-17': 'Auxiliar Jr. Nómina',
+  'ACT-18': 'Prof. Nómina',
+  'ACT-19': 'Jefe de Nómina'
 };
 
 export type SedeId = 'HIC' | 'ICV' | 'IMAP' | 'COM';

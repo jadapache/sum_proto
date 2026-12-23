@@ -3,7 +3,7 @@ import { Medida } from './models/medida.model';
 import { aplicarModificacion, novedadVacia, novedadesPermitidas, validarNovedad } from './novedades';
 
 const medida = (o: Partial<Medida> = {}): Medida => ({
-  id: 'EMB-0001', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1000000001', nombreColaborador: 'Demo Uno', tipoContrato: 'INDEFINIDO',
+  id: '1', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1000000001', nombreColaborador: 'Demo Uno', tipoContrato: 'INDEFINIDO',
   terceroId: 'T-001', numeroPagare: 'P-1', tipoDescuento: 'EMBARGO_JUDICIAL', formula: 'CUOTA_FIJA', valor: 200_000, limite: 5_000_000,
   saldo: 5_000_000, afectaPrestaciones: false, estado: 'NUEVO', fechaRecepcion: '2026-12-01', fechaRadicacion: '2026-12-01T08:00:00', observaciones: '', ...o,
 });
@@ -29,7 +29,7 @@ describe('novedades sobre una medida', () => {
     expect(validarNovedad(nov({ tipo: 'LEVANTAMIENTO' }), medida())).toEqual({});
   });
 
-  it('suspensión e insolvencia exigen desde cuándo aplican (RULE-EMB-114)', () => {
+  it('suspensión e insolvencia exigen desde cuándo aplican (RULE-114)', () => {
     expect(validarNovedad(nov({ tipo: 'INSOLVENCIA', fechaAplicacion: '' }), medida())['fechaAplicacion']).toBeTruthy();
     expect(validarNovedad(nov({ tipo: 'SUSPENSION', fechaAplicacion: '' }), medida())['fechaAplicacion']).toBeTruthy();
   });

@@ -15,7 +15,7 @@ import {
 
 function medida(p: Partial<Medida>): Medida {
   return {
-    id: 'EMB-0001', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1', nombreColaborador: 'Colaborador Demo',
+    id: '1', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1', nombreColaborador: 'Colaborador Demo',
     tipoContrato: 'INDEFINIDO', terceroId: 'T1', numeroPagare: 'P-1', tipoDescuento: 'EMBARGO_JUDICIAL', formula: 'QUINTA_PARTE',
     valor: null, limite: null, saldo: null, afectaPrestaciones: false, estado: 'NUEVO', fechaRecepcion: '2026-12-01',
     fechaRadicacion: '2026-12-01T08:00:00', observaciones: '', ...p,
@@ -26,24 +26,24 @@ function borrador(p: Partial<BorradorMedida> = {}): BorradorMedida {
   return {
     cedula: '1', terceroId: 'T1', solicitudTercero: null, numeroPagare: 'P-1', tipoDescuento: 'EMBARGO_JUDICIAL',
     formula: 'CUOTA_FIJA', valor: 100000, limite: null, sinLimite: true, fechaRecepcion: '2026-12-01',
-    bancoBeneficiario: '', cuentaBeneficiario: '', ...p,
+    bancoBeneficiario: '', cuentaBeneficiario: '', datosBanco: { radicado: '11001400300120260009900', demandanteTipoId: 'CC', demandanteId: '55', demandanteApellidos: 'Uno', demandanteNombres: 'Dos' }, documento: { nombre: 'oficio.pdf', tamano: 1 }, ...p,
   };
 }
 
-describe('prelación (RULE-EMB-013)', () => {
+describe('prelación (RULE-13)', () => {
   it('alimentos es nivel 1, retención 2 y embargo judicial 3', () => {
     expect([nivelPrelacion('ALIMENTOS'), nivelPrelacion('RETENCION'), nivelPrelacion('EMBARGO_JUDICIAL')]).toEqual([1, 2, 3]);
   });
 
   it('entre iguales gana la más antigua y la jerarquía pesa más que la antigüedad', () => {
-    const vieja = medida({ id: 'EMB-0001', codigoTrazabilidad: '2026-01-01T08:00:00', tipoDescuento: 'EMBARGO_JUDICIAL' });
-    const nueva = medida({ id: 'EMB-0002', codigoTrazabilidad: '2026-02-01T08:00:00', tipoDescuento: 'EMBARGO_JUDICIAL' });
-    const alimentos = medida({ id: 'EMB-0003', codigoTrazabilidad: '2026-03-01T08:00:00', tipoDescuento: 'ALIMENTOS' });
-    expect([nueva, alimentos, vieja].sort(compararPrelacion).map((m) => m.id)).toEqual(['EMB-0003', 'EMB-0001', 'EMB-0002']);
+    const vieja = medida({ id: '1', codigoTrazabilidad: '2026-01-01T08:00:00', tipoDescuento: 'EMBARGO_JUDICIAL' });
+    const nueva = medida({ id: '2', codigoTrazabilidad: '2026-02-01T08:00:00', tipoDescuento: 'EMBARGO_JUDICIAL' });
+    const alimentos = medida({ id: '3', codigoTrazabilidad: '2026-03-01T08:00:00', tipoDescuento: 'ALIMENTOS' });
+    expect([nueva, alimentos, vieja].sort(compararPrelacion).map((m) => m.id)).toEqual(['3', '1', '2']);
   });
 });
 
-describe('estado inicial (RULE-EMB-098)', () => {
+describe('estado inicial (RULE-98)', () => {
   it('Pendiente por tercero si el tercero no existe, aunque haya otras medidas', () => {
     expect(estadoInicial(false, [medida({})])).toBe('PENDIENTE_TERCERO');
   });
@@ -76,7 +76,7 @@ describe('cola y reenvíos', () => {
   });
 });
 
-describe('contrato (RULE-EMB-099)', () => {
+describe('contrato (RULE-99)', () => {
   it('practicantes y aprendices no tienen descuento', () => {
     expect(sinDescuentoPorContrato('PRACTICANTE')).toBe(true);
     expect(sinDescuentoPorContrato('APRENDIZ')).toBe(true);
@@ -105,7 +105,7 @@ describe('validación del registro', () => {
     expect(validarBorrador(borrador({ formula: 'PORCENTAJE', valor: 120 }), true)['valor']).toMatch(/100/);
   });
 
-  it('en alimentos exige banco y cuenta del beneficiario (RULE-EMB-095)', () => {
+  it('en alimentos exige banco y cuenta del beneficiario (RULE-95)', () => {
     const e = validarBorrador(borrador({ tipoDescuento: 'ALIMENTOS' }), true);
     expect(Object.keys(e).sort()).toEqual(['banco', 'cuenta']);
     expect(validarBorrador(borrador({ tipoDescuento: 'ALIMENTOS', bancoBeneficiario: 'Banco Demo', cuentaBeneficiario: '123456789' }), true)).toEqual({});
@@ -128,5 +128,19 @@ describe('solicitud de creación de tercero', () => {
     expect(terceroExistente(maestro, 'Otro nombre', '800000001')?.id).toBe('T-1');
     expect(terceroExistente(maestro, 'Otro nombre', '')).toBeNull();
     expect(validarSolicitudTercero(solicitud({ nombre: 'JUZGADO DEMO 1 CIVIL MUNICIPAL' }), maestro)['nombre']).toMatch(/Ya existe/);
+  });
+});
+
+describe('documento y datos del banco al registrar', () => {
+  it('exige el PDF del documento recibido', () => {
+    expect(validarBorrador(borrador({ documento: null }), true)['documento']).toContain('PDF');
+    expect(validarBorrador(borrador(), true)['documento']).toBeUndefined();
+  });
+
+  it('en embargo judicial exige radicado de 23 dígitos y datos del demandante; en otros tipos no', () => {
+    const vacio = { radicado: '123', demandanteTipoId: 'CC' as const, demandanteId: '', demandanteApellidos: '', demandanteNombres: '' };
+    const e = validarBorrador(borrador({ tipoDescuento: 'EMBARGO_JUDICIAL', datosBanco: vacio }), true);
+    expect(Object.keys(e).sort()).toEqual(['demandanteApellidos', 'demandanteId', 'demandanteNombres', 'radicado']);
+    expect(validarBorrador(borrador({ tipoDescuento: 'RETENCION', datosBanco: vacio }), true)['radicado']).toBeUndefined();
   });
 });

@@ -11,7 +11,7 @@ const plano = (lineas: LineaLiquidacion[], medidas: readonly Medida[] = MEDIDAS_
 
 describe('archivo plano del Banco Agrario', () => {
   it('arma cabecera y detalle de 200 caracteres con cada campo en su posición', () => {
-    const r = plano([linea('EMB-0001', '1000000001', 960_000)]);
+    const r = plano([linea('1', '1000000001', 960_000)]);
     expect(r.errores).toEqual([]);
     const [cab, det] = r.txt.trimEnd().split('\r\n');
     expect(cab).toHaveLength(200);
@@ -36,7 +36,7 @@ describe('archivo plano del Banco Agrario', () => {
   });
 
   it('el concepto de un embargo judicial es 1 y la cuenta de ahorros va en cero', () => {
-    const r = plano([linea('EMB-0002', '1000000001', 500_000)]);
+    const r = plano([linea('2', '1000000001', 500_000)]);
     expect(r.errores).toEqual([]);
     const det = r.txt.trimEnd().split('\r\n')[1];
     expect(det.slice(22, 23)).toBe('1');
@@ -44,14 +44,14 @@ describe('archivo plano del Banco Agrario', () => {
   });
 
   it('deja fuera las retenciones, lo que no se descuenta y no deja filas en blanco', () => {
-    const r = plano([linea('EMB-0003', '1000000002', 149_095), linea('EMB-0001', '1000000001', 0)]);
+    const r = plano([linea('3', '1000000002', 149_095), linea('1', '1000000001', 0)]);
     expect(r.registros).toEqual([]);
     expect(r.txt).toBe('');
   });
 
   it('el semáforo bloquea y dice qué campo falla en cada medida', () => {
     const rota: Medida = { ...MEDIDAS_DEMO[0], datosBanco: { ...MEDIDAS_DEMO[0].datosBanco!, radicado: '123', demandanteId: 'ABC', demandanteNombres: 'Un nombre larguísimo que supera el límite' } };
-    const r = plano([linea('EMB-0001', '1000000001', 960_000)], [rota]);
+    const r = plano([linea('1', '1000000001', 960_000)], [rota]);
     expect(r.txt).toBe('');
     const campos = r.errores.map((e) => e.campo);
     expect(campos).toContain('Radicado');
@@ -60,9 +60,9 @@ describe('archivo plano del Banco Agrario', () => {
   });
 
   it('bloquea si el juzgado no tiene cuenta judicial u oficina en el maestro, o si falta la cuenta del beneficiario de alimentos', () => {
-    const sinCuenta = construirPlano([linea('EMB-0001', '1000000001', 1)], MEDIDAS_DEMO, COLABORADORES_DEMO, TERCEROS_DEMO.map((t) => ({ ...t, cuentaJudicial: undefined, oficinaDestino: undefined })), FECHA);
+    const sinCuenta = construirPlano([linea('1', '1000000001', 1)], MEDIDAS_DEMO, COLABORADORES_DEMO, TERCEROS_DEMO.map((t) => ({ ...t, cuentaJudicial: undefined, oficinaDestino: undefined })), FECHA);
     expect(sinCuenta.errores.map((e) => e.campo)).toEqual(expect.arrayContaining(['Cuenta judicial', 'Oficina de destino']));
-    const sinBenef = plano([linea('EMB-0001', '1000000001', 1)], [{ ...MEDIDAS_DEMO[0], cuentaBeneficiario: undefined }]);
+    const sinBenef = plano([linea('1', '1000000001', 1)], [{ ...MEDIDAS_DEMO[0], cuentaBeneficiario: undefined }]);
     expect(sinBenef.errores.map((e) => e.campo)).toContain('Cuenta de ahorros');
   });
 

@@ -119,10 +119,8 @@ export function validarNotificacion(m: Medida, c: Colaborador | null): string | 
 /** Puntos que la profesional verifica contra el oficio antes de aprobar (la cuenta solo en alimentos). */
 export function criteriosRevision(m: Medida): string[] {
   const base = [
-    'El colaborador y su contrato coinciden con la base principal.',
     'La entidad y el número de proceso o pagaré coinciden con el oficio.',
-    'La forma de cálculo, el valor y el límite coinciden con el oficio.',
-    'La prelación y el estado inicial son los correctos.',
+    'El tipo de medida, el valor y el límite coinciden con el oficio.',
   ];
   return m.cuentaBeneficiario ? [...base, 'La cuenta del beneficiario está verificada.'] : base;
 }

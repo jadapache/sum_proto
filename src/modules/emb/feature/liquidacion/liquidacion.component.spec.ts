@@ -30,9 +30,9 @@ describe('LiquidacionComponent', () => {
 
   it('lista las medidas activas con su observación y deja fuera las que esperan en cola', () => {
     const { el } = montar();
-    expect(el.textContent).toContain('EMB-0001');
-    expect(el.textContent).toContain('EMB-0003');
-    expect(el.textContent).not.toContain('EMB-0002 ·');
+    expect(el.textContent).toContain('1');
+    expect(el.textContent).toContain('3');
+    expect(el.textContent).not.toContain('2 ·');
     expect(el.textContent).toContain('Limitado por tope');
   });
 
@@ -72,7 +72,7 @@ describe('LiquidacionComponent', () => {
 
   it('en la medida limitada por el tope, el detalle explica el motivo', () => {
     const { fixture, el, q } = montar();
-    const enlace = [...el.querySelectorAll<HTMLElement>('[data-testid="gr-abrir"]')].find((b) => b.textContent?.includes('EMB-0003'))!;
+    const enlace = [...el.querySelectorAll<HTMLElement>('[data-testid="gr-abrir"]')].find((b) => b.textContent?.includes('3'))!;
     enlace.click();
     fixture.detectChanges();
     const d = q('liq-detalle')!.textContent!;
@@ -135,7 +135,7 @@ describe('LiquidacionComponent', () => {
     localStorage.clear();
     const { fixture, q } = montar();
     const svc = fixture.debugElement.injector.get(MedidaService);
-    svc.guardarDatosBanco('EMB-0001', { radicado: '123', demandanteTipoId: 'CC', demandanteId: '1', demandanteApellidos: 'A', demandanteNombres: 'B' });
+    svc.guardarDatosBanco('1', { radicado: '123', demandanteTipoId: 'CC', demandanteId: '1', demandanteApellidos: 'A', demandanteNombres: 'B' });
     fixture.detectChanges();
     expect(q('liq-semaforo')!.textContent).toContain('no se puede generar');
     expect(q('liq-semaforo-lista')!.textContent).toContain('Radicado');

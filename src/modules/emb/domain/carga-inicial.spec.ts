@@ -33,7 +33,7 @@ describe('carga inicial desde el histórico (hoja EMBARGOS)', () => {
     const r = prepararCarga(hoja(buena), ctx, new Date('2026-12-18T10:00:00'));
     expect(r.errorArchivo).toBeNull();
     expect(r.errores).toEqual([]);
-    expect(r.medidas[0]).toMatchObject({ id: 'EMB-0004', cedula: '1000000003', terceroId: 'T-001', numeroPagare: 'Proceso 2026-00045', tipoDescuento: 'EMBARGO_JUDICIAL', formula: 'PORCENTAJE', valor: 50, limite: 3_000_000, saldo: 3_000_000, estado: 'NUEVO', fechaRecepcion: '2026-10-05' });
+    expect(r.medidas[0]).toMatchObject({ id: '6', cedula: '1000000003', terceroId: 'T-001', numeroPagare: 'Proceso 2026-00045', tipoDescuento: 'EMBARGO_JUDICIAL', formula: 'PORCENTAJE', valor: 50, limite: 3_000_000, saldo: 3_000_000, estado: 'NUEVO', fechaRecepcion: '2026-10-05' });
     expect(r.medidas[0].revision?.usuario).toBe('Carga inicial');
     expect(r.notas.join(' ')).toContain('saldo');
   });
@@ -102,7 +102,7 @@ describe('carga inicial desde el histórico (hoja EMBARGOS)', () => {
     expect(cola.medidas[0].estado).toBe('EN_COLA');
     const r = prepararCarga(hoja({ ...buena, cedula: '1000000001', entidad: 'Cooperativa Demo', deuda: 'DUP-1' }), ctx);
     expect(r.medidas[0].estado).toBe('EN_COLA');
-    expect(r.avisos.some((a) => a.mensaje.includes('EMB-0001'))).toBe(true);
+    expect(r.avisos.some((a) => a.mensaje.includes('1'))).toBe(true);
   });
 
   it('avisa cuando una medida de alimentos queda sin cuenta del beneficiario', () => {

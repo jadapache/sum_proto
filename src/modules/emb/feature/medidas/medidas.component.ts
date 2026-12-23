@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AlertaComponent, CampoFechaComponent, ColumnaGrilla, GrillaComponent, ModalComponent, OpcionFiltrable, PageHeaderComponent, SelectorFiltrableComponent } from '@sahi/ui';
-import { MedidaService } from '../../data-access/medida.service';
+import { AlertaComponent, BarraFiltrosComponent, CampoFechaComponent, ColumnaGrilla, DropdownComponent, FiltroTextoComponent, GrillaComponent, ModalComponent, OpcionDropdown, OpcionFiltrable, PageHeaderComponent, SelectorFiltrableComponent, VisorPdfComponent } from '@sahi/ui';
+import { LiquidacionService } from '../../data-access/liquidacion.service';
+import { MedidaService, claveDocumento } from '../../data-access/medida.service';
+import { ReportesService } from '../../data-access/reportes.service';
 import {
   ETIQUETA_ESTADO,
   ETIQUETA_FORMULA,
@@ -16,13 +18,16 @@ import {
   TipoIdBanco,
   TipoTercero,
 } from '../../domain/models/medida.model';
-import { abrirXlsx } from '@sahi/common';
+import { DocumentoStorage, abrirXlsx } from '@sahi/common';
+import { coincideBusqueda } from '../../domain/filtro-busqueda';
+import { pdfSimulado } from '../../domain/pdf-simulado';
 import { HOJA_HISTORICO, ResultadoCarga } from '../../domain/carga-inicial';
 import { ETIQUETA_TRAMITE, criteriosRevision, tramiteDe } from '../../domain/notificacion';
 import { BorradorNovedad, ETIQUETA_NOVEDAD, TipoNovedad, CAMPOS_CRITICOS, novedadVacia, novedadesPermitidas, validarNovedad } from '../../domain/novedades';
-import { BorradorMedida, nivelPrelacion, sinDescuentoPorContrato, validarSolicitudTercero } from '../../domain/registro-medida';
+import { BorradorMedida, DATOS_BANCO_VACIOS, nivelPrelacion, sinDescuentoPorContrato, validarSolicitudTercero } from '../../domain/registro-medida';
 
 const COLOR_ESTADO: Record<EstadoMedida, { fondo: string; texto: string }> = {
+  EN_REVISION: { fondo: '#e0f2fe', texto: '#075985' },
   NUEVO: { fondo: '#d4edda', texto: '#166534' },
   EN_COLA: { fondo: '#fff3cd', texto: '#854d0e' },
   PENDIENTE_TERCERO: { fondo: '#e0e7ff', texto: '#3730a3' },
@@ -35,6 +40,9 @@ const COLOR_ESTADO: Record<EstadoMedida, { fondo: string; texto: string }> = {
 
 const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
 
+/** Solo la cuota fija trae un valor a descontar; porcentaje y quinta parte se calculan en la liquidación. */
+const valorDeMedida = (m: Medida) => (m.formula === 'CUOTA_FIJA' && m.valor !== null ? pesos(m.valor) : '-');
+
 /**
  * Medidas de embargo y retención (WI-049, fase 1): bandeja de medidas y formulario de registro con validaciones,
  * prelación y cola. Los cálculos de liquidación (fase 2) y el archivo del banco (fase 3) no están en este corte.
@@ -42,7 +50,7 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
 @Component({
   selector: 'app-emb-medidas',
   standalone: true,
-  imports: [PageHeaderComponent, AlertaComponent, CampoFechaComponent, GrillaComponent, ModalComponent, SelectorFiltrableComponent],
+  imports: [PageHeaderComponent, AlertaComponent, BarraFiltrosComponent, CampoFechaComponent, DropdownComponent, FiltroTextoComponent, GrillaComponent, ModalComponent, SelectorFiltrableComponent, VisorPdfComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../../../libs/ui-styles/pantalla.css'],
   styles: `
@@ -109,18 +117,54 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
     .emb-fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .emb-modal-form { display: flex; flex-direction: column; gap: 14px; }
     .emb-modal-form .mal { border-color: #dc2626; background: #fef2f2; }
+    .emb-linea { position: relative; padding: 4px 0 2px; }
+    .emb-riel { position: absolute; top: 15px; left: 16.6%; right: 16.6%; height: 6px; background: #b5bac1; }
+    .emb-riel.avance { right: auto; background: #226cb6; }
+    .emb-pasos { display: flex; list-style: none; margin: 0; padding: 0; }
+    .emb-pasos li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; position: relative; z-index: 1; }
+    .emb-punto { width: 28px; height: 28px; border-radius: 14px; box-sizing: border-box; background: #fff; border: 3px solid #b5bac1; display: flex; align-items: center; justify-content: center; }
+    .emb-pasos li.hecho .emb-punto { background: #226cb6; border: 0; }
+    .emb-pasos li.actual .emb-punto { border-color: #226cb6; }
+    .emb-paso-nombre { font-size: 13px; color: #8a94a3; }
+    .emb-pasos li.hecho .emb-paso-nombre { color: #24354e; }
+    .emb-pasos li.actual .emb-paso-nombre { font-weight: 700; color: #0d1520; }
+    .emb-velo { position: fixed; inset: 0; background: rgba(13, 21, 32, .4); z-index: 1400; }
+    .emb-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 820px; max-width: 100%; background: #fff; box-shadow: -20px 0 40px rgba(13, 21, 32, .18); z-index: 1401; display: flex; flex-direction: column; }
+    .emb-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 24px; border-bottom: 1px solid #dee1e4; }
+    .emb-miga { font-size: 12px; color: #5e5e5e; }
+    .emb-titulo { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px; }
+    .emb-titulo h3 { margin: 0; font-size: 20px; }
+    .emb-chip-estado { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .emb-sub { font-size: 13px; color: #5e5e5e; }
+    .emb-top-acc { display: flex; gap: 10px; }
+    .emb-cuerpo { padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; overflow: auto; flex: 1; }
+    .emb-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; margin: 8px 0 0; padding: 14px 16px; border: 1px solid #dee1e4; border-radius: 16px; }
+    .emb-datos dt { font-size: 11px; color: #5e5e5e; }
+    .emb-datos dd { margin: 2px 0 0; font-size: 13px; font-weight: 500; word-break: break-word; }
+    .emb-firma { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #dee1e4; font-size: 13px; }
+    .emb-marca { width: 20px; height: 20px; border-radius: 10px; background: #e3e8ee; display: flex; align-items: center; justify-content: center; flex: none; font-size: 12px; color: #fff; }
+    .emb-marca.ok { background: #1e7a3c; }
+    .emb-nivel { font-weight: 600; width: 130px; }
+    .emb-gris { color: #5e5e5e; }
+    .emb-fecha { margin-left: auto; color: #5e5e5e; font-size: 12px; }
+    .emb-verif { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid #a8c8e4; border-radius: 16px; background: #f6faff; }
+    .emb-verif .emb-sec { margin: 0; }
+    .emb-verif-pie { display: flex; justify-content: flex-end; }
+    .emb-filtros-aux { display: none; }
+    .emb-zona-pdf { margin-top: 2px; }
     .emb-modal-form textarea { border: 1px solid #dee1e4; border-radius: 12px; padding: 8px 12px; font: inherit; resize: vertical; }
   `,
   template: `
     <div class="page-container">
       <app-page-header titulo="Embargos y retenciones" [migas]="['Administración de personal', 'Procesos']">
         <div class="emb-botones">
-          <button type="button" class="sec" data-testid="emb-cargar" (click)="abrirCarga()">Cargar histórico</button>
-          <button type="button" class="pri" data-testid="emb-nueva" (click)="abrirForm()">Registrar medida</button>
+          @if (svc.esAdministrador()) { <button type="button" class="sec" data-testid="emb-cargar" (click)="abrirCarga()">Cargue inicial</button> }
+          <button type="button" class="pri" data-testid="emb-nueva" [disabled]="!svc.esAuxiliar()" [title]="svc.esAuxiliar() ? '' : 'No tiene permisos suficientes para el registro de medidas'" (click)="abrirForm()">Registrar medida</button>
         </div>
       </app-page-header>
       <div class="content-body">
         @if (resultado()) { <app-alerta tipo="ok" data-testid="emb-resultado">{{ resultado() }}</app-alerta> }
+        @if (!svc.esAuxiliar()) { <app-alerta tipo="aviso" data-testid="emb-aviso-rol">No tiene permisos suficientes para el registro de medidas.</app-alerta> }
         @if (formAbierto()) {
           <form class="emb-form" data-testid="emb-form" (submit)="$event.preventDefault(); guardar()">
             <div class="campo" data-testid="emb-colaborador-campo">
@@ -195,41 +239,175 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
                 @if (mal('cuenta')) { <span class="emb-error">{{ errores()['cuenta'] }}</span> }
               </label>
             }
+            @if (b().tipoDescuento === 'EMBARGO_JUDICIAL' || b().tipoDescuento === 'ALIMENTOS') {
+              <h4 class="emb-sec ancho">Datos para el archivo del Banco Agrario</h4>
+              <label class="campo"><span>Radicado (23 dígitos) <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" data-testid="emb-bco-radicado" maxlength="23" [class.mal]="mal('radicado')" [value]="b().datosBanco.radicado" (input)="ponerBancoNuevo('radicado', $any($event.target).value)" />
+                @if (mal('radicado')) { <span class="emb-error" data-testid="emb-error-radicado">{{ errores()['radicado'] }}</span> }
+              </label>
+              <label class="campo"><span>Tipo de id del demandante <span class="req" aria-hidden="true">*</span></span>
+                <select data-testid="emb-bco-tipo" [value]="b().datosBanco.demandanteTipoId" (change)="ponerBancoNuevo('demandanteTipoId', $any($event.target).value)">
+                  @for (t of tiposIdBanco; track t) { <option [value]="t" [selected]="t === b().datosBanco.demandanteTipoId">{{ t }}</option> }
+                </select>
+              </label>
+              <label class="campo"><span>Identificación del demandante <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" data-testid="emb-bco-id" [class.mal]="mal('demandanteId')" [value]="b().datosBanco.demandanteId" (input)="ponerBancoNuevo('demandanteId', $any($event.target).value)" />
+                @if (mal('demandanteId')) { <span class="emb-error">{{ errores()['demandanteId'] }}</span> }
+              </label>
+              <label class="campo"><span>Apellidos del demandante <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" data-testid="emb-bco-apellidos" [class.mal]="mal('demandanteApellidos')" [value]="b().datosBanco.demandanteApellidos" (input)="ponerBancoNuevo('demandanteApellidos', $any($event.target).value)" />
+                @if (mal('demandanteApellidos')) { <span class="emb-error">{{ errores()['demandanteApellidos'] }}</span> }
+              </label>
+              <label class="campo"><span>Nombres del demandante <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" data-testid="emb-bco-nombres" [class.mal]="mal('demandanteNombres')" [value]="b().datosBanco.demandanteNombres" (input)="ponerBancoNuevo('demandanteNombres', $any($event.target).value)" />
+                @if (mal('demandanteNombres')) { <span class="emb-error">{{ errores()['demandanteNombres'] }}</span> }
+              </label>
+              <span class="emb-nota ancho">La cuenta judicial y la oficina de destino salen del maestro de terceros. El archivo se valida al liquidar.</span>
+            }
+            <div class="campo ancho emb-zona-pdf">
+              <span>Documento recibido (PDF) <span class="req" aria-hidden="true">*</span></span>
+              <div class="emb-zona" [class.arrastrando]="arrastrandoPdf()" data-testid="emb-zona-pdf" (dragover)="arrastrarPdf($event, true)" (dragleave)="arrastrarPdf($event, false)" (drop)="soltarPdf($event)">
+                <div class="emb-zona-icono" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>
+                </div>
+                <div class="emb-zona-texto">
+                  <strong>Oficio o auto recibido</strong>
+                  <span>Arrastre aquí el PDF o selecciónelo (simulado: queda guardado en el navegador).</span>
+                  @if (b().documento; as d) { <div class="emb-zona-archivo" data-testid="emb-pdf-nombre">{{ d.nombre }}</div> }
+                </div>
+                <input #pdfInput type="file" hidden accept=".pdf,application/pdf" data-testid="emb-pdf-archivo" (change)="elegirPdf($event)" />
+                <button type="button" class="sec" data-testid="emb-pdf-elegir" (click)="pdfInput.click()">{{ b().documento ? 'Cambiar PDF' : 'Seleccionar PDF' }}</button>
+              </div>
+              @if (errorPdf()) { <span class="emb-error" data-testid="emb-error-pdf-tipo">{{ errorPdf() }}</span> }
+              @if (mal('documento')) { <span class="emb-error" data-testid="emb-error-documento">{{ errores()['documento'] }}</span> }
+            </div>
+            @if (mal('rol')) { <app-alerta class="ancho" tipo="error" data-testid="emb-error-rol">{{ errores()['rol'] }}</app-alerta> }
             <div class="emb-acciones">
               <button type="button" class="sec" data-testid="emb-cancelar" (click)="cerrarForm()">Cancelar</button>
               <button type="submit" class="pri" data-testid="emb-guardar">Guardar medida</button>
             </div>
           </form>
         }
+        <app-barra-filtros (buscar)="0" (limpiar)="limpiarFiltros()">
+          <app-filtro-texto etiqueta="Buscar" [ancho]="true" placeholder="Colaborador, cédula, medida, proceso o entidad" testid="emb-f-q" [valor]="fq()" (valorChange)="fq.set($event)" />
+          <app-dropdown [filtro]="true" etiqueta="Estado" todos="Todos" testid="emb-f-estado" [opciones]="opcionesEstado" [valor]="festado()" (valorChange)="festado.set($any($event) ?? '')" />
+        </app-barra-filtros>
         <app-grilla titulo="Medidas" [columnas]="columnas" [filas]="filas()" [idDe]="idDe" [accionDe]="accionDe"
-          vacio="No hay medidas registradas." (accion)="accionar($event.fila, $event.accion.texto)" />
+          vacio="No hay medidas para los filtros aplicados." (accion)="accionar($event.fila, $event.accion.texto)" />
       </div>
     </div>
     @if (gestionada(); as g) {
-      <app-modal [titulo]="'Medida ' + g.id" [subtitulo]="g.nombreColaborador + ' · ' + etiquetaTipo[g.tipoDescuento] + ' · ' + etiquetaEstado[g.estado]" [ancho]="640" (cerrar)="cerrarGestion()">
-        <form id="emb-nov-form" class="emb-modal-form" data-testid="emb-nov-form" (submit)="$event.preventDefault(); registrarNovedad()">
-          <h4 class="emb-sec">Notificación y revisión de calidad</h4>
-          <div class="emb-tramite" data-testid="emb-tramite">
-            <div class="fila">
-              @if (g.notificacion; as n) {
-                <span data-testid="emb-notificada"><span class="ok">Notificada</span> el {{ n.fecha.replace('T', ' ') }} a {{ n.correo }}</span>
+      <div class="emb-velo" (click)="cerrarGestion()"></div>
+      <aside class="emb-drawer" role="dialog" aria-label="Detalle de la medida" data-testid="emb-panel">
+        <header class="emb-top">
+          <div>
+            <div class="emb-miga">Embargos y retenciones / Medida</div>
+            <div class="emb-titulo">
+              <h3>Medida {{ g.id }}</h3>
+              <span class="emb-chip-estado" data-testid="emb-panel-estado" [style.background]="colorEstado[g.estado].fondo" [style.color]="colorEstado[g.estado].texto">{{ etiquetaEstado[g.estado] }}</span>
+            </div>
+            <div class="emb-sub">{{ g.nombreColaborador }} · {{ etiquetaTipo[g.tipoDescuento] }}</div>
+          </div>
+          <div class="emb-top-acc">
+            <button type="button" class="pri" data-testid="emb-ver-pdf" (click)="verPdf(g)">Ver PDF</button>
+            @if (permitidas().length > 0) { <button type="button" class="sec" data-testid="emb-registrar-novedad" (click)="abrirNovedad()">Registrar novedad</button> }
+            <button type="button" class="sec" data-testid="emb-nov-cerrar" (click)="cerrarGestion()">Cerrar</button>
+          </div>
+        </header>
+        <div class="emb-cuerpo">
+          <section data-testid="emb-etapas">
+            <div class="emb-linea">
+              <span class="emb-riel"></span>
+              <span class="emb-riel avance" [style.width]="'calc((100% - 33.2%) * ' + etapas().progreso + ')'"></span>
+              <ol class="emb-pasos">
+                @for (p of etapas().pasos; track p.nombre) {
+                  <li data-testid="emb-etapa" [class.hecho]="p.hecho" [class.actual]="p.actual" [attr.aria-current]="p.actual ? 'step' : null">
+                    <span class="emb-punto">@if (p.hecho) { <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg> }</span>
+                    <span class="emb-paso-nombre">{{ p.nombre }}</span>
+                  </li>
+                }
+              </ol>
+            </div>
+          </section>
+          <section>
+            <h4 class="emb-sec">Datos de la medida</h4>
+            <dl class="emb-datos" data-testid="emb-datos">
+              <div><dt>Colaborador</dt><dd>{{ g.nombreColaborador }} ({{ g.cedula }})</dd></div>
+              <div><dt>Entidad o juzgado</dt><dd>{{ nombreTercero(g) }}</dd></div>
+              <div><dt>Proceso o pagaré</dt><dd>{{ g.numeroPagare }}</dd></div>
+              <div><dt>Tipo de descuento</dt><dd>{{ etiquetaTipo[g.tipoDescuento] }} · prelación {{ nivelDe(g) }}</dd></div>
+              <div><dt>Tipo de medida</dt><dd>{{ etiquetaFormula[g.formula] }}</dd></div>
+              <div><dt>Valor</dt><dd>{{ valorDe(g) }}</dd></div>
+              <div><dt>Límite</dt><dd>{{ g.limite === null ? 'Sin límite' : pesos(g.limite) }}</dd></div>
+              <div><dt>Recepción del documento</dt><dd>{{ g.fechaRecepcion }}</dd></div>
+              <div><dt>Radicada</dt><dd>{{ g.fechaRadicacion.replace('T', ' ') }}</dd></div>
+              @if (g.cuentaBeneficiario; as cb) { <div><dt>Cuenta del beneficiario</dt><dd>{{ cb.banco }} · {{ cb.numeroCuenta }}</dd></div> }
+              @if (g.documento; as d) { <div><dt>Documento recibido</dt><dd>{{ d.nombre }}</dd></div> }
+              @if (g.datosBanco; as db) {
+                <div><dt>Radicado del proceso</dt><dd>{{ db.radicado }}</dd></div>
+                <div><dt>Demandante</dt><dd>{{ db.demandanteNombres }} {{ db.demandanteApellidos }} · {{ db.demandanteTipoId }} {{ db.demandanteId }}</dd></div>
+              }
+            </dl>
+          </section>
+
+          <section>
+            <h4 class="emb-sec">Nivel de aprobación</h4>
+            <div class="emb-firma" data-testid="emb-nivel">
+              <span class="emb-marca" [class.ok]="!!g.revision">{{ g.revision ? '✓' : '' }}</span>
+              <span class="emb-nivel">Prof. Nómina</span>
+              @if (g.revision; as r) {
+                <span class="emb-gris" data-testid="emb-revisada">Aprobó {{ r.usuario }}{{ r.observaciones ? ' · ' + r.observaciones : '' }}</span>
+                <span class="emb-fecha">{{ r.fecha.replace('T', ' ') }}</span>
               } @else {
-                <span><span class="pend">Sin notificar</span> al colaborador</span>
-                @if (puedeNotificar()) { <button type="button" class="sec" data-testid="emb-notificar" (click)="abrirCorreo()">Previsualizar y notificar</button> }
+                <span class="emb-gris" data-testid="emb-pendiente-aprobacion">Pendiente de aprobación</span>
               }
             </div>
-            @if (g.revision; as r) {
-              <div data-testid="emb-revisada"><span class="ok">Revisión aprobada</span> el {{ r.fecha.replace('T', ' ') }} por {{ r.usuario }}. Lista para liquidar.</div>
-            } @else if (g.notificacion && permitidas().length > 0) {
-              <div><span class="pend">Revisión de calidad pendiente</span>: la medida no se liquida hasta aprobarla.</div>
+          </section>
+
+          @if (!g.revision && permitidas().length > 0) {
+            <section class="emb-verif" data-testid="emb-verificacion">
+              <h4 class="emb-sec">Verificación de soportes</h4>
+              <p class="emb-nota">Compare lo registrado con el PDF del documento recibido («Ver PDF») y marque cada punto.</p>
               @for (c of criterios(); track c) {
-                <label class="emb-criterio"><input type="checkbox" data-testid="emb-criterio" [checked]="confirmados().includes(c)" (change)="alternarCriterio(c)" /> {{ c }}</label>
+                <label class="emb-criterio"><input type="checkbox" data-testid="emb-criterio" [disabled]="!svc.esProfesional()" [checked]="confirmados().includes(c)" (change)="alternarCriterio(c)" /> {{ c }}</label>
               }
+              @if (!svc.esProfesional()) { <span class="emb-nota" data-testid="emb-solo-profesional">No tiene permisos suficientes para aprobar la medida.</span> }
               @if (errorTramite()) { <span class="emb-error" data-testid="emb-error-tramite">{{ errorTramite() }}</span> }
-              <div class="fila"><span></span><button type="button" class="pri" data-testid="emb-aprobar-revision" (click)="aprobarRevision()">Aprobar revisión</button></div>
-            }
-          </div>
-          @if (permitidas().length === 0) {
+              <div class="emb-verif-pie"><button type="button" class="pri" data-testid="emb-aprobar-revision" [disabled]="!svc.esProfesional()" (click)="aprobarRevision()">Aprobar medida</button></div>
+            </section>
+          }
+
+          @if (g.notificacion) {
+          <section>
+            <h4 class="emb-sec">Notificación al colaborador</h4>
+            <div class="emb-tramite" data-testid="emb-tramite">
+              <div class="fila">
+                @if (g.notificacion; as n) {
+                  <span data-testid="emb-notificada"><span class="ok">Notificada</span> el {{ n.fecha.replace('T', ' ') }} a {{ n.correo }}</span>
+                  <button type="button" class="sec" data-testid="emb-ver-correo" (click)="abrirCorreo()">Ver correo enviado</button>
+                }
+              </div>
+            </div>
+          </section>
+          }
+
+
+          <section>
+            <h4 class="emb-sec">Bitácora de cambios</h4>
+            <ul class="emb-hist" data-testid="emb-historial">
+              @for (e of historial(); track e.id) {
+                <li><strong>{{ etiquetaAccion(e.accion) }}</strong> — {{ e.detalle }}{{ e.soporte ? ' Soporte: ' + e.soporte + '.' : '' }}
+                  <div class="quien">{{ e.fecha.replace('T', ' ') }} · {{ e.usuario }}</div></li>
+              } @empty { <li>Sin movimientos registrados.</li> }
+            </ul>
+          </section>
+        </div>
+      </aside>
+    }
+    @if (novAbierta() && gestionada(); as g) {
+      <app-modal [titulo]="'Registrar novedad · medida ' + g.id" [subtitulo]="g.nombreColaborador + ' · ' + etiquetaTipo[g.tipoDescuento]" [ancho]="680" (cerrar)="cerrarNovedad()">
+        <form id="emb-nov-form" class="emb-modal-form" data-testid="emb-nov-form" (submit)="$event.preventDefault(); registrarNovedad()">
+        @if (permitidas().length === 0) {
             <app-alerta tipo="aviso" data-testid="emb-nov-no-aplica">La medida ya no está vigente: no admite novedades. Si vuelve a llegar, se registra una medida nueva.</app-alerta>
           } @else {
             <h4 class="emb-sec">Registrar novedad</h4>
@@ -252,7 +430,7 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
                 </div>
               }
             </div>
-            <label class="campo"><span>Oficio o auto que lo soporta <span class="req" aria-hidden="true">*</span></span>
+            <label class="campo"><span>Número del oficio o auto <span class="req" aria-hidden="true">*</span></span>
               <input type="text" data-testid="emb-nov-soporte" [class.mal]="novIntento() && !!novErrores()['soporte']" [value]="nov().soporte" (input)="ponerNov('soporte', $any($event.target).value)" />
               @if (novIntento() && novErrores()['soporte']) { <span class="emb-error" data-testid="emb-nov-error-soporte">{{ novErrores()['soporte'] }}</span> }
             </label>
@@ -287,40 +465,30 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
               <span class="emb-nota">Detiene el descuento y la siguiente medida en cola pasa a «Nuevo». No se notifica al colaborador (RULE-EMB-022).</span>
             }
           }
-          @if (g.tipoDescuento !== 'RETENCION') {
-            <h4 class="emb-sec">Datos para el archivo del Banco Agrario</h4>
-            <div class="emb-banco" data-testid="emb-banco">
-              <label class="campo">Radicado (23 dígitos)<input type="text" data-testid="emb-bco-radicado" maxlength="23" [value]="banco(g).radicado" (input)="ponerBanco('radicado', $any($event.target).value)" /></label>
-              <label class="campo">Tipo de id del demandante
-                <select data-testid="emb-bco-tipo" [value]="banco(g).demandanteTipoId" (change)="ponerBanco('demandanteTipoId', $any($event.target).value)">
-                  @for (t of tiposIdBanco; track t) { <option [value]="t" [selected]="t === banco(g).demandanteTipoId">{{ t }}</option> }
-                </select>
-              </label>
-              <label class="campo">Identificación del demandante<input type="text" data-testid="emb-bco-id" [value]="banco(g).demandanteId" (input)="ponerBanco('demandanteId', $any($event.target).value)" /></label>
-              <label class="campo">Apellidos del demandante<input type="text" data-testid="emb-bco-apellidos" [value]="banco(g).demandanteApellidos" (input)="ponerBanco('demandanteApellidos', $any($event.target).value)" /></label>
-              <label class="campo">Nombres del demandante<input type="text" data-testid="emb-bco-nombres" [value]="banco(g).demandanteNombres" (input)="ponerBanco('demandanteNombres', $any($event.target).value)" /></label>
-              <div class="emb-banco-pie">
-                <span class="emb-nota">La cuenta judicial y la oficina de destino salen del maestro de terceros. El archivo se valida al liquidar.</span>
-                <button type="button" class="sec" data-testid="emb-bco-guardar" [disabled]="!bancoEditado()" (click)="guardarBanco(g)">Guardar datos del banco</button>
+          @if (permitidas().length > 0) {
+            <div class="campo">
+              <span>Oficio o auto (PDF) <span class="req" aria-hidden="true">*</span></span>
+              <div class="emb-zona" [class.arrastrando]="arrastrandoNov()" data-testid="emb-nov-zona" (dragover)="arrastrarNov($event, true)" (dragleave)="arrastrarNov($event, false)" (drop)="soltarNov($event)">
+                <div class="emb-zona-texto">
+                  <strong>Documento que soporta la novedad</strong>
+                  <span>Arrastre aquí el PDF o selecciónelo.</span>
+                  @if (novDoc(); as d) { <div class="emb-zona-archivo" data-testid="emb-nov-pdf-nombre">{{ d }}</div> }
+                </div>
+                <input #novInput type="file" hidden accept=".pdf,application/pdf" data-testid="emb-nov-pdf-archivo" (change)="elegirNov($event)" />
+                <button type="button" class="sec" data-testid="emb-nov-pdf-elegir" (click)="novInput.click()">{{ novDoc() ? 'Cambiar PDF' : 'Seleccionar PDF' }}</button>
               </div>
+              @if (novErrorDoc()) { <span class="emb-error" data-testid="emb-nov-error-documento">{{ novErrorDoc() }}</span> }
             </div>
           }
-          <h4 class="emb-sec">Historial de la medida</h4>
-          <ul class="emb-hist" data-testid="emb-historial">
-            @for (e of historial(); track e.id) {
-              <li><strong>{{ etiquetaAccion(e.accion) }}</strong> — {{ e.detalle }}{{ e.soporte ? ' Soporte: ' + e.soporte + '.' : '' }}
-                <div class="quien">{{ e.fecha.replace('T', ' ') }} · {{ e.usuario }}</div></li>
-            } @empty { <li>Sin movimientos registrados.</li> }
-          </ul>
         </form>
         <div modal-pie class="emb-pie">
-          <button type="button" class="sec" data-testid="emb-nov-cerrar" (click)="cerrarGestion()">Cerrar</button>
+          <button type="button" class="sec" data-testid="emb-nov-cancelar" (click)="cerrarNovedad()">Cancelar</button>
           @if (permitidas().length > 0) { <button type="submit" form="emb-nov-form" class="pri" data-testid="emb-nov-guardar">Registrar novedad</button> }
         </div>
       </app-modal>
     }
     @if (cargaAbierta()) {
-      <app-modal titulo="Cargar medidas desde el histórico" subtitulo="Seleccione el libro de Excel del histórico; se lee la hoja EMBARGOS y se valida antes de cargar." [ancho]="1040" (cerrar)="cerrarCarga()">
+      <app-modal titulo="Cargue inicial de medidas" subtitulo="Seleccione el libro de Excel del histórico; se lee la hoja EMBARGOS y se valida antes de cargar." [ancho]="1040" (cerrar)="cerrarCarga()">
         <div class="emb-modal-form" data-testid="emb-carga">
           <div class="emb-zona" [class.arrastrando]="arrastrando()" data-testid="emb-zona" (dragover)="arrastrar($event, true)" (dragleave)="arrastrar($event, false)" (drop)="soltar($event)">
             <div class="emb-zona-icono" aria-hidden="true">
@@ -386,7 +554,7 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
       </app-modal>
     }
     @if (correo(); as c) {
-      <app-modal titulo="Notificar al colaborador" subtitulo="Vista previa del correo antes de enviarlo" [ancho]="720" (cerrar)="cerrarCorreo()">
+      <app-modal titulo="Correo enviado al colaborador" subtitulo="Así se envió la notificación al registrar la medida" [ancho]="720" (cerrar)="cerrarCorreo()">
         <div class="emb-modal-form" data-testid="emb-correo">
           <div class="emb-cab">
             <div><strong>Para:</strong> {{ c.para }}</div>
@@ -405,13 +573,14 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
             <p class="legal">{{ c.avisoLegal }}</p>
           </div>
           <div class="emb-adjunto" data-testid="emb-correo-adjunto">Adjunto: {{ c.adjunto }}</div>
-          @if (errorTramite()) { <app-alerta tipo="error" data-testid="emb-error-correo">{{ errorTramite() }}</app-alerta> }
         </div>
         <div modal-pie class="emb-pie">
-          <button type="button" class="sec" data-testid="emb-correo-cancelar" (click)="cerrarCorreo()">Cancelar</button>
-          <button type="button" class="pri" data-testid="emb-correo-enviar" (click)="enviarCorreo()">Enviar notificación</button>
+          <button type="button" class="sec" data-testid="emb-correo-cerrar" (click)="cerrarCorreo()">Cerrar</button>
         </div>
       </app-modal>
+    }
+    @if (pdf(); as p) {
+      <app-visor-pdf [titulo]="p.titulo" [resumen]="p.resumen" [bytes]="p.bytes" (cerrar)="cerrarPdf()" />
     }
     @if (solicitando()) {
       <app-modal titulo="Solicitar creación de tercero" subtitulo="Contabilidad lo crea en el maestro; mientras tanto puede radicar la medida." [ancho]="520" (cerrar)="cerrarSolicitud()">
@@ -443,6 +612,24 @@ const pesos = (n: number) => '$ ' + n.toLocaleString('es-CO');
 })
 export class MedidasComponent {
   readonly svc = inject(MedidaService);
+  private readonly liq = inject(LiquidacionService);
+  private readonly rep = inject(ReportesService);
+
+  /** Etapas de la medida según la documentación: Recepción (hasta su aprobación), Liquidación (periodo cerrado) y Pago (comprobante). */
+  readonly etapas = computed(() => {
+    const m = this.gestionada();
+    if (!m) return { pasos: [] as { nombre: string; hecho: boolean; actual: boolean }[], progreso: 0 };
+    const recepcion = !!m.revision;
+    const liquidacion = recepcion && (m.estado === 'NUEVO' || m.estado === 'TERMINADO') && this.liq.cerradaDe(m.cedula);
+    const pago = liquidacion && !!(this.rep.comprobante(m.id) || (m.terceroId && this.rep.comprobante(m.terceroId)));
+    const hechos = [recepcion, liquidacion, pago];
+    const actual = hechos.findIndex((h) => !h);
+    const nombres = ['Recepción', 'Liquidación', 'Pago'];
+    return {
+      pasos: nombres.map((nombre, i) => ({ nombre, hecho: hechos[i], actual: i === actual })),
+      progreso: Math.min(1, hechos.filter(Boolean).length / (nombres.length - 1)),
+    };
+  });
 
   readonly tipos: TipoDescuento[] = ['ALIMENTOS', 'RETENCION', 'EMBARGO_JUDICIAL'];
   readonly formulas: FormulaDescuento[] = ['CUOTA_FIJA', 'PORCENTAJE', 'QUINTA_PARTE'];
@@ -550,16 +737,15 @@ export class MedidasComponent {
   etiquetaAccion(a: string): string {
     if (a === 'REGISTRO') return 'Registro';
     if (a === 'NOTIFICACION') return 'Notificación';
-    if (a === 'REVISION') return 'Revisión de calidad';
+    if (a === 'REVISION') return 'Aprobación';
     return ETIQUETA_NOVEDAD[a as TipoNovedad];
   }
 
-  readonly puedeNotificar = computed(() => { const m = this.gestionada(); return !!m && this.permitidas().length > 0 && !m.notificacion; });
   readonly criterios = computed(() => { const m = this.gestionada(); return m ? criteriosRevision(m) : []; });
   readonly confirmados = signal<string[]>([]);
   readonly errorTramite = signal('');
   readonly correoAbierto = signal(false);
-  readonly correo = computed(() => { const m = this.gestionada(); return m && this.correoAbierto() ? this.svc.correoDe(m.id) : null; });
+  readonly correo = computed(() => { const m = this.gestionada(); return m?.notificacion && this.correoAbierto() ? this.svc.correoDe(m.id, new Date(m.notificacion.fecha)) : null; });
 
   abrirCorreo(): void {
     this.errorTramite.set('');
@@ -568,19 +754,6 @@ export class MedidasComponent {
 
   cerrarCorreo(): void {
     this.correoAbierto.set(false);
-  }
-
-  enviarCorreo(): void {
-    const m = this.gestionada();
-    if (!m) return;
-    const r = this.svc.notificar(m.id);
-    if (!r.ok) {
-      this.errorTramite.set(r.error);
-      return;
-    }
-    this.correoAbierto.set(false);
-    this.errorTramite.set('');
-    this.resultado.set(`Notificación enviada al colaborador de la medida ${m.id}.`);
   }
 
   alternarCriterio(c: string): void {
@@ -597,7 +770,7 @@ export class MedidasComponent {
     }
     this.errorTramite.set('');
     this.confirmados.set([]);
-    this.resultado.set(`Revisión de la medida ${m.id} aprobada: queda lista para liquidar.`);
+    this.resultado.set(`Medida ${m.id} aprobada: pasa a «${ETIQUETA_ESTADO[this.gestionada()?.estado ?? m.estado]}» y queda lista para liquidar.`);
   }
 
   ponerNov<K extends keyof BorradorNovedad>(campo: K, valor: BorradorNovedad[K]): void {
@@ -605,36 +778,135 @@ export class MedidasComponent {
   }
 
   readonly tiposIdBanco: TipoIdBanco[] = ['CC', 'CE', 'NIT', 'TI', 'PASAPORTE'];
-  private readonly bancoEdit = signal<DatosBanco | null>(null);
-  readonly bancoEditado = computed(() => this.bancoEdit() !== null);
-  banco(m: Medida): DatosBanco {
-    return this.bancoEdit() ?? m.datosBanco ?? { radicado: '', demandanteTipoId: 'CC', demandanteId: '', demandanteApellidos: '', demandanteNombres: '' };
+
+  // PDF del documento recibido: se elige al registrar y la Prof. Nómina lo previsualiza desde el panel.
+  private readonly docs = inject(DocumentoStorage);
+  readonly arrastrandoPdf = signal(false);
+  readonly errorPdf = signal('');
+  private bytesPdf: ArrayBuffer | null = null;
+  readonly pdf = signal<{ titulo: string; resumen: { etiqueta: string; valor: string }[]; bytes: Uint8Array | ArrayBuffer } | null>(null);
+
+  arrastrarPdf(e: DragEvent, dentro: boolean): void {
+    e.preventDefault();
+    this.arrastrandoPdf.set(dentro);
   }
-  ponerBanco<K extends keyof DatosBanco>(campo: K, valor: DatosBanco[K]): void {
-    const m = this.gestionada();
-    if (m) this.bancoEdit.set({ ...this.banco(m), [campo]: valor });
+
+  async soltarPdf(e: DragEvent): Promise<void> {
+    e.preventDefault();
+    this.arrastrandoPdf.set(false);
+    const archivo = e.dataTransfer?.files?.[0];
+    if (archivo) await this.tomarPdf(archivo);
   }
-  guardarBanco(m: Medida): void {
-    const d = this.bancoEdit();
-    if (!d) return;
-    this.svc.guardarDatosBanco(m.id, { ...d, radicado: d.radicado.trim(), demandanteId: d.demandanteId.trim() });
-    this.bancoEdit.set(null);
+
+  async elegirPdf(e: Event): Promise<void> {
+    const input = e.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (archivo) await this.tomarPdf(archivo);
+    input.value = '';
+  }
+
+  private async tomarPdf(archivo: File): Promise<void> {
+    if (!/\.pdf$/i.test(archivo.name) && archivo.type !== 'application/pdf') {
+      this.errorPdf.set('El documento debe ser un archivo PDF.');
+      return;
+    }
+    this.errorPdf.set('');
+    this.bytesPdf = await archivo.arrayBuffer();
+    this.poner('documento', { nombre: archivo.name, tamano: archivo.size });
+  }
+
+  ponerBancoNuevo<K extends keyof DatosBanco>(campo: K, valor: DatosBanco[K]): void {
+    this.b.update((x) => ({ ...x, datosBanco: { ...x.datosBanco, [campo]: valor } }));
+  }
+
+  /** Muestra el PDF recibido; si la medida viene de la semilla o del histórico y no lo trae, muestra uno simulado. */
+  async verPdf(m: Medida): Promise<void> {
+    const guardado = m.documento ? await this.docs.leer(claveDocumento(m.id)) : null;
+    const resumen = [
+      { etiqueta: 'Medida', valor: m.id },
+      { etiqueta: 'Colaborador', valor: `${m.nombreColaborador} (${m.cedula})` },
+      { etiqueta: 'Documento', valor: m.documento?.nombre ?? 'Documento simulado (sin adjunto)' },
+    ];
+    const bytes = guardado ?? pdfSimulado('Documento recibido (simulado)', [`Medida ${m.id}`, `Colaborador: ${m.nombreColaborador}`, `Proceso o pagare: ${m.numeroPagare}`, `Entidad: ${this.nombreTercero(m)}`, `Recepcion: ${m.fechaRecepcion}`]);
+    this.pdf.set({ titulo: 'Documento recibido · ' + m.id, resumen, bytes });
+  }
+
+  cerrarPdf(): void {
+    this.pdf.set(null);
   }
 
   cerrarGestion(): void {
-    this.bancoEdit.set(null);
+    this.pdf.set(null);
+    this.novAbierta.set(false);
+    this.correoAbierto.set(false);
     this.gestionadaId.set(null);
+  }
+
+  readonly novAbierta = signal(false);
+  readonly arrastrandoNov = signal(false);
+  readonly novDoc = signal('');
+  readonly novErrorDoc = signal('');
+  private novBytes: ArrayBuffer | null = null;
+
+  abrirNovedad(): void {
+    this.nov.set(novedadVacia());
+    this.novIntento.set(false);
+    this.novDoc.set('');
+    this.novErrorDoc.set('');
+    this.novBytes = null;
+    this.resultado.set('');
+    this.novAbierta.set(true);
+  }
+
+  cerrarNovedad(): void {
+    this.novAbierta.set(false);
+  }
+
+  arrastrarNov(e: DragEvent, dentro: boolean): void {
+    e.preventDefault();
+    this.arrastrandoNov.set(dentro);
+  }
+
+  async soltarNov(e: DragEvent): Promise<void> {
+    e.preventDefault();
+    this.arrastrandoNov.set(false);
+    const archivo = e.dataTransfer?.files?.[0];
+    if (archivo) await this.tomarNov(archivo);
+  }
+
+  async elegirNov(e: Event): Promise<void> {
+    const input = e.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (archivo) await this.tomarNov(archivo);
+    input.value = '';
+  }
+
+  private async tomarNov(archivo: File): Promise<void> {
+    if (!/\.pdf$/i.test(archivo.name) && archivo.type !== 'application/pdf') {
+      this.novErrorDoc.set('El documento debe ser un archivo PDF.');
+      return;
+    }
+    this.novErrorDoc.set('');
+    this.novBytes = await archivo.arrayBuffer();
+    this.novDoc.set(archivo.name);
+    this.ponerNov('documento', archivo.name);
   }
 
   registrarNovedad(): void {
     const m = this.gestionada();
     if (!m) return;
     this.novIntento.set(true);
+    if (!this.nov().documento) this.novErrorDoc.set('Adjunte el PDF del oficio o auto.');
+    if (Object.keys(this.novErrores()).length > 0 || !this.nov().documento) return;
     const r = this.svc.registrarNovedad(m.id, this.nov());
     if (!r.ok) return;
+    if (this.novBytes) void this.docs.guardar(`emb-nov-${m.id}-${Date.now()}`, this.novBytes);
+    this.novAbierta.set(false);
     this.resultado.set(`${ETIQUETA_NOVEDAD[this.nov().tipo as TipoNovedad]} registrada en la medida ${m.id}.${r.efecto ? ' ' + r.efecto : ''}`);
     this.nov.set(novedadVacia());
     this.novIntento.set(false);
+    this.novDoc.set('');
+    this.novBytes = null;
   }
 
   readonly formAbierto = signal(false);
@@ -711,13 +983,32 @@ export class MedidasComponent {
   readonly sinDescuento = computed(() => { const c = this.colaborador(); return !!c && sinDescuentoPorContrato(c.tipoContrato); });
   readonly nivel = computed(() => { const t = this.b().tipoDescuento; return t ? nivelPrelacion(t) : 0; });
 
-  readonly filas = computed(() => [...this.svc.medidas()].sort((a, b) => b.id.localeCompare(a.id)));
+  readonly fq = signal('');
+  readonly festado = signal('');
+  readonly opcionesEstado: OpcionDropdown[] = (Object.keys(ETIQUETA_ESTADO) as EstadoMedida[]).map((e) => ({ valor: e, etiqueta: ETIQUETA_ESTADO[e] }));
+  readonly colorEstado = COLOR_ESTADO;
+  readonly filas = computed(() =>
+    [...this.svc.medidas()]
+      .filter((m) => (!this.festado() || m.estado === this.festado()) && coincideBusqueda(this.fq(), [m.id, m.nombreColaborador, m.cedula, m.numeroPagare, this.nombreTercero(m)]))
+      .sort((a, b) => Number(b.id) - Number(a.id)));
+
+  limpiarFiltros(): void {
+    this.fq.set('');
+    this.festado.set('');
+  }
+
+  nombreTercero(m: Medida): string {
+    return this.svc.terceros().find((t) => t.id === m.terceroId)?.nombre ?? m.terceroSolicitado ?? '—';
+  }
+  nivelDe(m: Medida): number { return nivelPrelacion(m.tipoDescuento); }
+  valorDe(m: Medida): string { return valorDeMedida(m); }
   readonly idDe = (m: Medida) => m.id;
   readonly columnas: ColumnaGrilla<Medida>[] = [
     { clave: 'id', titulo: 'Consecutivo', valor: (m) => m.id, ordenable: true },
     { clave: 'colaborador', titulo: 'Colaborador', valor: (m) => `${m.nombreColaborador} (${m.cedula})`, ordenable: true },
     { clave: 'tipo', titulo: 'Tipo', valor: (m) => ETIQUETA_TIPO[m.tipoDescuento], ordenable: true },
-    { clave: 'formula', titulo: 'Cálculo', valor: (m) => m.formula === 'PORCENTAJE' ? `${m.valor} %` : m.formula === 'CUOTA_FIJA' ? pesos(m.valor ?? 0) : 'Quinta parte' },
+    { clave: 'formula', titulo: 'Tipo de medida', valor: (m) => ETIQUETA_FORMULA[m.formula], ordenable: true },
+    { clave: 'valor', titulo: 'Valor', valor: (m) => valorDeMedida(m) },
     { clave: 'limite', titulo: 'Límite', valor: (m) => (m.limite === null ? 'Sin límite' : pesos(m.limite)) },
     { clave: 'tramite', titulo: 'Trámite', valor: (m) => ETIQUETA_TRAMITE[tramiteDe(m)] },
     { clave: 'estado', titulo: 'Estado', tipo: 'estado', valor: (m) => ETIQUETA_ESTADO[m.estado], chip: (m) => COLOR_ESTADO[m.estado], ordenable: true },
@@ -728,6 +1019,7 @@ export class MedidasComponent {
     return {
       cedula: '', terceroId: null, solicitudTercero: null, numeroPagare: '', tipoDescuento: '', formula: '', valor: null,
       limite: null, sinLimite: true, fechaRecepcion: new Date().toISOString().slice(0, 10), bancoBeneficiario: '', cuentaBeneficiario: '',
+      datosBanco: { ...DATOS_BANCO_VACIOS }, documento: null,
     };
   }
 
@@ -748,6 +1040,8 @@ export class MedidasComponent {
     this.errores.set({});
     this.intento.set(false);
     this.resultado.set('');
+    this.errorPdf.set('');
+    this.bytesPdf = null;
     this.formAbierto.set(true);
   }
 
@@ -763,7 +1057,8 @@ export class MedidasComponent {
       return;
     }
     this.formAbierto.set(false);
-    this.resultado.set(`Medida ${r.medida.id} registrada en estado «${ETIQUETA_ESTADO[r.medida.estado]}».`);
+    if (this.bytesPdf) void this.docs.guardar(claveDocumento(r.medida.id), this.bytesPdf);
+    this.resultado.set(`Medida ${r.medida.id} registrada en estado «${ETIQUETA_ESTADO[r.medida.estado]}»${r.medida.notificacion ? ' y notificada al colaborador' : ''}. La aprueba la Prof. Nómina.`);
   }
 
   accionar(m: Medida, texto: string): void {

@@ -3,7 +3,7 @@ import { Colaborador, Medida } from './models/medida.model';
 import { ETIQUETA_TRAMITE, construirCorreo, fechaLimiteTexto, criteriosRevision, tramiteDe, validarNotificacion, validarRevision } from './notificacion';
 
 const medida = (o: Partial<Medida> = {}): Medida => ({
-  id: 'EMB-0001', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1000000001', nombreColaborador: 'Colaborador Demo Uno', tipoContrato: 'INDEFINIDO',
+  id: '1', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1000000001', nombreColaborador: 'Colaborador Demo Uno', tipoContrato: 'INDEFINIDO',
   terceroId: 'T-001', numeroPagare: 'P-1', tipoDescuento: 'EMBARGO_JUDICIAL', formula: 'CUOTA_FIJA', valor: 200_000, limite: 5_000_000,
   saldo: 5_000_000, afectaPrestaciones: false, estado: 'NUEVO', fechaRecepcion: '2026-12-01', fechaRadicacion: '2026-12-01T08:00:00', observaciones: '', ...o,
 });
@@ -53,8 +53,11 @@ describe('notificación al colaborador', () => {
 describe('revisión de calidad', () => {
   it('exige la notificación y todos los puntos; la cuenta solo se verifica en alimentos', () => {
     const m = medida();
-    expect(criteriosRevision(m).length).toBe(4);
-    expect(criteriosRevision(medida({ cuentaBeneficiario: { banco: 'B', numeroCuenta: '1' } })).length).toBe(5);
+    expect(criteriosRevision(m)).toEqual([
+      'La entidad y el número de proceso o pagaré coinciden con el oficio.',
+      'El tipo de medida, el valor y el límite coinciden con el oficio.',
+    ]);
+    expect(criteriosRevision(medida({ cuentaBeneficiario: { banco: 'B', numeroCuenta: '1' } })).pop()).toBe('La cuenta del beneficiario está verificada.');
     expect(validarRevision(m, criteriosRevision(m))).toContain('notifica');
     const n = medida({ notificacion: notif });
     expect(validarRevision(n, [])).toContain('Confirme');

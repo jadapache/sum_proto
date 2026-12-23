@@ -7,7 +7,7 @@ const SMMLV = 1_800_000;
 
 function medida(p: Partial<Medida>): Medida {
   return {
-    id: 'EMB-0001', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1', nombreColaborador: 'Colaborador Demo',
+    id: '1', codigoTrazabilidad: '2026-12-01T08:00:00', cedula: '1', nombreColaborador: 'Colaborador Demo',
     tipoContrato: 'INDEFINIDO', terceroId: 'T1', numeroPagare: 'P-1', tipoDescuento: 'EMBARGO_JUDICIAL', formula: 'QUINTA_PARTE',
     valor: null, limite: null, saldo: null, afectaPrestaciones: false, estado: 'NUEVO', fechaRecepcion: '2026-12-01',
     fechaRadicacion: '2026-12-01T08:00:00', observaciones: '', ...p,
@@ -18,7 +18,7 @@ function nomina(p: Partial<EntradaNomina> = {}): EntradaNomina {
   return { cedula: '1', baseEmbargable: 3_000_000, devengado: 3_000_000, neto: 3_000_000, diasLaborados: 30, diasInactividad: 0, ...p };
 }
 
-describe('SMMLV parametrizado (RULE-EMB-088)', () => {
+describe('SMMLV parametrizado (RULE-88)', () => {
   it('devuelve el valor del año y null cuando el año no está parametrizado', () => {
     expect(smmlvDelAnio(2026)).toBe(1_750_905);
     expect(smmlvDelAnio(2027)).toBeNull();
@@ -26,7 +26,7 @@ describe('SMMLV parametrizado (RULE-EMB-088)', () => {
   });
 });
 
-describe('50 % de cooperativas sobre el neto del salario (Q-EMB-099)', () => {
+describe('50 % de cooperativas sobre el neto del salario (Q-99)', () => {
   it('la retención de cooperativa se mide sobre el neto y no sobre la base embargable', () => {
     const m = medida({ tipoDescuento: 'RETENCION', formula: 'CUOTA_FIJA', valor: 2_500_000 });
     const l = liquidarColaborador([m], nomina({ baseEmbargable: 2_000_000, devengado: 4_000_000, neto: 4_000_000 }), SMMLV);
@@ -49,14 +49,14 @@ describe('cuota por fórmula', () => {
     expect(cuotaCalculada(medida({}), 1_000_000, 30, SMMLV)).toBe(0);
     expect(cuotaCalculada(medida({}), 3_000_000, 45, SMMLV)).toBe(240_000);
   });
-  it('el descuento va en número entero y el redondeo es hacia arriba (RULE-EMB-136)', () => {
+  it('el descuento va en número entero y el redondeo es hacia arriba (RULE-136)', () => {
     expect(cuotaCalculada(medida({ formula: 'PORCENTAJE', valor: 33.33335 }), 1_000_000, 30, SMMLV)).toBe(333_334);
     expect(cuotaCalculada(medida({ formula: 'PORCENTAJE', valor: 10 }), 1_000_000, 30, SMMLV)).toBe(100_000);
     expect(cuotaCalculada(medida({}), 3_000_001, 30, SMMLV)).toBe(240_001);
   });
 });
 
-describe('neto mínimo protegido (RULE-EMB-030 y 031)', () => {
+describe('neto mínimo protegido (RULE-30 y 031)', () => {
   it('embargo judicial y alimentos: 50 % del devengado', () => {
     expect(netoMinimo('EMBARGO_JUDICIAL', 3_000_000, SMMLV)).toBe(1_500_000);
     expect(netoMinimo('ALIMENTOS', 3_000_000, SMMLV)).toBe(1_500_000);
@@ -80,7 +80,7 @@ describe('liquidación de un colaborador', () => {
     expect(l.alertas.join(' ')).toMatch(/tope/i);
   });
 
-  it('si la cuota supera el saldo, descuenta solo el saldo y avisa que es el último (RULE-EMB-037)', () => {
+  it('si la cuota supera el saldo, descuenta solo el saldo y avisa que es el último (RULE-37)', () => {
     const [l] = liquidarColaborador([medida({ limite: 8_000_000, saldo: 100_000 })], nomina(), SMMLV);
     expect(l.descuento).toBe(100_000);
     expect(l.saldoProyectado).toBe(0);
@@ -97,12 +97,12 @@ describe('liquidación de un colaborador', () => {
     expect(lineas.map((l) => l.medidaId)).toEqual(['A']);
   });
 
-  it('con 30 días de incapacidad o licencia no descuenta y lo informa (RULE-EMB-025)', () => {
+  it('con 30 días de incapacidad o licencia no descuenta y lo informa (RULE-25)', () => {
     const [l] = liquidarColaborador([medida({})], nomina({ diasInactividad: 30 }), SMMLV);
     expect(l).toMatchObject({ descuento: 0, motivo: 'INACTIVIDAD_30_DIAS' });
   });
 
-  it('practicantes y aprendices no tienen descuento (RULE-EMB-099)', () => {
+  it('practicantes y aprendices no tienen descuento (RULE-99)', () => {
     const [l] = liquidarColaborador([medida({ tipoContrato: 'PRACTICANTE' })], nomina(), SMMLV);
     expect(l).toMatchObject({ descuento: 0, motivo: 'SIN_DESCUENTO_CONTRATO' });
   });
@@ -115,7 +115,7 @@ describe('liquidación de un colaborador', () => {
     expect(lineas.map((l) => [l.medidaId, l.descuento, l.motivo])).toEqual([['A', 1_500_000, null], ['J', 0, 'MAYOR_JERARQUIA']]);
   });
 
-  it('concurrencia parcial: ambas descuentan mientras el tope alcance (RULE-EMB-033)', () => {
+  it('concurrencia parcial: ambas descuentan mientras el tope alcance (RULE-33)', () => {
     const lineas = liquidarColaborador([
       medida({ id: 'A', tipoDescuento: 'ALIMENTOS', formula: 'PORCENTAJE', valor: 30 }),
       medida({ id: 'J', tipoDescuento: 'EMBARGO_JUDICIAL' }),

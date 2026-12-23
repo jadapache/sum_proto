@@ -26,8 +26,9 @@ import { UsuarioService } from '../../../data-access/services/usuario.service';
       </button>
 
       @if (abierto()) {
+        <input type="text" class="rol__filtro" data-testid="rol-filtro" placeholder="Filtrar roles…" aria-label="Filtrar roles" [value]="filtro()" (input)="filtrar($any($event.target).value)" (keydown)="teclaTrigger($event)" />
         <ul class="rol__lista" id="rol-lista" role="listbox" aria-label="Roles" tabindex="-1" (keydown)="teclaLista($event)">
-          @for (u of usuarios.usuarios; track u.usuario; let i = $index) {
+          @for (u of lista(); track u.usuario; let i = $index) {
             <li role="option" class="rol__opcion" data-testid="rol-opcion"
               [attr.aria-selected]="u.usuario === usuarios.actual().usuario"
               [class.rol__opcion--activa]="i === indice()"
@@ -43,7 +44,7 @@ import { UsuarioService } from '../../../data-access/services/usuario.service';
                 </svg>
               }
             </li>
-          }
+          } @empty { <li class="rol__vacio" data-testid="rol-vacio">Sin roles para ese filtro.</li> }
         </ul>
       }
 
@@ -76,6 +77,8 @@ import { UsuarioService } from '../../../data-access/services/usuario.service';
       background: #fff; border: 1px solid #dee1e4; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       max-height: 232px; overflow-y: auto;
     }
+    .rol__filtro { box-sizing: border-box; width: 100%; padding: 6px 10px; border: 1px solid #dee1e4; border-radius: 10px; font: inherit; font-size: 12px; }
+    .rol__vacio { padding: 6px 8px; font-size: 12px; color: #6b7280; list-style: none; }
     .rol__opcion { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
     .rol__opcion--activa { background: #f4f5f7; }
     .rol__opcion--elegida .rol__nombre { color: #094e95; font-weight: 600; }
@@ -95,7 +98,20 @@ export class SelectorRolComponent {
   readonly abierto = signal(false);
   /** Opción resaltada con el teclado o el ratón. */
   readonly indice = signal(0);
-  private readonly total = computed(() => this.usuarios.usuarios.length);
+  readonly filtro = signal('');
+  /** Roles del módulo activo que coinciden con lo escrito (sin importar tildes ni mayúsculas). */
+  readonly lista = computed(() => {
+    const q = this.normalizar(this.filtro());
+    return this.usuarios.delModulo().filter((u) => !q || this.normalizar(u.nombre).includes(q));
+  });
+  private normalizar(t: string): string {
+    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  filtrar(texto: string): void {
+    this.filtro.set(texto);
+    this.indice.set(0);
+  }
 
   @HostListener('document:click', ['$event'])
   cerrarAlClicFuera(e: Event): void {
@@ -107,7 +123,8 @@ export class SelectorRolComponent {
       this.abierto.set(false);
       return;
     }
-    this.indice.set(Math.max(0, this.usuarios.usuarios.findIndex((u) => u.usuario === this.usuarios.actual().usuario)));
+    this.filtro.set('');
+    this.indice.set(Math.max(0, this.lista().findIndex((u) => u.usuario === this.usuarios.actual().usuario)));
     this.abierto.set(true);
   }
 
@@ -118,7 +135,8 @@ export class SelectorRolComponent {
       else this.mover(e.key === 'ArrowDown' ? 1 : -1);
     } else if ((e.key === 'Enter' || e.key === ' ') && this.abierto()) {
       e.preventDefault();
-      this.elegir(this.usuarios.usuarios[this.indice()].usuario);
+      const u = this.lista()[this.indice()];
+      if (u) this.elegir(u.usuario);
     } else if (e.key === 'Escape' && this.abierto()) {
       e.stopPropagation();
       this.abierto.set(false);
@@ -146,6 +164,7 @@ export class SelectorRolComponent {
   }
 
   private mover(delta: number): void {
-    this.indice.update((i) => (i + delta + this.total()) % this.total());
+    const n = this.lista().length;
+    if (n) this.indice.update((i) => (i + delta + n) % n);
   }
 }

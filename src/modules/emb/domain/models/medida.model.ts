@@ -4,8 +4,9 @@ export type TipoDescuento = 'ALIMENTOS' | 'RETENCION' | 'EMBARGO_JUDICIAL';
 /** Forma de calcular la cuota: lo que diga el documento (RULE-EMB-123). */
 export type FormulaDescuento = 'CUOTA_FIJA' | 'PORCENTAJE' | 'QUINTA_PARTE';
 
-/** Estados de la medida (RULE-EMB-098). «Vuelve a llegar» no es un estado: es un reenvío sin efecto. */
+/** Estados de la medida (RULE-EMB-098). «En revisión» es el inicial: la Prof. Nómina la aprueba y recién ahí pasa a «Nuevo», «En cola» o «Pendiente por tercero».  «Vuelve a llegar» no es un estado: es un reenvío sin efecto. */
 export type EstadoMedida =
+  | 'EN_REVISION'
   | 'NUEVO'
   | 'EN_COLA'
   | 'PENDIENTE_TERCERO'
@@ -107,7 +108,15 @@ export interface RevisionMedida {
 /** Prestaciones que la solicitud nombra expresamente (RULE-EMB-141); se elige por medida. */
 export type PrestacionMedida = 'PRIMA' | 'CESANTIAS' | 'INTERESES_CESANTIAS' | 'VACACIONES';
 
+/** PDF del oficio recibido que adjunta el auxiliar al crear la medida (simulado: el binario vive en el almacén de documentos). */
+export interface DocumentoMedida {
+  nombre: string;
+  tamano: number;
+}
+
 export interface Medida {
+  /** PDF del documento recibido; la Prof. Nómina lo previsualiza al revisar. */
+  documento?: DocumentoMedida;
   /** Prestaciones afectadas por esta medida; vacío o ausente = solo nómina. */
   prestaciones?: PrestacionMedida[];
   /** Consecutivo interno e inmutable, cronológico (RULE-EMB-001 y 105). */
@@ -154,6 +163,7 @@ export const ETIQUETA_FORMULA: Record<FormulaDescuento, string> = {
 };
 
 export const ETIQUETA_ESTADO: Record<EstadoMedida, string> = {
+  EN_REVISION: 'En revisión',
   NUEVO: 'Nuevo',
   EN_COLA: 'En cola',
   PENDIENTE_TERCERO: 'Pendiente por tercero',

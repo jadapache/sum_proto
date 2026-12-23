@@ -23,6 +23,7 @@ module: embargos
 | RM-EMB-006b | Reportes a entidades: relación de retenciones por tercero con envío, comprobantes de pago al expediente y oficios de respuesta de medidas no aplicadas con visto bueno de Jurídico | CAP-EMB-19, 20, 22, 23 | WI-056 | DONE |
 | RM-EMB-004 | Motor de liquidación (primer corte): cuota por fórmula, SMMLV por año, topes, prelación, saldos y cierre del periodo | CAP-EMB-10 a 14 (parcial) | WI-050 | DONE |
 | RM-EMB-004b | Motor de liquidación (resto): tope sobre base embargable, prestaciones y liquidación de contrato, recálculo por retención y cascada de voluntarios (capa de dominio) | CAP-EMB-10 a 14 | WI-057 | DONE |
+| RM-EMB-003b | Ajustes del flujo: registro por auxiliar con PDF, revisión y aprobación por profesional de nómina, roles demo por módulo, novedades con soporte y filtros | CAP-EMB-04, 05, 06 | WI-058 | DONE |
 
 ## Next
 

@@ -9,6 +9,7 @@ import {
   OnInit
 } from '@angular/core';
 import { Location } from '@angular/common';
+import { RolDemoService } from '@sahi/common';
 import { ActivatedRoute } from '@angular/router';
 import { getForm, tieneFormulario, FormDefinition } from '../../form-registry';
 import { MENU_MODULES, MODULOS_VISIBLES } from '../../menu-data';
@@ -63,6 +64,7 @@ export class AppShellComponent implements OnInit {
 
   /** Menú con el atajo de cada opción (los atajos se declaran en los registros de cada módulo). */
   readonly allModules: MenuModule[] = this.atajos.decorarMenu(menuDelPrototipo(MENU_MODULES));
+  private readonly rolDemo = inject(RolDemoService);
   readonly selectedModuleCode = signal<string>('sum');
   readonly sidebarCollapsed = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
@@ -88,6 +90,8 @@ export class AppShellComponent implements OnInit {
   });
 
   constructor() {
+    // El selector de rol de la demo lista solo los roles del módulo que se está viendo.
+    effect(() => this.rolDemo.fijarModulo(this.selectedModuleCode()));
     this.atajos.conectar({
       abrirPantalla: (id, titulo) => this.openFormById(id, titulo),
       enfocarBusqueda: () => {
