@@ -3,7 +3,7 @@ type: feat
 id: WI-057
 title: 'Embargos: motor de liquidación restante (prestaciones, liquidación de contrato, recálculo por retención y cascada)'
 knowledge_level: K2
-status: in-progress
+status: done
 phase: now
 initiative: RM-EMB-004b
 domains:
@@ -24,7 +24,7 @@ source_title: Construir el resto del motor de liquidación con las respuestas de
 
 # Embargos: motor de liquidación restante
 
-> Type: feat · Level: K2 · Estado: in-progress
+> Type: feat · Level: K2 · Estado: done
 
 ## Alcance (capa de dominio, con pruebas)
 - **Tope del 50 %** sobre la base embargable (sin auxilios, incapacidades ni licencia de maternidad): el total descontado no la pasa (RULE-EMB-138).
@@ -47,7 +47,10 @@ source_title: Construir el resto del motor de liquidación con las respuestas de
 
 - Parametrizar los conceptos de la base gravable y el SMMLV desde configuración (RULE-EMB-151): el SMMLV ya es una constante por año; los conceptos de la base aún no.
 
+## Verificación
+- Pruebas del dominio y de las pantallas afectadas; suite completa en verde al cierre (694 pruebas en su rama, 2026-12-23).
+
 ## Fuera de este corte
-- Pantallas para el cálculo de prestaciones, liquidación de contrato y cascada: el motor está listo y probado, falta conectarlo a nómina y a la interfaz.
+- Pantallas para el cálculo de prestaciones, liquidación de contrato y cascada: el motor está listo y probado, falta conectarlo a nómina y a la interfaz (RM-EMB-004c).
 - Cuándo se congela el cálculo ante cambios de retención (Q-EMB-054) y el caso de vacaciones no nombradas con claridad (Q-EMB-039).
 - La reactivación de descuentos pausados (RM-EMB-006c).
